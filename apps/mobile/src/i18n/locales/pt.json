@@ -246,6 +246,14 @@
     "noConversion": "não dá para converter em gramas",
     "shareLink": "Compartilhar link"
   },
+  "timerNotification": {
+    "body": "Passo {{number}}: o tempo acabou",
+    "channel": "Temporizadores de passos",
+    "askTitle": "Receber um aviso quando um temporizador terminar?",
+    "askMessage": "O Foodie pode avisar quando o temporizador de um passo terminar, mesmo com o app em segundo plano. Você pode mudar isso depois nos Ajustes.",
+    "notNow": "Agora não",
+    "allow": "Continuar"
+  },
   "onboarding": {
     "step": "Passo {{current}} de {{total}}",
     "languageTitle": "Escolha o seu idioma",
@@ -304,5 +312,23 @@
     "remove": "Remover foto",
     "cameraDenied": "Permita o acesso à câmera nos Ajustes para tirar uma foto.",
     "uploadFailed": "A receita foi salva, mas não foi possível enviar a foto. Tente de novo em Editar."
+  },
+  "plan": {
+    "today": "Hoje",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Próxima semana",
+    "loadFailed": "Não foi possível carregar o plano de refeições.",
+    "addTo": "Adicionar a {{slot}}",
+    "nothingPlanned": "Nada planejado",
+    "addTitle": "Adicionar ao plano de refeições",
+    "noRecipes": "Ainda não há receitas. Crie uma em Receitas.",
+    "addToPlan": "Adicionar ao plano de refeições",
+    "noCatalogRecipes": "O catálogo está vazio."
+  },
+  "mealSlots": {
+    "breakfast": "Café da manhã",
+    "lunch": "Almoço",
+    "dinner": "Jantar",
+    "snack": "Lanche"
   }
 }

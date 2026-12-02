@@ -8,7 +8,7 @@ const DEFAULT_API_URL = "http://localhost:8080";
 const DEFAULT_SITE_URL = "https://foodie-site.pages.dev";
 const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL || DEFAULT_SITE_URL;
 
-// Recipe Links `<site>/r/<id>` open in the app (ADR 0031, docs/site.md). The site serves the
+// Recipe Links `<site>/r/<id>` open in the app (ADR 0033, docs/site.md). The site serves the
 // association files for this bundle id / package; a test in apps/site checks they match.
 const SITE_HOST = new URL(SITE_URL).host;
 
@@ -65,6 +65,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-status-bar",
     "expo-localization",
     "expo-apple-authentication",
+    "expo-notifications",
     [
       "expo-image-picker",
       {

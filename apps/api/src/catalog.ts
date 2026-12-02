@@ -52,7 +52,7 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
 }
 
 /**
- * What the site's Recipe Link page shows to people without the app (ADR 0031): only the title,
+ * What the site's Recipe Link page shows to people without the app (ADR 0033): only the title,
  * with no session, to any origin. Catalog Recipes are public; Personal Recipes are never served.
  */
 export function catalogLinkRoutes(db: Db | null) {

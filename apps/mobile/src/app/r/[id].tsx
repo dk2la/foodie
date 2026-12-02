@@ -1,7 +1,7 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
 
 /**
- * A Recipe Link (`<site>/r/<id>`, ADR 0031) opened in the app as a universal link / App Link:
+ * A Recipe Link (`<site>/r/<id>`, ADR 0033) opened in the app as a universal link / App Link:
  * shows that Catalog Recipe's card.
  */
 export default function RecipeLinkScreen() {
