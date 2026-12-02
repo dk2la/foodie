@@ -211,6 +211,7 @@
     "intro": "粘贴食谱网页或 YouTube、TikTok、Instagram 视频的链接。保存前你可以检查食谱。",
     "link": "链接",
     "start": "导入",
+    "shared": "已从其他应用接收。",
     "reading": "正在读取页面…",
     "problem": {
       "offline": "导入需要网络连接。",
@@ -271,7 +272,6 @@
   },
   "recipeEdit": {
     "edit": "编辑",
-    "forkFailed": "无法创建食谱副本。请检查网络连接后重试。",
     "title": "编辑食谱",
     "delete": "删除食谱",
     "deleteTitle": "删除食谱？",

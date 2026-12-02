@@ -211,6 +211,7 @@
     "intro": "Cole um link para uma página de receita ou para um vídeo do YouTube, TikTok ou Instagram. Você vai conferir a receita antes de salvá-la.",
     "link": "Link",
     "start": "Importar",
+    "shared": "Recebido de outro app.",
     "reading": "Lendo a página…",
     "problem": {
       "offline": "A importação precisa de conexão com a internet.",
@@ -271,7 +272,6 @@
   },
   "recipeEdit": {
     "edit": "Editar",
-    "forkFailed": "Não foi possível criar sua cópia da receita. Verifique a conexão e tente novamente.",
     "title": "Editar receita",
     "delete": "Excluir receita",
     "deleteTitle": "Excluir a receita?",

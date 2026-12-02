@@ -211,6 +211,7 @@
     "intro": "Füge einen Link zu einer Rezeptseite oder zu einem YouTube-, TikTok- oder Instagram-Video ein. Du prüfst das Rezept, bevor es gespeichert wird.",
     "link": "Link",
     "start": "Importieren",
+    "shared": "Von einer anderen App empfangen.",
     "reading": "Seite wird gelesen…",
     "problem": {
       "offline": "Für den Import ist eine Internetverbindung nötig.",
@@ -271,7 +272,6 @@
   },
   "recipeEdit": {
     "edit": "Bearbeiten",
-    "forkFailed": "Deine Kopie des Rezepts konnte nicht erstellt werden. Prüfe die Verbindung und versuche es erneut.",
     "title": "Rezept bearbeiten",
     "delete": "Rezept löschen",
     "deleteTitle": "Rezept löschen?",
