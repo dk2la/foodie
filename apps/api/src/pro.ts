@@ -113,7 +113,7 @@ export async function applyRevenueCatEvent(db: Db, event: RevenueCatEvent) {
 
 /**
  * Asks RevenueCat for the User's `pro` entitlement and stores it, for when no webhook has told
- * us yet: right after a purchase, or after a restore moved purchases to this User (ADR 0019).
+ * us yet: right after a purchase, or after a restore moved purchases to this User (ADR 0020).
  * Returns whether the User has Pro now.
  */
 export async function refreshEntitlement(db: Db, lookup: SubscriberLookup, userId: string) {

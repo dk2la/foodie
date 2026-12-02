@@ -5,3 +5,4 @@ export * from "./health.js";
 export * from "./households.js";
 export * from "./product-names.js";
 export * from "./products.js";
+export * from "./recipes.js";

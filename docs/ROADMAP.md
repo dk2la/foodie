@@ -30,7 +30,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 ## Stage 1 — Recipes
 
 - [ ] Products database: import USDA FoodData Central, Store Section, per-piece weight, names in 10 languages, search (full-text + `pg_trgm`).
-- [ ] Recipe model: Ingredient Groups, Ingredients, Steps with Step Timer and links to Ingredients, Servings, tags, Source.
+- [x] Recipe model: Ingredient Groups, Ingredients, Steps with Step Timer and links to Ingredients, Servings, tags, Source.
 - [ ] `packages/shared`: Servings scaling, unit conversion, Nutrition per serving (with tests).
 - [ ] Manual creation and editing of Personal Recipes, Products autocomplete, photos in R2 (resized with `sharp`).
 - [ ] Recipe screen.
