@@ -2,6 +2,7 @@
 export * from "./ai-requests.js";
 export * from "./auth.js";
 export * from "./entitlements.js";
+export * from "./favorites.js";
 export * from "./health.js";
 export * from "./households.js";
 export * from "./imports.js";
