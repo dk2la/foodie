@@ -13,6 +13,7 @@ export function ForkButton({ catalogRecipeId }: { catalogRecipeId: string }) {
   return (
     <Pressable
       accessibilityRole="button"
+      testID="recipe-edit"
       onPress={() =>
         router.push({ pathname: "/catalog/fork/[id]", params: { id: catalogRecipeId } })
       }

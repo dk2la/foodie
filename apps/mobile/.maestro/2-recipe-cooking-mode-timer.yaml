@@ -1,0 +1,38 @@
+# A Catalog Recipe is saved as a Fork (ADR 0050), whose card opens Cooking Mode; a Step Timer
+# starts, counts down, pauses and still shows from the next Step.
+appId: com.foodie.app
+name: Recipe to Cooking Mode with a Step Timer
+---
+- runFlow: subflows/start-as-guest.yaml
+- runFlow: subflows/open-shakshuka.yaml
+- tapOn:
+    id: "recipe-edit"
+- scrollUntilVisible:
+    element:
+      id: "recipe-save"
+    timeout: 60000
+- tapOn:
+    id: "recipe-save"
+- extendedWaitUntil:
+    visible:
+      id: "recipe-add-to-plan"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "recipe-cook"
+- tapOn:
+    id: "recipe-cook"
+- extendedWaitUntil:
+    visible: "Step 1 of .*"
+    timeout: 20000
+- tapOn:
+    id: "step-timer-start"
+- assertVisible:
+    id: "step-timer-clock"
+    text: "[0-9]+:[0-9]{2}"
+- tapOn: "Pause"
+- assertVisible: "Resume"
+- tapOn: "Next"
+- assertVisible: "Step 2 of .*"
+# The paused timer of Step 1 still shows on Step 2.
+- assertVisible: "Step 1"

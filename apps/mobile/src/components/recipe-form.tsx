@@ -271,6 +271,7 @@ export function RecipeForm({
           <Text className="text-base text-red-600">{t("recipeForm.saveFailed")}</Text>
         ) : null}
         <Button
+          testID="recipe-save"
           title={saving ? t("recipeForm.saving") : (submitTitle ?? t("recipeForm.save"))}
           disabled={saving}
           onPress={handleSubmit(onSubmit)}

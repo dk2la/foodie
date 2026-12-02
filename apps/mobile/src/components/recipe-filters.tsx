@@ -92,6 +92,7 @@ export function ActiveFilters({
       {health && healthChips.length ? (
         <Pressable
           accessibilityRole="button"
+          testID="health-filter"
           accessibilityHint={t(health.on ? "filters.healthTurnOff" : "filters.healthTurnOn")}
           onPress={() => health.onToggle(!health.on)}
           className={`flex-row items-center gap-1 rounded-full px-3 py-1.5 ${

@@ -1,0 +1,19 @@
+# A Guest without Pro taps a Pro feature (a new Nutritionist Conversation): the Pro gate holds
+# and the Conversation does not open. The E2E build has no RevenueCat key, so the store paywall
+# itself is not drawn (docs/e2e.md).
+appId: com.foodie.app
+name: Pro feature gated for a Guest
+---
+- runFlow: subflows/start-as-guest.yaml
+- tapOn: "Nutritionist"
+- extendedWaitUntil:
+    visible:
+      id: "nutritionist-new"
+      enabled: true
+    timeout: 20000
+- tapOn:
+    id: "nutritionist-new"
+- assertNotVisible:
+    id: "nutritionist-message"
+- assertVisible:
+    id: "nutritionist-new"

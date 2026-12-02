@@ -25,7 +25,12 @@ export default function NutritionistScreen() {
         <Text className="text-3xl font-semibold text-black dark:text-white">
           {t("tabs.nutritionist")}
         </Text>
-        <Button title={t("nutritionist.new")} disabled={!online} onPress={() => void start()} />
+        <Button
+          testID="nutritionist-new"
+          title={t("nutritionist.new")}
+          disabled={!online}
+          onPress={() => void start()}
+        />
       </View>
       {online ? null : (
         <Text className="px-4 pb-2 text-sm text-neutral-500">{t("nutritionist.offline")}</Text>

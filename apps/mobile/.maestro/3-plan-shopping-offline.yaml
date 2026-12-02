@@ -1,0 +1,46 @@
+# A Catalog Recipe goes into today's Meal Plan, the Shopping List is built from it, and an item
+# is checked off offline; the checkmark survives a restart without a connection.
+appId: com.foodie.app
+name: Meal Plan to Shopping List, checked offline
+---
+- runFlow: subflows/start-as-guest.yaml
+- runFlow: subflows/open-shakshuka.yaml
+- tapOn:
+    id: "recipe-add-to-plan"
+- extendedWaitUntil:
+    visible: "Breakfast"
+    timeout: 20000
+- tapOn: "Breakfast"
+- extendedWaitUntil:
+    visible:
+      id: "recipe-add-to-plan"
+    timeout: 10000
+- back
+- tapOn: "Plan"
+- extendedWaitUntil:
+    visible: "Shakshuka"
+    timeout: 20000
+- tapOn: "Shopping"
+- tapOn:
+    id: "shopping-build"
+- extendedWaitUntil:
+    visible:
+      id: "shopping-item"
+    timeout: 30000
+- setAirplaneMode: enabled
+- tapOn:
+    id: "shopping-item"
+    index: 0
+- assertVisible:
+    id: "shopping-item"
+    checked: true
+- stopApp
+- launchApp:
+    stopApp: false
+- tapOn: "Shopping"
+- extendedWaitUntil:
+    visible:
+      id: "shopping-item"
+      checked: true
+    timeout: 20000
+- setAirplaneMode: disabled

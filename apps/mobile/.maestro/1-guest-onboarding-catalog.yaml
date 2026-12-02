@@ -1,0 +1,38 @@
+# First launch as a Guest: onboarding with a diet and consent, then the Catalog filtered by the
+# Health Profile (ADR 0048).
+appId: com.foodie.app
+name: Guest onboarding to a filtered Catalog
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Choose your language"
+    timeout: 60000
+- tapOn: "Next"
+- assertVisible: "What is your Goal?"
+- tapOn: "Next"
+- assertVisible: "What do you eat?"
+- tapOn: "Vegetarian"
+- tapOn: "Next"
+- assertVisible: "Your body measurements"
+- extendedWaitUntil:
+    visible: "I agree to the processing of my health data"
+    timeout: 30000
+- tapOn: "I agree to the processing of my health data"
+- extendedWaitUntil:
+    visible: "Finish"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Skip"
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible:
+      id: "health-filter"
+    timeout: 30000
+- assertVisible:
+    id: "health-filter"
+    text: ".*Vegetarian.*"
+- assertVisible:
+    id: "catalog-recipe"

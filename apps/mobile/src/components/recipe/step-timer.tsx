@@ -94,6 +94,7 @@ export function StepTimer({
     return (
       <Pressable
         accessibilityRole="button"
+        testID="step-timer-start"
         onPress={() => {
           timerStore.getState().start(stepId, label, seconds);
           void askForTimerNotifications();
@@ -113,6 +114,7 @@ export function StepTimer({
     <View className="flex-row flex-wrap items-center gap-3">
       <Text
         accessibilityLiveRegion="polite"
+        testID="step-timer-clock"
         className={`${large ? "text-5xl" : "text-2xl"} font-semibold tabular-nums ${
           done
             ? "text-red-600"

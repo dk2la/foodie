@@ -72,6 +72,7 @@ export default function ShoppingScreen() {
             </>
           ) : null}
           <Button
+            testID="shopping-build"
             title={build.isPending ? t("shopping.building") : t("shopping.build")}
             disabled={build.isPending}
             onPress={() => build.mutate(range)}

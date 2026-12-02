@@ -1,0 +1,22 @@
+# Fresh install: the app creates a Guest, every onboarding step is skipped without consent, and
+# the app lands on the Catalog.
+appId: com.foodie.app
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Choose your language"
+    timeout: 60000
+- tapOn: "Skip"
+- tapOn: "Skip"
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "Not now"
+    timeout: 30000
+- tapOn: "Not now"
+- extendedWaitUntil:
+    visible:
+      id: "catalog-recipe"
+    timeout: 30000

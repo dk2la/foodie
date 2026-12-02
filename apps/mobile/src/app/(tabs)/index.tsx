@@ -119,7 +119,7 @@ function CatalogTile({ recipe }: { recipe: RecipeSummary }) {
   const minutes = minutesOf(recipe);
   return (
     <Link href={{ pathname: "/catalog/[id]", params: { id: recipe.id } }} asChild>
-      <Pressable className="m-1 flex-1 gap-2 pb-3">
+      <Pressable testID="catalog-recipe" className="m-1 flex-1 gap-2 pb-3">
         <View>
           <Image
             source={recipe.photo ? { uri: recipe.photo.small } : null}

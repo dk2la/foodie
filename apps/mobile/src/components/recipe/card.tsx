@@ -93,6 +93,7 @@ function RecipeCard({
       {onAddToPlan ? (
         <Button
           variant="secondary"
+          testID="recipe-add-to-plan"
           title={t("plan.addToPlan")}
           onPress={() => onAddToPlan(recipe)}
         />
@@ -104,7 +105,11 @@ function RecipeCard({
         excluded={nutrition.excluded}
       />
       {onCook && recipe.steps.length ? (
-        <Button title={t("cookingMode.start")} onPress={() => onCook(servings)} />
+        <Button
+          testID="recipe-cook"
+          title={t("cookingMode.start")}
+          onPress={() => onCook(servings)}
+        />
       ) : null}
       <RecipeNutrition
         recipe={recipe}

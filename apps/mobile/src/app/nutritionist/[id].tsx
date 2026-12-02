@@ -171,6 +171,7 @@ export default function ConversationScreen() {
           )}
           <View className="flex-row items-end gap-2 border-t border-neutral-200 p-3 dark:border-neutral-800">
             <TextInput
+              testID="nutritionist-message"
               className="max-h-32 flex-1 rounded-2xl border border-neutral-300 px-3 py-2.5 text-base text-black dark:border-neutral-700 dark:text-white"
               placeholder={online ? t("nutritionist.placeholder") : t("nutritionist.offline")}
               placeholderTextColor="#a3a3a3"

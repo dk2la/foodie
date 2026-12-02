@@ -171,15 +171,19 @@ export function Button({
   onPress,
   disabled,
   variant = "primary",
+  testID,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   variant?: "primary" | "secondary" | "destructive";
+  /** Stable id for the Maestro E2E flows (apps/mobile/.maestro). */
+  testID?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      testID={testID}
       disabled={disabled}
       onPress={onPress}
       className={`items-center rounded-full px-4 py-3 ${

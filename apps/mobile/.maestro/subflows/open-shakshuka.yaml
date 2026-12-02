@@ -1,0 +1,19 @@
+# From the Catalog: finds the seeded Catalog Recipe "Shakshuka" (its Steps have timers) and
+# opens its card.
+appId: com.foodie.app
+---
+- tapOn: "Search by title or product"
+- inputText: "Shakshuka"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "catalog-recipe"
+      text: ".*Shakshuka.*"
+    timeout: 20000
+- tapOn:
+    id: "catalog-recipe"
+    text: ".*Shakshuka.*"
+- extendedWaitUntil:
+    visible:
+      id: "recipe-add-to-plan"
+    timeout: 20000

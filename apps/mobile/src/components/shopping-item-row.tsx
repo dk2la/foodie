@@ -24,6 +24,7 @@ export function ShoppingItemRow({
       onPress={() => check(item.id, !item.bought)}
       onLongPress={onLongPress}
       accessibilityRole="checkbox"
+      testID="shopping-item"
       accessibilityState={{ checked: item.bought }}
       accessibilityLabel={quantity ? `${item.name}, ${quantity}` : item.name}
       className="flex-row items-center gap-3 border-b border-neutral-200 py-3 dark:border-neutral-800"
