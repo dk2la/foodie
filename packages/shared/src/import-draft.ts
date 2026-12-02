@@ -70,7 +70,7 @@ export function importDraftToRecipeInput(draft: ImportDraftContent): RecipeInput
   };
 }
 
-// AI Import (ADR 0043): a model reads arbitrary text and answers with this structured output,
+// AI Import (ADR 0044): a model reads arbitrary text and answers with this structured output,
 // which the API turns into an Import Draft after matching Ingredients to Products.
 
 const minutes = z.number().int().nonnegative().nullable();

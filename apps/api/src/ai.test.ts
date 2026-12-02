@@ -89,7 +89,7 @@ describe.skipIf(!testDatabaseUrl)("AI gateway (real Postgres, mock model)", () =
   const mock = createMockAi();
   const gateway = createAiGateway(api.db, {
     ...mock.config,
-    models: { ...mock.config.models, "recipe-translation": "test/model-a" },
+    models: { ...DEFAULT_MODELS, "recipe-translation": "test/model-a" },
   });
   const answerSchema = z.object({ greeting: z.string() });
   let userId: string;
@@ -155,7 +155,7 @@ describe.skipIf(!testDatabaseUrl)("AI gateway (real Postgres, mock model)", () =
     let now: Date;
     const limited = createAiGateway(api.db, {
       ...mock.config,
-      quotas: { ...mock.config.quotas, "recipe-translation": [{ limit: 2, period: "day" }] },
+      quotas: { ...DEFAULT_QUOTAS, "recipe-translation": [{ limit: 2, period: "day" }] },
       now: () => now,
     });
 
@@ -219,7 +219,7 @@ describe.skipIf(!testDatabaseUrl)("AI gateway (real Postgres, mock model)", () =
     it("lets a task without Quotas through", async () => {
       const unlimited = createAiGateway(api.db, {
         ...mock.config,
-        quotas: { ...mock.config.quotas, "recipe-translation": [] },
+        quotas: { ...DEFAULT_QUOTAS, "recipe-translation": [] },
         now: () => now,
       });
       for (let i = 0; i < 3; i++) {
@@ -242,7 +242,7 @@ describe.skipIf(!testDatabaseUrl)("AI gateway (real Postgres, mock model)", () =
     let alerts: Parameters<NonNullable<AiConfig["onBudgetReached"]>>[0][];
     const budgeted = createAiGateway(api.db, {
       ...mock.config,
-      quotas: { ...mock.config.quotas, "recipe-translation": [] },
+      quotas: { ...DEFAULT_QUOTAS, "recipe-translation": [] },
       monthlyBudgetUsd: BUDGET,
       now: () => now,
       onBudgetReached: (spend) => alerts.push(spend),

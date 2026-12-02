@@ -1,21 +1,29 @@
 import { type Db, schema } from "@foodie/db";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import * as Sentry from "@sentry/node";
-import { generateText, type LanguageModel, Output } from "ai";
+import {
+  generateText,
+  type LanguageModel,
+  type ModelMessage,
+  Output,
+  streamText,
+  type ToolSet,
+} from "ai";
 import { and, count, eq, gt, gte, lt, min, sql } from "drizzle-orm";
 import type { z } from "zod";
 
 // The AI gateway (ADR 0008, ADR 0025, ADR 0029): every request to a language model goes through
-// `generateObject` here. It checks the AI Budget and the User's Quotas, picks the model for the task from server
+// `generateObject` or `streamText` here. It checks the AI Budget and the User's Quotas, picks the model for the task from server
 // config, calls it through the Vercel AI SDK and OpenRouter, and logs tokens and cost of every
 // request in `ai_requests`.
 
 /** What the API asks models to do. Each task has its own model and Quotas in server config. */
-export const AI_TASKS = ["recipe-translation", "ai-import"] as const;
+export const AI_TASKS = ["nutritionist", "recipe-translation", "ai-import"] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 
 /** OpenRouter model per task, used unless `AI_MODELS` names another. */
 export const DEFAULT_MODELS: Readonly<Record<AiTask, string>> = {
+  nutritionist: "google/gemini-2.5-flash",
   "recipe-translation": "google/gemini-2.5-flash",
   "ai-import": "google/gemini-2.5-flash",
 };
@@ -32,6 +40,11 @@ export type Quota = { limit: number; period: QuotaPeriod };
  * A task may have several (e.g. per hour and per day); every one must hold.
  */
 export const DEFAULT_QUOTAS: Readonly<Record<AiTask, readonly Quota[]>> = {
+  // Each message to the Nutritionist is one request.
+  nutritionist: [
+    { limit: 30, period: "hour" },
+    { limit: 150, period: "day" },
+  ],
   "recipe-translation": [{ limit: 30, period: "day" }],
   "ai-import": [{ limit: 30, period: "day" }],
 };
@@ -152,6 +165,19 @@ export type AiObjectRequest<T> = {
   prompt: string;
 };
 
+export type AiTextStreamRequest = {
+  /** The User the request is made for: the cost is logged against them. */
+  userId: string;
+  task: AiTask;
+  system: string;
+  /** The conversation so far, oldest first, ending with the User's new message. */
+  messages: ModelMessage[];
+  /** Tools the model may call; none by default. */
+  tools?: ToolSet;
+  /** Stops the model, e.g. when the app disconnects; what was used is still logged. */
+  abortSignal?: AbortSignal;
+};
+
 /** What a model call used. */
 export type AiUsage = { inputTokens: number; outputTokens: number; costUsd: number };
 
@@ -162,6 +188,13 @@ export type AiGateway = {
    * reached, and `AiFailedError` when the model fails.
    */
   generateObject<T>(request: AiObjectRequest<T>): Promise<T>;
+  /**
+   * Starts the task's model on the conversation and resolves to its reply as text deltas.
+   * Throws `AiBudgetError` or `AiQuotaError` before calling the model, like `generateObject`.
+   * Iterating throws `AiFailedError` when the model fails midway. The request is logged once
+   * the reply ends, fails or is abandoned, if the model was reached.
+   */
+  streamText(request: AiTextStreamRequest): Promise<AsyncIterable<string>>;
   /**
    * Throws `AiBudgetError` or `AiQuotaError` when the User may not make another request of the
    * task now. `generateObject` does this itself; a task that calls the model another way
@@ -237,6 +270,44 @@ export function createAiGateway(db: Db, config: AiConfig): AiGateway {
   return {
     checkLimits,
     logRequest,
+    async streamText({ userId, task, system, messages, tools, abortSignal }) {
+      await checkLimits({ userId, task });
+      const model = config.models[task];
+      const result = streamText({
+        model: config.languageModel(model),
+        system,
+        messages,
+        tools,
+        abortSignal,
+      });
+      return (async function* () {
+        const used = { inputTokens: 0, outputTokens: 0, costUsd: 0, reached: false };
+        try {
+          for await (const part of result.fullStream) {
+            if (part.type === "text-delta") {
+              used.reached = true;
+              yield part.text;
+            } else if (part.type === "finish-step") {
+              used.reached = true;
+              used.inputTokens += part.usage.inputTokens ?? 0;
+              used.outputTokens += part.usage.outputTokens ?? 0;
+              used.costUsd += openRouterCost(part.providerMetadata);
+            } else if (part.type === "error") {
+              throw new AiFailedError(`AI task ${task} failed on ${model}`, { cause: part.error });
+            }
+          }
+        } catch (error) {
+          if (error instanceof AiFailedError) throw error;
+          throw new AiFailedError(`AI task ${task} failed on ${model}`, { cause: error });
+        } finally {
+          // An abandoned reply was still paid for up to where it stopped; its usage may be unknown.
+          if (used.reached) {
+            const { inputTokens, outputTokens, costUsd } = used;
+            await logRequest({ userId, task, model, inputTokens, outputTokens, costUsd });
+          }
+        }
+      })();
+    },
     async generateObject({ userId, task, schema: answerSchema, system, prompt }) {
       await checkLimits({ userId, task });
       const model = config.models[task];

@@ -14,12 +14,12 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
 import type { CallerEnv } from "../caller.js";
-import { LANGUAGE_NAMES } from "../recipe-translation.js";
+import { LANGUAGE_NAMES } from "../language.js";
 import { isUuid, need, requestLanguage } from "../recipes.js";
 import { matchProduct } from "../site-import/site-import.js";
 import type { ImportJobRunner, ImportQueue } from "./import-queue.js";
 
-// AI Import from pasted text (ADR 0043): the route stores an import job and enqueues it; the
+// AI Import from pasted text (ADR 0044): the route stores an import job and enqueues it; the
 // job asks the model for the Recipe in the User's UI language through the AI gateway, matches
 // its Ingredients to Products like Site Import, and saves an Import Draft for review.
 
