@@ -26,6 +26,11 @@
     "tags": "タグ",
     "noMatch": "条件に合うレシピはありません。"
   },
+  "favorites": {
+    "title": "お気に入り",
+    "add": "お気に入りに追加",
+    "remove": "お気に入りから削除"
+  },
   "search": {
     "placeholder": "料理名や食材で検索",
     "noResults": "見つかりませんでした",
@@ -155,7 +160,8 @@
       "easy": "かんたん",
       "medium": "ふつう",
       "hard": "むずかしい"
-    }
+    },
+    "personal": "マイレシピ"
   },
   "recipeForm": {
     "title": "新しいレシピ",

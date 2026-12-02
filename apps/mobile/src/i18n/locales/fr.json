@@ -26,6 +26,11 @@
     "tags": "Tags",
     "noMatch": "Aucune recette ne correspond à ces filtres."
   },
+  "favorites": {
+    "title": "Favoris",
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris"
+  },
   "search": {
     "placeholder": "Rechercher par titre ou produit",
     "noResults": "Aucun résultat",
@@ -155,7 +160,8 @@
       "easy": "Facile",
       "medium": "Moyen",
       "hard": "Difficile"
-    }
+    },
+    "personal": "Mes recettes"
   },
   "recipeForm": {
     "title": "Nouvelle recette",

@@ -103,8 +103,15 @@
     {
       "idx": 14,
       "version": "7",
-      "when": 1796183379720,
-      "tag": "0014_product_diet",
+      "when": 1796183231471,
+      "tag": "0014_favorites",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796183905660,
+      "tag": "0015_product_diet",
       "breakpoints": true
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "id": "571e5336-fa37-4271-a2cc-7ad4a0efecd4",
+  "id": "2c4f1199-42f6-4fae-acb2-8b0aeeb5927e",
   "prevId": "ccf90f23-452d-4724-be46-5d85cded828b",
   "version": "7",
   "dialect": "postgresql",
@@ -609,6 +609,78 @@
           "columns": [
             "user_id",
             "entitlement"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.favorites": {
+      "name": "favorites",
+      "schema": "",
+      "columns": {
+        "household_id": {
+          "name": "household_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recipe_id": {
+          "name": "recipe_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "favorite": {
+          "name": "favorite",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changed_at": {
+          "name": "changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "favorites_household_id_households_id_fk": {
+          "name": "favorites_household_id_households_id_fk",
+          "tableFrom": "favorites",
+          "tableTo": "households",
+          "columnsFrom": [
+            "household_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "favorites_recipe_id_recipes_id_fk": {
+          "name": "favorites_recipe_id_recipes_id_fk",
+          "tableFrom": "favorites",
+          "tableTo": "recipes",
+          "columnsFrom": [
+            "recipe_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "favorites_household_id_recipe_id_pk": {
+          "name": "favorites_household_id_recipe_id_pk",
+          "columns": [
+            "household_id",
+            "recipe_id"
           ]
         }
       },
@@ -1390,18 +1462,6 @@
           "notNull": true,
           "default": false
         },
-        "diet": {
-          "name": "diet",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "allergens": {
-          "name": "allergens",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": false
-        },
         "search_vector": {
           "name": "search_vector",
           "type": "tsvector",
@@ -1469,14 +1529,6 @@
         "products_store_section_check": {
           "name": "products_store_section_check",
           "value": "\"products\".\"store_section\" in ('produce', 'bakery', 'meat', 'fish', 'dairy', 'frozen', 'grains', 'baking', 'canned', 'condiments', 'spices', 'nuts', 'sweets', 'drinks', 'other')"
-        },
-        "products_diet_check": {
-          "name": "products_diet_check",
-          "value": "\"products\".\"diet\" in ('omnivore', 'pescatarian', 'vegetarian', 'vegan')"
-        },
-        "products_allergens_check": {
-          "name": "products_allergens_check",
-          "value": "\"products\".\"allergens\" <@ array['gluten', 'lactose', 'milk', 'eggs', 'peanuts', 'tree_nuts', 'soy', 'fish', 'shellfish', 'sesame']::text[]"
         }
       },
       "isRLSEnabled": false

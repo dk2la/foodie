@@ -26,6 +26,11 @@
     "tags": "태그",
     "noMatch": "이 필터에 맞는 레시피가 없습니다."
   },
+  "favorites": {
+    "title": "즐겨찾기",
+    "add": "즐겨찾기에 추가",
+    "remove": "즐겨찾기에서 삭제"
+  },
   "search": {
     "placeholder": "제목 또는 재료로 검색",
     "noResults": "검색 결과가 없습니다",
@@ -155,7 +160,8 @@
       "easy": "쉬움",
       "medium": "보통",
       "hard": "어려움"
-    }
+    },
+    "personal": "내 레시피"
   },
   "recipeForm": {
     "title": "새 레시피",

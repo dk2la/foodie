@@ -26,6 +26,11 @@
     "tags": "标签",
     "noMatch": "没有符合这些筛选条件的食谱。"
   },
+  "favorites": {
+    "title": "收藏",
+    "add": "添加到收藏",
+    "remove": "取消收藏"
+  },
   "search": {
     "placeholder": "按名称或食材搜索",
     "noResults": "未找到结果",
@@ -155,7 +160,8 @@
       "easy": "简单",
       "medium": "中等",
       "hard": "困难"
-    }
+    },
+    "personal": "我的食谱"
   },
   "recipeForm": {
     "title": "新食谱",
