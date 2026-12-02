@@ -20,4 +20,23 @@ export const PAGES = [
   { slug: "terms", title: "Terms of Use", nav: true, draft: true },
   { slug: "support", title: "Support", nav: true, draft: false },
   { slug: "delete-account", title: "Delete your account", nav: true, draft: true },
+  // A Recipe Link opened without the app; `_redirects` serves it for every `/r/<id>`.
+  { slug: "r", title: "Recipe", nav: false, draft: false },
 ] as const;
+
+/**
+ * The mobile app, for Recipe Links (ADR 0033). The ids must equal `ios.bundleIdentifier` and
+ * `android.package` in `apps/mobile/app.config.ts` (a test checks it).
+ *
+ * TODO(owner): the ids are placeholders until the final name (#78); the App Store URL needs
+ * the app's id from App Store Connect (`https://apps.apple.com/app/id<number>`).
+ */
+export const APP = {
+  iosBundleId: "com.foodie.app",
+  androidPackage: "com.foodie.app",
+  appStoreUrl: "https://www.apple.com/app-store/",
+  playStoreUrl: "https://play.google.com/store/apps/details?id=com.foodie.app",
+} as const;
+
+/** A Recipe Link is `<site>/r/<Catalog Recipe id>`; the app opens it as that recipe's card. */
+export const RECIPE_LINK_PATH = "/r/";

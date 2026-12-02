@@ -243,7 +243,8 @@
     "notCounted": "栄養に含まれていません：{{names}}",
     "noProduct": "食品が見つかりません",
     "noQuantity": "分量なし",
-    "noConversion": "グラムに換算できません"
+    "noConversion": "グラムに換算できません",
+    "shareLink": "リンクを共有"
   },
   "timerNotification": {
     "body": "ステップ{{number}}：時間です",

@@ -139,6 +139,43 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     expect(ids).not.toContain(id);
   });
 
+  it("tells anyone a Catalog Recipe's title for its Recipe Link page, but no Personal Recipe", async () => {
+    const link = (id: string, language?: string) =>
+      api.client.links.catalog[":id"].$get(
+        { param: { id } },
+        {
+          headers: {
+            Origin: "https://site.example",
+            ...(language && { "Accept-Language": language }),
+          },
+        },
+      );
+
+    const res = await link(SHAKSHUKA, "ru-RU,ru;q=0.9");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await res.json()).toEqual({
+      id: SHAKSHUKA,
+      title: (await catalogRecipe(SHAKSHUKA, "ru")).title,
+    });
+    expect(await (await link(SHAKSHUKA)).json()).toEqual({
+      id: SHAKSHUKA,
+      title: (await catalogRecipe(SHAKSHUKA)).title,
+    });
+
+    const created = await api.clientFor(token).recipes.$post({
+      json: {
+        title: "My secret toast",
+        servings: 1,
+        ingredientGroups: [{ ingredients: [{ key: "a", name: "Bread" }] }],
+        steps: [{ text: "Toast it." }],
+      },
+    });
+    if (created.status !== 201) throw new Error(`create failed: ${created.status}`);
+    expect((await link((await created.json()).id)).status).toBe(404);
+    expect((await link("not-a-uuid")).status).toBe(404);
+  });
+
   it("requires a session", async () => {
     expect((await api.client.catalog.$get({ query: {} })).status).toBe(401);
   });
