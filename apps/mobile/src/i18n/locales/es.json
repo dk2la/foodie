@@ -11,6 +11,11 @@
     "empty": "El catálogo está vacío por ahora.",
     "loadFailed": "No se pudo cargar el catálogo."
   },
+  "favorites": {
+    "title": "Favoritos",
+    "add": "Añadir a favoritos",
+    "remove": "Quitar de favoritos"
+  },
   "search": {
     "placeholder": "Buscar por título o producto",
     "noResults": "No se encontró nada",
@@ -140,7 +145,8 @@
       "easy": "Fácil",
       "medium": "Media",
       "hard": "Difícil"
-    }
+    },
+    "personal": "Mis recetas"
   },
   "recipeForm": {
     "title": "Nueva receta",
