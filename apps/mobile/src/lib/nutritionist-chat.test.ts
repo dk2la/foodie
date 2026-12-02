@@ -1,0 +1,87 @@
+import { type NutritionistEvent, nutritionistEventLine } from "@foodie/shared";
+import { describe, expect, it } from "vitest";
+import { AiRefusedError } from "./ai-errors";
+import { NutritionistReplyError, sendNutritionistMessage } from "./nutritionist-chat";
+
+const API = "https://api.example.com";
+const ID = "8a4b1c0e-0000-4000-8000-000000000001";
+const message = {
+  id: "m1",
+  role: "assistant" as const,
+  text: "Eat more beans.",
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+
+function streamed(events: NutritionistEvent[]) {
+  const encoder = new TextEncoder();
+  return new Response(
+    new ReadableStream({
+      start(controller) {
+        for (const event of events)
+          controller.enqueue(encoder.encode(nutritionistEventLine(event)));
+        controller.close();
+      },
+    }),
+    { headers: { "Content-Type": "application/x-ndjson" } },
+  );
+}
+
+function send(res: Response) {
+  const requests: { url: string; init?: RequestInit }[] = [];
+  const deltas: string[] = [];
+  const result = sendNutritionistMessage({
+    fetch: async (input, init) => {
+      requests.push({ url: String(input), init });
+      return res;
+    },
+    apiUrl: API,
+    conversationId: ID,
+    text: "What about fiber?",
+    onDelta: (soFar) => deltas.push(soFar),
+  });
+  return { result, requests, deltas };
+}
+
+describe("sendNutritionistMessage", () => {
+  it("posts the text and reports the reply as it grows, then resolves to the saved reply", async () => {
+    const { result, requests, deltas } = send(
+      streamed([
+        { type: "delta", text: "Eat more " },
+        { type: "delta", text: "beans." },
+        { type: "done", message },
+      ]),
+    );
+
+    expect(await result).toEqual(message);
+    expect(deltas).toEqual(["Eat more ", "Eat more beans."]);
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.url).toBe(`${API}/conversations/${ID}/messages`);
+    expect(requests[0]?.init?.method).toBe("POST");
+    expect(JSON.parse(String(requests[0]?.init?.body))).toEqual({ text: "What about fiber?" });
+  });
+
+  it("fails when the reply breaks off", async () => {
+    const { result, deltas } = send(streamed([{ type: "delta", text: "Eat " }, { type: "error" }]));
+
+    await expect(result).rejects.toBeInstanceOf(NutritionistReplyError);
+    expect(deltas).toEqual(["Eat "]);
+  });
+
+  it("fails when the stream ends without the saved reply", async () => {
+    const { result } = send(streamed([{ type: "delta", text: "Eat " }]));
+
+    await expect(result).rejects.toBeInstanceOf(NutritionistReplyError);
+  });
+
+  it("explains a Quota or AI being off instead of a plain failure", async () => {
+    const quota = send(new Response('{"error":"quota_exceeded"}', { status: 429 }));
+    await expect(quota.result).rejects.toBeInstanceOf(AiRefusedError);
+    expect(await quota.result.catch((e: AiRefusedError) => e.reason)).toBe("quota");
+
+    const off = send(new Response('{"error":"ai_unavailable"}', { status: 503 }));
+    expect(await off.result.catch((e: AiRefusedError) => e.reason)).toBe("unavailable");
+
+    const other = send(new Response("{}", { status: 500 }));
+    await expect(other.result).rejects.toBeInstanceOf(NutritionistReplyError);
+  });
+});

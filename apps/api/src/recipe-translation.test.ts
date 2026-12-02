@@ -72,6 +72,9 @@ function fakeAi(answer: (texts: unknown) => unknown = prefixStrings) {
       requests.push(request as AiObjectRequest<unknown>);
       return request.schema.parse(answer(JSON.parse(request.prompt)));
     },
+    streamText: async () => {
+      throw new Error("not used");
+    },
     checkLimits: async () => {},
     logRequest: async () => {},
   };

@@ -4,6 +4,20 @@ import { and, eq, isNull, lt, or } from "drizzle-orm";
 
 const { users } = schema;
 
+/** Each UI language's English name, for telling a model which language to write in. */
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  en: "English",
+  ru: "Russian",
+  fr: "French",
+  es: "Spanish",
+  zh: "Simplified Chinese",
+  pt: "Portuguese",
+  de: "German",
+  it: "Italian",
+  ja: "Japanese",
+  ko: "Korean",
+};
+
 /** The User's UI language, or null if the app has never saved one. */
 export async function getLanguage(db: Db, userId: string): Promise<Language | null> {
   const [row] = await db
