@@ -525,9 +525,17 @@
     "noList": "Elige los días para los que comprar y haz la lista.",
     "empty": "Nada que comprar: no hay comidas planificadas para estos días.",
     "pantryStaples": "Comprueba si ya tienes esto en casa ({{count}})",
-    "pantryStapleHint": "Mantén pulsado un artículo para moverlo a lo que sueles tener en casa, o sacarlo de ahí.",
+    "pantryStapleHint": "Mantén pulsado un artículo para moverlo a lo que sueles tener en casa, o sacarlo de ahí, o para cambiar uno que añadiste.",
     "haveAtHome": "Suelo tenerlo en casa",
     "needToBuy": "Añadir a la lista",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "addPlaceholder": "Añade un artículo, p. ej. papel de cocina",
+    "add": "Añadir",
+    "save": "Guardar",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "share": "Compartir",
+    "shareTitle": "Lista de la compra, {{dates}}",
+    "pantryStaplesShare": "Comprueba si ya tienes esto en casa:"
   }
 }

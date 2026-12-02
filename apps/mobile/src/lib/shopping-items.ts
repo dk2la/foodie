@@ -2,11 +2,13 @@ import {
   addDays,
   convertQuantity,
   type DateRange,
+  groupShoppingList,
   MEAL_PLAN_MAX_DAYS,
   type Quantity,
   roundForCooking,
   type ShoppingList,
   type ShoppingListItem,
+  type StoreSection,
 } from "@foodie/shared";
 
 // Plain functions for the Shopping tab, so they run in tests.
@@ -92,4 +94,73 @@ export function withCheckmarks<L extends { items: ShoppingListItem[] }>(
 /** Items still to buy first, bought ones after them, each in their own order. */
 export function toBuyFirst<I extends { bought: boolean }>(items: readonly I[]): I[] {
   return [...items.filter((i) => !i.bought), ...items.filter((i) => i.bought)];
+}
+
+/** Adding, renaming or removing a manual item, as queued on the device (ADR 0057). */
+export type ManualEdit =
+  | { type: "add"; id: string; name: string; changedAt: string }
+  | { type: "rename"; id: string; name: string; changedAt: string }
+  | { type: "remove"; id: string };
+
+/** The list as the user expects it: manual item edits not sent yet applied in order. */
+export function withManualEdits<L extends { items: ShoppingListItem[] }>(
+  list: L,
+  edits: readonly ManualEdit[],
+): L {
+  if (!edits.length) return list;
+  let items = list.items;
+  for (const edit of edits) {
+    if (edit.type === "add") {
+      if (items.some((item) => item.id === edit.id)) continue;
+      items = [
+        ...items,
+        {
+          id: edit.id,
+          kind: "manual",
+          name: edit.name,
+          productId: null,
+          quantity: null,
+          approximate: false,
+          pieces: null,
+          storeSection: "other",
+          pantryStaple: false,
+          bought: false,
+        },
+      ];
+    } else if (edit.type === "rename") {
+      items = items.map((item) => (item.id === edit.id ? { ...item, name: edit.name } : item));
+    } else {
+      items = items.filter((item) => item.id !== edit.id);
+    }
+  }
+  return { ...list, items };
+}
+
+/**
+ * The Shopping List as plain text to share: what is left to buy, by Store Section in store order,
+ * quantities rounded as on screen, then the Pantry Staples to check at home. Bought items are left
+ * out. `format` writes one quantity, e.g. "350 g".
+ */
+export function shoppingListText(
+  list: ShoppingList,
+  words: {
+    title: string;
+    sectionName: (section: StoreSection) => string;
+    /** The heading of the Pantry Staples block. */
+    pantryStaples: string;
+    format: (quantity: Quantity) => string;
+  },
+): string {
+  const line = (item: ShoppingListItem) => {
+    const quantity = quantityText(item, words.format);
+    return quantity ? `• ${item.name} — ${quantity}` : `• ${item.name}`;
+  };
+  const { sections, pantryStaples } = groupShoppingList(list.items.filter((i) => !i.bought));
+  const blocks = sections.map(({ section, items }) =>
+    [words.sectionName(section), ...items.map(line)].join("\n"),
+  );
+  if (pantryStaples.length) {
+    blocks.push([words.pantryStaples, ...pantryStaples.map(line)].join("\n"));
+  }
+  return [words.title, ...blocks].join("\n\n");
 }

@@ -525,9 +525,17 @@
     "noList": "Pick the days to shop for and make the list.",
     "empty": "Nothing to buy: no meals are planned for these days.",
     "pantryStaples": "Check if you have these at home ({{count}})",
-    "pantryStapleHint": "Long-press an item to move it to or from the things you have at home.",
+    "pantryStapleHint": "Long-press an item to move it to or from the things you have at home, or to change one you added.",
     "haveAtHome": "I usually have it at home",
     "needToBuy": "Add to the list",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "addPlaceholder": "Add an item, e.g. paper towels",
+    "add": "Add",
+    "save": "Save",
+    "edit": "Edit",
+    "remove": "Remove",
+    "share": "Share",
+    "shareTitle": "Shopping list, {{dates}}",
+    "pantryStaplesShare": "Check if you have these at home:"
   }
 }

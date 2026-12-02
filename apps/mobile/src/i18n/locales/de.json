@@ -525,9 +525,17 @@
     "noList": "Wähle die Tage, für die du einkaufst, und erstelle die Liste.",
     "empty": "Nichts zu kaufen: Für diese Tage ist nichts geplant.",
     "pantryStaples": "Schau, ob du das schon zu Hause hast ({{count}})",
-    "pantryStapleHint": "Halte einen Eintrag gedrückt, um ihn zu dem zu verschieben, was du meist zu Hause hast, oder zurück.",
+    "pantryStapleHint": "Halte einen Eintrag gedrückt, um ihn zu dem zu verschieben, was du meist zu Hause hast, oder zurück, oder um einen eigenen Eintrag zu ändern.",
     "haveAtHome": "Habe ich meist zu Hause",
     "needToBuy": "Auf die Liste setzen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "addPlaceholder": "Eintrag hinzufügen, z. B. Küchenrolle",
+    "add": "Hinzufügen",
+    "save": "Speichern",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen",
+    "share": "Teilen",
+    "shareTitle": "Einkaufsliste, {{dates}}",
+    "pantryStaplesShare": "Schau, ob du das schon zu Hause hast:"
   }
 }

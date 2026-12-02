@@ -27,7 +27,8 @@ export const shoppingLists = pgTable("shopping_lists", {
 });
 
 /**
- * Shopping Item: the total of one Product, or an unmatched Ingredient as it was written.
+ * Shopping Item: the total of one Product, an unmatched Ingredient as it was written, or a manual
+ * item the user added (kept when the list is built again, ADR 0057).
  * Quantities are stored unrounded, in g, ml or pcs for a Product's total.
  */
 export const shoppingItems = pgTable(
@@ -55,6 +56,8 @@ export const shoppingItems = pgTable(
     bought: boolean().notNull().default(false),
     /** When the checkmark was last set on a device (ADR 0015); null until it is first set. */
     changedAt: timestamp({ withTimezone: true }),
+    /** When a manual item's name was last set on a device (ADR 0015); null for built items. */
+    nameChangedAt: timestamp({ withTimezone: true }),
   },
   (t) => [index("shopping_items_household_id_idx").on(t.householdId)],
 );

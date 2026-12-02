@@ -183,6 +183,13 @@
       "when": 1796211789046,
       "tag": "0025_pantry_staples",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796212084935,
+      "tag": "0026_manual_shopping_items",
+      "breakpoints": true
     }
   ]
 }

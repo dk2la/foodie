@@ -323,6 +323,107 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
     expect(res.status).toBe(400);
   });
 
+  async function addManual(client: Client, name: string, id: string = crypto.randomUUID()) {
+    const res = await client["shopping-list"].items.$post({
+      json: { id, name, changedAt: new Date().toISOString() },
+    });
+    return { res, id };
+  }
+
+  async function rename(client: Client, id: string, name: string, changedAt: string) {
+    return client["shopping-list"].items[":id"].$patch({
+      param: { id },
+      json: { name, changedAt },
+    });
+  }
+
+  it("adds manual items after the built ones and keeps them when the list is built again", async () => {
+    const client = await newHousehold();
+    const recipe = await createRecipe(client, 1, [{ name: "Salt", quantity: null }]);
+    await plan(client, recipe, "2026-12-02");
+    await build(client, "2026-12-02", "2026-12-02");
+
+    const towels = await addManual(client, "  Paper towels  ");
+    expect(towels.res.status).toBe(201);
+    expect(await towels.res.json()).toEqual({
+      id: towels.id,
+      kind: "manual",
+      name: "Paper towels",
+      productId: null,
+      quantity: null,
+      approximate: false,
+      pieces: null,
+      storeSection: "other",
+      pantryStaple: false,
+      bought: false,
+    });
+    // Sent twice (a retry from the offline queue): still one item.
+    expect((await addManual(client, "Paper towels", towels.id)).res.status).toBe(200);
+    await addManual(client, "Batteries");
+    expect((await stored(client))?.items.map((i) => [i.kind, i.name])).toEqual([
+      ["unmatched", "Salt"],
+      ["manual", "Paper towels"],
+      ["manual", "Batteries"],
+    ]);
+
+    const again = await build(client, "2026-12-10", "2026-12-10");
+    expect(again.items.map((i) => [i.kind, i.name])).toEqual([
+      ["manual", "Paper towels"],
+      ["manual", "Batteries"],
+    ]);
+    expect(again.items[0]?.id).toBe(towels.id);
+  });
+
+  it("renames a manual item, the latest edit winning", async () => {
+    const client = await newHousehold();
+    await build(client, "2026-12-02", "2026-12-02");
+    const { id } = await addManual(client, "Towels");
+
+    const renamed = await rename(client, id, "Paper towels", "2026-12-02T10:00:00Z");
+    expect(renamed.status).toBe(200);
+    expect(await renamed.json()).toEqual({ name: "Paper towels" });
+
+    const older = await rename(client, id, "Napkins", "2026-12-02T09:00:00Z");
+    expect(await older.json()).toEqual({ name: "Paper towels" });
+    expect((await stored(client))?.items.map((i) => i.name)).toEqual(["Paper towels"]);
+  });
+
+  it("removes a manual item, also when sent twice, but never a built one", async () => {
+    const client = await newHousehold();
+    const recipe = await createRecipe(client, 1, [{ name: "Salt", quantity: null }]);
+    await plan(client, recipe, "2026-12-02");
+    const [salt] = (await build(client, "2026-12-02", "2026-12-02")).items;
+    if (!salt) throw new Error("no Shopping Item");
+    const { id } = await addManual(client, "Towels");
+
+    const remove = (itemId: string) =>
+      client["shopping-list"].items[":id"].$delete({ param: { id: itemId } });
+    expect((await remove(id)).status).toBe(204);
+    expect((await remove(id)).status).toBe(204);
+    expect((await remove(salt.id)).status).toBe(204);
+    expect((await rename(client, salt.id, "Sea salt", new Date().toISOString())).status).toBe(404);
+
+    expect((await stored(client))?.items.map((i) => i.name)).toEqual(["Salt"]);
+  });
+
+  it("needs a built list, a name, and keeps manual items to their Household", async () => {
+    const client = await newHousehold();
+    expect((await addManual(client, "Towels")).res.status).toBe(404);
+
+    await build(client, "2026-12-02", "2026-12-02");
+    expect((await addManual(client, "   ")).res.status).toBe(400);
+    expect((await addManual(client, "x".repeat(201))).res.status).toBe(400);
+    const { id } = await addManual(client, "Towels");
+
+    const other = await newHousehold();
+    await build(other, "2026-12-02", "2026-12-02");
+    expect((await addManual(other, "Towels", id)).res.status).toBe(404);
+    expect((await rename(other, id, "Mine", new Date().toISOString())).status).toBe(404);
+    await other["shopping-list"].items[":id"].$delete({ param: { id } });
+    expect((await stored(client))?.items.map((i) => i.name)).toEqual(["Towels"]);
+    expect((await stored(other))?.items).toEqual([]);
+  });
+
   it("rejects a bad range and requires a session", async () => {
     const client = await newHousehold();
 

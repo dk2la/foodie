@@ -4,8 +4,10 @@ import {
   customRange,
   quantityText,
   rangeOfDays,
+  shoppingListText,
   toBuyFirst,
   withCheckmarks,
+  withManualEdits,
   withPantryStaple,
 } from "./shopping-items";
 
@@ -148,5 +150,112 @@ describe("toBuyFirst", () => {
       { id: 4, bought: false },
     ];
     expect(toBuyFirst(items).map((i) => i.id)).toEqual([2, 4, 1, 3]);
+  });
+});
+
+const shopping = (fields: Partial<ShoppingListItem> & { id: string }): ShoppingListItem => ({
+  kind: "product",
+  name: fields.id,
+  productId: fields.id,
+  quantity: null,
+  approximate: false,
+  pieces: null,
+  storeSection: "other",
+  pantryStaple: false,
+  bought: false,
+  ...fields,
+});
+
+describe("withManualEdits", () => {
+  const at = "2026-12-02T10:00:00Z";
+  const list: ShoppingList = {
+    from: "2026-12-02",
+    to: "2026-12-02",
+    builtAt: at,
+    items: [shopping({ id: "salt" })],
+  };
+  const names = (l: ShoppingList) => l.items.map((i) => i.name);
+
+  it("returns the list as it is without edits", () => {
+    expect(withManualEdits(list, [])).toBe(list);
+  });
+
+  it("adds, renames and removes manual items in the order the edits were made", () => {
+    const shown = withManualEdits(list, [
+      { type: "add", id: "t", name: "Towels", changedAt: at },
+      { type: "add", id: "b", name: "Batteries", changedAt: at },
+      { type: "rename", id: "t", name: "Paper towels", changedAt: at },
+      { type: "remove", id: "b" },
+    ]);
+    expect(names(shown)).toEqual(["salt", "Paper towels"]);
+    expect(shown.items[1]).toEqual(
+      shopping({ id: "t", kind: "manual", name: "Paper towels", productId: null }),
+    );
+  });
+
+  it("adds an item already in the list (sent, not reloaded yet) only once", () => {
+    const sent = withManualEdits(list, [{ type: "add", id: "t", name: "Towels", changedAt: at }]);
+    expect(
+      names(withManualEdits(sent, [{ type: "add", id: "t", name: "Towels", changedAt: at }])),
+    ).toEqual(["salt", "Towels"]);
+  });
+
+  it("ignores edits of items no longer in the list", () => {
+    expect(
+      names(withManualEdits(list, [{ type: "rename", id: "gone", name: "x", changedAt: at }])),
+    ).toEqual(["salt"]);
+  });
+});
+
+describe("shoppingListText", () => {
+  const list: ShoppingList = {
+    from: "2026-12-02",
+    to: "2026-12-04",
+    builtAt: "2026-12-02T10:00:00Z",
+    items: [
+      shopping({ id: "Milk", storeSection: "dairy", quantity: { amount: 1515, unit: "ml" } }),
+      shopping({ id: "Towels", kind: "manual", productId: null }),
+      shopping({ id: "Onion", storeSection: "produce", quantity: { amount: 333.3, unit: "g" } }),
+      shopping({ id: "Dill", storeSection: "produce", bought: true }),
+      shopping({ id: "Salt", storeSection: "spices", pantryStaple: true }),
+    ],
+  };
+
+  it("lists what is left to buy by Store Section, rounded, with the Pantry Staples last", () => {
+    const text = shoppingListText(list, {
+      title: "Shopping list",
+      sectionName: (section) => section.toUpperCase(),
+      pantryStaples: "At home?",
+      format: ({ amount, unit }) => `${amount} ${unit}`,
+    });
+    expect(text).toBe(
+      [
+        "Shopping list",
+        "",
+        "PRODUCE",
+        "• Onion — 335 g",
+        "",
+        "DAIRY",
+        "• Milk — 1.5 l",
+        "",
+        "OTHER",
+        "• Towels",
+        "",
+        "At home?",
+        "• Salt",
+      ].join("\n"),
+    );
+  });
+
+  it("is only the title when everything is bought", () => {
+    const bought = { ...list, items: list.items.map((i) => ({ ...i, bought: true })) };
+    expect(
+      shoppingListText(bought, {
+        title: "Shopping list",
+        sectionName: (s) => s,
+        pantryStaples: "At home?",
+        format: () => "",
+      }),
+    ).toBe("Shopping list");
   });
 });

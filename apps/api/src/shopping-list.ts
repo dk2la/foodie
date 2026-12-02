@@ -10,7 +10,7 @@ import {
   type Unit,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { and, asc, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { analytics } from "./analytics.js";
@@ -22,6 +22,21 @@ const { pantryStaples, productNames, products, shoppingItems, shoppingLists } = 
 
 const checkmarkEdit = z.object({
   bought: z.boolean(),
+  changedAt: z.iso.datetime({ offset: true }),
+});
+
+/** What the user types for a manual item, e.g. "Paper towels" or "2 rolls of paper towels". */
+const manualName = z.string().trim().min(1).max(200);
+
+const manualItemAdd = z.object({
+  /** Made on the device, so an item added offline can be edited before it is sent. */
+  id: z.uuid(),
+  name: manualName,
+  changedAt: z.iso.datetime({ offset: true }),
+});
+
+const manualItemEdit = z.object({
+  name: manualName,
   changedAt: z.iso.datetime({ offset: true }),
 });
 
@@ -79,7 +94,149 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
         if (saved === null) return c.json({ error: "not found" as const }, 404);
         return c.json({ bought: saved }, 200);
       },
+    )
+    .post(
+      "/items",
+      zValidator("json", manualItemAdd, (result, c) => {
+        if (!result.success) return c.json({ error: "invalid item" as const }, 400);
+      }),
+      async (c) => {
+        const { id, name, changedAt } = c.req.valid("json");
+        const added = await addManualItem(
+          need(db),
+          c.var.caller.householdId,
+          id,
+          name,
+          new Date(changedAt),
+        );
+        if (added === null) return c.json({ error: "not found" as const }, 404);
+        return c.json(added.item, added.created ? 201 : 200);
+      },
+    )
+    .patch(
+      "/items/:id",
+      zValidator("json", manualItemEdit, (result, c) => {
+        if (!result.success) return c.json({ error: "invalid item" as const }, 400);
+      }),
+      async (c) => {
+        const id = c.req.param("id");
+        const { name, changedAt } = c.req.valid("json");
+        const saved = isUuid(id)
+          ? await renameManualItem(
+              need(db),
+              c.var.caller.householdId,
+              id,
+              name,
+              new Date(changedAt),
+            )
+          : null;
+        if (saved === null) return c.json({ error: "not found" as const }, 404);
+        return c.json({ name: saved }, 200);
+      },
+    )
+    .delete("/items/:id", async (c) => {
+      const id = c.req.param("id");
+      if (isUuid(id)) {
+        await need(db)
+          .delete(shoppingItems)
+          .where(
+            and(
+              eq(shoppingItems.id, id),
+              eq(shoppingItems.householdId, c.var.caller.householdId),
+              eq(shoppingItems.kind, "manual"),
+            ),
+          );
+      }
+      return c.body(null, 204);
+    });
+}
+
+/**
+ * Adds a manual item with the id made on the device at the end of the Household's Shopping List
+ * (ADR 0057). Adding the same id again changes nothing, so a retried request is harmless.
+ * Returns the item and whether it was created, or null when the Household has no Shopping List
+ * (or the id is another Household's item).
+ */
+export async function addManualItem(
+  db: Db,
+  householdId: string,
+  id: string,
+  name: string,
+  changedAt: Date,
+): Promise<{ item: ShoppingListItem; created: boolean } | null> {
+  const [list] = await db
+    .select({ householdId: shoppingLists.householdId })
+    .from(shoppingLists)
+    .where(eq(shoppingLists.householdId, householdId));
+  if (!list) return null;
+
+  const at = new Date(Math.min(changedAt.getTime(), Date.now()));
+  const created = await db
+    .insert(shoppingItems)
+    .values({
+      id,
+      householdId,
+      kind: "manual",
+      name,
+      nameChangedAt: at,
+      position: sql`(select coalesce(max(${shoppingItems.position}), -1) + 1 from ${shoppingItems} where ${shoppingItems.householdId} = ${householdId})`,
+    })
+    .onConflictDoNothing({ target: shoppingItems.id })
+    .returning({ id: shoppingItems.id });
+
+  const [row] = await db
+    .select({ name: shoppingItems.name, bought: shoppingItems.bought })
+    .from(shoppingItems)
+    .where(
+      and(
+        eq(shoppingItems.id, id),
+        eq(shoppingItems.householdId, householdId),
+        eq(shoppingItems.kind, "manual"),
+      ),
     );
+  if (!row) return null;
+  return { item: manualItem(id, row.name, row.bought), created: created.length > 0 };
+}
+
+/**
+ * Renames a manual item as of `changedAt` on the device: an older edit changes nothing, and a
+ * future `changedAt` counts as now. Returns the name afterwards, or null when the Household has no
+ * such manual item.
+ */
+export async function renameManualItem(
+  db: Db,
+  householdId: string,
+  id: string,
+  name: string,
+  changedAt: Date,
+): Promise<string | null> {
+  const at = new Date(Math.min(changedAt.getTime(), Date.now()));
+  const mine = and(
+    eq(shoppingItems.id, id),
+    eq(shoppingItems.householdId, householdId),
+    eq(shoppingItems.kind, "manual"),
+  );
+  await db
+    .update(shoppingItems)
+    .set({ name, nameChangedAt: at })
+    .where(and(mine, or(isNull(shoppingItems.nameChangedAt), lt(shoppingItems.nameChangedAt, at))));
+  const [row] = await db.select({ name: shoppingItems.name }).from(shoppingItems).where(mine);
+  return row?.name ?? null;
+}
+
+function manualItem(id: string, name: string, bought: boolean): ShoppingListItem {
+  return {
+    id,
+    kind: "manual",
+    name,
+    productId: null,
+    quantity: null,
+    approximate: false,
+    pieces: null,
+    storeSection: "other",
+    pantryStaple: false,
+    bought,
+  };
 }
 
 /** How many days the range covers, both ends included. */
@@ -136,7 +293,10 @@ export async function rebuildShoppingList(
       .insert(shoppingLists)
       .values({ householdId, ...list })
       .onConflictDoUpdate({ target: shoppingLists.householdId, set: list });
-    await tx.delete(shoppingItems).where(eq(shoppingItems.householdId, householdId));
+    // Manual items stay: the user added them, the Meal Plan didn't (ADR 0057).
+    await tx
+      .delete(shoppingItems)
+      .where(and(eq(shoppingItems.householdId, householdId), ne(shoppingItems.kind, "manual")));
     if (!items.length) return;
     await tx.insert(shoppingItems).values(
       items.map((item, position) =>
@@ -211,7 +371,8 @@ export async function getShoppingList(
       ),
     )
     .where(eq(shoppingItems.householdId, householdId))
-    .orderBy(asc(shoppingItems.position));
+    // Built items first, then manual ones, each in the order they were made.
+    .orderBy(sql`${shoppingItems.kind} = 'manual'`, asc(shoppingItems.position));
 
   return {
     from: list.fromDate,

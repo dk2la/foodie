@@ -525,9 +525,17 @@
     "noList": "買い物をする日数を選んで、リストを作りましょう。",
     "empty": "買うものはありません。この期間に予定の料理はありません。",
     "pantryStaples": "家にあるか確認（{{count}}）",
-    "pantryStapleHint": "項目を長押しすると、いつも家にあるものに移したり戻したりできます。",
+    "pantryStapleHint": "項目を長押しすると、いつも家にあるものに移したり戻したり、追加した項目を変更したりできます。",
     "haveAtHome": "いつも家にある",
     "needToBuy": "リストに追加",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "addPlaceholder": "項目を追加（例：キッチンペーパー）",
+    "add": "追加",
+    "save": "保存",
+    "edit": "編集",
+    "remove": "削除",
+    "share": "共有",
+    "shareTitle": "買い物リスト（{{dates}}）",
+    "pantryStaplesShare": "家にあるか確認："
   }
 }

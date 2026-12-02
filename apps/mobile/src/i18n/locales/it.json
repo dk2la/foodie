@@ -525,9 +525,17 @@
     "noList": "Scegli i giorni per cui fare la spesa e crea la lista.",
     "empty": "Niente da comprare: nessun pasto pianificato per questi giorni.",
     "pantryStaples": "Controlla se li hai già in casa ({{count}})",
-    "pantryStapleHint": "Tieni premuto un articolo per spostarlo tra le cose che hai di solito in casa, o toglierlo.",
+    "pantryStapleHint": "Tieni premuto un articolo per spostarlo tra le cose che hai di solito in casa, o toglierlo, o per modificare uno che hai aggiunto.",
     "haveAtHome": "Di solito ce l'ho in casa",
     "needToBuy": "Aggiungi alla lista",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "addPlaceholder": "Aggiungi un articolo, es. carta da cucina",
+    "add": "Aggiungi",
+    "save": "Salva",
+    "edit": "Modifica",
+    "remove": "Rimuovi",
+    "share": "Condividi",
+    "shareTitle": "Lista della spesa, {{dates}}",
+    "pantryStaplesShare": "Controlla se li hai già in casa:"
   }
 }
