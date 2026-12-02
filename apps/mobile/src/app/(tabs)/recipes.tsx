@@ -189,7 +189,8 @@ function ImportDrafts() {
               {draft.title || t("importDraft.untitled")}
             </Text>
             <Text className="text-sm text-neutral-500" numberOfLines={1}>
-              {t("importDraft.review")} · {hostOf(draft.sourceUrl)}
+              {t("importDraft.review")} ·{" "}
+              {draft.sourceUrl ? hostOf(draft.sourceUrl) : t("importDraft.fromText")}
             </Text>
           </Pressable>
         </Link>

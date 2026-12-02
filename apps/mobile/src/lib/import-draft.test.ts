@@ -1,6 +1,6 @@
 import { type ImportDraft, recipeInputSchema } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
-import { draftToForm, linkFromText, siteImportOutcome } from "./import-draft";
+import { draftToForm, importJobFailureKey, linkFromText, siteImportOutcome } from "./import-draft";
 
 const draft: ImportDraft = {
   id: "d1",
@@ -103,5 +103,15 @@ describe("draftToForm", () => {
     expect(input.ingredientGroups).toHaveLength(1);
     expect(input.ingredientGroups[0]?.ingredients).toHaveLength(1);
     expect(input.steps).toHaveLength(1);
+  });
+});
+
+describe("importJobFailureKey", () => {
+  it("explains why an AI Import job failed", () => {
+    expect(importJobFailureKey("no_recipe")).toBe("import.ai.noRecipe");
+    expect(importJobFailureKey("quota_exceeded")).toBe("ai.quotaReached");
+    expect(importJobFailureKey("ai_unavailable")).toBe("ai.unavailable");
+    expect(importJobFailureKey("failed")).toBe("import.ai.failed");
+    expect(importJobFailureKey(null)).toBe("import.ai.failed");
   });
 });

@@ -225,8 +225,16 @@
     },
     "ai": {
       "title": "AI Import",
-      "soon": "AI Import is coming soon."
-    }
+      "intro": "Paste a recipe: a post, a chat answer or your notes. AI will turn it into a recipe in your language for you to check.",
+      "introFromPage": "Open the page, copy the recipe text and paste it here. AI will turn it into a recipe in your language for you to check.",
+      "placeholder": "Paste the recipe text here",
+      "textLabel": "Recipe text",
+      "start": "Create recipe",
+      "processing": "Reading the recipe… This can take up to a minute.",
+      "noRecipe": "Couldn't find a recipe in this text.",
+      "failed": "AI Import failed. Try again."
+    },
+    "pasteText": "Paste recipe text instead"
   },
   "importDraft": {
     "title": "Check the recipe",
@@ -244,7 +252,8 @@
     "discardTitle": "Discard the imported recipe?",
     "discardMessage": "It won't be saved to your recipes.",
     "discardConfirm": "Discard",
-    "discardFailed": "Couldn't discard. Try again."
+    "discardFailed": "Couldn't discard. Try again.",
+    "fromText": "From pasted text"
   },
   "recipeEdit": {
     "edit": "Edit",

@@ -2,6 +2,7 @@ import { type Db, schema, searchProducts } from "@foodie/db";
 import {
   type ImportDraft,
   type ImportDraftContent,
+  type ImportDraftIngredient,
   type ImportDraftSummary,
   type Language,
   parseIngredientLine,
@@ -11,6 +12,7 @@ import { zValidator } from "@hono/zod-validator";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
+import { type AiImportDeps, aiImportRoutes } from "../ai-import/ai-import.js";
 import type { CallerEnv } from "../caller.js";
 import { getLanguage } from "../language.js";
 import { createRecipe, UnknownProductError } from "../recipes.js";
@@ -21,15 +23,18 @@ const { importDrafts } = schema;
 
 /**
  * Site Import (free, no Trial Import): a link becomes an Import Draft, and confirming the
- * draft creates a Personal Recipe. Drafts belong to the caller's Household.
+ * draft creates a Personal Recipe. Drafts belong to the caller's Household. AI Import from
+ * text lives under `/ai` and produces the same drafts.
  */
 export function importsRoutes(
   db: Db | null,
   authed: MiddlewareHandler<CallerEnv>,
   fetchPage: PageFetcher,
+  aiImport: AiImportDeps,
 ) {
   return new Hono<CallerEnv>()
     .use(authed)
+    .route("/ai", aiImportRoutes(db, aiImport))
     .post("/site", zValidator("json", z.object({ url: z.string().max(2000) })), async (c) => {
       const { householdId, userId } = c.var.caller;
       let page: Awaited<ReturnType<PageFetcher>>;
@@ -147,13 +152,11 @@ async function draftFrom(
   const ingredients: ImportDraftContent["ingredientGroups"][number]["ingredients"] = [];
   for (const [index, line] of recipe.ingredients.entries()) {
     const parsed = parseIngredientLine(line);
-    const [product] = await searchProducts(db, parsed.name, { language, limit: 1 });
     ingredients.push({
       key: `i${index + 1}`,
       line,
       ...parsed,
-      productId: product?.id ?? null,
-      productName: product?.name ?? null,
+      ...(await matchProduct(db, parsed.name, language)),
     });
   }
   return {
@@ -168,4 +171,17 @@ async function draftFrom(
     ingredientGroups: ingredients.length ? [{ name: null, ingredients }] : [],
     steps: recipe.steps.map((text) => ({ text, timerSeconds: null, ingredientKeys: [] })),
   };
+}
+
+/**
+ * The Product an Ingredient name matches, with the same search as manual entry, in `language`;
+ * nulls when nothing matches and the Ingredient stays unmatched (ADR 0005).
+ */
+export async function matchProduct(
+  db: Db,
+  name: string,
+  language: Language,
+): Promise<Pick<ImportDraftIngredient, "productId" | "productName">> {
+  const [product] = await searchProducts(db, name, { language, limit: 1 });
+  return { productId: product?.id ?? null, productName: product?.name ?? null };
 }

@@ -1,8 +1,9 @@
 import type { ImportDraftSummary, RecipeInput } from "@foodie/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { aiRefusal } from "./ai-errors";
 import { api } from "./api";
-import { siteImportOutcome } from "./import-draft";
+import { IMPORT_JOB_POLL_MS, siteImportOutcome } from "./import-draft";
 
 // Import needs a connection: these mutations are never queued offline (`networkMode: "always"`);
 // screens check `onlineManager` first and say so.
@@ -44,6 +45,52 @@ export function useSiteImport() {
       queryClient.setQueryData(["import-drafts", outcome.draft.id], outcome.draft);
       void queryClient.invalidateQueries({ queryKey: ["import-drafts"], exact: true });
     },
+  });
+}
+
+/**
+ * AI Import from pasted text (Pro): starts an import job written in the UI language. A 403
+ * `pro_required` shows the paywall in the API client; a Quota or AI Budget refusal throws
+ * `AiRefusedError`.
+ */
+export function useStartAiImport() {
+  const { i18n } = useTranslation();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async (text: string) => {
+      const res = await api.imports.ai.text.$post(
+        { json: { text } },
+        { headers: { "Accept-Language": i18n.language } },
+      );
+      if (res.status !== 202) {
+        throw aiRefusal(res.status) ?? new Error(`AI Import failed with HTTP ${res.status}`);
+      }
+      return res.json();
+    },
+  });
+}
+
+/** An AI Import job, asked about again every few seconds while it is processing. */
+export function useImportJob(id: string | null) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: ["import-jobs", id],
+    enabled: id !== null,
+    queryFn: async () => {
+      const res = await api.imports.ai.jobs[":id"].$get({ param: { id: id ?? "" } });
+      if (res.status !== 200)
+        throw new Error(`Loading the import job failed with HTTP ${res.status}`);
+      const job = await res.json();
+      // A new draft is waiting for review.
+      if (job.status === "ready") {
+        void queryClient.invalidateQueries({ queryKey: ["import-drafts"], exact: true });
+      }
+      return job;
+    },
+    refetchInterval: (query) =>
+      query.state.data?.status === "processing" || query.state.data === undefined
+        ? IMPORT_JOB_POLL_MS
+        : false,
   });
 }
 
