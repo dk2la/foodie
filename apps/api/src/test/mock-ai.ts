@@ -1,3 +1,4 @@
+import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import {
   type AiConfig,
@@ -7,20 +8,41 @@ import {
 } from "../ai.js";
 
 type CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
+type StreamPart =
+  Awaited<ReturnType<MockLanguageModelV4["doStream"]>>["stream"] extends ReadableStream<infer P>
+    ? P
+    : never;
 
 /** What the mock model answers a prompt with: a JSON value, or a raw text. */
 export type MockAnswer = (prompt: string) => unknown;
 
+/** What the mock model streams back to a conversation: its reply text, given the last User message. */
+export type MockReply = (lastUserText: string) => string;
+
+/** A message the model saw in a streamed conversation. */
+export type MockMessage = { role: string; text: string };
+
+const defaultReply: MockReply = (text) => `You said: ${text}`;
+
+const USAGE = {
+  inputTokens: { total: 100, noCache: 100, cacheRead: undefined, cacheWrite: undefined },
+  outputTokens: { total: 50, text: 50, reasoning: undefined },
+};
+
 /**
  * The AI gateway's test double: models that never touch the network. By default each answers
  * the prompt's JSON with every string prefixed "[translated] "; `answerWith` changes that.
- * Every call reports 100 input and 50 output tokens costing `COST_PER_CALL` dollars.
+ * Streamed replies (the Nutritionist) echo the last User message, word by word; `replyWith`
+ * changes that. Every call reports 100 input and 50 output tokens costing `COST_PER_CALL` dollars.
  */
 export function createMockAi() {
   let answer: MockAnswer = (prompt) => prefixStrings(JSON.parse(prompt));
+  let reply: MockReply = defaultReply;
   let failing = false;
+  let failingMidway = false;
   let clock: Date | null = null;
   const calls: { modelId: string; system: string; prompt: string }[] = [];
+  const streamCalls: { modelId: string; system: string; messages: MockMessage[] }[] = [];
 
   const config: AiConfig = {
     models: DEFAULT_MODELS,
@@ -41,18 +63,37 @@ export function createMockAi() {
               { type: "text", text: typeof value === "string" ? value : JSON.stringify(value) },
             ],
             finishReason: { unified: "stop", raw: undefined },
-            usage: {
-              inputTokens: {
-                total: 100,
-                noCache: 100,
-                cacheRead: undefined,
-                cacheWrite: undefined,
-              },
-              outputTokens: { total: 50, text: 50, reasoning: undefined },
-            },
+            usage: USAGE,
             providerMetadata: { openrouter: { usage: { cost: COST_PER_CALL } } },
             warnings: [],
           };
+        },
+        doStream: async (options) => {
+          const { system } = promptOf(options);
+          const messages = messagesOf(options);
+          streamCalls.push({ modelId, system, messages });
+          if (failing) throw new Error("mock model is down");
+          const lastUser = messages.filter((m) => m.role === "user").at(-1)?.text ?? "";
+          const words = reply(lastUser).match(/\S+\s*/g) ?? [];
+          const chunks: StreamPart[] = [
+            { type: "stream-start", warnings: [] },
+            { type: "text-start", id: "t" },
+            ...words.map((delta) => ({ type: "text-delta" as const, id: "t", delta })),
+          ];
+          if (failingMidway) {
+            chunks.push({ type: "error", error: new Error("mock model broke off") });
+          } else {
+            chunks.push(
+              { type: "text-end", id: "t" },
+              {
+                type: "finish",
+                finishReason: { unified: "stop", raw: undefined },
+                usage: USAGE,
+                providerMetadata: { openrouter: { usage: { cost: COST_PER_CALL } } },
+              },
+            );
+          }
+          return { stream: simulateReadableStream({ chunks, chunkDelayInMs: null }) };
         },
       }),
   };
@@ -60,8 +101,17 @@ export function createMockAi() {
   return {
     config,
     calls,
+    /** Conversations the streaming model was given, as it saw them. */
+    streamCalls,
     answerWith(next: MockAnswer) {
       answer = next;
+    },
+    replyWith(next: MockReply) {
+      reply = next;
+    },
+    /** Makes streamed replies send a few words and then fail. */
+    failMidway() {
+      failingMidway = true;
     },
     /** Moves the gateway's clock, e.g. into a month of its own for AI Budget tests. */
     setNow(date: Date | null) {
@@ -73,9 +123,12 @@ export function createMockAi() {
     },
     reset() {
       answer = (prompt) => prefixStrings(JSON.parse(prompt));
+      reply = defaultReply;
       failing = false;
+      failingMidway = false;
       clock = null;
       calls.length = 0;
+      streamCalls.length = 0;
     },
   };
 }
@@ -103,4 +156,13 @@ function promptOf(options: CallOptions) {
       )
       .join("\n");
   return { system: texts("system"), prompt: texts("user") };
+}
+
+function messagesOf(options: CallOptions): MockMessage[] {
+  return options.prompt
+    .filter((m) => m.role === "user" || m.role === "assistant")
+    .map((m) => ({
+      role: m.role,
+      text: m.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join(""),
+    }));
 }

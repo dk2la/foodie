@@ -50,6 +50,18 @@ export {
   recipeNutrition,
 } from "./nutrition.js";
 export {
+  CONVERSATION_LIMITS,
+  type Conversation,
+  type ConversationMessage,
+  type ConversationSummary,
+  conversationTitle,
+  conversationTitleInput,
+  type NutritionistEvent,
+  nutritionistEventLine,
+  nutritionistMessageInput,
+  readNutritionistEvents,
+} from "./nutritionist.js";
+export {
   DIFFICULTIES,
   type Difficulty,
   ingredientGroupInputSchema,

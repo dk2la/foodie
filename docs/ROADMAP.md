@@ -87,7 +87,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 ## Stage 8 — Nutritionist
 
-- [ ] Conversations, streaming responses.
+- [x] Conversations, streaming responses.
 - [ ] Context: Health Profile, Goal, Daily Targets, summary of recipes and Meal Plan.
 - [ ] Tools (tool calling): build a Meal Plan, create a Recipe, replace a Planned Meal → Proposals with confirmation.
 - [ ] Safeguards: disclaimer, Red Flags, safe limits checked by code before and after the model.

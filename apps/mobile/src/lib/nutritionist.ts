@@ -1,0 +1,146 @@
+import type { Conversation, ConversationSummary } from "@foodie/shared";
+import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { randomUUID } from "expo-crypto";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { api, streamingFetch } from "./api";
+import { sendNutritionistMessage } from "./nutritionist-chat";
+import { apiUrl } from "./session";
+
+// Conversations with the Nutritionist (Pro, online only). Reading and deleting them is free;
+// sending a message without Pro answers 403 `pro_required`, which opens the paywall (api.ts).
+
+const LIST = ["conversations"];
+const one = (id: string) => ["conversations", id];
+
+/** The id of a Conversation that does not exist yet: the first message creates it (ADR 0030). */
+export const newConversationId = () => randomUUID();
+
+/** Whether the device is online, as TanStack Query sees it. */
+export function useIsOnline(): boolean {
+  return useSyncExternalStore(
+    (onChange) => onlineManager.subscribe(onChange),
+    () => onlineManager.isOnline(),
+  );
+}
+
+/** The User's Conversations, most recent first. */
+export function useConversations() {
+  return useQuery({
+    queryKey: LIST,
+    queryFn: async () => {
+      const res = await api.conversations.$get();
+      if (!res.ok) throw new Error(`Loading Conversations failed with HTTP ${res.status}`);
+      return (await res.json()).conversations;
+    },
+  });
+}
+
+/** A Conversation with its messages; null while it has none yet (a new one). */
+export function useConversation(id: string) {
+  return useQuery({
+    queryKey: one(id),
+    queryFn: async (): Promise<Conversation | null> => {
+      const res = await api.conversations[":id"].$get({ param: { id } });
+      const status: number = res.status;
+      if (status === 404) return null;
+      if (status !== 200) throw new Error(`Loading the Conversation failed with HTTP ${status}`);
+      return (await res.json()) as Conversation;
+    },
+  });
+}
+
+export function useRenameConversation(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async (title: string) => {
+      const res = await api.conversations[":id"].$patch({ param: { id }, json: { title } });
+      if (res.status !== 200) throw new Error(`Renaming failed with HTTP ${res.status}`);
+      return res.json();
+    },
+    onSuccess: (summary) => {
+      queryClient.setQueryData<Conversation | null>(one(id), (c) => (c ? { ...c, ...summary } : c));
+      void queryClient.invalidateQueries({ queryKey: LIST, exact: true });
+    },
+  });
+}
+
+export function useDeleteConversation(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async () => {
+      const { status }: { status: number } = await api.conversations[":id"].$delete({
+        param: { id },
+      });
+      // 404: already gone, which is what the user wanted.
+      if (status !== 204 && status !== 404) throw new Error(`Deleting failed with HTTP ${status}`);
+    },
+    onSuccess: () => {
+      queryClient.setQueryData<ConversationSummary[]>(LIST, (list) =>
+        list?.filter((c) => c.id !== id),
+      );
+      queryClient.removeQueries({ queryKey: one(id), exact: true });
+    },
+  });
+}
+
+/** A message on its way: the User's text and the reply streamed so far. */
+export type PendingExchange = { text: string; reply: string };
+
+/**
+ * Sends messages to the Nutritionist in the Conversation `id` and follows the streamed reply.
+ * `error` is the last failure (offline, a refusal or a broken reply), for `aiErrorMessageKey`.
+ */
+export function useNutritionistChat(id: string) {
+  const queryClient = useQueryClient();
+  const [pending, setPending] = useState<PendingExchange | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const abort = useRef<AbortController | null>(null);
+
+  // Leaving the screen stops the reply; the API saves what was streamed.
+  useEffect(() => () => abort.current?.abort(), []);
+
+  const send = useCallback(
+    async (text: string) => {
+      if (pending) return;
+      setError(null);
+      if (!onlineManager.isOnline()) {
+        setError(new OfflineError());
+        return;
+      }
+      const controller = new AbortController();
+      abort.current = controller;
+      setPending({ text, reply: "" });
+      try {
+        await sendNutritionistMessage({
+          fetch: streamingFetch,
+          apiUrl,
+          conversationId: id,
+          text,
+          signal: controller.signal,
+          onDelta: (reply) => setPending({ text, reply }),
+        });
+      } catch (failure) {
+        if (!controller.signal.aborted) setError(failure);
+      } finally {
+        // Show the saved messages before dropping the pending ones, so nothing flickers.
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: one(id), exact: true }),
+          queryClient.invalidateQueries({ queryKey: LIST, exact: true }),
+        ]).catch(() => undefined);
+        if (!controller.signal.aborted) setPending(null);
+      }
+    },
+    [id, pending, queryClient],
+  );
+
+  return { send, pending, error };
+}
+
+/** The device is offline: the Nutritionist needs a connection. */
+export class OfflineError extends Error {
+  constructor() {
+    super("The Nutritionist needs a connection");
+  }
+}

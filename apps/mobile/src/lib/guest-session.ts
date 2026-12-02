@@ -41,23 +41,26 @@ export function createGuestSession({
     return pending;
   }
 
-  function send(input: RequestInfo | URL, init: RequestInit | undefined, bearer: string) {
-    const headers = new Headers(init?.headers);
-    headers.set("Authorization", `Bearer ${bearer}`);
-    return baseFetch(input, { ...init, headers });
-  }
-
-  async function sessionFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-    const current = await token();
-    const res = await send(input, init, current);
-    if (res.status !== 401) return res;
-
-    // Only the first caller to see this token rejected starts a new Guest.
-    if (pending && (await pending) === current) {
-      await store.clear();
-      pending = null;
+  /** `fetch` over another fetch, e.g. one that can stream; it shares this session. */
+  function fetchWith(fetch: Fetch): Fetch {
+    function send(input: RequestInfo | URL, init: RequestInit | undefined, bearer: string) {
+      const headers = new Headers(init?.headers);
+      headers.set("Authorization", `Bearer ${bearer}`);
+      return fetch(input, { ...init, headers });
     }
-    return send(input, init, await token());
+
+    return async (input, init) => {
+      const current = await token();
+      const res = await send(input, init, current);
+      if (res.status !== 401) return res;
+
+      // Only the first caller to see this token rejected starts a new Guest.
+      if (pending && (await pending) === current) {
+        await store.clear();
+        pending = null;
+      }
+      return send(input, init, await token());
+    };
   }
 
   /** Continues as another User, e.g. after the person chose to switch to their linked account. */
@@ -72,5 +75,5 @@ export function createGuestSession({
     await store.clear();
   }
 
-  return { token, adopt, fetch: sessionFetch, reset };
+  return { token, adopt, fetch: fetchWith(baseFetch), fetchWith, reset };
 }
