@@ -4,13 +4,17 @@ import * as Crypto from "expo-crypto";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
-import { withPlannedMeal } from "./meal-plan-cache";
+import { withChangedPlannedMeal, withoutPlannedMeal, withPlannedMeal } from "./meal-plan-cache";
 import { queryClient, registerOfflineMutation } from "./offline";
 
 // The Household's Meal Plan, cached by week so the weeks the user opened stay viewable offline
-// (ADR 0004). Adding a Planned Meal shows at once and is sent now or once the device is online.
+// (ADR 0004). Adding, editing and removing a Planned Meal shows at once and is sent now or once
+// the device is online, in the order the user made them (one queue scope, ADR 0032).
 
 const ADD_PLANNED_MEAL = ["meal-plan", "add"];
+const CHANGE_PLANNED_MEAL = ["meal-plan", "change"];
+const REMOVE_PLANNED_MEAL = ["meal-plan", "remove"];
+const PLANNED_MEALS_SCOPE = "planned-meals";
 
 /** A week's cache key; titles are in the UI language, so each language has its own copy. */
 const weekKey = (start: string, language?: string) =>
@@ -19,6 +23,7 @@ const weekKey = (start: string, language?: string) =>
 type AddInput = { id: string; date: string; mealSlotId: string; recipeId: string };
 
 registerOfflineMutation<AddInput, PlannedMeal>(queryClient, ADD_PLANNED_MEAL, {
+  scope: PLANNED_MEALS_SCOPE,
   mutationFn: async (input) => {
     const res = await api["meal-plan"]["planned-meals"].$post({ json: input });
     if (res.status !== 200 && res.status !== 201) {
@@ -26,8 +31,61 @@ registerOfflineMutation<AddInput, PlannedMeal>(queryClient, ADD_PLANNED_MEAL, {
     }
     return res.json();
   },
-  onSuccess: (meal) => queryClient.invalidateQueries({ queryKey: weekKey(weekStart(meal.date)) }),
+  onSuccess: () => refreshWhenSynced(),
 });
+
+type ChangeInput = {
+  id: string;
+  servings?: number;
+  date?: string;
+  mealSlotId?: string;
+  changedAt: string;
+};
+
+registerOfflineMutation<ChangeInput, PlannedMeal | null>(queryClient, CHANGE_PLANNED_MEAL, {
+  scope: PLANNED_MEALS_SCOPE,
+  mutationFn: async ({ id, ...change }) => {
+    const res = await api["meal-plan"]["planned-meals"][":id"].$patch({
+      param: { id },
+      json: change,
+    });
+    // Removed meanwhile (e.g. on another device): nothing left to change.
+    if (res.status === 404) return null;
+    if (res.status !== 200)
+      throw new Error(`Changing a Planned Meal failed with HTTP ${res.status}`);
+    return res.json();
+  },
+  onSuccess: () => refreshWhenSynced(),
+  onError: () => refreshWhenSynced(),
+});
+
+registerOfflineMutation<{ id: string }>(queryClient, REMOVE_PLANNED_MEAL, {
+  scope: PLANNED_MEALS_SCOPE,
+  mutationFn: async ({ id }) => {
+    const res = await api["meal-plan"]["planned-meals"][":id"].$delete({ param: { id } });
+    if (res.status !== 204)
+      throw new Error(`Removing a Planned Meal failed with HTTP ${res.status}`);
+  },
+  onSuccess: () => refreshWhenSynced(),
+});
+
+/**
+ * Reloads the cached weeks once the last queued Planned Meal edit is sent (the one finishing still
+ * counts), so a reload doesn't undo edits shown ahead of the server.
+ */
+function refreshWhenSynced() {
+  if (queryClient.isMutating({ mutationKey: ["meal-plan"] }) <= 1) {
+    void queryClient.invalidateQueries({ queryKey: ["meal-plan"] });
+  }
+}
+
+/** Applies `update` to every cached week; the week's Monday is the second part of its key. */
+function updateCachedWeeks(update: (plan: MealPlan, start: string) => MealPlan | undefined) {
+  for (const [key, plan] of queryClient.getQueriesData<MealPlan>({ queryKey: ["meal-plan"] })) {
+    const start = key[1];
+    if (plan && typeof start === "string") queryClient.setQueryData(key, update(plan, start));
+  }
+}
 
 /** The Meal Slots and Planned Meals of the week starting on Monday `start`. */
 export function useMealPlanWeek(start: string) {
@@ -62,6 +120,32 @@ export function useAddPlannedMeal() {
       // Rejected for good (e.g. the Recipe was deleted): show what the server has.
       onError: () => queryClient.invalidateQueries({ queryKey: weekKey(weekStart(date)) }),
     });
+  };
+}
+
+/**
+ * Changes a Planned Meal's Servings, or moves it to another date or Meal Slot (to the end there),
+ * also while offline. The latest edit made on any device wins (ADR 0032).
+ */
+export function useChangePlannedMeal() {
+  const { mutate } = useMutation<PlannedMeal | null, Error, ChangeInput>({
+    mutationKey: CHANGE_PLANNED_MEAL,
+  });
+  return (meal: PlannedMeal, change: { servings?: number; date?: string; mealSlotId?: string }) => {
+    const changed = { ...meal, ...change };
+    updateCachedWeeks((plan, start) => withChangedPlannedMeal(plan, start, changed));
+    mutate({ id: meal.id, ...change, changedAt: new Date().toISOString() });
+  };
+}
+
+/** Removes a Planned Meal, also while offline. */
+export function useRemovePlannedMeal() {
+  const { mutate } = useMutation<unknown, Error, { id: string }>({
+    mutationKey: REMOVE_PLANNED_MEAL,
+  });
+  return (id: string) => {
+    updateCachedWeeks((plan) => withoutPlannedMeal(plan, id));
+    mutate({ id });
   };
 }
 

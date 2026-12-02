@@ -314,7 +314,17 @@
     "addTitle": "Zum Essensplan hinzufügen",
     "noRecipes": "Noch keine Rezepte. Erstelle zuerst eines unter Rezepte.",
     "addToPlan": "Zum Essensplan hinzufügen",
-    "noCatalogRecipes": "Der Katalog ist leer."
+    "noCatalogRecipes": "Der Katalog ist leer.",
+    "editTitle": "Geplante Mahlzeit",
+    "openRecipe": "Rezept öffnen",
+    "servings": "Portionen",
+    "fewerServings": "Weniger Portionen",
+    "moreServings": "Mehr Portionen",
+    "date": "Datum",
+    "mealSlot": "Mahlzeit",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "removeTitle": "Aus dem Essensplan entfernen?"
   },
   "mealSlots": {
     "breakfast": "Frühstück",

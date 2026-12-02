@@ -1,4 +1,4 @@
-import type { MealPlan, MealSlot, PlannedMeal } from "@foodie/shared";
+import { addDays, type MealPlan, type MealSlot, type PlannedMeal } from "@foodie/shared";
 
 // Plain functions over a cached Meal Plan week, so they run in tests.
 
@@ -25,4 +25,38 @@ export function withPlannedMeal(
     (m) => m.date === meal.date && m.mealSlotId === meal.mealSlotId,
   ).length;
   return { ...plan, plannedMeals: [...plan.plannedMeals, { ...meal, position }] };
+}
+
+/**
+ * The week starting on `start` with `meal` as edited: dropped if it moved out of the week, at the
+ * end of its Meal Slot if it moved in or to another Meal Slot, in place if only its Servings
+ * changed. Unchanged if the week isn't loaded.
+ */
+export function withChangedPlannedMeal(
+  plan: MealPlan | undefined,
+  start: string,
+  meal: PlannedMeal,
+): MealPlan | undefined {
+  if (!plan) return plan;
+  const before = plan.plannedMeals.find((m) => m.id === meal.id);
+  const others = plan.plannedMeals.filter((m) => m.id !== meal.id);
+  if (meal.date < start || meal.date > addDays(start, 6)) {
+    return before ? { ...plan, plannedMeals: others } : plan;
+  }
+  const inPlace = before && before.date === meal.date && before.mealSlotId === meal.mealSlotId;
+  const position = inPlace
+    ? before.position
+    : Math.max(
+        -1,
+        ...others
+          .filter((m) => m.date === meal.date && m.mealSlotId === meal.mealSlotId)
+          .map((m) => m.position),
+      ) + 1;
+  return { ...plan, plannedMeals: [...others, { ...meal, position }] };
+}
+
+/** The week without the Planned Meal `id`. */
+export function withoutPlannedMeal(plan: MealPlan | undefined, id: string): MealPlan | undefined {
+  if (!plan?.plannedMeals.some((m) => m.id === id)) return plan;
+  return { ...plan, plannedMeals: plan.plannedMeals.filter((m) => m.id !== id) };
 }

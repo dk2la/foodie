@@ -314,7 +314,17 @@
     "addTitle": "Add to Meal Plan",
     "noRecipes": "No recipes yet. Create one in Recipes first.",
     "addToPlan": "Add to Meal Plan",
-    "noCatalogRecipes": "The catalog is empty."
+    "noCatalogRecipes": "The catalog is empty.",
+    "editTitle": "Planned meal",
+    "openRecipe": "Open recipe",
+    "servings": "Servings",
+    "fewerServings": "Fewer servings",
+    "moreServings": "More servings",
+    "date": "Date",
+    "mealSlot": "Meal",
+    "save": "Save",
+    "remove": "Remove",
+    "removeTitle": "Remove from the Meal Plan?"
   },
   "mealSlots": {
     "breakfast": "Breakfast",

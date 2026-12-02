@@ -314,7 +314,17 @@
     "addTitle": "献立に追加",
     "noRecipes": "レシピがまだありません。まず「レシピ」で作成してください。",
     "addToPlan": "献立に追加",
-    "noCatalogRecipes": "カタログは空です。"
+    "noCatalogRecipes": "カタログは空です。",
+    "editTitle": "予定の料理",
+    "openRecipe": "レシピを開く",
+    "servings": "人数",
+    "fewerServings": "人数を減らす",
+    "moreServings": "人数を増やす",
+    "date": "日付",
+    "mealSlot": "食事",
+    "save": "保存",
+    "remove": "削除",
+    "removeTitle": "献立から削除しますか？"
   },
   "mealSlots": {
     "breakfast": "朝食",

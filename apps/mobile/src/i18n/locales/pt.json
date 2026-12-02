@@ -314,7 +314,17 @@
     "addTitle": "Adicionar ao plano de refeições",
     "noRecipes": "Ainda não há receitas. Crie uma em Receitas.",
     "addToPlan": "Adicionar ao plano de refeições",
-    "noCatalogRecipes": "O catálogo está vazio."
+    "noCatalogRecipes": "O catálogo está vazio.",
+    "editTitle": "Refeição planejada",
+    "openRecipe": "Abrir receita",
+    "servings": "Porções",
+    "fewerServings": "Menos porções",
+    "moreServings": "Mais porções",
+    "date": "Data",
+    "mealSlot": "Refeição",
+    "save": "Salvar",
+    "remove": "Remover",
+    "removeTitle": "Remover do plano de refeições?"
   },
   "mealSlots": {
     "breakfast": "Café da manhã",

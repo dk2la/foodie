@@ -98,4 +98,36 @@ describe("offline client", () => {
     onlineManager.setOnline(true);
     await vi.waitFor(() => expect(order).toEqual(["a", "b", "c"]));
   });
+
+  it("replays mutations of different kinds that share a scope in the order they were made", async () => {
+    const storage = memoryStorage();
+    onlineManager.setOnline(false);
+    const order: string[] = [];
+    const ADD = ["notes", "add"];
+    const EDIT = ["notes", "edit"];
+    const app = await launch(storage, (client) => {
+      registerOfflineMutation(client, ADD, {
+        scope: "notes",
+        mutationFn: async (note: string) => {
+          // Slower than the edit: without a shared scope the edit would land first.
+          await new Promise((resolve) => setTimeout(resolve, 20));
+          order.push(`add ${note}`);
+        },
+      });
+      registerOfflineMutation(client, EDIT, {
+        scope: "notes",
+        mutationFn: async (note: string) => void order.push(`edit ${note}`),
+      });
+    });
+    const run = (key: string[], note: string) =>
+      void new MutationObserver<void, Error, string>(app.queryClient, { mutationKey: key }).mutate(
+        note,
+      );
+    run(ADD, "a");
+    run(EDIT, "a");
+    await vi.waitFor(() => expect(app.queryClient.isMutating()).toBe(2));
+
+    onlineManager.setOnline(true);
+    await vi.waitFor(() => expect(order).toEqual(["add a", "edit a"]));
+  });
 });

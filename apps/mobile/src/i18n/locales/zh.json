@@ -314,7 +314,17 @@
     "addTitle": "添加到膳食计划",
     "noRecipes": "还没有食谱。请先在“食谱”中创建。",
     "addToPlan": "添加到膳食计划",
-    "noCatalogRecipes": "目录为空。"
+    "noCatalogRecipes": "目录为空。",
+    "editTitle": "计划的餐食",
+    "openRecipe": "打开食谱",
+    "servings": "份数",
+    "fewerServings": "减少份数",
+    "moreServings": "增加份数",
+    "date": "日期",
+    "mealSlot": "餐次",
+    "save": "保存",
+    "remove": "移除",
+    "removeTitle": "从膳食计划中移除？"
   },
   "mealSlots": {
     "breakfast": "早餐",

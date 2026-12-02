@@ -314,7 +314,17 @@
     "addTitle": "식단에 추가",
     "noRecipes": "아직 레시피가 없습니다. 먼저 레시피에서 만들어 주세요.",
     "addToPlan": "식단에 추가",
-    "noCatalogRecipes": "카탈로그가 비어 있습니다."
+    "noCatalogRecipes": "카탈로그가 비어 있습니다.",
+    "editTitle": "계획된 식사",
+    "openRecipe": "레시피 열기",
+    "servings": "인분",
+    "fewerServings": "인분 줄이기",
+    "moreServings": "인분 늘리기",
+    "date": "날짜",
+    "mealSlot": "식사",
+    "save": "저장",
+    "remove": "삭제",
+    "removeTitle": "식단에서 삭제할까요?"
   },
   "mealSlots": {
     "breakfast": "아침",

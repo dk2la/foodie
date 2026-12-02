@@ -40,7 +40,8 @@ export function createOfflineClient(storage: KeyValueStorage, { buster = "" } = 
  * Must run before the cache is restored on launch (at module load), because a mutation restored
  * from storage gets its `mutationFn` from here: functions cannot be saved to disk.
  * Mutations with the same key run one at a time in the order they were made, so the server
- * sees edits in order and last-write-wins resolves to the latest one.
+ * sees edits in order and last-write-wins resolves to the latest one. Mutations of different keys
+ * that must stay in order too (add, then edit the same thing) share a `scope`.
  */
 export function registerOfflineMutation<TVariables, TData = unknown>(
   queryClient: QueryClient,
@@ -48,12 +49,15 @@ export function registerOfflineMutation<TVariables, TData = unknown>(
   options: {
     mutationFn: (variables: TVariables) => Promise<TData>;
     onSuccess?: (data: TData, variables: TVariables) => unknown;
+    onError?: (error: Error, variables: TVariables) => unknown;
+    scope?: string;
   },
 ) {
   queryClient.setMutationDefaults(mutationKey, {
     mutationFn: options.mutationFn as (variables: unknown) => Promise<unknown>,
     onSuccess: options.onSuccess as ((data: unknown, variables: unknown) => unknown) | undefined,
-    scope: { id: JSON.stringify(mutationKey) },
+    onError: options.onError as ((error: Error, variables: unknown) => unknown) | undefined,
+    scope: { id: options.scope ?? JSON.stringify(mutationKey) },
     // A request can fail while the device still counts as online (flaky network): try again
     // rather than lose the edit. Retries pause while offline.
     retry: 3,
