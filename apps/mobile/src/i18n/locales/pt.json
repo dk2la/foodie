@@ -219,8 +219,16 @@
     },
     "ai": {
       "title": "Importação com IA",
-      "soon": "A importação com IA chega em breve."
-    }
+      "intro": "Cole uma receita: um post, uma resposta de chat ou suas anotações. A IA vai transformá-la em uma receita no seu idioma para você conferir.",
+      "introFromPage": "Abra a página, copie o texto da receita e cole aqui. A IA vai transformá-la em uma receita no seu idioma para você conferir.",
+      "placeholder": "Cole aqui o texto da receita",
+      "textLabel": "Texto da receita",
+      "start": "Criar receita",
+      "processing": "Lendo a receita… Isso pode levar até um minuto.",
+      "noRecipe": "Não encontramos uma receita neste texto.",
+      "failed": "A importação com IA falhou. Tente novamente."
+    },
+    "pasteText": "Colar o texto de uma receita"
   },
   "importDraft": {
     "title": "Revise a receita",
@@ -238,7 +246,8 @@
     "discardTitle": "Descartar a receita importada?",
     "discardMessage": "Ela não será salva nas suas receitas.",
     "discardConfirm": "Descartar",
-    "discardFailed": "Não foi possível descartar. Tente novamente."
+    "discardFailed": "Não foi possível descartar. Tente novamente.",
+    "fromText": "De texto colado"
   },
   "recipeEdit": {
     "edit": "Editar",

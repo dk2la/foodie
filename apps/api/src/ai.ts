@@ -18,13 +18,14 @@ import type { z } from "zod";
 // request in `ai_requests`.
 
 /** What the API asks models to do. Each task has its own model and Quotas in server config. */
-export const AI_TASKS = ["nutritionist", "recipe-translation"] as const;
+export const AI_TASKS = ["nutritionist", "recipe-translation", "ai-import"] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 
 /** OpenRouter model per task, used unless `AI_MODELS` names another. */
 export const DEFAULT_MODELS: Readonly<Record<AiTask, string>> = {
   nutritionist: "google/gemini-2.5-flash",
   "recipe-translation": "google/gemini-2.5-flash",
+  "ai-import": "google/gemini-2.5-flash",
 };
 
 /** How long a Quota counts requests: a rolling window ending now. */
@@ -45,6 +46,7 @@ export const DEFAULT_QUOTAS: Readonly<Record<AiTask, readonly Quota[]>> = {
     { limit: 150, period: "day" },
   ],
   "recipe-translation": [{ limit: 30, period: "day" }],
+  "ai-import": [{ limit: 30, period: "day" }],
 };
 
 /** The AI Budget in US dollars per UTC calendar month, unless `AI_MONTHLY_BUDGET_USD` sets another. */

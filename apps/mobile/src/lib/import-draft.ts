@@ -1,6 +1,7 @@
 import {
   type ImportDraft,
   type ImportDraftContent,
+  type ImportJobError,
   importDraftToRecipeInput,
   type RecipeInput,
 } from "@foodie/shared";
@@ -61,4 +62,15 @@ export function draftToForm(draft: ImportDraftContent): {
     for (const ingredient of group.ingredients) lines[ingredient.key] = ingredient.line;
   }
   return { input, lines };
+}
+
+/** How often the app asks about an AI Import job while it is processing. */
+export const IMPORT_JOB_POLL_MS = 2000;
+
+/** The message for a failed AI Import job, as an i18n key. */
+export function importJobFailureKey(error: ImportJobError | null) {
+  if (error === "no_recipe") return "import.ai.noRecipe" as const;
+  if (error === "quota_exceeded") return "ai.quotaReached" as const;
+  if (error === "ai_unavailable") return "ai.unavailable" as const;
+  return "import.ai.failed" as const;
 }
