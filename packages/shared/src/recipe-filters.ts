@@ -97,7 +97,7 @@ export function dietsWithin(diet: DietType): DietType[] {
 export type DietaryRestrictions = { dietType: DietType | null; allergies: Allergy[] };
 
 /**
- * The filters a Health Profile asks for (ADR 0046): its diet type and allergies. No Health
+ * The filters a Health Profile asks for (ADR 0047): its diet type and allergies. No Health
  * Profile (no consent), an omnivore or one left empty filters nothing.
  */
 export function healthProfileFilters(

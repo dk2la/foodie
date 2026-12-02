@@ -39,7 +39,7 @@ export default function CatalogScreen() {
   const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
   const [filters, setFilters] = useState<RecipeFilters>(NO_RECIPE_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  // The Health Profile's diet and allergies apply by default (ADR 0046). It comes from the
+  // The Health Profile's diet and allergies apply by default (ADR 0047). It comes from the
   // persisted query cache, so it applies offline too, and a saved change applies at once.
   // Switching it off lasts as long as this screen: until the app restarts.
   const profile = useHealthProfile().data;
