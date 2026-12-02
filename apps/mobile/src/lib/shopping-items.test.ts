@@ -1,6 +1,12 @@
 import type { Quantity, ShoppingListItem } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
-import { customRange, quantityText, rangeOfDays } from "./shopping-items";
+import {
+  customRange,
+  quantityText,
+  rangeOfDays,
+  toBuyFirst,
+  withCheckmarks,
+} from "./shopping-items";
 
 describe("rangeOfDays", () => {
   it.each([
@@ -33,6 +39,7 @@ describe("quantityText", () => {
     quantity: null,
     approximate: false,
     pieces: null,
+    bought: false,
     ...fields,
   });
   const format = ({ amount, unit }: Quantity) => `${amount} ${unit}`;
@@ -51,5 +58,56 @@ describe("quantityText", () => {
     ["spoons as they are", { quantity: { amount: 2, unit: "tsp" } }, "2 tsp"],
   ])("shows %s", (_, fields, text) => {
     expect(quantityText(item(fields), format)).toBe(text);
+  });
+});
+
+describe("withCheckmarks", () => {
+  const item = (id: string, bought = false): ShoppingListItem => ({
+    id,
+    kind: "unmatched",
+    name: id,
+    productId: null,
+    quantity: null,
+    approximate: false,
+    pieces: null,
+    bought,
+  });
+  const list = { from: "2026-12-02", to: "2026-12-02", items: [item("a"), item("b", true)] };
+  const at = "2026-12-02T10:00:00Z";
+
+  it("returns the list as it is without checkmarks", () => {
+    expect(withCheckmarks(list, [])).toBe(list);
+  });
+
+  it("applies queued checkmarks, the latest per item winning", () => {
+    const shown = withCheckmarks(list, [
+      { id: "a", bought: true, changedAt: at },
+      { id: "b", bought: false, changedAt: at },
+      { id: "a", bought: false, changedAt: at },
+      { id: "a", bought: true, changedAt: at },
+    ]);
+    expect(shown.items.map((i) => [i.id, i.bought])).toEqual([
+      ["a", true],
+      ["b", false],
+    ]);
+    expect(list.items.map((i) => i.bought)).toEqual([false, true]);
+  });
+
+  it("ignores checkmarks of items no longer in the list (built again)", () => {
+    expect(withCheckmarks(list, [{ id: "gone", bought: true, changedAt: at }]).items).toEqual(
+      list.items,
+    );
+  });
+});
+
+describe("toBuyFirst", () => {
+  it("moves bought items after the rest, keeping the order of each", () => {
+    const items = [
+      { id: 1, bought: true },
+      { id: 2, bought: false },
+      { id: 3, bought: true },
+      { id: 4, bought: false },
+    ];
+    expect(toBuyFirst(items).map((i) => i.id)).toEqual([2, 4, 1, 3]);
   });
 });
