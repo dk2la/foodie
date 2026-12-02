@@ -12,16 +12,8 @@ import type {
 /** The Health Profile fields Daily Targets are computed from. */
 export type DailyTargetsProfile = Pick<
   HealthProfileInput,
-  | "sex"
-  | "age"
-  | "heightCm"
-  | "weightKg"
-  | "activityLevel"
-  | "goal"
-  | "pace"
-  | "bodyFatPercent"
-  | "redFlags"
->;
+  "sex" | "age" | "heightCm" | "weightKg" | "activityLevel" | "goal" | "pace" | "bodyFatPercent"
+> & { redFlags: readonly RedFlagCondition[] };
 
 /** GLOSSARY: Red Flag. The stored conditions plus age under 18, derived from `age`. */
 export type RedFlag = RedFlagCondition | "under_18";

@@ -167,5 +167,29 @@
     "tsp": "TL",
     "tbsp": "EL",
     "pcs": "Stk."
+  },
+  "targets": {
+    "title": "Tagesziele",
+    "calories": "{{calories}} kcal pro Tag",
+    "macros": "Eiweiß {{protein}} g · Fett {{fat}} g · Kohlenhydrate {{carbs}} g",
+    "maxPace": "Zu deiner Sicherheit ist dein Tempo auf 1 % des Körpergewichts pro Woche begrenzt: {{kg}} kg.",
+    "minCalories": "Zu deiner Sicherheit bleiben die Kalorien beim Minimum von {{calories}} kcal.",
+    "redFlags": "Foodie berechnet keine Tagesziele bei: {{list}}. Bitte sprich mit einer Ärztin, einem Arzt oder einer Ernährungsfachkraft.",
+    "incomplete": "Fülle dein Gesundheitsprofil aus, um Tagesziele zu sehen: {{list}}.",
+    "redFlag": {
+      "pregnancy": "Schwangerschaft oder Stillzeit",
+      "diabetes": "Diabetes",
+      "kidney_disease": "Nierenerkrankung",
+      "eating_disorder": "Essstörung",
+      "under_18": "Alter unter 18"
+    },
+    "field": {
+      "sex": "Geschlecht",
+      "age": "Alter",
+      "heightCm": "Größe",
+      "weightKg": "Gewicht",
+      "activityLevel": "Aktivitätslevel",
+      "goal": "Ziel"
+    }
   }
 }
