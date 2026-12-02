@@ -272,6 +272,14 @@
       "goal": "目标"
     }
   },
+  "cookingMode": {
+    "start": "开始烹饪",
+    "progress": "第 {{current}} 步，共 {{total}} 步",
+    "back": "上一步",
+    "next": "下一步",
+    "finish": "完成",
+    "ingredients": "本步骤所需食材"
+  },
   "recipePhoto": {
     "label": "菜谱照片",
     "takePhoto": "拍照",

@@ -272,6 +272,14 @@
       "goal": "목표"
     }
   },
+  "cookingMode": {
+    "start": "요리 시작",
+    "progress": "{{total}}단계 중 {{current}}단계",
+    "back": "이전",
+    "next": "다음",
+    "finish": "완료",
+    "ingredients": "이 단계의 재료"
+  },
   "recipePhoto": {
     "label": "레시피 사진",
     "takePhoto": "사진 찍기",

@@ -272,6 +272,14 @@
       "goal": "objetivo"
     }
   },
+  "cookingMode": {
+    "start": "Empezar a cocinar",
+    "progress": "Paso {{current}} de {{total}}",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "finish": "Listo",
+    "ingredients": "Ingredientes de este paso"
+  },
   "recipePhoto": {
     "label": "Foto de la receta",
     "takePhoto": "Hacer una foto",

@@ -272,6 +272,14 @@
       "goal": "目標"
     }
   },
+  "cookingMode": {
+    "start": "調理を始める",
+    "progress": "ステップ {{current}} / {{total}}",
+    "back": "戻る",
+    "next": "次へ",
+    "finish": "完了",
+    "ingredients": "このステップの材料"
+  },
   "recipePhoto": {
     "label": "レシピの写真",
     "takePhoto": "写真を撮る",
