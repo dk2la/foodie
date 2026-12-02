@@ -25,7 +25,7 @@ const invalid = <T extends string>(error: T) =>
   }) satisfies Parameters<typeof zValidator>[2];
 
 /**
- * Editing the caller's Household's Meal Slots (ADR 0032): rename, add, reorder, remove.
+ * Editing the caller's Household's Meal Slots (ADR 0038): rename, add, reorder, remove.
  * Every query is scoped by `householdId` (ADR 0007). The Meal Slots are read with the Meal Plan.
  */
 export function mealSlotRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {

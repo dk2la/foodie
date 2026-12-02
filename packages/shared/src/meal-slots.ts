@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Editing the Household's Meal Slots: rename, add, reorder, remove (ADR 0032).
+// Editing the Household's Meal Slots: rename, add, reorder, remove (ADR 0038).
 
 /** The longest Meal Slot name. */
 export const MEAL_SLOT_NAME_MAX = 40;
