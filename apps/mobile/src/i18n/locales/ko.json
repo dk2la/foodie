@@ -308,6 +308,12 @@
     "running": "{{number}}단계",
     "runningChannel": "진행 중인 단계 타이머"
   },
+  "timerActivity": {
+    "step": "{{number}}단계",
+    "more": "+{{count}}개 더",
+    "paused": "일시정지됨",
+    "timeUp": "시간이 다 됐어요"
+  },
   "onboarding": {
     "step": "{{total}}단계 중 {{current}}단계",
     "languageTitle": "언어 선택",

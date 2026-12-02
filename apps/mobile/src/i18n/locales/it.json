@@ -308,6 +308,12 @@
     "running": "Passaggio {{number}}",
     "runningChannel": "Timer dei passaggi in corso"
   },
+  "timerActivity": {
+    "step": "Passaggio {{number}}",
+    "more": "+{{count}} altri",
+    "paused": "In pausa",
+    "timeUp": "Tempo scaduto"
+  },
   "onboarding": {
     "step": "Passo {{current}} di {{total}}",
     "languageTitle": "Scegli la lingua",

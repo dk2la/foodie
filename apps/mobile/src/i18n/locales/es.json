@@ -308,6 +308,12 @@
     "running": "Paso {{number}}",
     "runningChannel": "Temporizadores de pasos en marcha"
   },
+  "timerActivity": {
+    "step": "Paso {{number}}",
+    "more": "+{{count}} más",
+    "paused": "En pausa",
+    "timeUp": "Se acabó el tiempo"
+  },
   "onboarding": {
     "step": "Paso {{current}} de {{total}}",
     "languageTitle": "Elige tu idioma",

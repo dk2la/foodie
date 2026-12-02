@@ -308,6 +308,12 @@
     "running": "Étape {{number}}",
     "runningChannel": "Minuteurs d'étape en cours"
   },
+  "timerActivity": {
+    "step": "Étape {{number}}",
+    "more": "+{{count}} de plus",
+    "paused": "En pause",
+    "timeUp": "Temps écoulé"
+  },
   "onboarding": {
     "step": "Étape {{current}} sur {{total}}",
     "languageTitle": "Choisissez votre langue",

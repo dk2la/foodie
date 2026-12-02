@@ -308,6 +308,12 @@
     "running": "第 {{number}} 步",
     "runningChannel": "正在运行的步骤计时器"
   },
+  "timerActivity": {
+    "step": "第 {{number}} 步",
+    "more": "还有 {{count}} 个",
+    "paused": "已暂停",
+    "timeUp": "时间到了"
+  },
   "onboarding": {
     "step": "第 {{current}} 步，共 {{total}} 步",
     "languageTitle": "选择语言",
