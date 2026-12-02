@@ -6,6 +6,10 @@
     "shopping": "购物",
     "profile": "我的"
   },
+  "catalog": {
+    "empty": "目录暂时为空。",
+    "loadFailed": "无法加载目录。"
+  },
   "profile": {
     "language": "语言",
     "apiStatus": "API：{{status}}",

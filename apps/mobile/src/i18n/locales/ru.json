@@ -6,6 +6,10 @@
     "shopping": "Покупки",
     "profile": "Профиль"
   },
+  "catalog": {
+    "empty": "Каталог пока пуст.",
+    "loadFailed": "Не удалось загрузить каталог."
+  },
   "profile": {
     "language": "Язык",
     "apiStatus": "API: {{status}}",

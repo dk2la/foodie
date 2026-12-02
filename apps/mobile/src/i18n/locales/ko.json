@@ -6,6 +6,10 @@
     "shopping": "장보기",
     "profile": "프로필"
   },
+  "catalog": {
+    "empty": "카탈로그가 아직 비어 있습니다.",
+    "loadFailed": "카탈로그를 불러오지 못했습니다."
+  },
   "profile": {
     "language": "언어",
     "apiStatus": "API: {{status}}",
