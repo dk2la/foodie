@@ -126,6 +126,15 @@ export {
   savePlanTemplateSchema,
 } from "./plan-templates.js";
 export {
+  PROPOSAL_KINDS,
+  PROPOSAL_STATUSES,
+  type Proposal,
+  type ProposalKind,
+  type ProposalStatus,
+  type RecipeProposal,
+  type RecipeProposalContent,
+} from "./proposal.js";
+export {
   DIFFICULTIES,
   type Difficulty,
   ingredientGroupInputSchema,

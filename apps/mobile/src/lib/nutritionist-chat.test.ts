@@ -1,4 +1,4 @@
-import { type NutritionistEvent, nutritionistEventLine } from "@foodie/shared";
+import { type NutritionistEvent, nutritionistEventLine, type Proposal } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
 import { AiRefusedError } from "./ai-errors";
 import { NutritionistReplyError, sendNutritionistMessage } from "./nutritionist-chat";
@@ -9,6 +9,7 @@ const message = {
   id: "m1",
   role: "assistant" as const,
   text: "Eat more beans.",
+  proposals: [],
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
@@ -29,6 +30,7 @@ function streamed(events: NutritionistEvent[]) {
 function send(res: Response) {
   const requests: { url: string; init?: RequestInit }[] = [];
   const deltas: string[] = [];
+  const proposals: Proposal[] = [];
   const result = sendNutritionistMessage({
     fetch: async (input, init) => {
       requests.push({ url: String(input), init });
@@ -39,8 +41,9 @@ function send(res: Response) {
     text: "What about fiber?",
     today: "2026-12-02",
     onDelta: (soFar) => deltas.push(soFar),
+    onProposal: (proposal) => proposals.push(proposal),
   });
-  return { result, requests, deltas };
+  return { result, requests, deltas, proposals };
 }
 
 describe("sendNutritionistMessage", () => {
@@ -62,6 +65,42 @@ describe("sendNutritionistMessage", () => {
       text: "What about fiber?",
       today: "2026-12-02",
     });
+  });
+
+  it("reports each Proposal as it comes", async () => {
+    const proposal: Proposal = {
+      id: "p1",
+      kind: "create_recipe",
+      status: "pending",
+      result: null,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      content: {
+        recipe: {
+          title: "Bean soup",
+          description: "",
+          servings: 2,
+          prepMinutes: null,
+          cookMinutes: null,
+          totalMinutes: null,
+          difficulty: null,
+          cuisine: null,
+          tags: [],
+          source: null,
+          ingredientGroups: [],
+          steps: [],
+        },
+        nutrition: { perServing: { calories: 1, protein: 1, fat: 1, carbs: 1 }, uncounted: [] },
+      },
+    };
+    const { result, proposals } = send(
+      streamed([
+        { type: "proposal", proposal },
+        { type: "done", message: { ...message, proposals: [proposal] } },
+      ]),
+    );
+
+    expect((await result).proposals).toEqual([proposal]);
+    expect(proposals).toEqual([proposal]);
   });
 
   it("fails when the reply breaks off", async () => {

@@ -15,7 +15,7 @@ import {
 // The Household's Shopping List (ADR 0051). The last one loaded stays in the persisted query cache,
 // so it can be viewed offline; building it needs a connection. Bought checkmarks work offline:
 // queued, shown at once, kept across restarts and sent when the connection returns (ADR 0053).
-// Pantry Staple marks (ADR 0056) and manual items (ADR 0060) work offline too.
+// Pantry Staple marks (ADR 0056) and manual items (ADR 0062) work offline too.
 
 const CHECK_ITEM = ["shopping-list", "check"];
 
@@ -113,7 +113,7 @@ registerOfflineMutation<ManualEdit>(queryClient, EDIT_MANUAL_ITEM, {
 });
 
 /**
- * Adds, renames and removes the user's own Shopping Items (ADR 0060), also offline: each shows at
+ * Adds, renames and removes the user's own Shopping Items (ADR 0062), also offline: each shows at
  * once and is sent in order once the device is online. Building the list again keeps them.
  */
 export function useManualItems() {

@@ -28,7 +28,7 @@ export const shoppingLists = pgTable("shopping_lists", {
 
 /**
  * Shopping Item: the total of one Product, an unmatched Ingredient as it was written, or a manual
- * item the user added (kept when the list is built again, ADR 0060).
+ * item the user added (kept when the list is built again, ADR 0062).
  * Quantities are stored unrounded, in g, ml or pcs for a Product's total.
  */
 export const shoppingItems = pgTable(

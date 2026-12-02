@@ -194,8 +194,15 @@
     {
       "idx": 27,
       "version": "7",
-      "when": 1796212289478,
-      "tag": "0027_manual_shopping_items",
+      "when": 1796212357844,
+      "tag": "0027_proposals",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796213009379,
+      "tag": "0028_manual_shopping_items",
       "breakpoints": true
     }
   ]

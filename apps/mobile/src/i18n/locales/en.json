@@ -511,7 +511,16 @@
     "actionFailed": "That didn't work. Please try again.",
     "replyFailed": "The Nutritionist couldn't reply. Please try again.",
     "disclaimer": "The Nutritionist is not medical advice. Talk to a doctor or dietitian about your health.",
-    "redFlags": "With {{list}}, the Nutritionist won't build a plan or set calorie targets. Please talk to a doctor or dietitian."
+    "redFlags": "With {{list}}, the Nutritionist won't build a plan or set calorie targets. Please talk to a doctor or dietitian.",
+    "proposal": {
+      "newRecipe": "Recipe suggestion",
+      "save": "Save recipe",
+      "dismiss": "Dismiss",
+      "saved": "Saved to your recipes.",
+      "dismissed": "Dismissed.",
+      "open": "Open",
+      "outdated": "This suggestion is out of date and can't be saved. Ask the Nutritionist again."
+    }
   },
   "shopping": {
     "oneDay": "1 day",

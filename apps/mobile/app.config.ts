@@ -80,21 +80,29 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         widgets: [],
       },
     ],
+    // Sharing to the app opens Import (ADR 0054, 0060); `src/lib/share-intent.ts` routes it.
+    // Android: an ACTION_SEND text/* intent filter. iOS: a share extension for links and text
+    // that opens the app; it shares the widgets' App Group. One entry: the plugin runs once.
+    [
+      "expo-share-intent",
+      {
+        androidIntentFilters: ["text/*"],
+        iosActivationRules: {
+          NSExtensionActivationSupportsWebURLWithMaxCount: 1,
+          NSExtensionActivationSupportsWebPageWithMaxCount: 1,
+          NSExtensionActivationSupportsText: true,
+        },
+        iosShareExtensionName: "Foodie Share",
+        iosShareExtensionBundleIdentifier: "com.foodie.app.ShareExtension",
+        iosAppGroupIdentifier: "group.com.foodie.app",
+      },
+    ],
     [
       "expo-image-picker",
       {
         photosPermission: "Foodie uses your photos to add a picture to a recipe.",
         cameraPermission: "Foodie uses the camera to take a picture of a recipe.",
         microphonePermission: false,
-      },
-    ],
-    // Share target for Import (ADR 0054): on Android an ACTION_SEND text/* intent filter, so links
-    // and text shared from other apps open Import. The iOS share extension is a separate step.
-    [
-      "expo-share-intent",
-      {
-        androidIntentFilters: ["text/*"],
-        disableIOS: true,
       },
     ],
     // The Google plugin needs the iOS client ID; without it Google sign-in is off.

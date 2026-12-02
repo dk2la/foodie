@@ -73,6 +73,7 @@ describe.skipIf(!testDatabaseUrl)("Conversations (real Postgres, mock model)", (
         id: expect.any(String),
         role: "assistant",
         text: "You said: How much protein do I need?",
+        proposals: [],
         createdAt: expect.any(String),
       },
     });
