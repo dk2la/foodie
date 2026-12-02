@@ -121,6 +121,11 @@
     "steps": "Schritte",
     "source": "Quelle",
     "notFound": "Rezept nicht gefunden.",
+    "translate": "Übersetzen",
+    "translateTo": "Zielsprache",
+    "translating": "Wird übersetzt…",
+    "translateOffline": "Für die Übersetzung ist eine Internetverbindung nötig.",
+    "translateFailed": "Das Rezept konnte nicht übersetzt werden. Bitte versuche es erneut.",
     "difficulty": {
       "easy": "Einfach",
       "medium": "Mittel",

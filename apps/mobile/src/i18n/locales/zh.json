@@ -121,6 +121,11 @@
     "steps": "步骤",
     "source": "来源",
     "notFound": "未找到食谱。",
+    "translate": "翻译",
+    "translateTo": "翻译成",
+    "translating": "正在翻译…",
+    "translateOffline": "翻译需要网络连接。",
+    "translateFailed": "无法翻译此食谱，请重试。",
     "difficulty": {
       "easy": "简单",
       "medium": "中等",

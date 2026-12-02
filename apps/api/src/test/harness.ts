@@ -6,6 +6,7 @@ import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
+import { createMockAi } from "./mock-ai.js";
 
 /** The Authorization header the test API expects on RevenueCat webhooks. */
 export const TEST_WEBHOOK_AUTH = "Bearer test-revenuecat-webhook-secret";
@@ -45,7 +46,8 @@ export function createTestApi() {
         ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
         : null,
   };
-  const app = createApp({ db, auth, pro });
+  const ai = createMockAi();
+  const app = createApp({ db, auth, pro, ai: ai.config });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
   async function signInAsGuest(): Promise<string> {
@@ -119,5 +121,7 @@ export function createTestApi() {
     userExists,
     householdExists,
     revenueCatSubscribers,
+    /** The mock models behind the AI gateway (no network). */
+    ai,
   };
 }

@@ -9,6 +9,7 @@ import { RecipeIngredients } from "@/components/recipe/ingredients";
 import { RecipeNutrition } from "@/components/recipe/nutrition";
 import { RecipeSource } from "@/components/recipe/source";
 import { RecipeSteps } from "@/components/recipe/steps";
+import { TranslateRecipe } from "@/components/recipe/translate";
 import { nutritionOf } from "@/lib/recipe-card";
 import { useRecipe } from "@/lib/recipes";
 
@@ -85,6 +86,7 @@ function RecipeCard({ recipe }: { recipe: Recipe }) {
       />
       <RecipeSteps recipe={recipe} servings={servings} />
       <RecipeSource source={recipe.source} />
+      <TranslateRecipe recipeId={recipe.id} />
     </ScrollView>
   );
 }
