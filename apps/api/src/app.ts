@@ -4,6 +4,7 @@ import { deleteAccount } from "./account.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { reportError } from "./observability.js";
+import { hasEntitlement, type ProConfig, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
 
 export interface AppDeps {
@@ -11,9 +12,13 @@ export interface AppDeps {
   db: Db | null;
   /** Null exactly when `db` is. */
   auth: Auth | null;
+  /** Webhook secret and free features; by default the webhook is off and every feature is Pro only. */
+  pro?: ProConfig;
 }
 
-export function createApp({ db, auth }: AppDeps) {
+const PRO_DEFAULTS: ProConfig = { webhookAuth: null, freeFeatures: new Set() };
+
+export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
   const authed = requireCaller(auth, db);
 
   return new Hono()
@@ -23,9 +28,11 @@ export function createApp({ db, auth }: AppDeps) {
     .on(["GET", "POST"], "/api/auth/*", (c) =>
       auth ? auth.handler(c.req.raw) : c.json({ error: "database is not configured" }, 503),
     )
-    .get("/me", authed, (c) => {
+    .get("/me", authed, async (c) => {
       const { userId, householdId, isGuest } = c.var.caller;
-      return c.json({ user: { id: userId, isGuest }, household: { id: householdId } }, 200);
+      // authed guarantees db; the guard keeps the type narrow.
+      const isPro = db ? await hasEntitlement(db, userId) : false;
+      return c.json({ user: { id: userId, isGuest, isPro }, household: { id: householdId } }, 200);
     })
     .delete("/me", authed, async (c) => {
       // Account deletion: the User, their Household and all their data. The app confirms first.
@@ -33,6 +40,7 @@ export function createApp({ db, auth }: AppDeps) {
       if (db) await deleteAccount(db, c.var.caller.userId);
       return c.json({ deleted: true as const }, 200);
     })
+    .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
     .onError(reportError);
 }
