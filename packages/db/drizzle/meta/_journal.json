@@ -82,8 +82,15 @@
     {
       "idx": 11,
       "version": "7",
-      "when": 1796182566772,
-      "tag": "0011_recipe_forks",
+      "when": 1796182526428,
+      "tag": "0011_ai_spend_days",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796182903344,
+      "tag": "0012_recipe_forks",
       "breakpoints": true
     }
   ]

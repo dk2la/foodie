@@ -1,5 +1,5 @@
 {
-  "id": "a89b6ba3-6074-4f39-aede-b0403dac6533",
+  "id": "53649337-1b74-41e0-8f31-6ece5cc9ca9f",
   "prevId": "8f00f613-3bb4-45d8-857b-13820c4f470a",
   "version": "7",
   "dialect": "postgresql",
@@ -119,6 +119,51 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ai_spend_days": {
+      "name": "ai_spend_days",
+      "schema": "",
+      "columns": {
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "task": {
+          "name": "task",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "requests": {
+          "name": "requests",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cost_usd": {
+          "name": "cost_usd",
+          "type": "numeric(14, 6)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "ai_spend_days_day_task_pk": {
+          "name": "ai_spend_days_day_task_pk",
+          "columns": [
+            "day",
+            "task"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -1628,12 +1673,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "forked_from_id": {
-          "name": "forked_from_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1684,19 +1723,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "recipes_forked_from_id_recipes_id_fk": {
-          "name": "recipes_forked_from_id_recipes_id_fk",
-          "tableFrom": "recipes",
-          "tableTo": "recipes",
-          "columnsFrom": [
-            "forked_from_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

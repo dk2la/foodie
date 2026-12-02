@@ -27,7 +27,7 @@ const MAX_PAGE_SIZE = 50;
 /**
  * Catalog Recipes: shared, read-only, in the caller's UI language (ADR 0027). There is no
  * route that writes them; the catalog is filled offline (`addCatalogRecipes`). A Fork copies
- * one into the caller's Household (ADR 0029).
+ * one into the caller's Household (ADR 0030).
  */
 export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
   return new Hono<CallerEnv>()
@@ -75,7 +75,7 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
 
 /**
  * Creates a Fork: a Personal Recipe of the Household copied from the Catalog Recipe as it
- * reads in `language`, remembering where it came from (ADR 0029). Null if there is no such
+ * reads in `language`, remembering where it came from (ADR 0030). Null if there is no such
  * Catalog Recipe.
  */
 export async function forkCatalogRecipe(
