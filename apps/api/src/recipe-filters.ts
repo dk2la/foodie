@@ -37,7 +37,7 @@ export function recipeFiltersWhere(filters: RecipeFilters): SQL | undefined {
   }
   const diets = filters.diet && filters.diet !== "omnivore" ? dietsWithin(filters.diet) : null;
   if (diets || filters.allergens.length) {
-    // ADR 0035: an Ingredient with no Product, or a Product whose facts are not derived yet,
+    // ADR 0040: an Ingredient with no Product, or a Product whose facts are not derived yet,
     // is unknown, and an unknown Ingredient fails a diet or allergen filter.
     const fails: SQL[] = [sql`${products.id} is null`];
     if (diets) {

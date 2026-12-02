@@ -38,7 +38,7 @@ export const products = pgTable(
     pantryStaple: boolean().notNull().default(false),
     /**
      * The strictest diet the Product fits, and the allergens it contains or may contain,
-     * derived from USDA by rules (ADR 0035). Null until the import has derived them: the diet
+     * derived from USDA by rules (ADR 0040). Null until the import has derived them: the diet
      * and allergen filters treat such a Product as unknown.
      */
     diet: text({ enum: DIET_TYPES }),
