@@ -259,7 +259,6 @@
   },
   "recipeEdit": {
     "edit": "Edit",
-    "forkFailed": "Couldn't make your copy of the recipe. Check your connection and try again.",
     "title": "Edit recipe",
     "delete": "Delete recipe",
     "deleteTitle": "Delete recipe?",

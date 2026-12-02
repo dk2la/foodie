@@ -259,7 +259,6 @@
   },
   "recipeEdit": {
     "edit": "Modifica",
-    "forkFailed": "Impossibile creare la tua copia della ricetta. Controlla la connessione e riprova.",
     "title": "Modifica ricetta",
     "delete": "Elimina ricetta",
     "deleteTitle": "Eliminare la ricetta?",
