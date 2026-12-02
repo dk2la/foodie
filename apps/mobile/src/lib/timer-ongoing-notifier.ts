@@ -42,7 +42,7 @@ export function showOngoingTimers() {
 
 /**
  * Android only: keeps one ongoing notification per running Step Timer, with a live countdown,
- * by following the timer store (ADR 0034). Called once at launch; a no-op on iOS.
+ * by following the timer store (ADR 0037). Called once at launch; a no-op on iOS.
  */
 export function followTimersWithOngoingNotification(): () => void {
   if (Platform.OS !== "android" || !OngoingTimerNotification) return () => {};
