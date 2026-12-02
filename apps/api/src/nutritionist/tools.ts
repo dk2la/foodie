@@ -5,8 +5,10 @@ import { z } from "zod";
 import { listCatalog } from "../catalog.js";
 import { listRecipes } from "../recipes.js";
 import {
+  mealPlanProposal,
   type ProposalScope,
   plannableRecipes,
+  proposedMealPlanSchema,
   proposedReplacementSchema,
   replacementProposal,
 } from "./meal-plan-proposals.js";
@@ -109,6 +111,25 @@ export function nutritionistTools(deps: NutritionistToolDeps): ToolSet {
             before: rounded(before.total),
             after: rounded(after.total),
           },
+        };
+      },
+    }),
+    build_meal_plan: tool({
+      description:
+        "Propose a Meal Plan for a date range: Planned Meals for every day, in the user's Meal Slots, from existing Recipes (Personal Recipes above or ones find_recipes returned). Foodie computes each day's nutrition and refuses a plan whose days fall below safe limits. The user sees it as one card and chooses to add it to the Meal Plan or replace what is planned on those days; nothing changes until they confirm.",
+      inputSchema: proposedMealPlanSchema,
+      execute: async (input) => {
+        const result = await mealPlanProposal(db, deps, input);
+        if (!result.ok) return invalid("Meal Plan", result.issues);
+        const { id } = propose({ kind: "build_meal_plan", content: result.content });
+        return {
+          proposalId: id,
+          shownToUser:
+            "The user sees the Meal Plan as a card with every day's nutrition; don't repeat it in full.",
+          dailyNutritionComputedByFoodie: result.content.days.map((d) => ({
+            date: d.date,
+            total: rounded(d.nutrition.total),
+          })),
         };
       },
     }),

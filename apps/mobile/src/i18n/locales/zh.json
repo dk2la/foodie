@@ -524,7 +524,12 @@
       "replace": "替换",
       "replaced": "已在膳食计划中替换。",
       "savedAsNewRecipe": "确认后将保存到你的食谱。",
-      "uncounted": "未计入的食材：{{count}} 种"
+      "uncounted": "未计入的食材：{{count}} 种",
+      "mealPlan": "膳食计划建议",
+      "addToPlan": "加入膳食计划",
+      "replacePlan": "替换已计划的餐",
+      "planAdded": "已加入你的膳食计划。",
+      "alreadyPlanned": "这些天已计划的餐：{{count}} 道。可以一并加入，或替换它们。"
     }
   },
   "shopping": {

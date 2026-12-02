@@ -4,6 +4,7 @@ import { safetyOf } from "./safety.js";
 import { nutritionistTools } from "./tools.js";
 
 const health: NonNullable<Parameters<typeof safetyOf>[0]> = {
+  sex: null,
   age: 30,
   redFlags: [],
   dietType: null,
@@ -16,6 +17,7 @@ const toolsFor = (h: Parameters<typeof safetyOf>[0]) =>
       db: {} as Db,
       householdId: "h",
       language: "en",
+      today: "2026-12-02",
       safety: safetyOf(h),
       dailyTargets: null,
       propose: () => ({ id: "p" }),
@@ -24,8 +26,13 @@ const toolsFor = (h: Parameters<typeof safetyOf>[0]) =>
 
 describe("nutritionistTools", () => {
   it("offers the Meal Plan tools without a Red Flag", () => {
-    expect(toolsFor(health)).toEqual(["create_recipe", "find_recipes", "replace_planned_meal"]);
-    expect(toolsFor(null)).toContain("replace_planned_meal");
+    expect(toolsFor(health)).toEqual([
+      "build_meal_plan",
+      "create_recipe",
+      "find_recipes",
+      "replace_planned_meal",
+    ]);
+    expect(toolsFor(null)).toContain("build_meal_plan");
   });
 
   it("offers no tool that changes the Meal Plan on a Red Flag, age under 18 included", () => {
@@ -33,6 +40,6 @@ describe("nutritionistTools", () => {
       "create_recipe",
       "find_recipes",
     ]);
-    expect(toolsFor({ ...health, age: 16 })).not.toContain("replace_planned_meal");
+    expect(toolsFor({ ...health, age: 16 })).not.toContain("build_meal_plan");
   });
 });

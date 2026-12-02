@@ -524,7 +524,12 @@
       "replace": "Ersetzen",
       "replaced": "Im Essensplan ersetzt.",
       "savedAsNewRecipe": "Wird beim Bestätigen in deinen Rezepten gespeichert.",
-      "uncounted": "Nicht gezählte Zutaten: {{count}}"
+      "uncounted": "Nicht gezählte Zutaten: {{count}}",
+      "mealPlan": "Vorschlag für den Essensplan",
+      "addToPlan": "Zum Essensplan hinzufügen",
+      "replacePlan": "Geplante Gerichte ersetzen",
+      "planAdded": "Zu deinem Essensplan hinzugefügt.",
+      "alreadyPlanned": "Für diese Tage bereits geplante Gerichte: {{count}}. Füge hinzu oder ersetze sie."
     }
   },
   "shopping": {

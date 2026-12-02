@@ -524,7 +524,12 @@
       "replace": "Reemplazar",
       "replaced": "Reemplazado en tu plan de comidas.",
       "savedAsNewRecipe": "Se guardará en tus recetas al confirmar.",
-      "uncounted": "Ingredientes sin contar: {{count}}"
+      "uncounted": "Ingredientes sin contar: {{count}}",
+      "mealPlan": "Propuesta de plan de comidas",
+      "addToPlan": "Añadir al plan de comidas",
+      "replacePlan": "Reemplazar lo planificado",
+      "planAdded": "Añadido a tu plan de comidas.",
+      "alreadyPlanned": "Platos ya planificados para estos días: {{count}}. Añade junto a ellos o reemplázalos."
     }
   },
   "shopping": {

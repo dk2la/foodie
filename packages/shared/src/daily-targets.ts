@@ -60,6 +60,14 @@ const MAX_WEEKLY_CHANGE_SHARE = 0.01;
 const MIN_CALORIES: Record<Sex, number> = { female: 1200, male: 1500 };
 
 /**
+ * The fewest calories a day may have without medical supervision; with the sex unknown, the
+ * higher of the two, so the mistake is a day too full rather than too empty.
+ */
+export function safeMinimumCalories(sex: Sex | null): number {
+  return sex ? MIN_CALORIES[sex] : Math.max(...Object.values(MIN_CALORIES));
+}
+
+/**
  * Protein, g per kg of body weight: 1.8 in a deficit and 2.0 in a surplus, within the
  * 1.4–2.0 g/kg of the ISSN position stand (Jäger et al. 2017) and the 1.6–2.2 g/kg for
  * muscle gain (Morton et al. 2018, Br J Sports Med 52:376); 1.2 to maintain.

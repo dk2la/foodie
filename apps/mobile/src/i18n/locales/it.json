@@ -524,7 +524,12 @@
       "replace": "Sostituisci",
       "replaced": "Sostituito nel piano pasti.",
       "savedAsNewRecipe": "Verrà salvata nelle tue ricette quando confermi.",
-      "uncounted": "Ingredienti non conteggiati: {{count}}"
+      "uncounted": "Ingredienti non conteggiati: {{count}}",
+      "mealPlan": "Proposta di piano pasti",
+      "addToPlan": "Aggiungi al piano pasti",
+      "replacePlan": "Sostituisci i pasti pianificati",
+      "planAdded": "Aggiunto al tuo piano pasti.",
+      "alreadyPlanned": "Pasti già pianificati in questi giorni: {{count}}. Aggiungi accanto o sostituiscili."
     }
   },
   "shopping": {

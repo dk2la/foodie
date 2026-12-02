@@ -14,9 +14,11 @@ import type { ProposedRecipe } from "./tools.js";
 const api = createTestApi();
 
 const DAY = "2026-12-10";
+/** The device's date sent with each message: a Meal Plan may start on it or later. */
+const TODAY = "2026-12-08";
 
 describe.skipIf(!testDatabaseUrl)(
-  "Proposals: replace a Planned Meal (real Postgres, mock model)",
+  "Proposals: replace a Planned Meal, build a Meal Plan (real Postgres, mock model)",
   () => {
     /** 100 kcal, 10 g protein, 5 g fat, 20 g carbs per 100 g; vegan, no allergens. */
     let plimfruit: string;
@@ -168,7 +170,10 @@ describe.skipIf(!testDatabaseUrl)(
     }
 
     async function send(token: string, conversationId: string, text: string) {
-      const res = await request(token, `/conversations/${conversationId}/messages`, { text });
+      const res = await request(token, `/conversations/${conversationId}/messages`, {
+        text,
+        today: TODAY,
+      });
       expect(res.status).toBe(200);
       if (!res.body) throw new Error("no body");
       const events: NutritionistEvent[] = [];
@@ -401,6 +406,172 @@ describe.skipIf(!testDatabaseUrl)(
       expect(found).toContain('"title":"Plimfruit porridge"');
       expect(found).toContain('"calories":100');
       expect(found).not.toContain("Grobnut");
+    });
+
+    describe("build a Meal Plan", () => {
+      const NEXT_DAY = "2026-12-11";
+
+      /** A Household with Hearty bowl (800 kcal a serving) and its lunch and dinner Meal Slots. */
+      async function planner(health?: Partial<HealthProfileInput>) {
+        const user = await proUser(health);
+        const { mealSlots } = await mealPlan(user.client);
+        const lunch = mealSlots.find((s) => s.defaultName === "lunch");
+        const dinner = mealSlots.find((s) => s.defaultName === "dinner");
+        if (!lunch || !dinner) throw new Error("no slots");
+        const hearty = await recipe(user.client, "Hearty bowl", 800, 1);
+        const meal = (date: string, mealSlotId: string, recipeId = hearty) => ({
+          date,
+          mealSlotId,
+          recipeId,
+          servings: 1,
+        });
+        return { ...user, lunch, dinner, hearty, meal };
+      }
+
+      async function rangePlan(client: Client) {
+        const res = await client["meal-plan"].$get({ query: { from: DAY, to: NEXT_DAY } });
+        if (res.status !== 200) throw new Error(`meal plan: ${res.status}`);
+        return (await res.json()).plannedMeals;
+      }
+
+      it("proposes Planned Meals per day and Meal Slot with Daily Nutrition by code, changing nothing", async () => {
+        const { token, client, lunch, dinner, hearty, meal } = await planner();
+
+        const proposal = await callTool(token, randomUUID(), "build_meal_plan", {
+          from: DAY,
+          to: NEXT_DAY,
+          meals: [
+            meal(DAY, dinner.id),
+            meal(DAY, lunch.id),
+            meal(NEXT_DAY, lunch.id),
+            meal(NEXT_DAY, dinner.id),
+          ],
+        });
+
+        if (proposal?.kind !== "build_meal_plan")
+          throw new Error(JSON.stringify(api.ai.toolResults));
+        const { content } = proposal;
+        expect(content).toMatchObject({ from: DAY, to: NEXT_DAY, existingPlannedMeals: 0 });
+        expect(content.days.map((d) => d.date)).toEqual([DAY, NEXT_DAY]);
+        // Lunch before dinner, in the Household's Meal Slot order.
+        expect(content.days[0]?.meals.map((m) => m.mealSlotId)).toEqual([lunch.id, dinner.id]);
+        expect(content.days[0]?.meals[0]?.recipe).toMatchObject({
+          id: hearty,
+          title: "Hearty bowl",
+        });
+        expect(content.days[0]?.nutrition).toEqual({
+          total: { calories: 1600, protein: 160, fat: 80, carbs: 320 },
+          uncounted: 0,
+        });
+        expect(JSON.stringify(api.ai.toolResults[0])).toContain('"calories":1600');
+        expect(await rangePlan(client)).toEqual([]);
+      });
+
+      it("does not show a plan below the safe limits", async () => {
+        const { token, lunch, meal } = await planner();
+
+        const tooLittle = await callTool(token, randomUUID(), "build_meal_plan", {
+          from: DAY,
+          to: DAY,
+          meals: [meal(DAY, lunch.id)],
+        });
+
+        expect(tooLittle).toBeNull();
+        expect(JSON.stringify(api.ai.toolResults[0])).toContain(
+          `${DAY} has 800 kcal, below the safe minimum of 1500 kcal`,
+        );
+      });
+
+      it("does not show a plan clearly under the Daily Targets, which hold the safe pace", async () => {
+        // Daily Targets of 2046 kcal: 1600 kcal is above the safe minimum but clearly under them.
+        const { token, lunch, dinner, meal } = await planner({
+          sex: "female",
+          age: 30,
+          heightCm: 165,
+          weightKg: 60,
+          activityLevel: "moderate",
+          goal: "maintain",
+        });
+
+        const proposal = await callTool(token, randomUUID(), "build_meal_plan", {
+          from: DAY,
+          to: DAY,
+          meals: [meal(DAY, lunch.id), meal(DAY, dinner.id)],
+        });
+
+        expect(proposal).toBeNull();
+        expect(JSON.stringify(api.ai.toolResults[0])).toContain("clearly under the Daily Targets");
+      });
+
+      it("refuses Recipes with the user's allergens, and is not offered on a Red Flag", async () => {
+        const allergic = await planner({ allergies: ["peanuts"] });
+        const nutty = await recipe(allergic.client, "Grobnut feast", 300, 1, grobnut);
+        expect(
+          await callTool(allergic.token, randomUUID(), "build_meal_plan", {
+            from: DAY,
+            to: DAY,
+            meals: [
+              allergic.meal(DAY, allergic.lunch.id),
+              allergic.meal(DAY, allergic.dinner.id, nutty),
+            ],
+          }),
+        ).toBeNull();
+        expect(JSON.stringify(api.ai.toolResults[0])).toContain("diet or allergies");
+
+        const flagged = await planner({ redFlags: ["eating_disorder"] });
+        expect(
+          await callTool(flagged.token, randomUUID(), "build_meal_plan", {
+            from: DAY,
+            to: DAY,
+            meals: [flagged.meal(DAY, flagged.lunch.id), flagged.meal(DAY, flagged.dinner.id)],
+          }),
+        ).toBeNull();
+        expect(await rangePlan(flagged.client)).toEqual([]);
+      });
+
+      it("confirming adds to the Planned Meals there, or replaces them", async () => {
+        const { token, client, lunch, dinner, meal } = await planner();
+        const kept = await recipe(client, "Kept bowl", 100, 1);
+        const keptMeal = await plan(client, lunch.id, kept, 1);
+        const input = { from: DAY, to: DAY, meals: [meal(DAY, lunch.id), meal(DAY, dinner.id)] };
+
+        const id = randomUUID();
+        const added = await callTool(token, id, "build_meal_plan", input);
+        if (added?.kind !== "build_meal_plan") throw new Error("no proposal");
+        expect(added.content.existingPlannedMeals).toBe(1);
+        const res = await request(
+          token,
+          `/conversations/${id}/proposals/${added.id}/confirm?mode=add`,
+        );
+        expect(res.status).toBe(200);
+        expect(await res.json()).toMatchObject({
+          proposal: { status: "confirmed", result: { mode: "add" } },
+        });
+        const afterAdd = await rangePlan(client);
+        expect(
+          afterAdd.map((m) => [
+            m.recipe.title,
+            m.mealSlotId === lunch.id ? "lunch" : "dinner",
+            m.position,
+          ]),
+        ).toEqual([
+          ["Kept bowl", "lunch", 0],
+          ["Hearty bowl", "dinner", 0],
+          ["Hearty bowl", "lunch", 1],
+        ]);
+        expect((await decide(token, id, added, "confirm")).status).toBe(409);
+
+        const replaced = await callTool(token, id, "build_meal_plan", input);
+        if (!replaced) throw new Error("no proposal");
+        const res2 = await request(
+          token,
+          `/conversations/${id}/proposals/${replaced.id}/confirm?mode=replace`,
+        );
+        expect(res2.status).toBe(200);
+        const afterReplace = await rangePlan(client);
+        expect(afterReplace.map((m) => m.recipe.title)).toEqual(["Hearty bowl", "Hearty bowl"]);
+        expect(afterReplace.some((m) => m.id === keptMeal)).toBe(false);
+      });
     });
   },
 );
