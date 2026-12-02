@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Löschen",
     "cancel": "Abbrechen",
     "deletingAccount": "Wird gelöscht…",
-    "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut."
+    "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut.",
+    "privacyPolicy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen",
+    "support": "Support"
   },
   "health": {
     "profileLink": "Gesundheitsprofil",

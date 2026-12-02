@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Excluir",
     "cancel": "Cancelar",
     "deletingAccount": "Excluindo…",
-    "deleteAccountFailed": "Não foi possível excluir a conta. Tente novamente."
+    "deleteAccountFailed": "Não foi possível excluir a conta. Tente novamente.",
+    "privacyPolicy": "Política de privacidade",
+    "terms": "Termos de uso",
+    "support": "Suporte"
   },
   "health": {
     "profileLink": "Perfil de saúde",

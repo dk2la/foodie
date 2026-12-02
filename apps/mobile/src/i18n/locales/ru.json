@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Удалить",
     "cancel": "Отмена",
     "deletingAccount": "Удаление…",
-    "deleteAccountFailed": "Не удалось удалить аккаунт. Попробуйте ещё раз."
+    "deleteAccountFailed": "Не удалось удалить аккаунт. Попробуйте ещё раз.",
+    "privacyPolicy": "Политика конфиденциальности",
+    "terms": "Условия использования",
+    "support": "Поддержка"
   },
   "health": {
     "profileLink": "Профиль здоровья",

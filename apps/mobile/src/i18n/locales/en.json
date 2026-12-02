@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Delete",
     "cancel": "Cancel",
     "deletingAccount": "Deleting…",
-    "deleteAccountFailed": "Could not delete the account. Please try again."
+    "deleteAccountFailed": "Could not delete the account. Please try again.",
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "support": "Support"
   },
   "health": {
     "profileLink": "Health Profile",

@@ -6,6 +6,7 @@ import { LanguagePicker } from "@/components/language-picker";
 import { LinkAccount } from "@/components/link-account";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
 import { ProSection } from "@/components/pro-section";
+import { SiteLinks } from "@/components/site-links";
 import { useApiHealth } from "@/lib/use-api-health";
 import { useMe } from "@/lib/use-me";
 
@@ -42,6 +43,7 @@ export default function ProfileScreen() {
       </Link>
       <LanguagePicker />
       <DeleteAccountButton />
+      <SiteLinks />
     </PlaceholderScreen>
   );
 }
