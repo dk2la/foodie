@@ -1,5 +1,5 @@
 {
-  "id": "d7fe9271-a8ef-4168-a60b-ce6cbee706ef",
+  "id": "984ecc7a-67e5-4bd7-ac51-f27db0532a3e",
   "prevId": "c9427a7a-f335-494f-a21d-c3f513a1d38f",
   "version": "7",
   "dialect": "postgresql",
@@ -1335,6 +1335,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "changed_at": {
+          "name": "changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -2169,12 +2175,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "forked_from_id": {
-          "name": "forked_from_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "photo_key": {
           "name": "photo_key",
           "type": "text",
@@ -2231,19 +2231,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "recipes_forked_from_id_recipes_id_fk": {
-          "name": "recipes_forked_from_id_recipes_id_fk",
-          "tableFrom": "recipes",
-          "tableTo": "recipes",
-          "columnsFrom": [
-            "forked_from_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

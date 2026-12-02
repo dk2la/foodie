@@ -414,7 +414,17 @@
     "addTitle": "Aggiungi al piano pasti",
     "noRecipes": "Ancora nessuna ricetta. Creane una in Ricette.",
     "addToPlan": "Aggiungi al piano pasti",
-    "noCatalogRecipes": "Il catalogo è vuoto."
+    "noCatalogRecipes": "Il catalogo è vuoto.",
+    "editTitle": "Pasto pianificato",
+    "openRecipe": "Apri ricetta",
+    "servings": "Porzioni",
+    "fewerServings": "Meno porzioni",
+    "moreServings": "Più porzioni",
+    "date": "Data",
+    "mealSlot": "Pasto",
+    "save": "Salva",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovere dal piano pasti?"
   },
   "mealSlots": {
     "breakfast": "Colazione",

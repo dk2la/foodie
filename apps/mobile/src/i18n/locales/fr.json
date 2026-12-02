@@ -414,7 +414,17 @@
     "addTitle": "Ajouter au planning",
     "noRecipes": "Aucune recette pour l'instant. Créez-en une dans Recettes.",
     "addToPlan": "Ajouter au planning",
-    "noCatalogRecipes": "Le catalogue est vide."
+    "noCatalogRecipes": "Le catalogue est vide.",
+    "editTitle": "Repas prévu",
+    "openRecipe": "Ouvrir la recette",
+    "servings": "Portions",
+    "fewerServings": "Moins de portions",
+    "moreServings": "Plus de portions",
+    "date": "Date",
+    "mealSlot": "Repas",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "removeTitle": "Retirer du planning ?"
   },
   "mealSlots": {
     "breakfast": "Petit-déjeuner",
