@@ -304,7 +304,9 @@
     "askTitle": "타이머가 끝나면 알려 드릴까요?",
     "askMessage": "앱이 백그라운드에 있어도 단계 타이머가 끝나면 Foodie가 알려 드려요. 나중에 설정에서 바꿀 수 있어요.",
     "notNow": "나중에",
-    "allow": "계속"
+    "allow": "계속",
+    "running": "{{number}}단계",
+    "runningChannel": "진행 중인 단계 타이머"
   },
   "timerActivity": {
     "step": "{{number}}단계",

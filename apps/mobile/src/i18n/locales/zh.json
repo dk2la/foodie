@@ -304,7 +304,9 @@
     "askTitle": "计时结束时通知你？",
     "askMessage": "即使应用在后台，Foodie 也能在步骤计时结束时提醒你。之后可以在设置中更改。",
     "notNow": "以后再说",
-    "allow": "继续"
+    "allow": "继续",
+    "running": "第 {{number}} 步",
+    "runningChannel": "正在运行的步骤计时器"
   },
   "timerActivity": {
     "step": "第 {{number}} 步",

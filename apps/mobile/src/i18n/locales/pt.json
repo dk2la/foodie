@@ -304,7 +304,9 @@
     "askTitle": "Receber um aviso quando um temporizador terminar?",
     "askMessage": "O Foodie pode avisar quando o temporizador de um passo terminar, mesmo com o app em segundo plano. Você pode mudar isso depois nos Ajustes.",
     "notNow": "Agora não",
-    "allow": "Continuar"
+    "allow": "Continuar",
+    "running": "Passo {{number}}",
+    "runningChannel": "Temporizadores de passos em andamento"
   },
   "timerActivity": {
     "step": "Passo {{number}}",

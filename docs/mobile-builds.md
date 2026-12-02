@@ -53,6 +53,8 @@ Nothing above goes into the repository except the project ID.
 
 Install a `preview` build on a device (expo.dev build page → QR code), open the app: the home screen shows the API health check from the deployed API.
 
+On Android, also check the ongoing Step Timer notification listed in ADR 0042 (it is native code that is only compiled on EAS).
+
 ## Live Activity (iOS, ADR 0035)
 
 The iOS build has a second target, the WidgetKit extension `ExpoWidgetsTarget` (bundle ID `com.foodie.app.ExpoWidgetsTarget`), and both targets use the App Group `group.com.foodie.app`. `expo-widgets` adds them at prebuild and lists the extension in `extra.eas.build.experimental.ios.appExtensions`, so EAS creates the extension's App ID, App Group and provisioning profile along with the app's. If a non-interactive CI build fails on credentials, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or `npx eas-cli build -p ios` interactively) so EAS can set up the new target.

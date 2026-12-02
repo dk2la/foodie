@@ -304,7 +304,9 @@
     "askTitle": "Être prévenu quand un minuteur se termine ?",
     "askMessage": "Foodie peut vous prévenir quand le minuteur d'une étape se termine, même si l'app est en arrière-plan. Vous pourrez changer cela dans Réglages.",
     "notNow": "Pas maintenant",
-    "allow": "Continuer"
+    "allow": "Continuer",
+    "running": "Étape {{number}}",
+    "runningChannel": "Minuteurs d'étape en cours"
   },
   "timerActivity": {
     "step": "Étape {{number}}",
