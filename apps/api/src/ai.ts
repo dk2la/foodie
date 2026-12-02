@@ -20,7 +20,13 @@ import { analytics } from "./analytics.js";
 // request in `ai_requests`.
 
 /** What the API asks models to do. Each task has its own model and Quotas in server config. */
-export const AI_TASKS = ["nutritionist", "recipe-translation", "ai-import"] as const;
+export const AI_TASKS = [
+  "nutritionist",
+  "recipe-translation",
+  "ai-import",
+  // AI Import of a video without text: the model listens to its audio (ADR 0059).
+  "ai-import-audio",
+] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 
 /** OpenRouter model per task, used unless `AI_MODELS` names another. */
@@ -28,6 +34,8 @@ export const DEFAULT_MODELS: Readonly<Record<AiTask, string>> = {
   nutritionist: "google/gemini-2.5-flash",
   "recipe-translation": "google/gemini-2.5-flash",
   "ai-import": "google/gemini-2.5-flash",
+  // Must accept mp3 audio input on OpenRouter.
+  "ai-import-audio": "google/gemini-2.5-flash",
 };
 
 /** How long a Quota counts requests: a rolling window ending now. */
@@ -49,6 +57,8 @@ export const DEFAULT_QUOTAS: Readonly<Record<AiTask, readonly Quota[]>> = {
   ],
   "recipe-translation": [{ limit: 30, period: "day" }],
   "ai-import": [{ limit: 30, period: "day" }],
+  // Audio costs more than text: up to 15 minutes of it per request.
+  "ai-import-audio": [{ limit: 10, period: "day" }],
 };
 
 /** The AI Budget in US dollars per UTC calendar month, unless `AI_MONTHLY_BUDGET_USD` sets another. */
@@ -165,6 +175,8 @@ export type AiObjectRequest<T> = {
   schema: z.ZodType<T>;
   system: string;
   prompt: string;
+  /** Audio the model hears after the prompt; the task's model must accept audio input. */
+  audio?: { data: Uint8Array; mediaType: string };
 };
 
 export type AiTextStreamRequest = {
@@ -328,7 +340,7 @@ export function createAiGateway(db: Db, config: AiConfig): AiGateway {
         }
       })();
     },
-    async generateObject({ userId, task, schema: answerSchema, system, prompt }) {
+    async generateObject({ userId, task, schema: answerSchema, system, prompt, audio }) {
       await checkLimits({ userId, task });
       const model = config.models[task];
       const used = { inputTokens: 0, outputTokens: 0, costUsd: 0, steps: 0 };
@@ -337,7 +349,19 @@ export function createAiGateway(db: Db, config: AiConfig): AiGateway {
           model: config.languageModel(model),
           output: Output.object({ schema: answerSchema }),
           system,
-          prompt,
+          ...(audio
+            ? {
+                messages: [
+                  {
+                    role: "user" as const,
+                    content: [
+                      { type: "text" as const, text: prompt },
+                      { type: "file" as const, data: audio.data, mediaType: audio.mediaType },
+                    ],
+                  },
+                ],
+              }
+            : { prompt }),
           // Each step is a paid model call: count it even when the answer is then rejected.
           onStepEnd: (step) => {
             used.steps += 1;

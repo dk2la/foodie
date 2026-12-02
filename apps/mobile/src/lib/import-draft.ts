@@ -77,6 +77,7 @@ export function importJobFailureKey(error: ImportJobError | null, kind: ImportJo
       : ("import.ai.noRecipe" as const);
   }
   if (error === "video_unavailable") return "import.ai.videoUnavailable" as const;
+  if (error === "video_too_long") return "import.ai.videoTooLong" as const;
   if (error === "quota_exceeded") return "ai.quotaReached" as const;
   if (error === "ai_unavailable") return "ai.unavailable" as const;
   return "import.ai.failed" as const;

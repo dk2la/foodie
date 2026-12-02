@@ -8,11 +8,12 @@ import {
 import { type AiImportAnswer, importDraftToRecipeInput } from "@foodie/shared";
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_QUOTAS } from "../ai.js";
+import { DEFAULT_MODELS, DEFAULT_QUOTAS } from "../ai.js";
 import { createTestApi, testDatabaseUrl } from "../test/harness.js";
 import { COST_PER_CALL } from "../test/mock-ai.js";
 import { IMPORT_JOB_TIMEOUT_MS } from "./ai-import.js";
 import { TRIAL_IMPORTS } from "./trial-imports.js";
+import { MAX_VIDEO_AUDIO_SECONDS } from "./video.js";
 
 const api = createTestApi();
 type Client = ReturnType<typeof api.clientFor>;
@@ -393,6 +394,7 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
       description: "Cottage cheese 400 g, 1 egg, 2 tbsp sugar, a pinch of salt.",
       author: "Babushka's Kitchen",
       subtitles: "mix everything then fry three minutes on each side",
+      durationSeconds: 95,
     };
 
     function startVideo(client: Client, url = VIDEO_URL) {
@@ -469,15 +471,135 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
       expect(api.ai.calls).toEqual([]);
     });
 
-    it("fails with no_recipe when the video has neither description nor subtitles", async () => {
-      const { client } = await guest({ pro: true });
-      api.videos.set(VIDEO_URL, { ...VIDEO, description: " ", subtitles: null });
+    describe("without description or subtitles", () => {
+      const SILENT = { ...VIDEO, description: " ", subtitles: null };
+      const AUDIO = {
+        data: new Uint8Array([0xff, 0xf3, 0x44, 0xc4]),
+        mediaType: "audio/mpeg" as const,
+      };
 
-      const created = await startedVideo(client);
-      await api.importQueue.runAll();
+      beforeEach(() => {
+        api.audios.clear();
+        api.videos.set(VIDEO_URL, SILENT);
+        api.audios.set(VIDEO.url, AUDIO);
+      });
 
-      expect(await job(client, created.id)).toMatchObject({ status: "failed", error: "no_recipe" });
-      expect(api.ai.calls).toEqual([]);
+      it("sends the audio to the audio model and logs it under its own task", async () => {
+        const { client, userId } = await guest({ pro: true });
+
+        const created = await startedVideo(client);
+        await api.importQueue.runAll();
+
+        const ready = await job(client, created.id);
+        expect(ready).toMatchObject({ status: "ready", error: null, draftId: expect.any(String) });
+        expect(api.ai.calls).toHaveLength(1);
+        const [call] = api.ai.calls;
+        expect(call?.modelId).toBe(DEFAULT_MODELS["ai-import-audio"]);
+        expect(call?.files).toEqual(["audio/mpeg"]);
+        expect(call?.prompt).toContain("Title: Syrniki in 10 minutes");
+        expect(call?.prompt).toContain("audio");
+        expect(call?.system).toMatch(/audio/);
+        expect(call?.system).toMatch(/Russian/);
+
+        const log = await api.db
+          .select()
+          .from(schema.aiRequests)
+          .where(eq(schema.aiRequests.userId, userId));
+        expect(log).toMatchObject([{ task: "ai-import-audio", costUsd: COST_PER_CALL }]);
+
+        const res = await client.imports.drafts[":id"].$get({ param: { id: ready.draftId ?? "" } });
+        if (res.status !== 200) throw new Error(`Reading the draft failed: ${res.status}`);
+        expect((await res.json()).source).toEqual({ url: VIDEO.url, author: "Babushka's Kitchen" });
+      });
+
+      it("reads a video with a description from its text, without its audio", async () => {
+        const { client } = await guest({ pro: true });
+        api.videos.set(VIDEO_URL, { ...VIDEO, subtitles: null });
+
+        const created = await startedVideo(client);
+        await api.importQueue.runAll();
+
+        expect(await job(client, created.id)).toMatchObject({ status: "ready" });
+        expect(api.ai.calls.map((c) => c.files)).toEqual([[]]);
+      });
+
+      it("fails with video_too_long over the length limit, downloading nothing", async () => {
+        const { client } = await guest({ pro: false });
+        api.videos.set(VIDEO_URL, { ...SILENT, durationSeconds: MAX_VIDEO_AUDIO_SECONDS + 1 });
+        api.audios.clear();
+
+        const created = await startedVideo(client);
+        await api.importQueue.runAll();
+
+        expect(await job(client, created.id)).toMatchObject({
+          status: "failed",
+          error: "video_too_long",
+        });
+        expect(api.ai.calls).toEqual([]);
+        // A failed import gives its Trial Import back.
+        expect((await (await client.me.$get()).json()).user.trialImportsLeft).toBe(TRIAL_IMPORTS);
+      });
+
+      it("fails with video_too_long when the audio download is over the size limit", async () => {
+        const { client } = await guest({ pro: true });
+        api.videos.set(VIDEO_URL, { ...SILENT, durationSeconds: null });
+        api.audios.set(VIDEO.url, "too_long");
+
+        const created = await startedVideo(client);
+        await api.importQueue.runAll();
+
+        expect(await job(client, created.id)).toMatchObject({ error: "video_too_long" });
+        expect(api.ai.calls).toEqual([]);
+      });
+
+      it("fails with video_unavailable when the audio cannot be downloaded", async () => {
+        const { client } = await guest({ pro: true });
+        api.audios.clear();
+
+        const created = await startedVideo(client);
+        await api.importQueue.runAll();
+
+        expect(await job(client, created.id)).toMatchObject({ error: "video_unavailable" });
+        expect(api.ai.calls).toEqual([]);
+      });
+
+      it("fails with quota_exceeded at the audio Quota, before downloading", async () => {
+        const { client, userId } = await guest({ pro: true });
+        const [quota] = DEFAULT_QUOTAS["ai-import-audio"];
+        if (!quota) throw new Error("ai-import-audio has no Quota");
+        await api.db.insert(schema.aiRequests).values(
+          Array.from({ length: quota.limit }, () => ({
+            userId,
+            task: "ai-import-audio",
+            model: "test/model",
+            inputTokens: 1,
+            outputTokens: 1,
+            costUsd: 0,
+          })),
+        );
+        // Downloading would fail the job differently.
+        api.audios.clear();
+
+        const created = await startedVideo(client);
+        await api.importQueue.runAll();
+
+        expect(await job(client, created.id)).toMatchObject({ error: "quota_exceeded" });
+        expect(api.ai.calls).toEqual([]);
+      });
+
+      it("fails with no_recipe when the model hears no recipe", async () => {
+        const { client } = await guest({ pro: true });
+        api.ai.answerWith(() => ({ recipe: null }));
+
+        const created = await startedVideo(client);
+        await api.importQueue.runAll();
+
+        expect(await job(client, created.id)).toMatchObject({
+          status: "failed",
+          error: "no_recipe",
+        });
+        expect(api.ai.calls).toHaveLength(1);
+      });
     });
 
     it("answers 400 for a link that is not a video", async () => {
@@ -514,6 +636,7 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
       description: null,
       author: null,
       subtitles: null,
+      durationSeconds: 30,
     });
 
     const failed = await started(client);

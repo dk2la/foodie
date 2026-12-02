@@ -50,7 +50,7 @@ export function createMockAi() {
   let failing = false;
   let failingMidway = false;
   let clock: Date | null = null;
-  const calls: { modelId: string; system: string; prompt: string }[] = [];
+  const calls: { modelId: string; system: string; prompt: string; files: string[] }[] = [];
   const streamCalls: { modelId: string; system: string; messages: MockMessage[] }[] = [];
   const toolResults: unknown[] = [];
 
@@ -64,8 +64,8 @@ export function createMockAi() {
         provider: "openrouter",
         modelId,
         doGenerate: async (options) => {
-          const { system, prompt } = promptOf(options);
-          calls.push({ modelId, system, prompt });
+          const { system, prompt, files } = promptOf(options);
+          calls.push({ modelId, system, prompt, files });
           if (failing) throw new Error("mock model is down");
           const value = answer(prompt);
           return {
@@ -187,7 +187,11 @@ function promptOf(options: CallOptions) {
           : m.content.flatMap((part) => (part.type === "text" ? [part.text] : [])),
       )
       .join("\n");
-  return { system: texts("system"), prompt: texts("user") };
+  // Files the User message carries, as their media types (e.g. a video's audio).
+  const files = options.prompt
+    .filter((m) => m.role === "user")
+    .flatMap((m) => m.content.flatMap((part) => (part.type === "file" ? [part.mediaType] : [])));
+  return { system: texts("system"), prompt: texts("user"), files };
 }
 
 function messagesOf(options: CallOptions): MockMessage[] {
