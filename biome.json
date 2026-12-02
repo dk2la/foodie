@@ -27,6 +27,12 @@
       "semicolons": "always"
     }
   },
+  "overrides": [
+    {
+      "includes": ["apps/mobile/src/global.css"],
+      "linter": { "rules": { "suspicious": { "noUnknownAtRules": "off" } } }
+    }
+  ],
   "assist": {
     "actions": {
       "source": {

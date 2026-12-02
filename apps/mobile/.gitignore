@@ -1,0 +1,7 @@
+.expo/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+.metro-health-check*
+/ios
+/android
