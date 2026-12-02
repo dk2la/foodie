@@ -103,8 +103,15 @@
     {
       "idx": 14,
       "version": "7",
-      "when": 1796183251888,
-      "tag": "0014_planned_meal_changed_at",
+      "when": 1796183231471,
+      "tag": "0014_favorites",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796208729177,
+      "tag": "0015_planned_meal_changed_at",
       "breakpoints": true
     }
   ]

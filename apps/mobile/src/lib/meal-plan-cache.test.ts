@@ -2,6 +2,7 @@ import type { MealPlan, MealSlot, PlannedMeal } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
 import {
   dayOf,
+  plannedIngredients,
   withChangedPlannedMeal,
   withoutPlannedMeal,
   withPlannedMeal,
@@ -24,6 +25,7 @@ function meal(id: string, date: string, mealSlotId: string, position = 0): Plann
       servings: 2,
       totalMinutes: null,
       isCatalog: false,
+      ingredients: [],
     },
   };
 }
@@ -131,5 +133,35 @@ describe("withoutPlannedMeal", () => {
 
   it("leaves a week without it alone", () => {
     expect(withoutPlannedMeal(plan, "2")).toBe(plan);
+  });
+});
+
+describe("plannedIngredients", () => {
+  it("flattens a cached Recipe's Ingredient Groups to what Daily Nutrition needs", () => {
+    const quantity = { amount: 2, unit: "pcs" as const };
+    const ingredient = {
+      id: "i",
+      name: "Egg",
+      productId: null,
+      product: null,
+      quantity,
+      note: "x",
+    };
+
+    expect(
+      plannedIngredients({
+        ingredientGroups: [
+          { id: "g1", name: null, ingredients: [ingredient] },
+          { id: "g2", name: "Top", ingredients: [{ ...ingredient, name: "Salt", quantity: null }] },
+        ],
+      }),
+    ).toEqual([
+      { name: "Egg", quantity, product: null },
+      { name: "Salt", quantity: null, product: null },
+    ]);
+  });
+
+  it("is null when the device hasn't loaded the Recipe", () => {
+    expect(plannedIngredients(undefined)).toBeNull();
   });
 });

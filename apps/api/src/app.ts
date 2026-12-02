@@ -6,9 +6,11 @@ import { type AiConfig, createAiGateway } from "./ai.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { catalogLinkRoutes, catalogRoutes } from "./catalog.js";
+import { favoritesRoutes } from "./favorites.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { mealPlanRoutes } from "./meal-plan.js";
+import { mealSlotRoutes } from "./meal-slots.js";
 import { reportError } from "./observability.js";
 import type { PhotoStore } from "./photos.js";
 import {
@@ -116,9 +118,11 @@ export function createApp({
     )
     .route("/imports", importsRoutes(db, authed, fetchPage))
     .route("/catalog", catalogRoutes(db, authed))
+    .route("/favorites", favoritesRoutes(db, authed))
     .route("/links/catalog", catalogLinkRoutes(db))
     .route("/health-profile", healthProfileRoutes(db, authed))
     .route("/meal-plan", mealPlanRoutes(db, authed))
+    .route("/meal-slots", mealSlotRoutes(db, authed))
     .onError(reportError);
 }
 

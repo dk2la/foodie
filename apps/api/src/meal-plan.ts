@@ -6,18 +6,36 @@ import {
   type MealSlot,
   mealPlanRangeSchema,
   type PlannedMeal,
+  type PlannedMealIngredient,
   plannedMealChangeSchema,
   plannedMealInputSchema,
+  type Unit,
   type ValidPlannedMealChange,
   type ValidPlannedMealInput,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { and, asc, eq, gte, isNull, lt, lte, max, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, lte, max, or, type SQL, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
-import { isUuid, need, requestLanguage } from "./recipes.js";
+import {
+  isUuid,
+  need,
+  productColumns,
+  productNameIn,
+  productOf,
+  requestLanguage,
+} from "./recipes.js";
 
-const { mealSlots, plannedMeals, recipeTranslations, recipes } = schema;
+const {
+  mealSlots,
+  plannedMeals,
+  products,
+  productNames,
+  recipeIngredientGroups,
+  recipeIngredients,
+  recipeTranslations,
+  recipes,
+} = schema;
 
 /**
  * The caller's Household's Meal Plan. Every query is scoped by `householdId` (ADR 0007).
@@ -215,7 +233,7 @@ type ChangeResult =
 
 /**
  * Applies an edit made on the device at `changedAt`, unless the Planned Meal already has a later
- * one (last-write-wins per row, ADR 0015, ADR 0037); either way it answers with the stored Planned
+ * one (last-write-wins per row, ADR 0015, ADR 0042); either way it answers with the stored Planned
  * Meal. A move to another date or Meal Slot puts it at the end there. A `changedAt` in the future
  * (wrong device clock) counts as now.
  */
@@ -315,7 +333,10 @@ function recipeVisibleTo(householdId: string): SQL | undefined {
   return or(eq(recipes.householdId, householdId), isNull(recipes.householdId));
 }
 
-/** Planned Meals with their Recipe, titled in `language` (English when untranslated). */
+/**
+ * Planned Meals with their Recipe, titled in `language` (English when untranslated), and its
+ * Ingredients with Product facts for Daily Nutrition.
+ */
 async function selectPlannedMeals(
   db: Db,
   where: SQL | undefined,
@@ -347,6 +368,7 @@ async function selectPlannedMeals(
       asc(plannedMeals.createdAt),
       asc(plannedMeals.id),
     );
+  const ingredients = await ingredientsOf(db, [...new Set(rows.map((r) => r.recipeId))], language);
   return rows.map(
     ({ recipeId, recipeTitle, recipeServings, recipeTotalMinutes, recipeIsCatalog, ...meal }) => ({
       ...meal,
@@ -356,7 +378,51 @@ async function selectPlannedMeals(
         servings: recipeServings,
         totalMinutes: recipeTotalMinutes,
         isCatalog: recipeIsCatalog,
+        ingredients: ingredients.get(recipeId) ?? [],
       },
     }),
   );
+}
+
+/** Each Recipe's Ingredients in order, named and with Products named in `language`. */
+async function ingredientsOf(
+  db: Db,
+  recipeIds: string[],
+  language: Language,
+): Promise<Map<string, PlannedMealIngredient[]>> {
+  const byRecipe = new Map<string, PlannedMealIngredient[]>();
+  if (!recipeIds.length) return byRecipe;
+  const rows = await db
+    .select({
+      recipeId: recipeIngredients.recipeId,
+      id: recipeIngredients.id,
+      name: recipeIngredients.name,
+      amount: recipeIngredients.amount,
+      unit: recipeIngredients.unit,
+      translatedNames: recipeTranslations.ingredients,
+      product: productColumns,
+    })
+    .from(recipeIngredients)
+    .innerJoin(recipeIngredientGroups, eq(recipeIngredientGroups.id, recipeIngredients.groupId))
+    .leftJoin(products, eq(products.id, recipeIngredients.productId))
+    .leftJoin(productNames, productNameIn(language))
+    .leftJoin(
+      recipeTranslations,
+      and(
+        eq(recipeTranslations.recipeId, recipeIngredients.recipeId),
+        eq(recipeTranslations.language, language),
+      ),
+    )
+    .where(inArray(recipeIngredients.recipeId, recipeIds))
+    .orderBy(asc(recipeIngredientGroups.position), asc(recipeIngredients.position));
+  for (const { recipeId, id, name, amount, unit, translatedNames, product } of rows) {
+    const list = byRecipe.get(recipeId) ?? [];
+    list.push({
+      name: translatedNames?.[id]?.name ?? name,
+      quantity: amount !== null && unit !== null ? { amount, unit: unit as Unit } : null,
+      product: productOf(product),
+    });
+    byRecipe.set(recipeId, list);
+  }
+  return byRecipe;
 }

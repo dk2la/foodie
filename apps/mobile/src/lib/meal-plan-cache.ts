@@ -1,4 +1,11 @@
-import { addDays, type MealPlan, type MealSlot, type PlannedMeal } from "@foodie/shared";
+import {
+  addDays,
+  type MealPlan,
+  type MealSlot,
+  type PlannedMeal,
+  type PlannedMealIngredient,
+  type Recipe,
+} from "@foodie/shared";
 
 // Plain functions over a cached Meal Plan week, so they run in tests.
 
@@ -59,4 +66,17 @@ export function withChangedPlannedMeal(
 export function withoutPlannedMeal(plan: MealPlan | undefined, id: string): MealPlan | undefined {
   if (!plan?.plannedMeals.some((m) => m.id === id)) return plan;
   return { ...plan, plannedMeals: plan.plannedMeals.filter((m) => m.id !== id) };
+}
+
+/**
+ * A planned Recipe's Ingredients for Daily Nutrition, from the full Recipe the device has cached
+ * (opened on its card); null when it has none, until the Meal Plan is fetched again.
+ */
+export function plannedIngredients(
+  recipe: Pick<Recipe, "ingredientGroups"> | undefined,
+): PlannedMealIngredient[] | null {
+  if (!recipe) return null;
+  return recipe.ingredientGroups.flatMap((g) =>
+    g.ingredients.map(({ name, quantity, product }) => ({ name, quantity, product })),
+  );
 }

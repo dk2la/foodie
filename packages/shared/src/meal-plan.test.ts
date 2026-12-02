@@ -4,6 +4,8 @@ import {
   isIsoDate,
   MEAL_PLAN_MAX_DAYS,
   mealPlanRangeSchema,
+  type PlannedMeal,
+  plannedDayNutrition,
   plannedMealChangeSchema,
   plannedMealInputSchema,
   toIsoDate,
@@ -133,5 +135,74 @@ describe("plannedMealChangeSchema", () => {
     ]) {
       expect(plannedMealChangeSchema.safeParse(change).success, JSON.stringify(change)).toBe(false);
     }
+  });
+});
+
+describe("plannedDayNutrition", () => {
+  const oats = {
+    id: "p-oats",
+    name: "Oats",
+    caloriesPer100g: 380,
+    proteinPer100g: 13,
+    fatPer100g: 7,
+    carbsPer100g: 68,
+    pieceWeightG: null,
+    densityGPerMl: null,
+  };
+  const porridge = {
+    id: "r-porridge",
+    title: "Porridge",
+    servings: 2,
+    totalMinutes: 10,
+    isCatalog: false,
+    ingredients: [
+      { name: "Oats", quantity: { amount: 200, unit: "g" as const }, product: oats },
+      { name: "Salt", quantity: null, product: null },
+    ],
+  };
+  const meal = (
+    id: string,
+    servings: number,
+    recipe: PlannedMeal["recipe"] = porridge,
+  ): PlannedMeal => ({
+    id,
+    date: "2026-12-02",
+    mealSlotId: "s-breakfast",
+    position: 0,
+    servings,
+    recipe,
+  });
+
+  it("sums Nutrition per serving times each Planned Meal's Servings", () => {
+    // 100 g oats per serving: 380 kcal; 1 + 3 Servings planned that day.
+    const day = plannedDayNutrition([meal("a", 1), meal("b", 3)]);
+
+    expect(day.total.calories).toBeCloseTo(1520);
+    expect(day.total.protein).toBeCloseTo(52);
+  });
+
+  it("is zero with nothing left out for a day without Planned Meals", () => {
+    expect(plannedDayNutrition([])).toEqual({
+      total: { calories: 0, protein: 0, fat: 0, carbs: 0 },
+      excluded: [],
+      notLoaded: [],
+    });
+  });
+
+  it("names each left-out Ingredient once per Recipe", () => {
+    const day = plannedDayNutrition([meal("a", 1), meal("b", 2)]);
+
+    expect(day.excluded).toEqual([
+      { recipe: porridge, ingredient: porridge.ingredients[1], reason: "no-product" },
+    ]);
+  });
+
+  it("lists Planned Meals whose Recipe isn't on the device instead of counting them", () => {
+    const unknown = meal("c", 2, { ...porridge, id: "r-other", ingredients: null });
+
+    const day = plannedDayNutrition([meal("a", 1), unknown]);
+
+    expect(day.total.calories).toBeCloseTo(380);
+    expect(day.notLoaded).toEqual([unknown]);
   });
 });

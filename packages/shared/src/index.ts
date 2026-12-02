@@ -35,12 +35,14 @@ export {
   type ImportDraft,
   type ImportDraftContent,
   type ImportDraftIngredient,
+  type ImportDraftSummary,
   importDraftToRecipeInput,
 } from "./import-draft.js";
 export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-line.js";
 export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
   addDays,
+  type DayNutrition,
   DEFAULT_MEAL_SLOTS,
   type DefaultMealSlot,
   isIsoDate,
@@ -50,7 +52,9 @@ export {
   mealPlanRangeSchema,
   type PlannedMeal,
   type PlannedMealChange,
+  type PlannedMealIngredient,
   type PlannedMealInput,
+  plannedDayNutrition,
   plannedMealChangeSchema,
   plannedMealInputSchema,
   toIsoDate,
@@ -59,6 +63,15 @@ export {
   weekDates,
   weekStart,
 } from "./meal-plan.js";
+export {
+  MEAL_SLOT_NAME_MAX,
+  type MealSlotInput,
+  mealSlotInputSchema,
+  mealSlotNameSchema,
+  mealSlotOrderSchema,
+  type RemoveMealSlot,
+  removeMealSlotSchema,
+} from "./meal-slots.js";
 export {
   dailyNutrition,
   type Nutrition,
