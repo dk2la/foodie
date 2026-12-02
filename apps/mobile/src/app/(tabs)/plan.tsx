@@ -23,6 +23,15 @@ export default function PlanScreen() {
       <View className="flex-row items-center justify-between px-4 py-3">
         <Text className="text-3xl font-semibold text-black dark:text-white">{t("tabs.plan")}</Text>
         <View className="flex-row items-center gap-4">
+          <Link href={{ pathname: "/plan/templates", params: { date } }} asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("planTemplates.title")}
+              hitSlop={12}
+            >
+              <Ionicons name="copy-outline" size={24} color="#737373" />
+            </Pressable>
+          </Link>
           <Link href="/plan/slots" asChild>
             <Pressable
               accessibilityRole="button"
