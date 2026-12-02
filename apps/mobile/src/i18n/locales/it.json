@@ -304,7 +304,9 @@
     "askTitle": "Ricevere un avviso quando finisce un timer?",
     "askMessage": "Foodie può avvisarti quando finisce il timer di un passaggio, anche se l'app è in background. Puoi cambiarlo in seguito nelle Impostazioni.",
     "notNow": "Non ora",
-    "allow": "Continua"
+    "allow": "Continua",
+    "running": "Passaggio {{number}}",
+    "runningChannel": "Timer dei passaggi in corso"
   },
   "onboarding": {
     "step": "Passo {{current}} di {{total}}",

@@ -304,7 +304,9 @@
     "askTitle": "タイマー終了時に通知しますか？",
     "askMessage": "アプリがバックグラウンドにあっても、ステップタイマーが終わったらFoodieがお知らせします。設定からあとで変更できます。",
     "notNow": "今はしない",
-    "allow": "続ける"
+    "allow": "続ける",
+    "running": "ステップ{{number}}",
+    "runningChannel": "実行中のステップタイマー"
   },
   "onboarding": {
     "step": "ステップ {{current}}/{{total}}",

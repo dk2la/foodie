@@ -304,7 +304,9 @@
     "askTitle": "Get notified when a timer ends?",
     "askMessage": "Foodie can tell you when a Step Timer ends, even if the app is in the background. You can change this later in Settings.",
     "notNow": "Not now",
-    "allow": "Continue"
+    "allow": "Continue",
+    "running": "Step {{number}}",
+    "runningChannel": "Running Step Timers"
   },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
