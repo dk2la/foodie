@@ -1,6 +1,6 @@
 import { CONVERSATION_LIMITS } from "@foodie/shared";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
+import { ProposalCard } from "@/components/proposal-card";
 import { aiErrorMessageKey } from "@/lib/ai-errors";
 import {
   OfflineError,
@@ -154,14 +155,21 @@ export default function ConversationScreen() {
                 </Text>
               ) : null}
               {messages.map((m) => (
-                <Bubble key={m.id} from={m.role} text={m.text} />
+                <Fragment key={m.id}>
+                  {m.text ? <Bubble from={m.role} text={m.text} /> : null}
+                  {m.proposals.map((p) => (
+                    <ProposalCard key={p.id} conversationId={id} proposal={p} decidable />
+                  ))}
+                </Fragment>
               ))}
               {pending ? (
                 <>
                   <Bubble from="user" text={pending.text} />
-                  {pending.reply ? (
-                    <Bubble from="assistant" text={pending.reply} />
-                  ) : (
+                  {pending.reply ? <Bubble from="assistant" text={pending.reply} /> : null}
+                  {pending.proposals.map((p) => (
+                    <ProposalCard key={p.id} conversationId={id} proposal={p} decidable={false} />
+                  ))}
+                  {pending.reply || pending.proposals.length ? null : (
                     <ActivityIndicator className="self-start" />
                   )}
                 </>

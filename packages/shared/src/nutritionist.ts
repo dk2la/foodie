@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isIsoDate } from "./meal-plan.js";
+import type { Proposal } from "./proposal.js";
 
 // Conversations with the Nutritionist (GLOSSARY): what the API and the app exchange.
 // A reply streams as NDJSON: one `NutritionistEvent` per line.
@@ -38,6 +39,8 @@ export type ConversationMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
+  /** The Proposals the Nutritionist made in this message; always empty for the User's. */
+  proposals: Proposal[];
   createdAt: string;
 };
 
@@ -51,11 +54,13 @@ export function conversationTitle(firstMessage: string): string {
 }
 
 /**
- * What the API streams while the Nutritionist replies: text as it comes, then the saved reply,
- * or an error when the model failed midway (the User's message stays saved).
+ * What the API streams while the Nutritionist replies: text and Proposals as they come, then the
+ * saved reply (with its Proposals), or an error when the model failed midway (the User's
+ * message stays saved).
  */
 export type NutritionistEvent =
   | { type: "delta"; text: string }
+  | { type: "proposal"; proposal: Proposal }
   | { type: "done"; message: ConversationMessage }
   | { type: "error" };
 

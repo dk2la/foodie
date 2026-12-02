@@ -1,4 +1,4 @@
-import { type ConversationMessage, readNutritionistEvents } from "@foodie/shared";
+import { type ConversationMessage, type Proposal, readNutritionistEvents } from "@foodie/shared";
 import { aiRefusal } from "./ai-errors";
 
 // Sending a message to the Nutritionist and reading the streamed reply (ADR 0043). Kept free
@@ -11,7 +11,7 @@ export class NutritionistReplyError extends Error {}
 
 /**
  * Sends `text` to the Conversation (created by the API if new) and calls `onDelta` with the
- * reply so far as it streams. Resolves to the saved reply. Throws `AiRefusedError` on a Quota
+ * reply so far as it streams, and `onProposal` with each Proposal it makes. Resolves to the saved reply. Throws `AiRefusedError` on a Quota
  * or AI being off, `NutritionistReplyError` when the reply failed, and the fetch's error when
  * offline or stopped through `signal`. A 403 `pro_required` is handled by the session fetch.
  */
@@ -22,6 +22,7 @@ export async function sendNutritionistMessage({
   text,
   today,
   onDelta,
+  onProposal,
   signal,
 }: {
   /** A session fetch whose response body streams (`expo/fetch` in the app). */
@@ -32,6 +33,7 @@ export async function sendNutritionistMessage({
   /** The device's calendar date, YYYY-MM-DD: the Nutritionist sees the Meal Plan from it. */
   today: string;
   onDelta: (replySoFar: string) => void;
+  onProposal?: (proposal: Proposal) => void;
   signal?: AbortSignal;
 }): Promise<ConversationMessage> {
   const res = await fetch(`${apiUrl}/conversations/${conversationId}/messages`, {
@@ -49,6 +51,8 @@ export async function sendNutritionistMessage({
     if (event.type === "delta") {
       reply += event.text;
       onDelta(reply);
+    } else if (event.type === "proposal") {
+      onProposal?.(event.proposal);
     } else if (event.type === "done") {
       return event.message;
     } else if (event.type === "error") {

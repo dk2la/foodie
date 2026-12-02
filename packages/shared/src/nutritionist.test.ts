@@ -29,6 +29,7 @@ describe("readNutritionistEvents", () => {
       id: "m1",
       role: "assistant" as const,
       text: "Hi there",
+      proposals: [],
       createdAt: "2026-01-01T00:00:00.000Z",
     };
     const lines = [

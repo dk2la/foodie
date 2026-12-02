@@ -16,8 +16,17 @@ type StreamPart =
 /** What the mock model answers a prompt with: a JSON value, or a raw text. */
 export type MockAnswer = (prompt: string) => unknown;
 
-/** What the mock model streams back to a conversation: its reply text, given the last User message. */
-export type MockReply = (lastUserText: string) => string;
+/**
+ * What the mock model streams back to a conversation, given the last User message: its reply
+ * text, or a tool call (after some text, if given). After the tool's result it replies
+ * `AFTER_TOOL_REPLY`.
+ */
+export type MockReply = (
+  lastUserText: string,
+) => string | { text?: string; toolCall: { toolName: string; input: unknown } };
+
+/** What the mock model says once a tool it called has answered. */
+export const AFTER_TOOL_REPLY = "Here you go.";
 
 /** A message the model saw in a streamed conversation. */
 export type MockMessage = { role: string; text: string };
@@ -43,6 +52,7 @@ export function createMockAi() {
   let clock: Date | null = null;
   const calls: { modelId: string; system: string; prompt: string; files: string[] }[] = [];
   const streamCalls: { modelId: string; system: string; messages: MockMessage[] }[] = [];
+  const toolResults: unknown[] = [];
 
   const config: AiConfig = {
     models: DEFAULT_MODELS,
@@ -73,8 +83,19 @@ export function createMockAi() {
           const messages = messagesOf(options);
           streamCalls.push({ modelId, system, messages });
           if (failing) throw new Error("mock model is down");
-          const lastUser = messages.filter((m) => m.role === "user").at(-1)?.text ?? "";
-          const words = reply(lastUser).match(/\S+\s*/g) ?? [];
+          const last = options.prompt.at(-1);
+          let answer: ReturnType<MockReply>;
+          if (last?.role === "tool") {
+            for (const part of last.content) {
+              if (part.type === "tool-result") toolResults.push(part.output);
+            }
+            answer = AFTER_TOOL_REPLY;
+          } else {
+            answer = reply(messages.filter((m) => m.role === "user").at(-1)?.text ?? "");
+          }
+          const text = typeof answer === "string" ? answer : (answer.text ?? "");
+          const toolCall = typeof answer === "string" ? null : answer.toolCall;
+          const words = text.match(/\S+\s*/g) ?? [];
           const chunks: StreamPart[] = [
             { type: "stream-start", warnings: [] },
             { type: "text-start", id: "t" },
@@ -83,15 +104,23 @@ export function createMockAi() {
           if (failingMidway) {
             chunks.push({ type: "error", error: new Error("mock model broke off") });
           } else {
-            chunks.push(
-              { type: "text-end", id: "t" },
-              {
-                type: "finish",
-                finishReason: { unified: "stop", raw: undefined },
-                usage: USAGE,
-                providerMetadata: { openrouter: { usage: { cost: COST_PER_CALL } } },
-              },
-            );
+            chunks.push({ type: "text-end", id: "t" });
+            if (toolCall) {
+              chunks.push({
+                type: "tool-call",
+                toolCallId: `call-${streamCalls.length}`,
+                toolName: toolCall.toolName,
+                input: JSON.stringify(toolCall.input),
+              });
+            }
+            chunks.push({
+              type: "finish",
+              finishReason: toolCall
+                ? { unified: "tool-calls", raw: undefined }
+                : { unified: "stop", raw: undefined },
+              usage: USAGE,
+              providerMetadata: { openrouter: { usage: { cost: COST_PER_CALL } } },
+            });
           }
           return { stream: simulateReadableStream({ chunks, chunkDelayInMs: null }) };
         },
@@ -103,6 +132,8 @@ export function createMockAi() {
     calls,
     /** Conversations the streaming model was given, as it saw them. */
     streamCalls,
+    /** What the tools the model called answered it, in order. */
+    toolResults,
     answerWith(next: MockAnswer) {
       answer = next;
     },
@@ -129,6 +160,7 @@ export function createMockAi() {
       clock = null;
       calls.length = 0;
       streamCalls.length = 0;
+      toolResults.length = 0;
     },
   };
 }
