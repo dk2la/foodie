@@ -1,5 +1,10 @@
 import { MockLanguageModelV4 } from "ai/test";
-import { type AiConfig, DEFAULT_MODELS, DEFAULT_QUOTAS } from "../ai.js";
+import {
+  type AiConfig,
+  DEFAULT_MODELS,
+  DEFAULT_MONTHLY_BUDGET_USD,
+  DEFAULT_QUOTAS,
+} from "../ai.js";
 
 type CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
 
@@ -14,11 +19,14 @@ export type MockAnswer = (prompt: string) => unknown;
 export function createMockAi() {
   let answer: MockAnswer = (prompt) => prefixStrings(JSON.parse(prompt));
   let failing = false;
+  let clock: Date | null = null;
   const calls: { modelId: string; system: string; prompt: string }[] = [];
 
   const config: AiConfig = {
     models: DEFAULT_MODELS,
     quotas: DEFAULT_QUOTAS,
+    monthlyBudgetUsd: DEFAULT_MONTHLY_BUDGET_USD,
+    now: () => clock ?? new Date(),
     languageModel: (modelId) =>
       new MockLanguageModelV4({
         provider: "openrouter",
@@ -55,6 +63,10 @@ export function createMockAi() {
     answerWith(next: MockAnswer) {
       answer = next;
     },
+    /** Moves the gateway's clock, e.g. into a month of its own for AI Budget tests. */
+    setNow(date: Date | null) {
+      clock = date;
+    },
     /** Makes every model call throw, as when OpenRouter is down. */
     fail() {
       failing = true;
@@ -62,6 +74,7 @@ export function createMockAi() {
     reset() {
       answer = (prompt) => prefixStrings(JSON.parse(prompt));
       failing = false;
+      clock = null;
       calls.length = 0;
     },
   };
