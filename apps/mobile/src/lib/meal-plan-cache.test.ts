@@ -1,6 +1,6 @@
 import type { MealPlan, MealSlot, PlannedMeal } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
-import { dayOf, withPlannedMeal } from "./meal-plan-cache";
+import { dayOf, plannedIngredients, withPlannedMeal } from "./meal-plan-cache";
 
 const breakfast: MealSlot = { id: "s-b", name: null, defaultName: "breakfast", position: 0 };
 const lunch: MealSlot = { id: "s-l", name: null, defaultName: "lunch", position: 1 };
@@ -19,6 +19,7 @@ function meal(id: string, date: string, mealSlotId: string, position = 0): Plann
       servings: 2,
       totalMinutes: null,
       isCatalog: false,
+      ingredients: [],
     },
   };
 }
@@ -65,5 +66,35 @@ describe("withPlannedMeal", () => {
 
   it("leaves a week that isn't loaded alone", () => {
     expect(withPlannedMeal(undefined, meal("1", "2026-12-02", "s-b"))).toBeUndefined();
+  });
+});
+
+describe("plannedIngredients", () => {
+  it("flattens a cached Recipe's Ingredient Groups to what Daily Nutrition needs", () => {
+    const quantity = { amount: 2, unit: "pcs" as const };
+    const ingredient = {
+      id: "i",
+      name: "Egg",
+      productId: null,
+      product: null,
+      quantity,
+      note: "x",
+    };
+
+    expect(
+      plannedIngredients({
+        ingredientGroups: [
+          { id: "g1", name: null, ingredients: [ingredient] },
+          { id: "g2", name: "Top", ingredients: [{ ...ingredient, name: "Salt", quantity: null }] },
+        ],
+      }),
+    ).toEqual([
+      { name: "Egg", quantity, product: null },
+      { name: "Salt", quantity: null, product: null },
+    ]);
+  });
+
+  it("is null when the device hasn't loaded the Recipe", () => {
+    expect(plannedIngredients(undefined)).toBeNull();
   });
 });

@@ -304,6 +304,12 @@
     "cameraDenied": "请在设置中允许访问相机以拍照。",
     "uploadFailed": "菜谱已保存，但照片上传失败。请在“编辑”中重试。"
   },
+  "dailyNutrition": {
+    "title": "每日营养",
+    "inRecipe": "{{name}}（{{recipe}}）",
+    "notCounted": "未计入：{{names}}",
+    "notLoaded": "联网加载前未计入：{{titles}}"
+  },
   "plan": {
     "today": "今天",
     "previousWeek": "上一周",

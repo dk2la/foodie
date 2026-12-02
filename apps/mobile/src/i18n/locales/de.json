@@ -304,6 +304,12 @@
     "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
     "uploadFailed": "Das Rezept ist gespeichert, aber das Foto konnte nicht hochgeladen werden. Versuche es über Bearbeiten erneut."
   },
+  "dailyNutrition": {
+    "title": "Tagesnährwerte",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "Nicht mitgezählt: {{names}}",
+    "notLoaded": "Nicht mitgezählt, bis online geladen: {{titles}}"
+  },
   "plan": {
     "today": "Heute",
     "previousWeek": "Vorherige Woche",
