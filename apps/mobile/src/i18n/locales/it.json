@@ -467,7 +467,9 @@
     "deleteTitle": "Eliminare questa conversazione?",
     "deleteMessage": "I suoi messaggi verranno eliminati per sempre.",
     "actionFailed": "Non ha funzionato. Riprova.",
-    "replyFailed": "Il nutrizionista non è riuscito a rispondere. Riprova."
+    "replyFailed": "Il nutrizionista non è riuscito a rispondere. Riprova.",
+    "disclaimer": "Il Nutrizionista non fornisce consigli medici. Parla della tua salute con un medico o un dietista.",
+    "redFlags": "Con {{list}}, il Nutrizionista non crea un piano né fissa obiettivi calorici. Rivolgiti a un medico o a un dietista."
   },
   "shopping": {
     "oneDay": "1 giorno",

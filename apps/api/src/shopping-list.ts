@@ -18,7 +18,7 @@ import { need, requestLanguage } from "./recipes.js";
 const { productNames, products, shoppingItems, shoppingLists } = schema;
 
 /**
- * The caller's Household's Shopping List (ADR 0047). Product names come in the UI language from
+ * The caller's Household's Shopping List (ADR 0048). Product names come in the UI language from
  * `Accept-Language`.
  */
 export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {

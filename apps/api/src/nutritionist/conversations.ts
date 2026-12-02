@@ -100,7 +100,7 @@ export function conversationsRoutes(
         if (!ai) return c.json({ error: "ai is not configured" as const }, 503);
         const { userId } = c.var.caller;
         const { id } = c.req.valid("param");
-        const { text } = c.req.valid("json");
+        const { text, today = new Date().toISOString().slice(0, 10) } = c.req.valid("json");
 
         const [existing] = await conn
           .select({ userId: conversations.userId })
@@ -110,7 +110,12 @@ export function conversationsRoutes(
           return c.json({ error: "not found" as const }, 404);
         }
         const history = existing ? await recentMessages(conn, id) : [];
-        const context = await loadNutritionistContext(conn, userId);
+        // Assembled by code before the model is called, Red Flags included (ADR 0047).
+        const context = await loadNutritionistContext(conn, {
+          userId,
+          householdId: c.var.caller.householdId,
+          today,
+        });
 
         let reply: AsyncIterable<string>;
         try {

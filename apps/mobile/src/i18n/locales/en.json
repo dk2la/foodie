@@ -467,7 +467,9 @@
     "deleteTitle": "Delete this conversation?",
     "deleteMessage": "Its messages will be deleted for good.",
     "actionFailed": "That didn't work. Please try again.",
-    "replyFailed": "The Nutritionist couldn't reply. Please try again."
+    "replyFailed": "The Nutritionist couldn't reply. Please try again.",
+    "disclaimer": "The Nutritionist is not medical advice. Talk to a doctor or dietitian about your health.",
+    "redFlags": "With {{list}}, the Nutritionist won't build a plan or set calorie targets. Please talk to a doctor or dietitian."
   },
   "shopping": {
     "oneDay": "1 day",
