@@ -4,6 +4,7 @@ import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { reportError } from "./observability.js";
 import { productsRoutes } from "./products.js";
+import { recipesRoutes } from "./recipes.js";
 
 export interface AppDeps {
   /** Null when DATABASE_URL is not set: the API still starts, database routes answer 503. */
@@ -27,6 +28,7 @@ export function createApp({ db, auth }: AppDeps) {
       return c.json({ user: { id: userId, isGuest }, household: { id: householdId } }, 200);
     })
     .route("/products", productsRoutes(db))
+    .route("/recipes", recipesRoutes(db, authed))
     .onError(reportError);
 }
 

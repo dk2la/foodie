@@ -9,6 +9,21 @@ export {
   type RecipeNutrition,
   recipeNutrition,
 } from "./nutrition.js";
+export {
+  DIFFICULTIES,
+  type Difficulty,
+  ingredientGroupInputSchema,
+  ingredientInputSchema,
+  quantitySchema,
+  RECIPE_LIMITS,
+  type Recipe,
+  type RecipeInput,
+  type RecipeSummary,
+  recipeInputSchema,
+  sourceSchema,
+  stepInputSchema,
+  type ValidRecipeInput,
+} from "./recipe.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
   type ConversionFacts,
