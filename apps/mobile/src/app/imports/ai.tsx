@@ -17,13 +17,18 @@ const MAX_TEXT = 20_000;
  * model writes it in the UI language as an Import Draft, and the draft opens for review like a
  * Site Import draft. Opened with the `url` an import couldn't read (a page without recipe
  * markup, or a video, `from: "video"`), the user is asked to paste the page's text or the
- * video's description, and the link becomes the Recipe's Source. Needs a connection.
+ * video's description, and the link becomes the Recipe's Source. Opened with `text` shared
+ * from another app (ADR 0054), the text is prefilled for the user to send. Needs a connection.
  */
 export default function AiImportScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { url, from } = useLocalSearchParams<{ url?: string; from?: "video" }>();
-  const [text, setText] = useState("");
+  const {
+    url,
+    from,
+    text: shared,
+  } = useLocalSearchParams<{ url?: string; from?: "video"; text?: string }>();
+  const [text, setText] = useState(shared ?? "");
   const [offline, setOffline] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
   const startImport = useStartAiImport();
@@ -69,9 +74,11 @@ export default function AiImportScreen() {
         contentContainerClassName="gap-4 p-4"
       >
         <Text className="text-base text-neutral-600 dark:text-neutral-400">
-          {url
-            ? t(from === "video" ? "import.ai.introFromVideo" : "import.ai.introFromPage")
-            : t("import.ai.intro")}
+          {shared
+            ? t("import.shared")
+            : url
+              ? t(from === "video" ? "import.ai.introFromVideo" : "import.ai.introFromPage")
+              : t("import.ai.intro")}
         </Text>
         {url ? (
           <Text className="text-sm text-neutral-500" numberOfLines={1}>

@@ -50,7 +50,7 @@ export type AiImportDeps = {
   ai: AiGateway | null;
   /** Null when no queue is configured (production without Cloud Tasks): starting answers 503. */
   queue: ImportQueue | null;
-  /** Records each finished import's source and outcome (ADR 0054). */
+  /** Records each finished import's source and outcome (ADR 0055). */
   analytics: Analytics;
 };
 
@@ -214,7 +214,7 @@ export type ImportJobRunnerDeps = {
   ai: AiGateway | null;
   /** yt-dlp in the worker; the API process has none (`noVideoFetcher`). */
   fetchVideo: VideoFetcher;
-  /** Records each finished import's source and outcome (ADR 0054). */
+  /** Records each finished import's source and outcome (ADR 0055). */
   analytics: Analytics;
 };
 
