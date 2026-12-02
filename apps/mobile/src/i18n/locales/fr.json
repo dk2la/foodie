@@ -293,6 +293,7 @@
     "ingredients": "Ingrédients de cette étape"
   },
   "ai": {
-    "quotaReached": "Vous avez beaucoup utilisé cette fonction aujourd'hui. Réessayez plus tard."
+    "quotaReached": "Vous avez beaucoup utilisé cette fonction aujourd'hui. Réessayez plus tard.",
+    "unavailable": "Les fonctions d'IA sont temporairement indisponibles. Réessayez plus tard."
   }
 }
