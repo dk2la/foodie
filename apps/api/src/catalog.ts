@@ -1,0 +1,194 @@
+import { type Db, schema } from "@foodie/db";
+import {
+  type Language,
+  type RecipeInput,
+  type RecipeSummary,
+  recipeInputSchema,
+} from "@foodie/shared";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { Hono, type MiddlewareHandler } from "hono";
+import type { CallerEnv } from "./caller.js";
+import { getCatalogRecipe, insertRecipe, isUuid, need, requestLanguage } from "./recipes.js";
+
+const { products, recipeTranslations, recipes } = schema;
+
+export const CATALOG_PAGE_SIZE = 20;
+const MAX_PAGE_SIZE = 50;
+
+/**
+ * Catalog Recipes: shared, read-only, in the caller's UI language (ADR 0027). There is no
+ * route that writes them; the catalog is filled offline (`addCatalogRecipes`).
+ */
+export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
+  return new Hono<CallerEnv>()
+    .use(authed)
+    .get("/", async (c) => {
+      const offset = Math.max(Math.trunc(Number(c.req.query("offset"))) || 0, 0);
+      const limit = Math.min(
+        Math.max(Math.trunc(Number(c.req.query("limit"))) || CATALOG_PAGE_SIZE, 1),
+        MAX_PAGE_SIZE,
+      );
+      const language = await requestLanguage(
+        need(db),
+        c.var.caller.userId,
+        c.req.header("accept-language"),
+      );
+      return c.json(await listCatalog(need(db), language, { offset, limit }), 200);
+    })
+    .get("/:id", async (c) => {
+      const id = c.req.param("id");
+      const recipe = isUuid(id)
+        ? await getCatalogRecipe(
+            need(db),
+            id,
+            await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+          )
+        : null;
+      if (!recipe) return c.json({ error: "not found" as const }, 404);
+      return c.json(recipe, 200);
+    });
+}
+
+export type CatalogPage = {
+  recipes: RecipeSummary[];
+  /** Pass as `offset` for the next page; null on the last one. */
+  nextOffset: number | null;
+};
+
+/** One page of Catalog Recipes, newest first, titled in `language` (English when untranslated). */
+export async function listCatalog(
+  db: Db,
+  language: Language,
+  { offset, limit }: { offset: number; limit: number },
+): Promise<CatalogPage> {
+  const rows = await db
+    .select({
+      id: recipes.id,
+      title: sql<string>`coalesce(${recipeTranslations.title}, ${recipes.title})`,
+      servings: recipes.servings,
+      prepMinutes: recipes.prepMinutes,
+      cookMinutes: recipes.cookMinutes,
+      totalMinutes: recipes.totalMinutes,
+      createdAt: recipes.createdAt,
+    })
+    .from(recipes)
+    .leftJoin(
+      recipeTranslations,
+      and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
+    )
+    .where(isNull(recipes.householdId))
+    .orderBy(desc(recipes.createdAt), asc(recipes.id))
+    .offset(offset)
+    // One extra row tells whether there is a next page.
+    .limit(limit + 1);
+  return {
+    recipes: rows.slice(0, limit).map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
+    nextOffset: rows.length > limit ? offset + limit : null,
+  };
+}
+
+type SeedIngredient = RecipeInput["ingredientGroups"][number]["ingredients"][number] & {
+  /** USDA FoodData Central id of the Product; left unmatched when it is not imported. */
+  fdcId?: number;
+};
+
+/** A Catalog Recipe as written by hand or generated: English text plus translations. */
+export type CatalogRecipeSeed = {
+  /** Fixed id, so adding the same seed twice does nothing. */
+  id: string;
+  recipe: Omit<RecipeInput, "ingredientGroups"> & {
+    ingredientGroups: { name?: string | null; ingredients: SeedIngredient[] }[];
+  };
+  translations: Partial<Record<Exclude<Language, "en">, CatalogTranslationSeed>>;
+};
+
+/** A Catalog Recipe's text in one language; anything left out shows in English. */
+export type CatalogTranslationSeed = {
+  title: string;
+  description?: string;
+  /** Ingredient Group names by position. */
+  groupNames?: (string | null)[];
+  /** By Ingredient key. */
+  ingredients?: Record<string, { name: string; note?: string | null }>;
+  /** Step texts by position. */
+  steps?: string[];
+};
+
+/**
+ * Adds the Catalog Recipes that are not there yet, with their translations; existing ones are
+ * left untouched. Returns how many were added.
+ */
+export async function addCatalogRecipes(db: Db, seeds: CatalogRecipeSeed[]): Promise<number> {
+  const fdcIds = [
+    ...new Set(
+      seeds.flatMap((s) =>
+        s.recipe.ingredientGroups.flatMap((g) => g.ingredients.flatMap((i) => i.fdcId ?? [])),
+      ),
+    ),
+  ];
+  const productIds = new Map(
+    fdcIds.length
+      ? (
+          await db
+            .select({ id: products.id, fdcId: products.fdcId })
+            .from(products)
+            .where(inArray(products.fdcId, fdcIds))
+        ).map((p) => [p.fdcId, p.id])
+      : [],
+  );
+
+  let added = 0;
+  for (const seed of seeds) {
+    const input = recipeInputSchema.parse({
+      ...seed.recipe,
+      ingredientGroups: seed.recipe.ingredientGroups.map((g) => ({
+        ...g,
+        ingredients: g.ingredients.map(({ fdcId, ...i }) => ({
+          ...i,
+          productId: (fdcId && productIds.get(fdcId)) ?? null,
+        })),
+      })),
+    });
+
+    const inserted = await db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select({ id: recipes.id })
+        .from(recipes)
+        .where(eq(recipes.id, seed.id));
+      if (existing) return false;
+
+      const ids = await insertRecipe(tx, null, input, seed.id);
+      const translations = Object.entries(seed.translations);
+      if (translations.length) {
+        await tx.insert(recipeTranslations).values(
+          translations.map(([language, t]) => ({
+            recipeId: ids.id,
+            language,
+            title: t.title,
+            description: t.description ?? input.description,
+            groupNames: byId(ids.groupIds, t.groupNames ?? []),
+            ingredients: Object.fromEntries(
+              Object.entries(t.ingredients ?? {}).flatMap(([key, { name, note }]) => {
+                const id = ids.ingredientIds.get(key);
+                if (!id) throw new Error(`${seed.id}: ${language} translates unknown "${key}"`);
+                return [[id, { name, note: note ?? null }]];
+              }),
+            ),
+            steps: byId(ids.stepIds, t.steps ?? []),
+          })),
+        );
+      }
+      return true;
+    });
+    if (inserted) added++;
+  }
+  return added;
+}
+
+/** Pairs texts given by position with the row ids at those positions, skipping nulls. */
+function byId(ids: string[], texts: (string | null)[]): Record<string, string> {
+  if (texts.length > ids.length) throw new Error("More translated parts than the Recipe has");
+  return Object.fromEntries(
+    texts.flatMap((text, position) => (text ? [[ids[position] as string, text]] : [])),
+  );
+}

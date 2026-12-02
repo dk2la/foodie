@@ -6,6 +6,10 @@
     "shopping": "Courses",
     "profile": "Profil"
   },
+  "catalog": {
+    "empty": "Le catalogue est vide pour l'instant.",
+    "loadFailed": "Impossible de charger le catalogue."
+  },
   "profile": {
     "language": "Langue",
     "apiStatus": "API : {{status}}",
