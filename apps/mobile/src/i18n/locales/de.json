@@ -10,6 +10,11 @@
     "empty": "Der Katalog ist noch leer.",
     "loadFailed": "Der Katalog konnte nicht geladen werden."
   },
+  "favorites": {
+    "title": "Favoriten",
+    "add": "Zu Favoriten hinzufügen",
+    "remove": "Aus Favoriten entfernen"
+  },
   "search": {
     "placeholder": "Nach Titel oder Produkt suchen",
     "noResults": "Nichts gefunden",
@@ -139,7 +144,8 @@
       "easy": "Einfach",
       "medium": "Mittel",
       "hard": "Schwer"
-    }
+    },
+    "personal": "Meine Rezepte"
   },
   "recipeForm": {
     "title": "Neues Rezept",
