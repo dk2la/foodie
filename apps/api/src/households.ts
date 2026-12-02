@@ -1,5 +1,7 @@
-import { type Db, households, members } from "@foodie/db";
+import { type Db, schema } from "@foodie/db";
 import { eq } from "drizzle-orm";
+
+const { households, members } = schema;
 
 /**
  * Returns the Household the User is a Member of, creating Household and Member if the User has none.

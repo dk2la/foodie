@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createTestApi } from "./test/harness.js";
+import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
 
-describe("Guest session", () => {
+describe.skipIf(!testDatabaseUrl)("Guest session (real Postgres)", () => {
   it("signing in as a Guest gives a User in their own Household", async () => {
     const token = await api.signInAsGuest();
 

@@ -4,6 +4,5 @@ The mobile app does not use cookies. On first launch it calls Better Auth's anon
 
 ## Consequences
 
-- A Guest has no way back in except this token, so sessions last a year and are extended on use. Changing `BETTER_AUTH_SECRET` or losing the token (app reinstall) leaves that Guest's data unreachable; linking a sign-in method (#7) is the way out.
+- A Guest has no way back in except this token, so sessions last a year and are extended on use. Changing `BETTER_AUTH_SECRET` or losing the token (app reinstall) leaves that Guest's data unreachable; linking a sign-in method is the way out.
 - If the API rejects the stored token, the app silently starts a new Guest rather than getting stuck.
-- Schema migrations are applied by the deploy workflow before the new API revision goes live, never by the API at startup (two instances could race).

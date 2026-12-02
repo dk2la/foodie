@@ -37,11 +37,7 @@ jobs:
         run: docker build -f apps/api/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t foodie-api:ci .
       - name: Smoke-test the health check
         run: |
-          # /health needs no database; the connection is lazy, so placeholder values are enough.
-          docker run -d --name api -p 8080:8080 \
-            -e DATABASE_URL=postgres://unused:unused@localhost:5432/unused \
-            -e BETTER_AUTH_SECRET=ci-smoke-test-placeholder-not-a-secret \
-            foodie-api:ci
+          docker run -d --name api -p 8080:8080 foodie-api:ci
           for i in $(seq 1 20); do
             if curl -fsS http://localhost:8080/health > health.json; then break; fi
             sleep 1

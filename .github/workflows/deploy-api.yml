@@ -25,20 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Apply database migrations
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          pnpm install --frozen-lockfile --filter @foodie/db
-          pnpm --filter @foodie/db build
-          pnpm --filter @foodie/db migrate
-
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
@@ -54,11 +40,35 @@ jobs:
           docker build -f apps/api/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t "$IMAGE" .
           docker push "$IMAGE"
 
+      # Migrations and the Products import are idempotent, so they run on every deploy.
+      # Skipped until the DATABASE_URL secret exists.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Migrate the database and import Products
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL secret not set, skipping"; exit 0; fi
+          pnpm install --frozen-lockfile
+          pnpm --filter @foodie/db products:import
+
       - name: Deploy to Cloud Run
         env:
           IMAGE: ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.REPOSITORY }}/api:${{ github.sha }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
         run: |
+          # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
+          ENV_FLAGS=()
+          if [ -n "$DATABASE_URL" ]; then
+            if [ -z "$BETTER_AUTH_SECRET" ]; then echo "BETTER_AUTH_SECRET secret not set"; exit 1; fi
+            ENV_FLAGS=(--update-env-vars "^@@^DATABASE_URL=$DATABASE_URL@@BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET")
+          fi
           gcloud run deploy "$SERVICE" \
+            "${ENV_FLAGS[@]}" \
             --project "${{ secrets.GCP_PROJECT_ID }}" \
             --region "${{ secrets.GCP_REGION }}" \
             --image "$IMAGE" \
@@ -67,7 +77,6 @@ jobs:
             --max-instances 2 \
             --cpu 1 \
             --memory 512Mi \
-            --set-env-vars "^##^DATABASE_URL=${{ secrets.DATABASE_URL }}##BETTER_AUTH_SECRET=${{ secrets.BETTER_AUTH_SECRET }}" \
             --quiet
 
       - name: Check the deployed commit

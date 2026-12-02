@@ -1,4 +1,4 @@
-import { accounts, type Db, sessions, users, verifications } from "@foodie/db";
+import { type Db, schema } from "@foodie/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { anonymous, bearer } from "better-auth/plugins";
@@ -25,7 +25,12 @@ export function createAuth({ db, secret, baseURL }: AuthConfig) {
     basePath: "/api/auth",
     database: drizzleAdapter(db, {
       provider: "pg",
-      schema: { user: users, session: sessions, account: accounts, verification: verifications },
+      schema: {
+        user: schema.users,
+        session: schema.sessions,
+        account: schema.accounts,
+        verification: schema.verifications,
+      },
     }),
     // A Guest has nothing but the session to get back in, so keep it alive while the app is used.
     session: { expiresIn: 365 * DAY_SECONDS, updateAge: DAY_SECONDS },

@@ -1,10 +1,11 @@
 import { fileURLToPath } from "node:url";
-import { migrate as runMigrations } from "drizzle-orm/postgres-js/migrator";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
 import type { Db } from "./client.js";
 
-// `migrations/` sits next to both `src/` and `dist/`.
-const migrationsFolder = fileURLToPath(new URL("../migrations", import.meta.url));
+/** Same path from src/ and dist/. */
+const MIGRATIONS_FOLDER = fileURLToPath(new URL("../drizzle", import.meta.url));
 
-export async function migrate(db: Db): Promise<void> {
-  await runMigrations(db, { migrationsFolder });
+/** Applies pending drizzle-kit migrations. */
+export function migrateDb(db: Db): Promise<void> {
+  return migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
 }

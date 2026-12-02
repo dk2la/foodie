@@ -16,8 +16,10 @@ export type CallerEnv = { Variables: { caller: Caller } };
  * Middleware for authenticated routes: answers 401 without a valid session,
  * otherwise puts the caller's User and Household into `c.var.caller`.
  */
-export function requireCaller(auth: Auth, db: Db) {
+export function requireCaller(auth: Auth | null, db: Db | null) {
   return createMiddleware<CallerEnv>(async (c, next) => {
+    if (!auth || !db) return c.json({ error: "database is not configured" as const }, 503);
+
     const session = await auth.api.getSession({ headers: c.req.raw.headers });
     if (!session) return c.json({ error: "unauthorized" as const }, 401);
 
