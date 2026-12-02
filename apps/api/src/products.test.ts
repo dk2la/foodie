@@ -1,4 +1,10 @@
-import { importProducts, type ProductSearchResult, readProductSeed } from "@foodie/db";
+import {
+  importProductNames,
+  importProducts,
+  type ProductSearchResult,
+  readProductNames,
+  readProductSeed,
+} from "@foodie/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
@@ -7,13 +13,17 @@ const { app, db } = createTestApi();
 describe.skipIf(!testDatabaseUrl)("GET /products/search (real Postgres)", () => {
   beforeAll(async () => {
     const seed = await readProductSeed();
-    await importProducts(db, seed);
-    // The import is repeatable: a second run must not duplicate Products.
-    await importProducts(db, seed);
+    const names = await readProductNames();
+    // The import is repeatable: a second run must not duplicate Products or names.
+    for (let run = 0; run < 2; run++) {
+      await importProducts(db, seed);
+      await importProductNames(db, names);
+    }
   }, 120_000);
 
-  async function search(q: string) {
-    const res = await app.request(`/products/search?q=${encodeURIComponent(q)}`);
+  async function search(q: string, lang?: string) {
+    const query = `q=${encodeURIComponent(q)}${lang ? `&lang=${lang}` : ""}`;
+    const res = await app.request(`/products/search?${query}`);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { products: ProductSearchResult[] };
     return body.products;
@@ -67,6 +77,51 @@ describe.skipIf(!testDatabaseUrl)("GET /products/search (real Postgres)", () => 
     expect(await search("xqzvwk")).toEqual([]);
     const res = await app.request("/products/search?q=");
     expect(res.status).toBe(400);
+  });
+
+  describe("in other languages", () => {
+    it.each([
+      ["ru", "морковь", "Морковь, сырая"],
+      ["de", "Zwiebeln", "Zwiebeln, roh"],
+      ["es", "cebolla", "Cebollas, crudas"],
+      ["zh", "洋葱", "洋葱, 生"],
+      ["ja", "玉ねぎ", "玉ねぎ, 生"],
+      ["ko", "마늘", "마늘, 생것"],
+    ])("finds %s names: %s", async (lang, q, expected) => {
+      const [first] = await search(q, lang);
+      expect(first?.name).toBe(expected);
+    });
+
+    it("matches inflected and partial words with the language's stemming", async () => {
+      expect((await search("моркови", "ru"))[0]?.name).toBe("Морковь, сырая");
+      expect((await search("брокк", "ru"))[0]?.name).toMatch(/^Брокколи/);
+    });
+
+    it("finds Chinese names by a substring", async () => {
+      const names = (await search("洋葱", "zh")).map((p) => p.name);
+      expect(names).toContain("红洋葱, 生");
+    });
+
+    it("returns the same Product with the name in the requested language", async () => {
+      const [en] = await search("Onions, raw");
+      const [ja] = await search("玉ねぎ, 生", "ja");
+      expect(ja?.name).toBe("玉ねぎ, 生");
+      expect(ja?.caloriesPer100g).toBe(en?.caloriesPer100g);
+    });
+
+    it("finds Products by their English name and names them in the language", async () => {
+      expect((await search("Onions, raw", "ru"))[0]?.name).toBe("Лук репчатый, сырой");
+    });
+
+    it("falls back to the English name for a Product without a translation", async () => {
+      const name = "Waffles, buttermilk, frozen, ready-to-heat";
+      expect((await search(name, "ru"))[0]?.name).toBe(name);
+    });
+
+    it("rejects an unknown language", async () => {
+      const res = await app.request("/products/search?q=onion&lang=xx");
+      expect(res.status).toBe(400);
+    });
   });
 
   it("honours the limit", async () => {
