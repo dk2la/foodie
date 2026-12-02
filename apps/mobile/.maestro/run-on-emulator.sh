@@ -17,4 +17,6 @@ maestro test "$flows" \
   --debug-output "$out/debug" || status=$?
 
 adb logcat -d > "$out/logcat.txt" || true
+# Screenshots and logs of each flow, including the screen at a failure.
+cp -r "$HOME/.maestro/tests" "$out/tests" 2>/dev/null || true
 exit "$status"

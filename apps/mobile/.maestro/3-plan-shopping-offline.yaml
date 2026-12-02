@@ -2,6 +2,9 @@
 # is checked off offline; the checkmark survives a restart without a connection.
 appId: com.foodie.app
 name: Meal Plan to Shopping List, checked offline
+# A failed step must not leave the emulator offline for the next flows.
+onFlowComplete:
+  - setAirplaneMode: disabled
 ---
 - runFlow: subflows/start-as-guest.yaml
 - runFlow: subflows/open-shakshuka.yaml

@@ -2,6 +2,7 @@
 # the app lands on the Catalog.
 appId: com.foodie.app
 ---
+- setAirplaneMode: disabled
 - launchApp:
     clearState: true
     permissions:

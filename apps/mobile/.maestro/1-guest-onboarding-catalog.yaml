@@ -3,6 +3,7 @@
 appId: com.foodie.app
 name: Guest onboarding to a filtered Catalog
 ---
+- setAirplaneMode: disabled
 - launchApp:
     clearState: true
     permissions:
