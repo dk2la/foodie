@@ -77,7 +77,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         widgets: [],
       },
     ],
-    // Sharing to the app opens Import (ADR 0054, 0056); `src/lib/share-intent.ts` routes it.
+    // Sharing to the app opens Import (ADR 0054, 0057); `src/lib/share-intent.ts` routes it.
     // Android: an ACTION_SEND text/* intent filter. iOS: a share extension for links and text
     // that opens the app; it shares the widgets' App Group. One entry: the plugin runs once.
     [

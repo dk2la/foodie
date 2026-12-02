@@ -70,7 +70,7 @@ Check on the first iOS EAS build (it cannot be checked locally; there are no nat
 7. Settings → Foodie → Live Activities off: timers and notifications still work, no Live Activity, no error.
 8. The Android build is unchanged (no Live Activity, no crash at launch).
 
-## Share extension (iOS, ADR 0056)
+## Share extension (iOS, ADR 0057)
 
 The iOS build has a third target, the share extension `FoodieShare` (bundle ID `com.foodie.app.ShareExtension`, display name "Foodie Share"), on the same App Group `group.com.foodie.app`. `expo-share-intent` adds it at prebuild and lists it in `extra.eas.build.experimental.ios.appExtensions` next to `ExpoWidgetsTarget`, so EAS creates its App ID and provisioning profile like the widget's. A non-interactive CI build cannot create them: after this target lands, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or one interactive `npx eas-cli build -p ios`) so EAS sets up the new target, then CI builds work again.
 
