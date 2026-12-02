@@ -47,7 +47,7 @@ const MAX_PAGE_SIZE = 50;
  * Catalog Recipes: shared, read-only, in the caller's UI language (ADR 0027). There is no
  * route that writes them; the catalog is filled offline (`addCatalogRecipes`). Photo URLs come
  * from `photos`; without it Catalog Recipes show no photo. A Fork copies one into the caller's
- * Household (ADR 0049).
+ * Household (ADR 0050).
  */
 export function catalogRoutes(
   db: Db | null,
@@ -113,7 +113,7 @@ export function catalogRoutes(
 
 /**
  * Creates a Fork: a Personal Recipe of the Household copied from the Catalog Recipe as it
- * reads in `language`, remembering where it came from (ADR 0049). Null if there is no such
+ * reads in `language`, remembering where it came from (ADR 0050). Null if there is no such
  * Catalog Recipe.
  */
 export async function forkCatalogRecipe(
