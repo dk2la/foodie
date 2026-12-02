@@ -11,7 +11,7 @@ Crashes and errors go to Sentry; product events go to PostHog. Both are tied to 
 
 ## Product events
 
-Sent by the API (and the import worker) where the server knows (ADR 0055), by the app otherwise. Ids only: `household_id` is the opaque Household id.
+Sent by the API (and the import worker) where the server knows (ADR 0056), by the app otherwise. Ids only: `household_id` is the opaque Household id.
 
 | Event | From | Properties | When |
 | --- | --- | --- | --- |
