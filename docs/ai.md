@@ -1,10 +1,10 @@
 # AI features: gateway, models and costs
 
-All AI goes through the AI gateway in `apps/api/src/ai.ts` (ADR 0025): Vercel AI SDK + OpenRouter, a model per task, Quotas checked before the model is called, and a row in `ai_requests` for every model call.
+All AI goes through the AI gateway in `apps/api/src/ai.ts` (ADR 0025): Vercel AI SDK + OpenRouter, a model per task, the AI Budget and Quotas checked before the model is called, and a row in `ai_requests` for every model call.
 
 ## Features
 
-- **Recipe translation** (Pro, feature `recipe-translation`): `POST /recipes/:id/translation` with `{ "language": "ru" }` saves the translated Recipe as a new Personal Recipe and answers 201 with it. Quantities, units, Products and Step Timers are copied, never sent to the model. 403 `pro_required` without Pro, 404 for a Recipe of another Household, 429 `quota_exceeded` (with `retryAfterSeconds` and a `Retry-After` header) over a Quota, 502 `translation failed` when the model fails, 503 without `OPENROUTER_API_KEY`.
+- **Recipe translation** (Pro, feature `recipe-translation`): `POST /recipes/:id/translation` with `{ "language": "ru" }` saves the translated Recipe as a new Personal Recipe and answers 201 with it. Quantities, units, Products and Step Timers are copied, never sent to the model. 403 `pro_required` without Pro, 404 for a Recipe of another Household, 429 `quota_exceeded` (with `retryAfterSeconds` and a `Retry-After` header) over a Quota, 502 `translation failed` when the model fails, 503 `ai_unavailable` once the month's AI Budget is spent, 503 without `OPENROUTER_API_KEY`.
 
 ## Server config (owner)
 
@@ -25,6 +25,9 @@ All AI goes through the AI gateway in `apps/api/src/ai.ts` (ADR 0025): Vercel AI
    ```
 
    A request over a Quota is refused before the model is called (429 `quota_exceeded`) and costs nothing; the app says "try again later". Quotas count the User's rows in `ai_requests` (calls that reached the model). Parallel requests can overshoot a Quota by a few.
+4. AI Budget (ADR 0029): dollars per UTC calendar month for all AI together, `DEFAULT_MONTHLY_BUDGET_USD` (100) unless `AI_MONTHLY_BUDGET_USD` sets another (`--update-env-vars AI_MONTHLY_BUDGET_USD=250`). Once the month's spending reaches it, every AI route answers 503 `ai_unavailable` before calling the model and the app says AI features are temporarily unavailable; it switches back on by itself on the 1st (UTC) or as soon as the budget is raised. Keep the OpenRouter key's credit limit a bit above it as a hard stop.
+
+   **Alert**: the request that reaches the budget logs `AI Budget reached for <month>` as an error in the Cloud Run logs and sends it to Sentry (level error, tag `alert: ai-budget`). Sentry emails about new issues by default; for a push or Slack alert, add a Sentry alert rule on that tag.
 
 ## Cost log
 
@@ -36,6 +39,13 @@ from ai_requests where created_at > now() - interval '30 days'
 group by user_id order by usd desc;
 ```
 
+Spending per day and task, kept after account deletion (it has no User), is in `ai_spend_days`; this month so far:
+
+```sql
+select sum(cost_usd) as usd, sum(requests) as requests
+from ai_spend_days where day >= date_trunc('month', now() at time zone 'utc');
+```
+
 ## Adding an AI task
 
-Add the task to `AI_TASKS`, `DEFAULT_MODELS` and `DEFAULT_QUOTAS`, call `ai.generateObject({ userId, task, schema, system, prompt })` from the route, gate the route with `proGuard(...)("<feature>")`, answer `AiQuotaError` with 429 `quota_exceeded`, and test it with the mock models from `createTestApi().ai`. A task that does not fit `generateObject` (streaming) calls `ai.checkLimits({ userId, task })` before the model and `ai.logRequest(...)` after it.
+Add the task to `AI_TASKS`, `DEFAULT_MODELS` and `DEFAULT_QUOTAS`, call `ai.generateObject({ userId, task, schema, system, prompt })` from the route, gate the route with `proGuard(...)("<feature>")`, answer `AiBudgetError` with 503 `ai_unavailable` and `AiQuotaError` with 429 `quota_exceeded`, and test it with the mock models from `createTestApi().ai`. A task that does not fit `generateObject` (streaming) calls `ai.checkLimits({ userId, task })` before the model and `ai.logRequest(...)` after it.

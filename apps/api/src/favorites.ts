@@ -15,7 +15,7 @@ const favoriteEdit = z.object({
 });
 
 /**
- * The caller's Household's Favorites: Catalog Recipes it marked, which stay unchanged (ADR 0029).
+ * The caller's Household's Favorites: Catalog Recipes it marked, which stay unchanged (ADR 0030).
  * Toggling is last-write-wins by device time, so it can be queued offline (ADR 0015).
  */
 export function favoritesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
