@@ -59,7 +59,7 @@ export function useRecipeFacets() {
 }
 
 /** Marks the list, every search or filter result and the filter options stale after a change. */
-function invalidateLists(queryClient: QueryClient) {
+export function invalidateLists(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
   void queryClient.invalidateQueries({ queryKey: ["recipes", "search"] });
   void queryClient.invalidateQueries({ queryKey: ["recipes", "facets"] });

@@ -1,3 +1,4 @@
+import { recipeToInput } from "@foodie/shared";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,7 +6,6 @@ import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { Button } from "@/components/form-fields";
 import { RecipeForm } from "@/components/recipe-form";
 import { RecipePhotoField } from "@/components/recipe-photo-field";
-import { recipeToInput } from "@/lib/recipe-form";
 import { type PhotoDraft, photoChange, photoDraftOf } from "@/lib/recipe-photo";
 import { useDeleteRecipe, useRecipe, useSaveRecipePhoto, useUpdateRecipe } from "@/lib/recipes";
 
