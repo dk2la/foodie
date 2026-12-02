@@ -110,7 +110,7 @@ export function conversationsRoutes(
           return c.json({ error: "not found" as const }, 404);
         }
         const history = existing ? await recentMessages(conn, id) : [];
-        // Assembled by code before the model is called, Red Flags included (ADR 0044).
+        // Assembled by code before the model is called, Red Flags included (ADR 0046).
         const context = await loadNutritionistContext(conn, {
           userId,
           householdId: c.var.caller.householdId,

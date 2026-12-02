@@ -17,7 +17,7 @@ import { loadHealthProfile } from "../health-profile.js";
 import { getLanguage, LANGUAGE_NAMES } from "../language.js";
 import { getMealPlan, recipeIngredientsOf } from "../meal-plan.js";
 
-// What the Nutritionist knows before every reply (ADR 0006, ADR 0044). The API assembles it
+// What the Nutritionist knows before every reply (ADR 0006, ADR 0046). The API assembles it
 // from the User's data; every number in it is computed here by code, never by the model.
 
 /** How many of the Household's newest Personal Recipes the model sees. */
