@@ -1,8 +1,10 @@
 import {
   activeFilterCount,
+  healthProfileFilters,
   NO_RECIPE_FILTERS,
   type RecipeFilters,
   type RecipeSummary,
+  withHealthProfile,
 } from "@foodie/shared";
 import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
@@ -13,11 +15,17 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FavoriteButton } from "@/components/favorite-button";
 import { Button } from "@/components/form-fields";
-import { ActiveFilters, FilterButton, FilterSheet } from "@/components/recipe-filters";
+import {
+  ActiveFilters,
+  FilterButton,
+  FilterSheet,
+  type HealthFilters,
+} from "@/components/recipe-filters";
 import { SearchField } from "@/components/search-field";
 import { useCatalog, useCatalogFacets } from "@/lib/catalog";
 import { minutesOf } from "@/lib/recipe-card";
 import { useDebounced } from "@/lib/use-debounced";
+import { useHealthProfile } from "@/lib/use-health-profile";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -31,8 +39,19 @@ export default function CatalogScreen() {
   const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
   const [filters, setFilters] = useState<RecipeFilters>(NO_RECIPE_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // The Health Profile's diet and allergies apply by default (ADR 0047). It comes from the
+  // persisted query cache, so it applies offline too, and a saved change applies at once.
+  // Switching it off lasts as long as this screen: until the app restarts.
+  const profile = useHealthProfile().data;
+  const [healthOn, setHealthOn] = useState(true);
+  const health: HealthFilters = {
+    filters: healthProfileFilters(profile),
+    on: healthOn,
+    onToggle: setHealthOn,
+  };
+  const applied = healthOn ? withHealthProfile(filters, profile) : filters;
   const facets = useCatalogFacets();
-  const catalog = useCatalog(query, filters);
+  const catalog = useCatalog(query, applied);
   const recipes = catalog.data?.pages.flatMap((p) => p.recipes) ?? [];
 
   return (
@@ -41,16 +60,17 @@ export default function CatalogScreen() {
         <Text className="text-3xl font-semibold text-black dark:text-white">
           {t("tabs.catalog")}
         </Text>
-        <FilterButton filters={filters} onPress={() => setFiltersOpen(true)} />
+        <FilterButton filters={applied} onPress={() => setFiltersOpen(true)} />
       </View>
       <SearchField value={search} onChange={setSearch} />
-      <ActiveFilters filters={filters} onChange={setFilters} />
+      <ActiveFilters filters={filters} onChange={setFilters} health={health} />
       <FilterSheet
         visible={filtersOpen}
         filters={filters}
         facets={facets.data}
         onChange={setFilters}
         onClose={() => setFiltersOpen(false)}
+        health={health}
       />
       {catalog.isPending ? (
         <ActivityIndicator className="mt-8" />
@@ -79,7 +99,7 @@ export default function CatalogScreen() {
             <Text className="mt-8 text-center text-base text-neutral-500">
               {query.trim()
                 ? t("search.noResults")
-                : activeFilterCount(filters)
+                : activeFilterCount(applied)
                   ? t("filters.noMatch")
                   : t("catalog.empty")}
             </Text>

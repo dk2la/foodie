@@ -1,5 +1,10 @@
 import { importProducts, readProductSeed, schema } from "@foodie/db";
 import {
+  type Allergy,
+  type DietType,
+  HEALTH_CONSENT_VERSION,
+  type HealthProfileInput,
+  healthProfileFilters,
   NO_RECIPE_FILTERS,
   type RecipeFilters,
   type RecipeInput,
@@ -255,5 +260,74 @@ describe.skipIf(!testDatabaseUrl)("Recipe filters (real Postgres)", () => {
     const facets = await (await client.catalog.facets.$get()).json();
     expect(facets.tags).toContain("breakfast");
     expect(facets.cuisines).toContain("Turkish");
+  });
+
+  describe("from a Health Profile (ADR 0047)", () => {
+    /** A new User whose Health Profile has this diet type and these allergies. */
+    async function userWith(dietType: DietType, allergies: Allergy[]) {
+      const client = api.clientFor(await api.signInAsGuest());
+      const hp = client["health-profile"];
+      expect((await hp.consent.$put({ json: { version: HEALTH_CONSENT_VERSION } })).status).toBe(
+        200,
+      );
+      const input: HealthProfileInput = {
+        sex: null,
+        age: null,
+        heightCm: null,
+        weightKg: null,
+        activityLevel: null,
+        goal: null,
+        pace: null,
+        bodyFatPercent: null,
+        dietType,
+        allergies,
+        redFlags: [],
+        dislikedProductIds: [],
+      };
+      expect((await hp.$put({ json: input })).status).toBe(200);
+      const { healthProfile } = await (await hp.$get()).json();
+      return { client, filters: healthProfileFilters(healthProfile) };
+    }
+
+    async function catalogTitles(
+      client: ReturnType<typeof api.clientFor>,
+      filters: RecipeFilters,
+      q?: string,
+    ) {
+      const query = { ...recipeFiltersQuery(filters), limit: "50", ...(q ? { q } : {}) };
+      const res = await client.catalog.$get({ query });
+      expect(res.status).toBe(200);
+      const seedIds = new Set(CATALOG_SEED.map((r) => r.id));
+      return (await res.json()).recipes
+        .filter((r) => seedIds.has(r.id))
+        .map((r) => r.title)
+        .sort();
+    }
+
+    it("hides Catalog Recipes that don't fit a vegetarian profile", async () => {
+      const { client, filters } = await userWith("vegetarian", []);
+      expect(filters).toEqual({ ...NO_RECIPE_FILTERS, diet: "vegetarian" });
+      const titles = await catalogTitles(client, filters);
+      expect(titles).toEqual(expect.arrayContaining(["Avocado toast", "Shakshuka"]));
+      // The lentil soup's water has no Product, so it cannot be vouched for.
+      expect(titles).not.toContain("Red lentil soup");
+      // Switched off, everything is back.
+      expect(await catalogTitles(client, NO_RECIPE_FILTERS)).toHaveLength(CATALOG_SEED.length);
+    });
+
+    it("hides Catalog Recipes with an allergen, in search too", async () => {
+      const { client, filters } = await userWith("vegetarian", ["eggs"]);
+      const titles = await catalogTitles(client, filters);
+      expect(titles).toContain("Avocado toast");
+      expect(titles).not.toContain("Shakshuka");
+      expect(await catalogTitles(client, filters, "eggs")).toEqual([]);
+
+      const glutenFree = await userWith("omnivore", ["gluten"]);
+      expect(glutenFree.filters).toEqual({ ...NO_RECIPE_FILTERS, allergens: ["gluten"] });
+      const glutenFreeTitles = await catalogTitles(glutenFree.client, glutenFree.filters);
+      expect(glutenFreeTitles).toContain("Shakshuka");
+      expect(glutenFreeTitles).not.toContain("Avocado toast");
+      expect(glutenFreeTitles).not.toContain("Overnight oats with banana");
+    });
   });
 });
