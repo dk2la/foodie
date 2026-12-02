@@ -1,6 +1,37 @@
 import { assertServings, scaleQuantity } from "./servings.js";
 import { type ConversionFacts, convertQuantity, type Quantity, type Unit } from "./units.js";
 
+/** The kinds of stored Shopping Items; manual entries will join them. */
+export const SHOPPING_ITEM_KINDS = ["product", "unmatched"] as const;
+export type ShoppingItemKind = (typeof SHOPPING_ITEM_KINDS)[number];
+
+/**
+ * A Shopping Item as the Household's stored Shopping List holds it (ADR 0045).
+ * `name` is the Product's name in the UI language, or the unmatched Ingredient as it was written.
+ * `quantity` and `pieces` are not rounded: show them with `roundForCooking`.
+ */
+export type ShoppingListItem = {
+  id: string;
+  kind: ShoppingItemKind;
+  name: string;
+  productId: string | null;
+  quantity: Quantity | null;
+  /** True when pieces or volume were turned into grams ("~350 g"). */
+  approximate: boolean;
+  /** The same gram total in pieces ("≈2 pcs"), when the Product has a per-piece weight. */
+  pieces: number | null;
+};
+
+/** The Household's Shopping List: what to buy for the Planned Meals from `from` to `to`. */
+export type ShoppingList = {
+  /** ISO dates, YYYY-MM-DD, both inclusive. */
+  from: string;
+  to: string;
+  /** ISO timestamp of when it was built. */
+  builtAt: string;
+  items: ShoppingListItem[];
+};
+
 /** What a Product tells the Shopping List: an id to sum by, plus conversion facts. */
 export type ShoppingProduct = ConversionFacts & { id: string };
 

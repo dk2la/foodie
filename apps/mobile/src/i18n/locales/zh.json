@@ -459,5 +459,20 @@
     "deleteMessage": "其中的消息将被永久删除。",
     "actionFailed": "操作失败，请重试。",
     "replyFailed": "营养师无法回复，请重试。"
+  },
+  "shopping": {
+    "oneDay": "1天",
+    "twoDays": "2天",
+    "threeDays": "3天",
+    "week": "一周",
+    "custom": "自定义",
+    "from": "从",
+    "to": "到",
+    "build": "生成购物清单",
+    "building": "正在生成清单…",
+    "buildFailed": "无法生成清单。请检查网络连接后重试。",
+    "loadFailed": "无法加载购物清单。",
+    "noList": "选择要采购的天数，然后生成清单。",
+    "empty": "无需购买：这些天没有计划的餐食。"
   }
 }

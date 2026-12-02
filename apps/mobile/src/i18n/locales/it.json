@@ -459,5 +459,20 @@
     "deleteMessage": "I suoi messaggi verranno eliminati per sempre.",
     "actionFailed": "Non ha funzionato. Riprova.",
     "replyFailed": "Il nutrizionista non è riuscito a rispondere. Riprova."
+  },
+  "shopping": {
+    "oneDay": "1 giorno",
+    "twoDays": "2 giorni",
+    "threeDays": "3 giorni",
+    "week": "Settimana",
+    "custom": "Personalizzato",
+    "from": "Dal",
+    "to": "Al",
+    "build": "Crea la lista della spesa",
+    "building": "Creazione della lista…",
+    "buildFailed": "Impossibile creare la lista. Controlla la connessione e riprova.",
+    "loadFailed": "Impossibile caricare la lista della spesa.",
+    "noList": "Scegli i giorni per cui fare la spesa e crea la lista.",
+    "empty": "Niente da comprare: nessun pasto pianificato per questi giorni."
   }
 }

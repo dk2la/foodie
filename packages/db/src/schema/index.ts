@@ -11,3 +11,4 @@ export * from "./meal-plan.js";
 export * from "./product-names.js";
 export * from "./products.js";
 export * from "./recipes.js";
+export * from "./shopping-list.js";

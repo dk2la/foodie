@@ -459,5 +459,20 @@
     "deleteMessage": "Seine Nachrichten werden endgültig gelöscht.",
     "actionFailed": "Das hat nicht geklappt. Bitte versuch es erneut.",
     "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut."
+  },
+  "shopping": {
+    "oneDay": "1 Tag",
+    "twoDays": "2 Tage",
+    "threeDays": "3 Tage",
+    "week": "Woche",
+    "custom": "Eigene Daten",
+    "from": "Von",
+    "to": "Bis",
+    "build": "Einkaufsliste erstellen",
+    "building": "Liste wird erstellt…",
+    "buildFailed": "Die Liste konnte nicht erstellt werden. Prüfe die Verbindung und versuche es erneut.",
+    "loadFailed": "Die Einkaufsliste konnte nicht geladen werden.",
+    "noList": "Wähle die Tage, für die du einkaufst, und erstelle die Liste.",
+    "empty": "Nichts zu kaufen: Für diese Tage ist nichts geplant."
   }
 }
