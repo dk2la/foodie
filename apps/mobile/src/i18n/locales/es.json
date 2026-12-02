@@ -371,7 +371,14 @@
     "title": "Nutrición del día",
     "inRecipe": "{{name}} ({{recipe}})",
     "notCounted": "No contado: {{names}}",
-    "notLoaded": "No contado hasta cargarse en línea: {{titles}}"
+    "notLoaded": "No contado hasta cargarse en línea: {{titles}}",
+    "ofTarget": "de {{target}}",
+    "fillInProfile": "Completa tu perfil de salud para comparar con tus objetivos diarios",
+    "status": {
+      "under": "Por debajo del objetivo",
+      "on_target": "En el objetivo",
+      "over": "Por encima del objetivo"
+    }
   },
   "plan": {
     "today": "Hoy",
