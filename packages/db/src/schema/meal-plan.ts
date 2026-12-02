@@ -2,7 +2,7 @@ import { date, index, integer, pgTable, text, timestamp, uuid } from "drizzle-or
 import { households } from "./households.js";
 import { recipes } from "./recipes.js";
 
-// The Meal Plan belongs to a Household (ADR 0007) and goes with it (ADR 0017). ADR 0026.
+// The Meal Plan belongs to a Household (ADR 0007) and goes with it (ADR 0017). ADR 0027.
 
 /** Meal Slot. A default one has `default_name` and a null `name`; the app translates it. */
 export const mealSlots = pgTable(

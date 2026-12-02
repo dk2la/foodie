@@ -3,6 +3,7 @@ import "@/i18n";
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { TimerAlarm } from "@/components/recipe/step-timer";
 import { useLanguageSync } from "@/i18n/user-language";
 // Registers the Meal Plan's offline mutations before the saved queue is restored.
 import "@/lib/meal-plan";
@@ -14,6 +15,7 @@ function RootLayout() {
   return (
     <OfflineQueryProvider>
       <GuestSession />
+      <TimerAlarm />
       <Stack screenOptions={{ headerShown: false }} />
       <StatusBar style="auto" />
     </OfflineQueryProvider>

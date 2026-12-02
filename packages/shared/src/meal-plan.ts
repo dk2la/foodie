@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { RECIPE_LIMITS } from "./recipe.js";
 
-// The Meal Plan: the Household's calendar of Planned Meals in Meal Slots (ADR 0026).
+// The Meal Plan: the Household's calendar of Planned Meals in Meal Slots (ADR 0027).
 // Dates are calendar dates without a time zone, as ISO strings (YYYY-MM-DD), so a Planned Meal
 // stays on its day wherever the device is.
 
