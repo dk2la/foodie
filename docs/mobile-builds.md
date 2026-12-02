@@ -70,7 +70,20 @@ Check on the first iOS EAS build (it cannot be checked locally; there are no nat
 7. Settings → Foodie → Live Activities off: timers and notifications still work, no Live Activity, no error.
 8. The Android build is unchanged (no Live Activity, no crash at launch).
 
-## Share extension (iOS, ADR 0057)
+## Push notifications (ADR 0057)
+
+The API pushes "Recipe imported" / "Import didn't work" through the Expo Push Service. The server needs no credentials; the devices need these, set up once by the owner (none of them goes into the repository):
+
+1. **EAS project id** in `app.config.ts` (step 2 of the one-time setup). Without it the app registers no push token.
+2. **iOS: APNs key.** Run `npx eas-cli credentials -p ios` in `apps/mobile` → production → Push Notifications → set up a push key (EAS can create it with the App Store Connect API key from step 5). It stays on EAS.
+3. **Android: Firebase.** In the Firebase console create a project and add an Android app with the package from `app.config.ts`.
+   - Download `google-services.json` and store it as a GitHub secret: `gh secret set GOOGLE_SERVICES_JSON < google-services.json` (then delete the local file). The EAS Build workflow passes it to the build as a file env var; without it Android gets no push token.
+   - Project settings → Service accounts → generate a private key (FCM V1), then `npx eas-cli credentials -p android` → production → Google Service Account → FCM V1 → upload it. It stays on EAS.
+4. **Optional: enhanced push security.** expo.dev → project → Settings → Push notifications → enable it, create an access token, and `gh secret set EXPO_ACCESS_TOKEN`. The worker deploy passes it to the worker, which sends the pushes. Without the setting, the secret is not needed.
+
+Check on a `preview` build: start a video AI Import, allow notifications when asked, leave the app; a push arrives in the UI language and tapping it opens the Import Draft. A failed import's push opens Recipes.
+
+## Share extension (iOS, ADR 0060)
 
 The iOS build has a third target, the share extension `FoodieShare` (bundle ID `com.foodie.app.ShareExtension`, display name "Foodie Share"), on the same App Group `group.com.foodie.app`. `expo-share-intent` adds it at prebuild and lists it in `extra.eas.build.experimental.ios.appExtensions` next to `ExpoWidgetsTarget`, so EAS creates its App ID and provisioning profile like the widget's. A non-interactive CI build cannot create them: after this target lands, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or one interactive `npx eas-cli build -p ios`) so EAS sets up the new target, then CI builds work again.
 

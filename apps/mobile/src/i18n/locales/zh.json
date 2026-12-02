@@ -228,6 +228,7 @@
       "title": "AI 导入",
       "intro": "粘贴一份食谱：帖子、聊天回答或你的笔记。AI 会把它整理成你所用语言的食谱，供你检查。",
       "introFromPage": "打开该页面，复制食谱文字并粘贴到这里。AI 会把它整理成你所用语言的食谱，供你检查。",
+      "introFromVideo": "平台有时会阻止读取视频。打开视频，复制它的简介（食谱通常在那里），然后粘贴到这里。AI 会把它变成你所用语言的食谱，供你检查。",
       "placeholder": "在此粘贴食谱文字",
       "textLabel": "食谱文字",
       "start": "创建食谱",
@@ -237,12 +238,14 @@
       "trialsLeft": "剩余免费 AI 导入次数：{{count}}",
       "trialsOver": "免费 AI 导入次数已用完。升级 Pro 即可继续使用。",
       "videoUnavailable": "无法读取此视频：它可能是私密的、已删除或被屏蔽。请改为粘贴食谱文字。",
-      "noRecipeVideo": "在视频的简介和字幕中没有找到食谱。"
+      "noRecipeVideo": "在此视频中没有找到食谱。",
+      "videoTooLong": "此视频没有食谱文字，且太长无法收听（超过 15 分钟）。请改为粘贴食谱文字。"
     },
     "pasteText": "改为粘贴食谱文字",
     "video": {
       "processing": "正在读取视频的简介和字幕…可能需要一分钟。",
-      "background": "你可以离开此页面：导入会继续进行，并显示在食谱中。"
+      "background": "你可以离开此页面：导入会继续进行，并显示在食谱中。",
+      "pasteDescription": "粘贴简介文字"
     },
     "jobs": {
       "processing": "正在导入…",
@@ -529,5 +532,12 @@
     "haveAtHome": "家里通常有",
     "needToBuy": "加入清单",
     "cancel": "取消"
+  },
+  "importNotification": {
+    "channel": "导入通知",
+    "askTitle": "导入完成时通知你？",
+    "askMessage": "即使你离开应用，Foodie 也可以在食谱可供查看时通知你。你可以稍后在“设置”中更改。",
+    "notNow": "以后再说",
+    "allow": "继续"
   }
 }

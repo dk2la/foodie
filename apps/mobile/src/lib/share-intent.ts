@@ -24,7 +24,7 @@ export function importRouteForShare(shared: SharedContent): SharedImportRoute | 
 }
 
 /**
- * The iOS share extension opens the app with `foodie://dataUrl=<key>…` (ADR 0057); the share
+ * The iOS share extension opens the app with `foodie://dataUrl=<key>…` (ADR 0060); the share
  * itself comes from the native module, so the router must not treat this link as a route.
  */
 export function isShareIntentLink(path: string): boolean {

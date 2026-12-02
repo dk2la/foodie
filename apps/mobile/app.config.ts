@@ -42,6 +42,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: "com.foodie.app",
+    // Firebase config for push (FCM, ADR 0057): a file EAS env var the build workflow sets from
+    // the GOOGLE_SERVICES_JSON secret. Absent locally: no Android push token.
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
     intentFilters: [
       {
         action: "VIEW",
@@ -77,7 +80,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         widgets: [],
       },
     ],
-    // Sharing to the app opens Import (ADR 0054, 0057); `src/lib/share-intent.ts` routes it.
+    // Sharing to the app opens Import (ADR 0054, 0060); `src/lib/share-intent.ts` routes it.
     // Android: an ACTION_SEND text/* intent filter. iOS: a share extension for links and text
     // that opens the app; it shares the widgets' App Group. One entry: the plugin runs once.
     [

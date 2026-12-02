@@ -228,6 +228,7 @@
       "title": "KI-Import",
       "intro": "Füge ein Rezept ein: einen Post, eine Chat-Antwort oder deine Notizen. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
       "introFromPage": "Öffne die Seite, kopiere den Rezepttext und füge ihn hier ein. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
+      "introFromVideo": "Plattformen blockieren manchmal das Lesen von Videos. Öffne das Video, kopiere seine Beschreibung (dort steht meist das Rezept) und füge sie hier ein. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
       "placeholder": "Rezepttext hier einfügen",
       "textLabel": "Rezepttext",
       "start": "Rezept erstellen",
@@ -237,12 +238,14 @@
       "trialsLeft": "Kostenlose KI-Importe übrig: {{count}}",
       "trialsOver": "Alle kostenlosen KI-Importe sind aufgebraucht. Mit Pro geht der KI-Import weiter.",
       "videoUnavailable": "Das Video konnte nicht gelesen werden: Es ist vielleicht privat, gelöscht oder gesperrt. Füge stattdessen den Rezepttext ein.",
-      "noRecipeVideo": "In Beschreibung und Untertiteln des Videos wurde kein Rezept gefunden."
+      "noRecipeVideo": "In diesem Video wurde kein Rezept gefunden.",
+      "videoTooLong": "Dieses Video hat keinen Rezepttext und ist zum Anhören zu lang (über 15 Minuten). Füge stattdessen den Rezepttext ein."
     },
     "pasteText": "Stattdessen Rezepttext einfügen",
     "video": {
       "processing": "Beschreibung und Untertitel des Videos werden gelesen… Das kann eine Minute dauern.",
-      "background": "Du kannst diesen Bildschirm verlassen: Der Import läuft weiter und erscheint unter Rezepte."
+      "background": "Du kannst diesen Bildschirm verlassen: Der Import läuft weiter und erscheint unter Rezepte.",
+      "pasteDescription": "Beschreibungstext einfügen"
     },
     "jobs": {
       "processing": "Wird importiert…",
@@ -529,5 +532,12 @@
     "haveAtHome": "Habe ich meist zu Hause",
     "needToBuy": "Auf die Liste setzen",
     "cancel": "Abbrechen"
+  },
+  "importNotification": {
+    "channel": "Import-Benachrichtigungen",
+    "askTitle": "Benachrichtigen, wenn der Import fertig ist?",
+    "askMessage": "Foodie kann dir Bescheid geben, wenn das Rezept zur Prüfung bereit ist, auch wenn du die App verlässt. Du kannst das später in den Einstellungen ändern.",
+    "notNow": "Nicht jetzt",
+    "allow": "Weiter"
   }
 }

@@ -8,6 +8,7 @@ import { aiErrorMessageKey } from "@/lib/ai-errors";
 import { importJobFailureKey } from "@/lib/import-draft";
 import { useImportJob, useStartAiImport } from "@/lib/imports";
 import { requireAiImport } from "@/lib/pro";
+import { askForImportNotifications } from "@/lib/push-notifier";
 import { useTrialImportsLeft } from "@/lib/use-me";
 
 const MAX_TEXT = 20_000;
@@ -15,14 +16,19 @@ const MAX_TEXT = 20_000;
 /**
  * AI Import from pasted text (Pro, or one of 5 Trial Imports): the user pastes a recipe (a post, a chat answer, notes), a
  * model writes it in the UI language as an Import Draft, and the draft opens for review like a
- * Site Import draft. Opened from the AI Import offer with the `url` Site Import couldn't read,
- * the user is asked to paste the page's text. Opened with `text` shared from another app (ADR 0054),
- * the text is prefilled for the user to send. Needs a connection.
+ * Site Import draft. Opened with the `url` an import couldn't read (a page without recipe
+ * markup, or a video, `from: "video"`), the user is asked to paste the page's text or the
+ * video's description, and the link becomes the Recipe's Source. Opened with `text` shared
+ * from another app (ADR 0054), the text is prefilled for the user to send. Needs a connection.
  */
 export default function AiImportScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { url, text: shared } = useLocalSearchParams<{ url?: string; text?: string }>();
+  const {
+    url,
+    from,
+    text: shared,
+  } = useLocalSearchParams<{ url?: string; from?: "video"; text?: string }>();
   const [text, setText] = useState(shared ?? "");
   const [offline, setOffline] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
@@ -40,7 +46,16 @@ export default function AiImportScreen() {
     setOffline(false);
     // Pro or a Trial Import left; otherwise the paywall.
     if (!(await requireAiImport())) return;
-    startImport.mutate(text.trim(), { onSuccess: (started) => setJobId(started.id) });
+    startImport.mutate(
+      { text: text.trim(), sourceUrl: url || undefined },
+      {
+        onSuccess: (started) => {
+          setJobId(started.id);
+          // The user may leave while it runs: offer a push for when it is done (ADR 0057).
+          void askForImportNotifications();
+        },
+      },
+    );
   }
 
   const processing =
@@ -66,7 +81,11 @@ export default function AiImportScreen() {
         contentContainerClassName="gap-4 p-4"
       >
         <Text className="text-base text-neutral-600 dark:text-neutral-400">
-          {shared ? t("import.shared") : url ? t("import.ai.introFromPage") : t("import.ai.intro")}
+          {shared
+            ? t("import.shared")
+            : url
+              ? t(from === "video" ? "import.ai.introFromVideo" : "import.ai.introFromPage")
+              : t("import.ai.intro")}
         </Text>
         {url ? (
           <Text className="text-sm text-neutral-500" numberOfLines={1}>

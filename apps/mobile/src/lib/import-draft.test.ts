@@ -1,6 +1,12 @@
 import { type ImportDraft, recipeInputSchema } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
-import { draftToForm, importJobFailureKey, linkFromText, siteImportOutcome } from "./import-draft";
+import {
+  draftToForm,
+  importJobFailureKey,
+  linkFromText,
+  pasteTextFallback,
+  siteImportOutcome,
+} from "./import-draft";
 
 const draft: ImportDraft = {
   id: "d1",
@@ -118,5 +124,30 @@ describe("importJobFailureKey", () => {
   it("explains why a video import failed", () => {
     expect(importJobFailureKey("video_unavailable", "video")).toBe("import.ai.videoUnavailable");
     expect(importJobFailureKey("no_recipe", "video")).toBe("import.ai.noRecipeVideo");
+    expect(importJobFailureKey("video_too_long", "video")).toBe("import.ai.videoTooLong");
+  });
+});
+
+describe("pasteTextFallback", () => {
+  const failedVideo = {
+    kind: "video" as const,
+    sourceUrl: "https://www.instagram.com/reel/abc/",
+    status: "failed" as const,
+  };
+
+  it("offers pasting the description when a video import fails", () => {
+    for (const error of ["video_unavailable", "video_too_long", "no_recipe", "failed"] as const) {
+      expect(pasteTextFallback({ ...failedVideo, error })).toEqual({
+        url: "https://www.instagram.com/reel/abc/",
+        from: "video",
+      });
+    }
+  });
+
+  it("offers nothing for a Quota, the AI Budget, text imports or unfinished jobs", () => {
+    expect(pasteTextFallback({ ...failedVideo, error: "quota_exceeded" })).toBeNull();
+    expect(pasteTextFallback({ ...failedVideo, error: "ai_unavailable" })).toBeNull();
+    expect(pasteTextFallback({ ...failedVideo, kind: "text", error: "no_recipe" })).toBeNull();
+    expect(pasteTextFallback({ ...failedVideo, status: "processing", error: null })).toBeNull();
   });
 });

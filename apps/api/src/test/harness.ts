@@ -3,10 +3,16 @@ import { eq } from "drizzle-orm";
 import { testClient } from "hono/testing";
 import { afterAll, inject } from "vitest";
 import { createMemoryQueue } from "../ai-import/import-queue.js";
-import { VideoFetchError, type VideoInfo } from "../ai-import/video.js";
+import {
+  type VideoAudio,
+  VideoFetchError,
+  type VideoInfo,
+  VideoTooLongError,
+} from "../ai-import/video.js";
 import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
+import type { PushMessage, PushSender } from "../push.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
 import { PageFetchError, type PageFetcher } from "../site-import/fetch-page.js";
 import { memoryPhotoStore } from "./memory-photo-store.js";
@@ -62,6 +68,25 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
   const importQueue = createMemoryQueue();
   /** Videos AI Import can "read": link → what yt-dlp would have found. Any other link fails. */
   const videos = new Map<string, VideoInfo>();
+  /** Video audio AI Import can "download": canonical link → audio, or "too_long". Else it fails. */
+  const audios = new Map<string, VideoAudio | "too_long">();
+  /** Pushes the fake push service "delivered", in order. */
+  const pushes: { token: string; message: PushMessage }[] = [];
+  const push = {
+    sent: pushes,
+    /** Tokens the fake service reports as no longer registered (the app was removed). */
+    unregistered: new Set<string>(),
+    /** When set, every send throws this, as an unreachable service would. */
+    failWith: null as Error | null,
+  };
+  const pushSender: PushSender = async (tokens, message) => {
+    if (push.failWith) throw push.failWith;
+    return tokens.map((token) => {
+      if (push.unregistered.has(token)) return "unregistered";
+      pushes.push({ token, message });
+      return "ok";
+    });
+  };
   const app = createApp({
     db,
     auth,
@@ -75,6 +100,13 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
       if (!video) throw new VideoFetchError("unavailable");
       return video;
     },
+    fetchAudio: async (url) => {
+      const audio = audios.get(url);
+      if (audio === "too_long") throw new VideoTooLongError("over the download limit");
+      if (!audio) throw new VideoFetchError("unavailable");
+      return audio;
+    },
+    push: pushSender,
   });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
@@ -157,5 +189,8 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     /** Queued AI Import jobs; `importQueue.runAll()` runs them. */
     importQueue,
     videos,
+    audios,
+    /** The fake Expo Push Service. */
+    push,
   };
 }

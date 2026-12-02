@@ -228,6 +228,7 @@
       "title": "AI Import",
       "intro": "Paste a recipe: a post, a chat answer or your notes. AI will turn it into a recipe in your language for you to check.",
       "introFromPage": "Open the page, copy the recipe text and paste it here. AI will turn it into a recipe in your language for you to check.",
+      "introFromVideo": "Platforms sometimes block reading videos. Open the video, copy its description (where the recipe usually is) and paste it here. AI will turn it into a recipe in your language for you to check.",
       "placeholder": "Paste the recipe text here",
       "textLabel": "Recipe text",
       "start": "Create recipe",
@@ -237,12 +238,14 @@
       "trialsLeft": "Free AI Imports left: {{count}}",
       "trialsOver": "You've used all free AI Imports. AI Import continues with Pro.",
       "videoUnavailable": "Couldn't read this video: it may be private, removed or blocked. Paste the recipe text instead.",
-      "noRecipeVideo": "Couldn't find a recipe in this video's description or subtitles."
+      "noRecipeVideo": "Couldn't find a recipe in this video.",
+      "videoTooLong": "This video has no recipe text and is too long to listen to (over 15 minutes). Paste the recipe text instead."
     },
     "pasteText": "Paste recipe text instead",
     "video": {
       "processing": "Reading the video's description and subtitles… This can take a minute.",
-      "background": "You can leave this screen: the import keeps going and shows up in Recipes."
+      "background": "You can leave this screen: the import keeps going and shows up in Recipes.",
+      "pasteDescription": "Paste the description text"
     },
     "jobs": {
       "processing": "Importing…",
@@ -529,5 +532,12 @@
     "haveAtHome": "I usually have it at home",
     "needToBuy": "Add to the list",
     "cancel": "Cancel"
+  },
+  "importNotification": {
+    "channel": "Import notifications",
+    "askTitle": "Get notified when your import is ready?",
+    "askMessage": "Foodie can tell you when the recipe is ready to review, even if you leave the app. You can change this later in Settings.",
+    "notNow": "Not now",
+    "allow": "Continue"
   }
 }

@@ -20,14 +20,26 @@ import { analytics } from "../analytics.js";
 import type { CallerEnv } from "../caller.js";
 import { LANGUAGE_NAMES } from "../language.js";
 import { PRO_REQUIRED } from "../pro.js";
+import { type Notify, noNotify } from "../push.js";
 import { isUuid, need, requestLanguage } from "../recipes.js";
 import { matchProduct } from "../site-import/site-import.js";
+import { importFailedPush, importReadyPush } from "./import-push.js";
 import type { ImportJobRunner, ImportQueue } from "./import-queue.js";
 import { giveBackTrialImport, type ImportAccessEnv, insertImportJob } from "./trial-imports.js";
-import { VideoFetchError, type VideoFetcher, videoText } from "./video.js";
+import {
+  type AudioFetcher,
+  MAX_VIDEO_AUDIO_SECONDS,
+  type VideoAudio,
+  VideoFetchError,
+  type VideoFetcher,
+  type VideoInfo,
+  VideoTooLongError,
+  videoAudioText,
+  videoText,
+} from "./video.js";
 
-// AI Import (ADR 0045, ADR 0052): the route stores an import job and enqueues it; the job
-// reads its text (pasted, or a video's description and subtitles), asks the model for the
+// AI Import (ADR 0045, ADR 0052, ADR 0059): the route stores an import job and enqueues it; the job
+// reads its text (pasted, or a video's description and subtitles, else its audio), asks the model for the
 // Recipe in the User's UI language through the AI gateway, matches its Ingredients to
 // Products like Site Import, and saves an Import Draft for review.
 
@@ -101,8 +113,22 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
     .post(
       "/text",
       requireAccess,
-      zValidator("json", z.object({ text: z.string().trim().min(1).max(MAX_IMPORT_TEXT) })),
-      (c) => start(c, { kind: "text", input: c.req.valid("json").text, sourceUrl: null }),
+      zValidator(
+        "json",
+        z.object({
+          text: z.string().trim().min(1).max(MAX_IMPORT_TEXT),
+          // The page or video the text was copied from after its own import failed: the
+          // Recipe's Source.
+          sourceUrl: z
+            .url({ protocol: /^https?$/ })
+            .max(2000)
+            .optional(),
+        }),
+      ),
+      (c) => {
+        const { text, sourceUrl } = c.req.valid("json");
+        return start(c, { kind: "text", input: text, sourceUrl: sourceUrl ?? null });
+      },
     )
     .post(
       "/video",
@@ -192,43 +218,87 @@ export type ImportJobRunnerDeps = {
   ai: AiGateway | null;
   /** yt-dlp in the worker; the API process has none (`noVideoFetcher`). */
   fetchVideo: VideoFetcher;
+  /** yt-dlp and ffmpeg in the worker; the API process has none (`noAudioFetcher`). */
+  fetchAudio: AudioFetcher;
+  /** Pushes "ready" or "failed" to the User who started the job (ADR 0057); none by default. */
+  notify?: Notify;
 };
+
+/** How a run ended: the job became ready or failed, or another run had already finished it. */
+type RunOutcome = { status: "ready"; draftId: string; title: string } | { status: "failed" } | null;
 
 /**
  * Runs import jobs: what the queue calls (in the worker, or in-process in dev and tests). A
  * job that is not `processing` is left alone, so a repeated delivery does nothing. Throws only
- * when the database fails, so the queue retries.
+ * when the database fails, so the queue retries. The User gets a push once their job is ready
+ * or failed.
  */
-export function importJobRunner(db: Db, { ai, fetchVideo }: ImportJobRunnerDeps): ImportJobRunner {
+export function importJobRunner(
+  db: Db,
+  { ai, fetchVideo, fetchAudio, notify = noNotify }: ImportJobRunnerDeps,
+): ImportJobRunner {
   return async (jobId) => {
     const [job] = await db
       .select()
       .from(importJobs)
       .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")));
     if (!job) return;
+    const outcome = await runJob(job);
+    if (!outcome) return;
+    const language = job.language as Language;
+    await notify(
+      job.userId,
+      outcome.status === "ready"
+        ? importReadyPush(language, outcome.draftId, outcome.title)
+        : importFailedPush(language),
+    );
+  };
+
+  async function runJob(job: JobRow): Promise<RunOutcome> {
+    const jobId = job.id;
     // The app already shows it as failed; a late run must not surprise the User.
     if (isLost(job)) return fail(db, jobId, "failed");
     const language = job.language as Language;
 
     let text: string;
-    let source: ImportDraftContent["source"] = { url: null, author: null };
+    let read: ReadFrom = "text";
+    let audio: VideoAudio | undefined;
+    // Pasted text keeps the link it was copied from, if the user came from a failed import.
+    let source: ImportDraftContent["source"] = { url: job.sourceUrl, author: null };
     if (job.kind === "video") {
       if (!job.sourceUrl) return fail(db, jobId, "failed");
-      let video: Awaited<ReturnType<VideoFetcher>>;
+      let video: VideoInfo;
       try {
         video = await fetchVideo(job.sourceUrl);
       } catch (error) {
-        if (!(error instanceof VideoFetchError)) {
-          console.error(`Import job ${jobId}: reading the video failed`, error);
-          Sentry.captureException(error);
-        }
-        return fail(db, jobId, "video_unavailable");
+        return fail(db, jobId, videoFailure(jobId, error));
       }
-      const read = videoText(video);
-      // #66: transcribe the audio of a video with neither description nor subtitles.
-      if (read === null) return fail(db, jobId, "no_recipe");
-      text = read;
       source = { url: video.url, author: video.author };
+      const videoRead = videoText(video);
+      if (videoRead !== null) {
+        text = videoRead;
+        read = "video";
+      } else {
+        // Neither description nor subtitles (ADR 0059): the model listens to the audio.
+        const seconds = video.durationSeconds;
+        if (seconds !== null && seconds > MAX_VIDEO_AUDIO_SECONDS) {
+          return fail(db, jobId, "video_too_long");
+        }
+        // Download nothing when the model would be refused anyway.
+        try {
+          if (!ai) throw new AiFailedError("AI Import cannot run");
+          await ai.checkLimits({ userId: job.userId, task: "ai-import-audio" });
+        } catch (error) {
+          return fail(db, jobId, aiFailure(jobId, error));
+        }
+        try {
+          audio = await fetchAudio(video.url);
+        } catch (error) {
+          return fail(db, jobId, videoFailure(jobId, error));
+        }
+        text = videoAudioText(video);
+        read = "audio";
+      }
     } else {
       text = job.input ?? "";
     }
@@ -238,23 +308,19 @@ export function importJobRunner(db: Db, { ai, fetchVideo }: ImportJobRunnerDeps)
       if (!ai || text === "") throw new AiFailedError("AI Import cannot run");
       answer = await ai.generateObject({
         userId: job.userId,
-        task: "ai-import",
+        task: audio ? "ai-import-audio" : "ai-import",
         schema: aiImportAnswerSchema,
-        system: systemPrompt(language, job.kind),
+        system: systemPrompt(language, read),
         prompt: text,
+        audio,
       });
     } catch (error) {
-      if (error instanceof AiBudgetError) return fail(db, jobId, "ai_unavailable");
-      if (error instanceof AiQuotaError) return fail(db, jobId, "quota_exceeded");
-      // A failed model call, or anything else: the job must not stay `processing`.
-      if (!(error instanceof AiFailedError)) console.error(`Import job ${jobId} failed`, error);
-      Sentry.captureException(error);
-      return fail(db, jobId, "failed");
+      return fail(db, jobId, aiFailure(jobId, error));
     }
     if (!answer.recipe) return fail(db, jobId, "no_recipe");
 
     const content = await draftFrom(db, answer.recipe, language, source);
-    const ready = await db.transaction(async (tx) => {
+    const outcome = await db.transaction(async (tx): Promise<RunOutcome> => {
       const [draft] = await tx
         .insert(importDrafts)
         .values({ householdId: job.householdId, content })
@@ -266,20 +332,47 @@ export function importJobRunner(db: Db, { ai, fetchVideo }: ImportJobRunnerDeps)
         .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")))
         .returning({ id: importJobs.id });
       // Another run of the same job finished first: keep its draft only.
-      if (finished.length === 0) await tx.delete(importDrafts).where(eq(importDrafts.id, draft.id));
-      return finished.length > 0;
+      if (finished.length === 0) {
+        await tx.delete(importDrafts).where(eq(importDrafts.id, draft.id));
+        return null;
+      }
+      return { status: "ready", draftId: draft.id, title: content.title };
     });
-    if (ready) {
+    if (outcome) {
       await analytics.track(job.userId, "import_finished", {
         source: importSourceOf(job),
         outcome: "draft",
       });
     }
-  };
+    return outcome;
+  }
 }
 
-/** Marks a `processing` job failed; a failed import does not use up a Trial Import. */
-async function fail(db: Db, jobId: string, error: ImportJobError) {
+/** Why a job fails when reading its video (or the video's audio) threw `error`. */
+function videoFailure(jobId: string, error: unknown): ImportJobError {
+  if (error instanceof VideoTooLongError) return "video_too_long";
+  if (!(error instanceof VideoFetchError)) {
+    console.error(`Import job ${jobId}: reading the video failed`, error);
+    Sentry.captureException(error);
+  }
+  return "video_unavailable";
+}
+
+/** Why a job fails when the AI gateway threw `error`. */
+function aiFailure(jobId: string, error: unknown): ImportJobError {
+  if (error instanceof AiBudgetError) return "ai_unavailable";
+  if (error instanceof AiQuotaError) return "quota_exceeded";
+  // A failed model call, or anything else: the job must not stay `processing`.
+  if (!(error instanceof AiFailedError)) console.error(`Import job ${jobId} failed`, error);
+  Sentry.captureException(error);
+  return "failed";
+}
+
+/**
+ * Marks a `processing` job failed; a failed import does not use up a Trial Import. Null when
+ * the job was no longer processing.
+ */
+async function fail(db: Db, jobId: string, error: ImportJobError): Promise<RunOutcome> {
   const failed = await db.transaction(async (tx) => {
     const [row] = await tx
       .update(importJobs)
@@ -294,12 +387,12 @@ async function fail(db: Db, jobId: string, error: ImportJobError) {
     if (row?.trial) await giveBackTrialImport(tx, row.userId);
     return row;
   });
-  if (failed) {
-    await analytics.track(failed.userId, "import_finished", {
-      source: importSourceOf(failed),
-      outcome: error,
-    });
-  }
+  if (!failed) return null;
+  await analytics.track(failed.userId, "import_finished", {
+    source: importSourceOf(failed),
+    outcome: error,
+  });
+  return { status: "failed" };
 }
 
 /** Where a job's text came from, for import success rate per source: `text` or the platform. */
@@ -308,12 +401,21 @@ function importSourceOf(job: { kind: ImportJobKind; sourceUrl: string | null }):
   return (job.sourceUrl && videoPlatformOf(job.sourceUrl)) || "video";
 }
 
-function systemPrompt(language: Language, kind: ImportJobKind): string {
+/** What the model reads: pasted text, a video's text, or a video's audio. */
+type ReadFrom = "text" | "video" | "audio";
+
+const TASK_LINES: Record<ReadFrom, string> = {
+  text: "You turn text a user pasted (a recipe post, a chat answer, notes) into a structured cooking recipe.",
+  video:
+    "You turn a cooking video's title, description and subtitles into a structured cooking recipe. Subtitles are speech, often automatic and without punctuation: gather the ingredients, amounts and steps from everything said and written.",
+  audio:
+    "You turn a cooking video's title and the speech in its audio into a structured cooking recipe. Listen to the whole audio and gather the ingredients, amounts and steps from everything said; ignore music and other sounds.",
+};
+
+function systemPrompt(language: Language, read: ReadFrom): string {
   const name = LANGUAGE_NAMES[language];
   return [
-    kind === "video"
-      ? "You turn a cooking video's title, description and subtitles into a structured cooking recipe. Subtitles are speech, often automatic and without punctuation: gather the ingredients, amounts and steps from everything said and written."
-      : "You turn text a user pasted (a recipe post, a chat answer, notes) into a structured cooking recipe.",
+    TASK_LINES[read],
     `Write every text field in ${name}, translating from the source language where needed. Keep each ingredient's "line" exactly as the text wrote it.`,
     'If the text contains no recipe, answer {"recipe": null}. Never invent a recipe the text does not contain; leave a field null when the text does not say.',
     "Use metric units only: g, kg, ml, l, tsp, tbsp, or pcs for countable items. Convert cups, ounces, pounds and other units to metric. Leave amount and unit null for amounts like 'to taste'.",

@@ -228,6 +228,7 @@
       "title": "Importación con IA",
       "intro": "Pega una receta: una publicación, una respuesta de chat o tus notas. La IA la convertirá en una receta en tu idioma para que la revises.",
       "introFromPage": "Abre la página, copia el texto de la receta y pégalo aquí. La IA la convertirá en una receta en tu idioma para que la revises.",
+      "introFromVideo": "A veces las plataformas bloquean la lectura de vídeos. Abre el vídeo, copia su descripción (donde suele estar la receta) y pégala aquí. La IA la convertirá en una receta en tu idioma para que la revises.",
       "placeholder": "Pega aquí el texto de la receta",
       "textLabel": "Texto de la receta",
       "start": "Crear receta",
@@ -237,12 +238,14 @@
       "trialsLeft": "Importaciones con IA gratis restantes: {{count}}",
       "trialsOver": "Has usado todas las importaciones con IA gratis. Con Pro puedes seguir importando.",
       "videoUnavailable": "No se pudo leer este vídeo: puede ser privado, haberse eliminado o estar bloqueado. Pega el texto de la receta.",
-      "noRecipeVideo": "No se encontró ninguna receta en la descripción ni en los subtítulos del vídeo."
+      "noRecipeVideo": "No se encontró ninguna receta en este vídeo.",
+      "videoTooLong": "Este vídeo no tiene texto de receta y es demasiado largo para escucharlo (más de 15 minutos). Pega el texto de la receta."
     },
     "pasteText": "Pegar el texto de una receta",
     "video": {
       "processing": "Leyendo la descripción y los subtítulos del vídeo… Puede tardar un minuto.",
-      "background": "Puedes salir de esta pantalla: la importación continúa y aparecerá en Recetas."
+      "background": "Puedes salir de esta pantalla: la importación continúa y aparecerá en Recetas.",
+      "pasteDescription": "Pegar el texto de la descripción"
     },
     "jobs": {
       "processing": "Importando…",
@@ -529,5 +532,12 @@
     "haveAtHome": "Suelo tenerlo en casa",
     "needToBuy": "Añadir a la lista",
     "cancel": "Cancelar"
+  },
+  "importNotification": {
+    "channel": "Notificaciones de importación",
+    "askTitle": "¿Te avisamos cuando la importación esté lista?",
+    "askMessage": "Foodie puede avisarte cuando la receta esté lista para revisar, aunque salgas de la app. Puedes cambiarlo luego en Ajustes.",
+    "notNow": "Ahora no",
+    "allow": "Continuar"
   }
 }

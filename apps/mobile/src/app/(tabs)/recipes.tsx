@@ -15,7 +15,7 @@ import { Button } from "@/components/form-fields";
 import { ActiveFilters, FilterButton, FilterSheet } from "@/components/recipe-filters";
 import { SearchField } from "@/components/search-field";
 import { useFavorites } from "@/lib/favorites";
-import { importJobFailureKey } from "@/lib/import-draft";
+import { importJobFailureKey, pasteTextFallback } from "@/lib/import-draft";
 import { useDismissImportJob, useImportDrafts, useImportJobs } from "@/lib/imports";
 import { minutesOf } from "@/lib/recipe-card";
 import { useRecipeFacets, useRecipes } from "@/lib/recipes";
@@ -179,46 +179,61 @@ function RecipeRow({
 }
 
 /**
- * AI Imports running in the background, and failed ones until dismissed. A ready one is listed
- * as its Import Draft below instead.
+ * AI Imports running in the background, and failed ones until dismissed; a failed video import
+ * offers pasting its description instead. A ready one is listed as its Import Draft below.
  */
 function ImportJobs() {
   const { t } = useTranslation();
+  const router = useRouter();
   const jobs = useImportJobs();
   const dismiss = useDismissImportJob();
   const shown = jobs.data?.filter((job) => job.status !== "ready") ?? [];
   if (shown.length === 0) return null;
   return (
     <View className="mb-2 gap-2">
-      {shown.map((job) => (
-        <View
-          key={job.id}
-          className="flex-row items-center gap-3 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800"
-        >
-          {job.status === "processing" ? <ActivityIndicator /> : null}
-          <View className="flex-1 gap-1">
-            <Text
-              className={`text-base font-medium ${job.status === "failed" ? "text-red-600" : "text-black dark:text-white"}`}
-            >
-              {t(job.status === "failed" ? "import.jobs.failed" : "import.jobs.processing")}
-            </Text>
-            <Text className="text-sm text-neutral-500" numberOfLines={2}>
-              {job.sourceUrl ? hostOf(job.sourceUrl) : t("importDraft.fromText")}
-              {job.status === "failed" ? ` · ${t(importJobFailureKey(job.error, job.kind))}` : ""}
-            </Text>
+      {shown.map((job) => {
+        const fallback = pasteTextFallback(job);
+        return (
+          <View
+            key={job.id}
+            className="gap-3 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800"
+          >
+            <View className="flex-row items-center gap-3">
+              {job.status === "processing" ? <ActivityIndicator /> : null}
+              <View className="flex-1 gap-1">
+                <Text
+                  className={`text-base font-medium ${job.status === "failed" ? "text-red-600" : "text-black dark:text-white"}`}
+                >
+                  {t(job.status === "failed" ? "import.jobs.failed" : "import.jobs.processing")}
+                </Text>
+                <Text className="text-sm text-neutral-500" numberOfLines={2}>
+                  {job.sourceUrl ? hostOf(job.sourceUrl) : t("importDraft.fromText")}
+                  {job.status === "failed"
+                    ? ` · ${t(importJobFailureKey(job.error, job.kind))}`
+                    : ""}
+                </Text>
+              </View>
+              {job.status === "failed" ? (
+                <Pressable
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  disabled={dismiss.isPending}
+                  onPress={() => dismiss.mutate(job.id)}
+                >
+                  <Text className="text-base text-neutral-500">{t("import.jobs.dismiss")}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+            {fallback ? (
+              <Button
+                variant="secondary"
+                title={t("import.video.pasteDescription")}
+                onPress={() => router.push({ pathname: "/imports/ai", params: fallback })}
+              />
+            ) : null}
           </View>
-          {job.status === "failed" ? (
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={8}
-              disabled={dismiss.isPending}
-              onPress={() => dismiss.mutate(job.id)}
-            >
-              <Text className="text-base text-neutral-500">{t("import.jobs.dismiss")}</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }
