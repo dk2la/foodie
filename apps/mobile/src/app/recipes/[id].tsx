@@ -1,5 +1,5 @@
 import type { Recipe } from "@foodie/shared";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Link, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
@@ -20,7 +20,18 @@ export default function RecipeScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: recipe.data?.title ?? "" }} />
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: recipe.data?.title ?? "",
+          headerRight: () =>
+            recipe.data ? (
+              <Link href={{ pathname: "/recipes/edit/[id]", params: { id } }}>
+                <Text className="text-base text-blue-600">{t("recipeEdit.edit")}</Text>
+              </Link>
+            ) : null,
+        }}
+      />
       {recipe.isPending ? (
         <View className="flex-1 items-center justify-center bg-white dark:bg-black">
           <ActivityIndicator />

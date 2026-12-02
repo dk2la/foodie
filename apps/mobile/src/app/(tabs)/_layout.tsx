@@ -1,8 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import type { ColorValue } from "react-native";
+import { isOnboardingDone } from "@/lib/onboarding";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -15,6 +16,9 @@ const tabIcon =
 
 export default function TabsLayout() {
   const { t } = useTranslation();
+
+  // First launch: onboarding, which then lands on the catalog.
+  if (!isOnboardingDone()) return <Redirect href="/onboarding" />;
 
   return (
     <Tabs>

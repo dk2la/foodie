@@ -162,6 +162,17 @@
     "sourceUrl": "Link to the original",
     "sourceAuthor": "Author"
   },
+  "recipeEdit": {
+    "edit": "Edit",
+    "title": "Edit recipe",
+    "delete": "Delete recipe",
+    "deleteTitle": "Delete recipe?",
+    "deleteMessage": "The recipe will be deleted permanently.",
+    "deleteConfirm": "Delete",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "deleteFailed": "Couldn't delete the recipe. Try again."
+  },
   "units": {
     "g": "g",
     "kg": "kg",
@@ -221,5 +232,20 @@
     "noProduct": "no product match",
     "noQuantity": "no quantity",
     "noConversion": "can't convert to grams"
+  },
+  "onboarding": {
+    "step": "Step {{current}} of {{total}}",
+    "languageTitle": "Choose your language",
+    "goalTitle": "What is your Goal?",
+    "dietTitle": "What do you eat?",
+    "dietHint": "We will hide recipes that don't fit your diet and allergies.",
+    "measurementsTitle": "Your body measurements",
+    "measurementsHint": "Optional. Used to calculate your Daily Targets.",
+    "consentNeeded": "Your answers are saved to your Health Profile only with your consent. Without it, you can fill them in later in Profile.",
+    "next": "Next",
+    "skip": "Skip",
+    "finish": "Finish",
+    "notNow": "Not now",
+    "continueWithoutSaving": "Continue without saving"
   }
 }

@@ -196,8 +196,114 @@ describe.skipIf(!testDatabaseUrl)("Personal Recipes (real Postgres)", () => {
     expect(res.status).toBe(400);
   });
 
+  it("replaces every part of a Recipe on edit and keeps its id", async () => {
+    const token = await api.signInAsGuest();
+    const created = await createRecipe(token);
+
+    const edited: RecipeInput = {
+      title: "Onion soup",
+      servings: 4,
+      totalMinutes: 60,
+      tags: ["soup"],
+      source: null,
+      ingredientGroups: [
+        {
+          name: null,
+          ingredients: [
+            // An existing Ingredient id works as a key.
+            { key: created.ingredientGroups[0]?.ingredients[0]?.id ?? "x", name: "Onion" },
+            { key: "stock", name: "Beef stock", quantity: { amount: 1, unit: "l" } },
+          ],
+        },
+      ],
+      steps: [{ text: "Simmer everything.", ingredientKeys: ["stock"] }],
+    };
+    const res = await api
+      .clientFor(token)
+      .recipes[":id"].$put({ param: { id: created.id }, json: edited });
+    expect(res.status).toBe(200);
+    if (res.status !== 200) throw new Error("unreachable");
+    const recipe = await res.json();
+
+    expect(recipe).toMatchObject({
+      id: created.id,
+      title: "Onion soup",
+      description: "",
+      servings: 4,
+      prepMinutes: null,
+      totalMinutes: 60,
+      difficulty: null,
+      cuisine: null,
+      tags: ["soup"],
+      source: null,
+      createdAt: created.createdAt,
+    });
+    expect(recipe.updatedAt > created.updatedAt).toBe(true);
+    expect(recipe.ingredientGroups).toHaveLength(1);
+    const [onion, stock] = recipe.ingredientGroups[0]?.ingredients ?? [];
+    expect(onion).toMatchObject({ name: "Onion", productId: null, quantity: null });
+    expect(recipe.steps).toMatchObject([
+      { text: "Simmer everything.", ingredientIds: [stock?.id] },
+    ]);
+
+    const read = await api.clientFor(token).recipes[":id"].$get({ param: { id: created.id } });
+    expect(await read.json()).toEqual(recipe);
+  });
+
+  it("rejects an invalid edit and leaves the Recipe as it was", async () => {
+    const token = await api.signInAsGuest();
+    const created = await createRecipe(token);
+    const res = await api
+      .clientFor(token)
+      .recipes[":id"].$put({ param: { id: created.id }, json: { ...friedOnions(), steps: [] } });
+    expect(res.status).toBe(400);
+    const read = await api.clientFor(token).recipes[":id"].$get({ param: { id: created.id } });
+    expect(await read.json()).toEqual(created);
+  });
+
+  it("deletes a Recipe with everything in it", async () => {
+    const token = await api.signInAsGuest();
+    const created = await createRecipe(token);
+    const client = api.clientFor(token);
+
+    const res = await client.recipes[":id"].$delete({ param: { id: created.id } });
+    expect(res.status).toBe(204);
+    expect((await client.recipes[":id"].$get({ param: { id: created.id } })).status).toBe(404);
+    expect((await (await client.recipes.$get()).json()).recipes).toEqual([]);
+    expect((await client.recipes[":id"].$delete({ param: { id: created.id } })).status).toBe(404);
+  });
+
+  it("does not let a Household edit or delete another Household's Recipe", async () => {
+    const owner = await api.signInAsGuest();
+    const stranger = await api.signInAsGuest();
+    const recipe = await createRecipe(owner);
+
+    const put = await api
+      .clientFor(stranger)
+      .recipes[":id"].$put({ param: { id: recipe.id }, json: { ...friedOnions(), title: "Mine" } });
+    expect(put.status).toBe(404);
+    const del = await api.clientFor(stranger).recipes[":id"].$delete({ param: { id: recipe.id } });
+    expect(del.status).toBe(404);
+
+    const read = await api.clientFor(owner).recipes[":id"].$get({ param: { id: recipe.id } });
+    expect(await read.json()).toEqual(recipe);
+  });
+
+  it("answers 404 when editing or deleting an id that is not a uuid", async () => {
+    const client = api.clientFor(await api.signInAsGuest());
+    expect(
+      (await client.recipes[":id"].$put({ param: { id: "nope" }, json: friedOnions() })).status,
+    ).toBe(404);
+    expect((await client.recipes[":id"].$delete({ param: { id: "nope" } })).status).toBe(404);
+  });
+
   it("requires a session", async () => {
     expect((await api.client.recipes.$get()).status).toBe(401);
     expect((await api.client.recipes.$post({ json: friedOnions() })).status).toBe(401);
+    const id = "00000000-0000-4000-8000-000000000000";
+    expect(
+      (await api.client.recipes[":id"].$put({ param: { id }, json: friedOnions() })).status,
+    ).toBe(401);
+    expect((await api.client.recipes[":id"].$delete({ param: { id } })).status).toBe(401);
   });
 });

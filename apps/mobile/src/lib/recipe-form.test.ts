@@ -1,4 +1,4 @@
-import { recipeInputSchema } from "@foodie/shared";
+import { type Recipe, recipeInputSchema } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
 import {
   emptyIngredient,
@@ -6,6 +6,7 @@ import {
   formatNumber,
   parseNumber,
   parseTags,
+  recipeToInput,
   withoutIngredientKey,
 } from "./recipe-form";
 
@@ -61,5 +62,74 @@ describe("emptyRecipe", () => {
 
   it("gives each new Ingredient its own key", () => {
     expect(emptyIngredient().key).not.toBe(emptyIngredient().key);
+  });
+});
+
+describe("recipeToInput", () => {
+  const saved: Recipe = {
+    id: "r1",
+    title: "Fried onions",
+    description: "",
+    servings: 2,
+    prepMinutes: 5,
+    cookMinutes: null,
+    totalMinutes: null,
+    difficulty: "easy",
+    cuisine: null,
+    tags: ["quick"],
+    source: null,
+    ingredientGroups: [
+      {
+        id: "g1",
+        name: null,
+        ingredients: [
+          {
+            id: "a",
+            name: "Onion",
+            productId: "00000000-0000-4000-8000-000000000001",
+            product: null,
+            quantity: { amount: 2, unit: "pcs" },
+            note: "sliced",
+          },
+          { id: "b", name: "Salt", productId: null, product: null, quantity: null, note: null },
+        ],
+      },
+    ],
+    steps: [{ id: "s1", text: "Fry.", timerSeconds: 600, ingredientIds: ["a", "b"] }],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  };
+
+  it("fills the form with the Recipe, using Ingredient ids as keys", () => {
+    const input = recipeToInput(saved);
+    expect(input).toEqual({
+      title: "Fried onions",
+      description: "",
+      servings: 2,
+      prepMinutes: 5,
+      cookMinutes: null,
+      totalMinutes: null,
+      difficulty: "easy",
+      cuisine: null,
+      tags: ["quick"],
+      source: { url: null, author: null },
+      ingredientGroups: [
+        {
+          name: null,
+          ingredients: [
+            {
+              key: "a",
+              name: "Onion",
+              productId: "00000000-0000-4000-8000-000000000001",
+              quantity: { amount: 2, unit: "pcs" },
+              note: "sliced",
+            },
+            { key: "b", name: "Salt", productId: null, quantity: null, note: null },
+          ],
+        },
+      ],
+      steps: [{ text: "Fry.", timerSeconds: 600, ingredientKeys: ["a", "b"] }],
+    });
+    expect(recipeInputSchema.safeParse(input).success).toBe(true);
   });
 });
