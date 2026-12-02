@@ -262,7 +262,7 @@ describe.skipIf(!testDatabaseUrl)("Recipe filters (real Postgres)", () => {
     expect(facets.cuisines).toContain("Turkish");
   });
 
-  describe("from a Health Profile (ADR 0045)", () => {
+  describe("from a Health Profile (ADR 0046)", () => {
     /** A new User whose Health Profile has this diet type and these allergies. */
     async function userWith(dietType: DietType, allergies: Allergy[]) {
       const client = api.clientFor(await api.signInAsGuest());
