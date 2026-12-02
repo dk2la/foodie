@@ -167,5 +167,22 @@
     "tsp": "ч. л.",
     "tbsp": "ст. л.",
     "pcs": "шт."
+  },
+  "recipeCard": {
+    "noPhoto": "Нет фото",
+    "servings": "Порции",
+    "fewerServings": "Меньше порций",
+    "moreServings": "Больше порций",
+    "nutrition": "Пищевая ценность на порцию",
+    "calories": "Калории",
+    "protein": "Белки",
+    "fat": "Жиры",
+    "carbs": "Углеводы",
+    "kcal": "{{value}} ккал",
+    "grams": "{{value}} г",
+    "notCounted": "Не учтено в пищевой ценности: {{names}}",
+    "noProduct": "продукт не найден",
+    "noQuantity": "без количества",
+    "noConversion": "не перевести в граммы"
   }
 }

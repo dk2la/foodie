@@ -167,5 +167,22 @@
     "tsp": "c. chá",
     "tbsp": "c. sopa",
     "pcs": "un"
+  },
+  "recipeCard": {
+    "noPhoto": "Sem foto",
+    "servings": "Porções",
+    "fewerServings": "Menos porções",
+    "moreServings": "Mais porções",
+    "nutrition": "Nutrição por porção",
+    "calories": "Calorias",
+    "protein": "Proteínas",
+    "fat": "Gorduras",
+    "carbs": "Carboidratos",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "Não incluído na nutrição: {{names}}",
+    "noProduct": "sem produto associado",
+    "noQuantity": "sem quantidade",
+    "noConversion": "não dá para converter em gramas"
   }
 }

@@ -1,11 +1,16 @@
 import type { Recipe } from "@foodie/shared";
 import { Stack, useLocalSearchParams } from "expo-router";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/form-fields";
+import { RecipeHeader } from "@/components/recipe-card/header";
+import { RecipeIngredients } from "@/components/recipe-card/ingredients";
+import { RecipeNutrition } from "@/components/recipe-card/nutrition";
+import { nutritionOf } from "@/lib/recipe-card";
 import { useRecipe } from "@/lib/recipes";
 
-/** Basic Recipe view; the full Recipe screen comes with the recipe card. */
+/** The recipe card. Its sections live in components/recipe-card/. */
 export default function RecipeScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,73 +29,48 @@ export default function RecipeScreen() {
           <Button variant="secondary" title={t("recipes.retry")} onPress={() => recipe.refetch()} />
         </View>
       ) : (
-        <RecipeView recipe={recipe.data} />
+        <RecipeCard recipe={recipe.data} />
       )}
     </>
   );
 }
 
-function RecipeView({ recipe }: { recipe: Recipe }) {
-  const { t } = useTranslation();
-  const ingredientNames = new Map(
-    recipe.ingredientGroups.flatMap((g) => g.ingredients).map((i) => [i.id, i.name]),
-  );
-  const times = (
-    [
-      ["prep", recipe.prepMinutes],
-      ["cook", recipe.cookMinutes],
-      ["total", recipe.totalMinutes],
-    ] as const
-  ).filter(([, minutes]) => minutes !== null);
-  const facts = [
-    t("recipes.servings", { count: recipe.servings }),
-    ...times.map(
-      ([kind, minutes]) => `${t(`recipes.${kind}`)} ${t("recipes.minutes", { count: minutes })}`,
-    ),
-    recipe.difficulty ? t(`recipes.difficulty.${recipe.difficulty}`) : null,
-    recipe.cuisine,
-  ].filter(Boolean);
+function RecipeCard({ recipe }: { recipe: Recipe }) {
+  // Servings shown on the card; starts at the Recipe's own and is not saved.
+  const [servings, setServings] = useState(recipe.servings);
+  const nutrition = useMemo(() => nutritionOf(recipe), [recipe]);
 
   return (
     <ScrollView
       className="flex-1 bg-white dark:bg-black"
-      contentContainerClassName="gap-6 p-4 pb-16"
+      contentContainerClassName="gap-8 p-4 pb-16"
     >
-      <View className="gap-2">
-        <Text className="text-3xl font-semibold text-black dark:text-white">{recipe.title}</Text>
-        {recipe.description ? (
-          <Text className="text-base text-neutral-700 dark:text-neutral-300">
-            {recipe.description}
-          </Text>
-        ) : null}
-        <Text className="text-sm text-neutral-500">{facts.join(" · ")}</Text>
-        {recipe.tags.length ? (
-          <Text className="text-sm text-neutral-500">
-            {recipe.tags.map((tag) => `#${tag}`).join(" ")}
-          </Text>
-        ) : null}
-      </View>
+      <RecipeHeader recipe={recipe} />
+      <RecipeIngredients
+        recipe={recipe}
+        servings={servings}
+        onServingsChange={setServings}
+        excluded={nutrition.excluded}
+      />
+      <RecipeNutrition
+        recipe={recipe}
+        perServing={nutrition.perServing}
+        excluded={nutrition.excluded}
+      />
+      {/* Steps, Step Timers and Source (#19) go here. */}
+      <StepsAndSource recipe={recipe} />
+    </ScrollView>
+  );
+}
 
-      <View className="gap-3">
-        <Text className="text-xl font-semibold text-black dark:text-white">
-          {t("recipes.ingredients")}
-        </Text>
-        {recipe.ingredientGroups.map((group) => (
-          <View key={group.id} className="gap-1.5">
-            {group.name ? (
-              <Text className="text-base font-medium text-neutral-500">{group.name}</Text>
-            ) : null}
-            {group.ingredients.map((i) => (
-              <Text key={i.id} className="text-base text-black dark:text-white">
-                {i.quantity ? `${i.quantity.amount} ${t(`units.${i.quantity.unit}`)} ` : ""}
-                {i.name}
-                {i.note ? <Text className="text-neutral-500">{`, ${i.note}`}</Text> : null}
-              </Text>
-            ))}
-          </View>
-        ))}
-      </View>
-
+/** The basic Steps and Source view from #17, kept until #19 replaces it. */
+function StepsAndSource({ recipe }: { recipe: Recipe }) {
+  const { t } = useTranslation();
+  const ingredientNames = new Map(
+    recipe.ingredientGroups.flatMap((g) => g.ingredients).map((i) => [i.id, i.name]),
+  );
+  return (
+    <>
       <View className="gap-3">
         <Text className="text-xl font-semibold text-black dark:text-white">
           {t("recipes.steps")}
@@ -131,6 +111,6 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           ) : null}
         </View>
       ) : null}
-    </ScrollView>
+    </>
   );
 }

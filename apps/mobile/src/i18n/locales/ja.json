@@ -167,5 +167,22 @@
     "tsp": "小さじ",
     "tbsp": "大さじ",
     "pcs": "個"
+  },
+  "recipeCard": {
+    "noPhoto": "写真なし",
+    "servings": "人数",
+    "fewerServings": "人数を減らす",
+    "moreServings": "人数を増やす",
+    "nutrition": "1人分の栄養",
+    "calories": "カロリー",
+    "protein": "たんぱく質",
+    "fat": "脂質",
+    "carbs": "炭水化物",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "栄養に含まれていません：{{names}}",
+    "noProduct": "食品が見つかりません",
+    "noQuantity": "分量なし",
+    "noConversion": "グラムに換算できません"
   }
 }

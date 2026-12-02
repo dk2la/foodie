@@ -167,5 +167,22 @@
     "tsp": "c. à c.",
     "tbsp": "c. à s.",
     "pcs": "pcs"
+  },
+  "recipeCard": {
+    "noPhoto": "Pas de photo",
+    "servings": "Portions",
+    "fewerServings": "Moins de portions",
+    "moreServings": "Plus de portions",
+    "nutrition": "Valeurs nutritionnelles par portion",
+    "calories": "Calories",
+    "protein": "Protéines",
+    "fat": "Lipides",
+    "carbs": "Glucides",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "Non pris en compte : {{names}}",
+    "noProduct": "aucun produit associé",
+    "noQuantity": "sans quantité",
+    "noConversion": "conversion en grammes impossible"
   }
 }

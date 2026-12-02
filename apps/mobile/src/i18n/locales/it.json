@@ -167,5 +167,22 @@
     "tsp": "cucchiaino",
     "tbsp": "cucchiaio",
     "pcs": "pz"
+  },
+  "recipeCard": {
+    "noPhoto": "Nessuna foto",
+    "servings": "Porzioni",
+    "fewerServings": "Meno porzioni",
+    "moreServings": "Più porzioni",
+    "nutrition": "Valori nutrizionali per porzione",
+    "calories": "Calorie",
+    "protein": "Proteine",
+    "fat": "Grassi",
+    "carbs": "Carboidrati",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "Non inclusi nei valori: {{names}}",
+    "noProduct": "nessun prodotto associato",
+    "noQuantity": "senza quantità",
+    "noConversion": "impossibile convertire in grammi"
   }
 }

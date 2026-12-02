@@ -40,6 +40,7 @@ export {
   RECIPE_LIMITS,
   type Recipe,
   type RecipeInput,
+  type RecipeProduct,
   type RecipeSummary,
   recipeInputSchema,
   sourceSchema,

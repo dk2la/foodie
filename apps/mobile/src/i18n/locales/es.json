@@ -167,5 +167,22 @@
     "tsp": "cdta",
     "tbsp": "cda",
     "pcs": "ud"
+  },
+  "recipeCard": {
+    "noPhoto": "Sin foto",
+    "servings": "Raciones",
+    "fewerServings": "Menos raciones",
+    "moreServings": "Más raciones",
+    "nutrition": "Nutrición por ración",
+    "calories": "Calorías",
+    "protein": "Proteínas",
+    "fat": "Grasas",
+    "carbs": "Carbohidratos",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "No incluido en la nutrición: {{names}}",
+    "noProduct": "sin producto asociado",
+    "noQuantity": "sin cantidad",
+    "noConversion": "no se puede convertir a gramos"
   }
 }
