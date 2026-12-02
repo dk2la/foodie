@@ -7,7 +7,14 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/*.md", "!packages/db/seed", "!packages/db/drizzle", "!.claude"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!packages/db/seed",
+      "!packages/db/drizzle",
+      "!apps/api/src/site-import/fixtures",
+      "!.claude"
+    ]
   },
   "formatter": {
     "enabled": true,

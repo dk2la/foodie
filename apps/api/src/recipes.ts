@@ -24,7 +24,8 @@ import { translateRecipe } from "./recipe-translation.js";
 const { productNames, products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } =
   schema;
 
-class UnknownProductError extends Error {}
+/** A Recipe names a Product that does not exist. */
+export class UnknownProductError extends Error {}
 
 /** What the Pro route `POST /recipes/:id/translation` needs. */
 export type TranslationDeps = {
