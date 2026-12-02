@@ -1,4 +1,5 @@
 import { type Db, searchProducts } from "@foodie/db";
+import { isLanguage, LANGUAGES } from "@foodie/shared";
 import { Hono } from "hono";
 
 const MAX_LIMIT = 50;
@@ -11,7 +12,11 @@ export function productsRoutes(db: Db | null) {
     if (!q || q.length > MAX_QUERY_LENGTH) {
       return c.json({ error: `q must be 1-${MAX_QUERY_LENGTH} characters` }, 400);
     }
+    const lang = c.req.query("lang") ?? "en";
+    if (!isLanguage(lang)) {
+      return c.json({ error: `lang must be one of ${LANGUAGES.join(", ")}` }, 400);
+    }
     const limit = Math.min(Math.max(Number(c.req.query("limit")) || 20, 1), MAX_LIMIT);
-    return c.json({ products: await searchProducts(db, q, limit) }, 200);
+    return c.json({ products: await searchProducts(db, q, { language: lang, limit }) }, 200);
   });
 }

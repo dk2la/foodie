@@ -1,26 +1,30 @@
 import "../global.css";
 import "@/i18n";
 
-import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useLanguageSync } from "@/i18n/user-language";
+import { OfflineQueryProvider } from "@/lib/offline";
 import { withErrorReporting } from "../lib/observability";
-import { queryClient } from "../lib/query-client";
 import { useGuestSession } from "../lib/use-me";
 
 function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>
+    <OfflineQueryProvider>
       <GuestSession />
       <Stack screenOptions={{ headerShown: false }} />
       <StatusBar style="auto" />
-    </QueryClientProvider>
+    </OfflineQueryProvider>
   );
 }
 
-/** First launch: creates the Guest right away and ties crash reports, analytics and purchases to them. */
+/**
+ * First launch: creates the Guest right away and ties crash reports, analytics and purchases
+ * to them. Then keeps the UI language in step with the one saved on the User.
+ */
 function GuestSession() {
   useGuestSession();
+  useLanguageSync();
   return null;
 }
 

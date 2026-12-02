@@ -1,6 +1,6 @@
+import { queryClient } from "./offline";
 import { createProGate } from "./pro-gate";
 import { getStoreSaysPro, presentPaywall, restorePurchases } from "./purchases";
-import { queryClient } from "./query-client";
 import { apiUrl, session } from "./session";
 
 // Pro on the client. Use `requirePro(feature)` before a Pro feature and `useIsPro()` (use-me.ts)
