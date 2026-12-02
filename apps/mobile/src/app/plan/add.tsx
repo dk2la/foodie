@@ -1,4 +1,4 @@
-import type { PlannedMeal, RecipeSummary } from "@foodie/shared";
+import type { RecipeSummary } from "@foodie/shared";
 import { toIsoDate, weekStart } from "@foodie/shared";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -7,7 +7,7 @@ import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native
 import { Button } from "@/components/form-fields";
 import { WeekStrip } from "@/components/week-strip";
 import { useCatalog } from "@/lib/catalog";
-import { mealSlotName, useAddPlannedMeal, useMealPlanWeek } from "@/lib/meal-plan";
+import { mealSlotName, type PlanRecipe, useAddPlannedMeal, useMealPlanWeek } from "@/lib/meal-plan";
 import { useRecipes } from "@/lib/recipes";
 
 /** From the Plan tab: `date` and `mealSlotId`. From a recipe card: the Recipe (see addToPlanHref). */
@@ -138,7 +138,7 @@ function PickRecipe({ date, mealSlotId }: { date: string; mealSlotId: string }) 
   );
 }
 
-function PickDateAndSlot({ recipe }: { recipe: PlannedMeal["recipe"] }) {
+function PickDateAndSlot({ recipe }: { recipe: PlanRecipe }) {
   const { t } = useTranslation();
   const router = useRouter();
   const [date, setDate] = useState(toIsoDate);

@@ -325,6 +325,12 @@
     "cameraDenied": "请在设置中允许访问相机以拍照。",
     "uploadFailed": "菜谱已保存，但照片上传失败。请在“编辑”中重试。"
   },
+  "dailyNutrition": {
+    "title": "每日营养",
+    "inRecipe": "{{name}}（{{recipe}}）",
+    "notCounted": "未计入：{{names}}",
+    "notLoaded": "联网加载前未计入：{{titles}}"
+  },
   "plan": {
     "today": "今天",
     "previousWeek": "上一周",
@@ -342,5 +348,18 @@
     "lunch": "午餐",
     "dinner": "晚餐",
     "snack": "加餐"
+  },
+  "mealSlotsEdit": {
+    "title": "餐次",
+    "name": "餐次名称",
+    "newPlaceholder": "新餐次",
+    "add": "添加",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "删除{{slot}}",
+    "hasPlannedMeals": "此餐次中有 {{count}} 个计划餐。如何处理？",
+    "moveTo": "移到{{slot}}",
+    "deleteThem": "删除它们",
+    "failed": "保存失败。请检查网络后重试。"
   }
 }

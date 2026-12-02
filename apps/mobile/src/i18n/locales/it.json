@@ -325,6 +325,12 @@
     "cameraDenied": "Consenti l'accesso alla fotocamera in Impostazioni per scattare una foto.",
     "uploadFailed": "La ricetta è salvata, ma non è stato possibile caricare la foto. Riprova da Modifica."
   },
+  "dailyNutrition": {
+    "title": "Nutrizione del giorno",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "Non conteggiato: {{names}}",
+    "notLoaded": "Non conteggiato finché non viene caricato online: {{titles}}"
+  },
   "plan": {
     "today": "Oggi",
     "previousWeek": "Settimana precedente",
@@ -342,5 +348,18 @@
     "lunch": "Pranzo",
     "dinner": "Cena",
     "snack": "Spuntino"
+  },
+  "mealSlotsEdit": {
+    "title": "Pasti",
+    "name": "Nome del pasto",
+    "newPlaceholder": "Nuovo pasto",
+    "add": "Aggiungi",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "remove": "Rimuovi {{slot}}",
+    "hasPlannedMeals": "Piatti pianificati in questo pasto: {{count}}. Cosa farne?",
+    "moveTo": "Sposta in {{slot}}",
+    "deleteThem": "Eliminali",
+    "failed": "Salvataggio non riuscito. Controlla la connessione e riprova."
   }
 }

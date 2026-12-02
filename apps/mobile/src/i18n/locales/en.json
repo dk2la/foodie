@@ -325,6 +325,12 @@
     "cameraDenied": "Allow camera access in Settings to take a photo.",
     "uploadFailed": "The recipe is saved, but the photo couldn't be uploaded. Try again from Edit."
   },
+  "dailyNutrition": {
+    "title": "Daily Nutrition",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "Not counted: {{names}}",
+    "notLoaded": "Not counted until loaded online: {{titles}}"
+  },
   "plan": {
     "today": "Today",
     "previousWeek": "Previous week",
@@ -342,5 +348,18 @@
     "lunch": "Lunch",
     "dinner": "Dinner",
     "snack": "Snack"
+  },
+  "mealSlotsEdit": {
+    "title": "Meal Slots",
+    "name": "Meal Slot name",
+    "newPlaceholder": "New Meal Slot",
+    "add": "Add",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove {{slot}}",
+    "hasPlannedMeals": "Planned Meals in this Meal Slot: {{count}}. What should happen to them?",
+    "moveTo": "Move to {{slot}}",
+    "deleteThem": "Delete them",
+    "failed": "Couldn't save. Check the connection and try again."
   }
 }
