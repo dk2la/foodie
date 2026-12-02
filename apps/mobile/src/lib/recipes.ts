@@ -1,4 +1,4 @@
-import type { Language, RecipeInput, RecipeSummary } from "@foodie/shared";
+import type { Language, Recipe, RecipeInput, RecipeSummary } from "@foodie/shared";
 import {
   keepPreviousData,
   type QueryClient,
@@ -7,7 +7,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { aiRefusal } from "./ai-errors";
 import { api } from "./api";
+import { type PhotoChange, photoPart } from "./recipe-photo";
+import { apiUrl, session } from "./session";
 
 /**
  * The Household's Personal Recipes, newest first; with a search query `q`, those matching it by
@@ -117,6 +120,33 @@ export function useDeleteRecipe(id: string) {
 }
 
 /**
+ * Applies the form's photo to a saved Recipe: uploads a picked photo (the API resizes it and
+ * deletes the one it replaces) or removes the stored one.
+ */
+export function useSaveRecipePhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, change }: { id: string; change: PhotoChange }) => {
+      if (change.kind === "none") return null;
+      const res =
+        change.kind === "upload"
+          ? await session.fetch(`${apiUrl}/recipes/${id}/photo`, {
+              method: "PUT",
+              body: photoForm(change.uri, change.mimeType),
+            })
+          : await api.recipes[":id"].photo.$delete({ param: { id } });
+      if (res.status !== 200) throw new Error(`Saving the photo failed with HTTP ${res.status}`);
+      return (await res.json()) as Recipe;
+    },
+    onSuccess: (recipe) => {
+      if (!recipe) return;
+      queryClient.setQueryData(["recipes", recipe.id], recipe);
+      invalidateLists(queryClient);
+    },
+  });
+}
+
+/**
  * Translates the Recipe (Pro) into a new Personal Recipe. Never queued offline: the caller
  * checks the connection first. A 403 `pro_required` shows the paywall in the API client.
  */
@@ -126,8 +156,12 @@ export function useTranslateRecipe(id: string) {
     networkMode: "always",
     mutationFn: async (language: Language) => {
       const res = await api.recipes[":id"].translation.$post({ param: { id }, json: { language } });
-      if (res.status !== 201)
-        throw new Error(`Translating the recipe failed with HTTP ${res.status}`);
+      if (res.status !== 201) {
+        throw (
+          aiRefusal(res.status) ??
+          new Error(`Translating the recipe failed with HTTP ${res.status}`)
+        );
+      }
       return res.json();
     },
     onSuccess: (recipe) => {
@@ -135,6 +169,13 @@ export function useTranslateRecipe(id: string) {
       invalidateLists(queryClient);
     },
   });
+}
+
+function photoForm(uri: string, mimeType: string | null): FormData {
+  const form = new FormData();
+  // React Native uploads a file part given as { uri, name, type }.
+  form.append("photo", photoPart(uri, mimeType) as unknown as Blob);
+  return form;
 }
 
 /** Products matching what the user typed, named in the UI language where the database has it. */

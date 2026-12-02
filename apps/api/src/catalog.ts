@@ -94,7 +94,10 @@ export async function listCatalog(
       .limit(limit + 1),
   );
   return {
-    recipes: rows.slice(0, limit).map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
+    // Catalog Recipes have no uploaded photos yet.
+    recipes: rows
+      .slice(0, limit)
+      .map((r) => ({ ...r, photo: null, createdAt: r.createdAt.toISOString() })),
     nextOffset: rows.length > limit ? offset + limit : null,
   };
 }

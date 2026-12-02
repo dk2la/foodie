@@ -296,5 +296,17 @@
     "next": "Next",
     "finish": "Done",
     "ingredients": "Ingredients for this step"
+  },
+  "ai": {
+    "quotaReached": "You've used this a lot today. Please try again later.",
+    "unavailable": "AI features are temporarily unavailable. Please try again later."
+  },
+  "recipePhoto": {
+    "label": "Recipe photo",
+    "takePhoto": "Take a photo",
+    "chooseFromLibrary": "Choose a photo",
+    "remove": "Remove photo",
+    "cameraDenied": "Allow camera access in Settings to take a photo.",
+    "uploadFailed": "The recipe is saved, but the photo couldn't be uploaded. Try again from Edit."
   }
 }
