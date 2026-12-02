@@ -28,7 +28,7 @@ const invalid = <T extends string>(error: T) =>
   }) satisfies Parameters<typeof zValidator>[2];
 
 /**
- * The caller's Household's Plan Templates (ADR 0053): save a date range of the Meal Plan, list,
+ * The caller's Household's Plan Templates (ADR 0054): save a date range of the Meal Plan, list,
  * rename, delete, and apply one from a start date. Online only, like Meal Slot edits.
  * Every query is scoped by `householdId` (ADR 0007).
  */

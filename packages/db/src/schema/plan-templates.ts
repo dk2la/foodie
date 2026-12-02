@@ -3,7 +3,7 @@ import { households } from "./households.js";
 import { mealSlots } from "./meal-plan.js";
 import { recipes } from "./recipes.js";
 
-// Plan Templates belong to a Household (ADR 0007) and go with it (ADR 0017). ADR 0053.
+// Plan Templates belong to a Household (ADR 0007) and go with it (ADR 0017). ADR 0054.
 
 /** Plan Template: a named run of `days` days of the Meal Plan, without dates. */
 export const planTemplates = pgTable(

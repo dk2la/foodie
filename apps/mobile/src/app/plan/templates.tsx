@@ -33,7 +33,7 @@ const inputClass =
   "flex-1 rounded-xl border border-neutral-300 px-3 py-2.5 text-base text-black dark:border-neutral-700 dark:text-white";
 
 /**
- * Plan Templates (online only, ADR 0053): save a date range of the Meal Plan as a template, and
+ * Plan Templates (online only, ADR 0054): save a date range of the Meal Plan as a template, and
  * apply, rename or delete the saved ones. `date` is the day open in the Plan tab.
  */
 export default function PlanTemplatesScreen() {

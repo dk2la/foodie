@@ -4,9 +4,16 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Chips, Label } from "@/components/form-fields";
+import { ShoppingItemRow } from "@/components/shopping-item-row";
 import { formatDate, WeekStrip } from "@/components/week-strip";
 import { formatAmount } from "@/lib/recipe-card";
-import { customRange, quantityText, type RANGE_DAYS, rangeOfDays } from "@/lib/shopping-items";
+import {
+  customRange,
+  quantityText,
+  type RANGE_DAYS,
+  rangeOfDays,
+  toBuyFirst,
+} from "@/lib/shopping-items";
 import { useBuildShoppingList, useShoppingList } from "@/lib/shopping-list";
 
 type Choice = `${(typeof RANGE_DAYS)[number]}` | "custom";
@@ -97,14 +104,8 @@ function Items({ list }: { list: ShoppingList }) {
       {list.items.length === 0 ? (
         <Text className="text-base text-neutral-500">{t("shopping.empty")}</Text>
       ) : (
-        list.items.map((item) => (
-          <View
-            key={item.id}
-            className="flex-row items-baseline justify-between gap-3 border-b border-neutral-200 py-3 dark:border-neutral-800"
-          >
-            <Text className="flex-1 text-base text-black dark:text-white">{item.name}</Text>
-            <Text className="text-base text-neutral-500">{quantityText(item, format)}</Text>
-          </View>
+        toBuyFirst(list.items).map((item) => (
+          <ShoppingItemRow key={item.id} item={item} quantity={quantityText(item, format)} />
         ))
       )}
     </View>
