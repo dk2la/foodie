@@ -523,6 +523,11 @@
     "buildFailed": "Impossibile creare la lista. Controlla la connessione e riprova.",
     "loadFailed": "Impossibile caricare la lista della spesa.",
     "noList": "Scegli i giorni per cui fare la spesa e crea la lista.",
-    "empty": "Niente da comprare: nessun pasto pianificato per questi giorni."
+    "empty": "Niente da comprare: nessun pasto pianificato per questi giorni.",
+    "pantryStaples": "Controlla se li hai già in casa ({{count}})",
+    "pantryStapleHint": "Tieni premuto un articolo per spostarlo tra le cose che hai di solito in casa, o toglierlo.",
+    "haveAtHome": "Di solito ce l'ho in casa",
+    "needToBuy": "Aggiungi alla lista",
+    "cancel": "Annulla"
   }
 }
