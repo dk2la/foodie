@@ -14,7 +14,7 @@ const pantryStapleEdit = z.object({
 });
 
 /**
- * The caller's Household's Pantry Staple marks (ADR 0054): `PUT /:productId` marks or unmarks a
+ * The caller's Household's Pantry Staple marks (ADR 0056): `PUT /:productId` marks or unmarks a
  * Product, overriding its default. Last-write-wins by device time, so it can be queued offline.
  */
 export function pantryStaplesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {

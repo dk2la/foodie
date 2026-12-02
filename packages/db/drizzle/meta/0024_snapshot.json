@@ -1,5 +1,5 @@
 {
-  "id": "701552d5-bc52-40c3-9eb2-f1603083879a",
+  "id": "67f751ae-03fe-47c7-ad09-5c8b5f72ea76",
   "prevId": "c925393f-5bb1-4f8a-97ff-80ac1c4c241d",
   "version": "7",
   "dialect": "postgresql",
@@ -1630,40 +1630,206 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.pantry_staples": {
-      "name": "pantry_staples",
+    "public.plan_template_meals": {
+      "name": "plan_template_meals",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "template_id": {
+          "name": "template_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meal_slot_id": {
+          "name": "meal_slot_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recipe_id": {
+          "name": "recipe_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "servings": {
+          "name": "servings",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "plan_template_meals_template_id_idx": {
+          "name": "plan_template_meals_template_id_idx",
+          "columns": [
+            {
+              "expression": "template_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "plan_template_meals_meal_slot_id_idx": {
+          "name": "plan_template_meals_meal_slot_id_idx",
+          "columns": [
+            {
+              "expression": "meal_slot_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "plan_template_meals_recipe_id_idx": {
+          "name": "plan_template_meals_recipe_id_idx",
+          "columns": [
+            {
+              "expression": "recipe_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "plan_template_meals_template_id_plan_templates_id_fk": {
+          "name": "plan_template_meals_template_id_plan_templates_id_fk",
+          "tableFrom": "plan_template_meals",
+          "tableTo": "plan_templates",
+          "columnsFrom": [
+            "template_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "plan_template_meals_meal_slot_id_meal_slots_id_fk": {
+          "name": "plan_template_meals_meal_slot_id_meal_slots_id_fk",
+          "tableFrom": "plan_template_meals",
+          "tableTo": "meal_slots",
+          "columnsFrom": [
+            "meal_slot_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "plan_template_meals_recipe_id_recipes_id_fk": {
+          "name": "plan_template_meals_recipe_id_recipes_id_fk",
+          "tableFrom": "plan_template_meals",
+          "tableTo": "recipes",
+          "columnsFrom": [
+            "recipe_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.plan_templates": {
+      "name": "plan_templates",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
         "household_id": {
           "name": "household_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "product_id": {
-          "name": "product_id",
-          "type": "uuid",
+        "name": {
+          "name": "name",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "pantry_staple": {
-          "name": "pantry_staple",
-          "type": "boolean",
+        "days": {
+          "name": "days",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "changed_at": {
-          "name": "changed_at",
+        "created_at": {
+          "name": "created_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "plan_templates_household_id_idx": {
+          "name": "plan_templates_household_id_idx",
+          "columns": [
+            {
+              "expression": "household_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "pantry_staples_household_id_households_id_fk": {
-          "name": "pantry_staples_household_id_households_id_fk",
-          "tableFrom": "pantry_staples",
+        "plan_templates_household_id_households_id_fk": {
+          "name": "plan_templates_household_id_households_id_fk",
+          "tableFrom": "plan_templates",
           "tableTo": "households",
           "columnsFrom": [
             "household_id"
@@ -1673,30 +1839,9 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "pantry_staples_product_id_products_id_fk": {
-          "name": "pantry_staples_product_id_products_id_fk",
-          "tableFrom": "pantry_staples",
-          "tableTo": "products",
-          "columnsFrom": [
-            "product_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "pantry_staples_household_id_product_id_pk": {
-          "name": "pantry_staples_household_id_product_id_pk",
-          "columns": [
-            "household_id",
-            "product_id"
-          ]
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},

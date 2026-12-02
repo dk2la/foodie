@@ -211,6 +211,7 @@
     "intro": "레시피 페이지나 YouTube, TikTok, Instagram 동영상 링크를 붙여 넣으세요. 저장하기 전에 레시피를 확인할 수 있어요.",
     "link": "링크",
     "start": "가져오기",
+    "shared": "다른 앱에서 받았어요.",
     "reading": "페이지를 읽는 중…",
     "problem": {
       "offline": "가져오기에는 인터넷 연결이 필요합니다.",
@@ -470,6 +471,25 @@
     "hasPlannedMeals": "이 식사 시간의 계획된 식사: {{count}}개. 어떻게 할까요?",
     "moveTo": "{{slot}}(으)로 이동",
     "deleteThem": "삭제하기",
+    "failed": "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "planTemplates": {
+    "title": "플랜 템플릿",
+    "saveTitle": "날짜를 템플릿으로 저장",
+    "name": "템플릿 이름",
+    "save": "템플릿 저장",
+    "nothingPlanned": "이 기간에는 계획된 식사가 없습니다.",
+    "empty": "아직 템플릿이 없습니다. 식단의 며칠을 템플릿으로 저장해 보세요.",
+    "loadFailed": "템플릿을 불러오지 못했습니다.",
+    "days": "일수: {{count}}",
+    "meals": "식사 수: {{count}}",
+    "start": "시작일",
+    "modeAdd": "계획에 추가",
+    "modeReplace": "계획 대체",
+    "apply": "적용",
+    "applied": "추가된 식사: {{count}}",
+    "delete": "삭제",
+    "deleteTitle": "이 템플릿을 삭제할까요?",
     "failed": "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
   },
   "nutritionist": {

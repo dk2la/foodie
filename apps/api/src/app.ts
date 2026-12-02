@@ -19,6 +19,7 @@ import { conversationsRoutes } from "./nutritionist/conversations.js";
 import { reportError } from "./observability.js";
 import { pantryStaplesRoutes } from "./pantry-staples.js";
 import type { PhotoStore } from "./photos.js";
+import { planTemplateRoutes } from "./plan-templates.js";
 import {
   hasEntitlement,
   type ProConfig,
@@ -157,6 +158,7 @@ export function createApp({
     .route("/health-profile", healthProfileRoutes(db, authed))
     .route("/meal-plan", mealPlanRoutes(db, authed))
     .route("/meal-slots", mealSlotRoutes(db, authed))
+    .route("/plan-templates", planTemplateRoutes(db, authed))
     .route("/shopping-list", shoppingListRoutes(db, authed))
     .route("/pantry-staples", pantryStaplesRoutes(db, authed))
     .route(

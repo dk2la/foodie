@@ -211,6 +211,7 @@
     "intro": "Incolla un link a una pagina di ricetta o a un video di YouTube, TikTok o Instagram. Controllerai la ricetta prima di salvarla.",
     "link": "Link",
     "start": "Importa",
+    "shared": "Ricevuto da un'altra app.",
     "reading": "Lettura della pagina…",
     "problem": {
       "offline": "Per importare serve una connessione a Internet.",
@@ -471,6 +472,25 @@
     "moveTo": "Sposta in {{slot}}",
     "deleteThem": "Eliminali",
     "failed": "Salvataggio non riuscito. Controlla la connessione e riprova."
+  },
+  "planTemplates": {
+    "title": "Modelli di piano",
+    "saveTitle": "Salva giorni come modello",
+    "name": "Nome del modello",
+    "save": "Salva modello",
+    "nothingPlanned": "Non c'è nulla di pianificato in questi giorni.",
+    "empty": "Ancora nessun modello. Salva alcuni giorni del piano pasti come modello.",
+    "loadFailed": "Impossibile caricare i modelli.",
+    "days": "Giorni: {{count}}",
+    "meals": "Pasti: {{count}}",
+    "start": "Primo giorno",
+    "modeAdd": "Aggiungi a quanto pianificato",
+    "modeReplace": "Sostituisci quanto pianificato",
+    "apply": "Applica",
+    "applied": "Pasti pianificati aggiunti: {{count}}",
+    "delete": "Elimina",
+    "deleteTitle": "Eliminare questo modello?",
+    "failed": "Impossibile salvare. Controlla la connessione e riprova."
   },
   "nutritionist": {
     "new": "Nuova",

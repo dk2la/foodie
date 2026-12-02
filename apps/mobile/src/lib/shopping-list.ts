@@ -8,7 +8,7 @@ import { type Checkmark, withCheckmarks, withPantryStaple } from "./shopping-ite
 // The Household's Shopping List (ADR 0051). The last one loaded stays in the persisted query cache,
 // so it can be viewed offline; building it needs a connection. Bought checkmarks work offline:
 // queued, shown at once, kept across restarts and sent when the connection returns (ADR 0053).
-// Pantry Staple marks work offline too (ADR 0054).
+// Pantry Staple marks work offline too (ADR 0056).
 
 const CHECK_ITEM = ["shopping-list", "check"];
 
@@ -99,7 +99,7 @@ registerOfflineMutation<PantryStapleInput>(queryClient, SET_PANTRY_STAPLE, {
 });
 
 /**
- * Marks or unmarks a Product as the Household's Pantry Staple (ADR 0054). Shows at once, also
+ * Marks or unmarks a Product as the Household's Pantry Staple (ADR 0056). Shows at once, also
  * while offline, and is sent once the device is online; the latest mark on any device wins.
  */
 export function useSetPantryStaple() {

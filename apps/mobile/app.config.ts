@@ -85,6 +85,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
+    // Share target for Import (ADR 0054): on Android an ACTION_SEND text/* intent filter, so links
+    // and text shared from other apps open Import. The iOS share extension is a separate step.
+    [
+      "expo-share-intent",
+      {
+        androidIntentFilters: ["text/*"],
+        disableIOS: true,
+      },
+    ],
     // The Google plugin needs the iOS client ID; without it Google sign-in is off.
     ...(GOOGLE_IOS_CLIENT_ID
       ? [

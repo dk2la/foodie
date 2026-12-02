@@ -211,6 +211,7 @@
     "intro": "Paste a link to a recipe page or to a YouTube, TikTok or Instagram video. You'll check the recipe before it's saved.",
     "link": "Link",
     "start": "Import",
+    "shared": "Received from another app.",
     "reading": "Reading the page…",
     "problem": {
       "offline": "Import needs an internet connection.",
@@ -470,6 +471,25 @@
     "hasPlannedMeals": "Planned Meals in this Meal Slot: {{count}}. What should happen to them?",
     "moveTo": "Move to {{slot}}",
     "deleteThem": "Delete them",
+    "failed": "Couldn't save. Check the connection and try again."
+  },
+  "planTemplates": {
+    "title": "Plan Templates",
+    "saveTitle": "Save days as a template",
+    "name": "Template name",
+    "save": "Save template",
+    "nothingPlanned": "Nothing is planned on these days.",
+    "empty": "No templates yet. Save some days of the Meal Plan as one.",
+    "loadFailed": "Couldn't load templates.",
+    "days": "Days: {{count}}",
+    "meals": "Meals: {{count}}",
+    "start": "First day",
+    "modeAdd": "Add to what's planned",
+    "modeReplace": "Replace what's planned",
+    "apply": "Apply",
+    "applied": "Planned Meals added: {{count}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete this template?",
     "failed": "Couldn't save. Check the connection and try again."
   },
   "nutritionist": {

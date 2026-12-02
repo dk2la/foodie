@@ -49,7 +49,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 - [ ] Meal Slots (4 by default, editable).
 - [ ] Calendar, Planned Meals with their own Servings, several per Meal Slot.
 - [ ] Daily Nutrition.
-- [ ] Plan Templates: save and apply to dates.
+- [x] Plan Templates: save and apply to dates.
 
 ## Stage 4 — Shopping List
 

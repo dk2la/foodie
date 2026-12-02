@@ -211,6 +211,7 @@
     "intro": "Pega un enlace a una página de receta o a un vídeo de YouTube, TikTok o Instagram. Revisarás la receta antes de guardarla.",
     "link": "Enlace",
     "start": "Importar",
+    "shared": "Recibido desde otra app.",
     "reading": "Leyendo la página…",
     "problem": {
       "offline": "La importación necesita conexión a internet.",
@@ -470,6 +471,25 @@
     "hasPlannedMeals": "Platos planificados en esta comida: {{count}}. ¿Qué hacemos con ellos?",
     "moveTo": "Mover a {{slot}}",
     "deleteThem": "Eliminarlos",
+    "failed": "No se pudo guardar. Comprueba la conexión e inténtalo de nuevo."
+  },
+  "planTemplates": {
+    "title": "Plantillas de plan",
+    "saveTitle": "Guardar días como plantilla",
+    "name": "Nombre de la plantilla",
+    "save": "Guardar plantilla",
+    "nothingPlanned": "No hay nada planificado en estos días.",
+    "empty": "Aún no hay plantillas. Guarda algunos días del plan de comidas como plantilla.",
+    "loadFailed": "No se pudieron cargar las plantillas.",
+    "days": "Días: {{count}}",
+    "meals": "Comidas: {{count}}",
+    "start": "Primer día",
+    "modeAdd": "Añadir a lo planificado",
+    "modeReplace": "Reemplazar lo planificado",
+    "apply": "Aplicar",
+    "applied": "Comidas planificadas añadidas: {{count}}",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar esta plantilla?",
     "failed": "No se pudo guardar. Comprueba la conexión e inténtalo de nuevo."
   },
   "nutritionist": {

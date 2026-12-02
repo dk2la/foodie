@@ -9,6 +9,7 @@ export * from "./households.js";
 export * from "./imports.js";
 export * from "./meal-plan.js";
 export * from "./pantry-staples.js";
+export * from "./plan-templates.js";
 export * from "./product-names.js";
 export * from "./products.js";
 export * from "./recipes.js";

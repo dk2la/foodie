@@ -211,6 +211,7 @@
     "intro": "Cole um link para uma página de receita ou para um vídeo do YouTube, TikTok ou Instagram. Você vai conferir a receita antes de salvá-la.",
     "link": "Link",
     "start": "Importar",
+    "shared": "Recebido de outro app.",
     "reading": "Lendo a página…",
     "problem": {
       "offline": "A importação precisa de conexão com a internet.",
@@ -470,6 +471,25 @@
     "hasPlannedMeals": "Pratos planejados nesta refeição: {{count}}. O que fazer com eles?",
     "moveTo": "Mover para {{slot}}",
     "deleteThem": "Excluí-los",
+    "failed": "Não foi possível salvar. Verifique a conexão e tente novamente."
+  },
+  "planTemplates": {
+    "title": "Modelos de plano",
+    "saveTitle": "Salvar dias como modelo",
+    "name": "Nome do modelo",
+    "save": "Salvar modelo",
+    "nothingPlanned": "Não há nada planejado nesses dias.",
+    "empty": "Ainda não há modelos. Salve alguns dias do plano de refeições como modelo.",
+    "loadFailed": "Não foi possível carregar os modelos.",
+    "days": "Dias: {{count}}",
+    "meals": "Refeições: {{count}}",
+    "start": "Primeiro dia",
+    "modeAdd": "Adicionar ao planejado",
+    "modeReplace": "Substituir o planejado",
+    "apply": "Aplicar",
+    "applied": "Refeições planejadas adicionadas: {{count}}",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir este modelo?",
     "failed": "Não foi possível salvar. Verifique a conexão e tente novamente."
   },
   "nutritionist": {
