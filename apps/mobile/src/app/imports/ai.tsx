@@ -8,6 +8,7 @@ import { aiErrorMessageKey } from "@/lib/ai-errors";
 import { importJobFailureKey } from "@/lib/import-draft";
 import { useImportJob, useStartAiImport } from "@/lib/imports";
 import { requireAiImport } from "@/lib/pro";
+import { askForImportNotifications } from "@/lib/push-notifier";
 import { useTrialImportsLeft } from "@/lib/use-me";
 
 const MAX_TEXT = 20_000;
@@ -47,7 +48,13 @@ export default function AiImportScreen() {
     if (!(await requireAiImport())) return;
     startImport.mutate(
       { text: text.trim(), sourceUrl: url || undefined },
-      { onSuccess: (started) => setJobId(started.id) },
+      {
+        onSuccess: (started) => {
+          setJobId(started.id);
+          // The user may leave while it runs: offer a push for when it is done (ADR 0057).
+          void askForImportNotifications();
+        },
+      },
     );
   }
 

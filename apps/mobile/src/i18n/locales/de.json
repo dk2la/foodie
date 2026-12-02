@@ -531,5 +531,12 @@
     "haveAtHome": "Habe ich meist zu Hause",
     "needToBuy": "Auf die Liste setzen",
     "cancel": "Abbrechen"
+  },
+  "importNotification": {
+    "channel": "Import-Benachrichtigungen",
+    "askTitle": "Benachrichtigen, wenn der Import fertig ist?",
+    "askMessage": "Foodie kann dir Bescheid geben, wenn das Rezept zur Prüfung bereit ist, auch wenn du die App verlässt. Du kannst das später in den Einstellungen ändern.",
+    "notNow": "Nicht jetzt",
+    "allow": "Weiter"
   }
 }

@@ -137,6 +137,22 @@ jobs:
             fi
           done
 
+      # Optional Firebase config for Android push (docs/mobile-builds.md, ADR 0057). Without it
+      # Android builds get no push token; iOS is not affected.
+      - name: Pass the Firebase config to the build
+        if: steps.token.outputs.present == 'true'
+        working-directory: apps/mobile
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            FILE="$RUNNER_TEMP/google-services.json"
+            printf '%s' "$GOOGLE_SERVICES_JSON" > "$FILE"
+            eas env:create --environment "$PROFILE" --name GOOGLE_SERVICES_JSON --type file \
+              --value "$FILE" --visibility secret --force --non-interactive
+            rm "$FILE"
+          fi
+
       - name: Start the builds
         if: steps.token.outputs.present == 'true'
         working-directory: apps/mobile
