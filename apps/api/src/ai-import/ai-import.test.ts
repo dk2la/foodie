@@ -78,9 +78,9 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     return { client: api.clientFor(token), userId };
   }
 
-  function start(client: Client, text = PASTED, language = "ru") {
+  function start(client: Client, text = PASTED, language = "ru", sourceUrl?: string) {
     return client.imports.ai.text.$post(
-      { json: { text } },
+      { json: { text, ...(sourceUrl ? { sourceUrl } : {}) } },
       { headers: { "Accept-Language": language } },
     );
   }
@@ -163,6 +163,29 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     if (confirm.status !== 201) throw new Error("unreachable");
     expect((await confirm.json()).source).toBeNull();
     expect((await job(client, created.id)).draftId).toBeNull();
+  });
+
+  it("keeps the link pasted text was copied from as the draft's Source", async () => {
+    const { client } = await guest({ pro: true });
+    const res = await start(client, PASTED, "ru", "https://www.tiktok.com/@chef/video/1");
+    expect(res.status).toBe(202);
+    if (res.status !== 202) throw new Error("unreachable");
+    const created = await res.json();
+    expect(created).toMatchObject({
+      kind: "text",
+      sourceUrl: "https://www.tiktok.com/@chef/video/1",
+    });
+
+    await api.importQueue.runAll();
+
+    const ready = await job(client, created.id);
+    const draft = await client.imports.drafts[":id"].$get({ param: { id: ready.draftId ?? "" } });
+    if (draft.status !== 200) throw new Error(`Reading the draft failed: ${draft.status}`);
+    expect((await draft.json()).source).toEqual({
+      url: "https://www.tiktok.com/@chef/video/1",
+      author: null,
+    });
+    expect((await start(client, PASTED, "ru", "javascript:alert(1)")).status).toBe(400);
   });
 
   it("fails the job with no_recipe when the text has no Recipe", async () => {

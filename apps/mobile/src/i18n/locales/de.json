@@ -228,6 +228,7 @@
       "title": "KI-Import",
       "intro": "Füge ein Rezept ein: einen Post, eine Chat-Antwort oder deine Notizen. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
       "introFromPage": "Öffne die Seite, kopiere den Rezepttext und füge ihn hier ein. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
+      "introFromVideo": "Plattformen blockieren manchmal das Lesen von Videos. Öffne das Video, kopiere seine Beschreibung (dort steht meist das Rezept) und füge sie hier ein. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
       "placeholder": "Rezepttext hier einfügen",
       "textLabel": "Rezepttext",
       "start": "Rezept erstellen",
@@ -242,7 +243,8 @@
     "pasteText": "Stattdessen Rezepttext einfügen",
     "video": {
       "processing": "Beschreibung und Untertitel des Videos werden gelesen… Das kann eine Minute dauern.",
-      "background": "Du kannst diesen Bildschirm verlassen: Der Import läuft weiter und erscheint unter Rezepte."
+      "background": "Du kannst diesen Bildschirm verlassen: Der Import läuft weiter und erscheint unter Rezepte.",
+      "pasteDescription": "Beschreibungstext einfügen"
     },
     "jobs": {
       "processing": "Wird importiert…",

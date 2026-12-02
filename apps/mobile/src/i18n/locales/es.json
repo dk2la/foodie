@@ -228,6 +228,7 @@
       "title": "Importación con IA",
       "intro": "Pega una receta: una publicación, una respuesta de chat o tus notas. La IA la convertirá en una receta en tu idioma para que la revises.",
       "introFromPage": "Abre la página, copia el texto de la receta y pégalo aquí. La IA la convertirá en una receta en tu idioma para que la revises.",
+      "introFromVideo": "A veces las plataformas bloquean la lectura de vídeos. Abre el vídeo, copia su descripción (donde suele estar la receta) y pégala aquí. La IA la convertirá en una receta en tu idioma para que la revises.",
       "placeholder": "Pega aquí el texto de la receta",
       "textLabel": "Texto de la receta",
       "start": "Crear receta",
@@ -242,7 +243,8 @@
     "pasteText": "Pegar el texto de una receta",
     "video": {
       "processing": "Leyendo la descripción y los subtítulos del vídeo… Puede tardar un minuto.",
-      "background": "Puedes salir de esta pantalla: la importación continúa y aparecerá en Recetas."
+      "background": "Puedes salir de esta pantalla: la importación continúa y aparecerá en Recetas.",
+      "pasteDescription": "Pegar el texto de la descripción"
     },
     "jobs": {
       "processing": "Importando…",

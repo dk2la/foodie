@@ -50,7 +50,8 @@ export function useSiteImport() {
 
 /**
  * AI Import from pasted text (Pro or a Trial Import): starts an import job written in the UI
- * language. A 403 `pro_required` shows the paywall in the API client; a Quota or AI Budget
+ * language. `sourceUrl`, the page or video the text was copied from, becomes the Recipe's
+ * Source. A 403 `pro_required` shows the paywall in the API client; a Quota or AI Budget
  * refusal throws `AiRefusedError`.
  */
 export function useStartAiImport() {
@@ -58,9 +59,9 @@ export function useStartAiImport() {
   const queryClient = useQueryClient();
   return useMutation({
     networkMode: "always",
-    mutationFn: async (text: string) => {
+    mutationFn: async ({ text, sourceUrl }: { text: string; sourceUrl?: string }) => {
       const res = await api.imports.ai.text.$post(
-        { json: { text } },
+        { json: { text, sourceUrl } },
         { headers: { "Accept-Language": i18n.language } },
       );
       if (res.status !== 202) {
