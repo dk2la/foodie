@@ -1,4 +1,9 @@
+import type { Language } from "@foodie/shared";
+
+export type { Language };
+
 // UI languages, each named in itself so a user can find their own in any UI language.
+// The codes must be exactly the shared `LANGUAGES` (checked by a test).
 export const LANGUAGES = [
   { code: "en", name: "English" },
   { code: "ru", name: "Русский" },
@@ -10,9 +15,7 @@ export const LANGUAGES = [
   { code: "it", name: "Italiano" },
   { code: "ja", name: "日本語" },
   { code: "ko", name: "한국어" },
-] as const;
-
-export type Language = (typeof LANGUAGES)[number]["code"];
+] as const satisfies readonly { code: Language; name: string }[];
 
 export const DEFAULT_LANGUAGE: Language = "en";
 
@@ -30,4 +33,23 @@ export function resolveLanguage(
 ): Language {
   if (isLanguage(saved)) return saved;
   return systemLanguageCodes.find(isLanguage) ?? DEFAULT_LANGUAGE;
+}
+
+/**
+ * Reconciles the language saved on the User with the device's, after `/me` loads.
+ * The User's wins (a fresh install picks it up), except while a change made on this device is
+ * still queued or being sent. A User with no language yet gets the device's.
+ */
+export function syncLanguage({
+  saved,
+  device,
+  savingOnDevice,
+}: {
+  saved: Language | null;
+  device: Language;
+  savingOnDevice: boolean;
+}): { adopt: Language } | { save: Language } | null {
+  if (savingOnDevice) return null;
+  if (saved === null) return { save: device };
+  return saved === device ? null : { adopt: saved };
 }
