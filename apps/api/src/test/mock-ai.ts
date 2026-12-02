@@ -1,5 +1,5 @@
 import { MockLanguageModelV4 } from "ai/test";
-import { type AiConfig, DEFAULT_MODELS } from "../ai.js";
+import { type AiConfig, DEFAULT_MODELS, DEFAULT_QUOTAS } from "../ai.js";
 
 type CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
 
@@ -18,6 +18,7 @@ export function createMockAi() {
 
   const config: AiConfig = {
     models: DEFAULT_MODELS,
+    quotas: DEFAULT_QUOTAS,
     languageModel: (modelId) =>
       new MockLanguageModelV4({
         provider: "openrouter",

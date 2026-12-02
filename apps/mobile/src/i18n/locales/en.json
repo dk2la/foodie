@@ -297,5 +297,8 @@
     "next": "Next",
     "finish": "Done",
     "ingredients": "Ingredients for this step"
+  },
+  "ai": {
+    "quotaReached": "You've used this a lot today. Please try again later."
   }
 }
