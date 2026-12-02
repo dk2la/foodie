@@ -1,0 +1,277 @@
+import {
+  importProductNames,
+  importProducts,
+  readProductNames,
+  readProductSeed,
+  schema,
+} from "@foodie/db";
+import { type AiImportAnswer, importDraftToRecipeInput } from "@foodie/shared";
+import { eq } from "drizzle-orm";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_QUOTAS } from "../ai.js";
+import { createTestApi, testDatabaseUrl } from "../test/harness.js";
+import { COST_PER_CALL } from "../test/mock-ai.js";
+
+const api = createTestApi();
+type Client = ReturnType<typeof api.clientFor>;
+
+const PASTED =
+  "Сырники: 400 г творога, 1 яйцо, 2 ст. л. сахара, щепотка соли. Смешать и жарить по 3 минуты с каждой стороны.";
+
+const SYRNIKI: AiImportAnswer = {
+  recipe: {
+    title: "Сырники",
+    description: "Быстрые сырники к завтраку.",
+    author: null,
+    servings: 2,
+    prepMinutes: 10,
+    cookMinutes: 6,
+    totalMinutes: null,
+    cuisine: "русская",
+    ingredientGroups: [
+      {
+        name: null,
+        ingredients: [
+          { line: "400 г творога", name: "творог", amount: 400, unit: "g", note: null },
+          { line: "1 яйцо", name: "яйцо", amount: 1, unit: "pcs", note: null },
+          { line: "2 ст. л. сахара", name: "сахар", amount: 2, unit: "tbsp", note: null },
+          { line: "щепотка соли", name: "xqzvwk", amount: null, unit: null, note: "щепотка" },
+        ],
+      },
+    ],
+    steps: [
+      { text: "Смешать всё.", timerSeconds: null, ingredientNumbers: [1, 2, 3, 4, 4, 9] },
+      { text: "Жарить по 3 минуты с каждой стороны.", timerSeconds: 180, ingredientNumbers: [] },
+    ],
+  },
+};
+
+describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mock model)", () => {
+  beforeAll(async () => {
+    await importProducts(api.db, await readProductSeed());
+    await importProductNames(api.db, await readProductNames());
+  }, 120_000);
+
+  beforeEach(() => {
+    api.ai.reset();
+    // Jobs a test left queued never run in another test.
+    api.importQueue.pending.length = 0;
+    api.ai.answerWith(() => SYRNIKI);
+  });
+
+  async function guest({ pro }: { pro: boolean }) {
+    const token = await api.signInAsGuest();
+    const userId = (await (await api.clientFor(token).me.$get()).json()).user.id;
+    if (pro) {
+      const res = await api.sendRevenueCatEvent({
+        id: `evt-ai-import-${userId}`,
+        type: "INITIAL_PURCHASE",
+        app_user_id: userId,
+        entitlement_ids: ["pro"],
+        event_timestamp_ms: Date.now(),
+        expiration_at_ms: Date.now() + 30 * 24 * 60 * 60 * 1000,
+      });
+      expect(res.status).toBe(200);
+    }
+    return { client: api.clientFor(token), userId };
+  }
+
+  function start(client: Client, text = PASTED, language = "ru") {
+    return client.imports.ai.text.$post(
+      { json: { text } },
+      { headers: { "Accept-Language": language } },
+    );
+  }
+
+  async function started(client: Client, text = PASTED) {
+    const res = await start(client, text);
+    expect(res.status).toBe(202);
+    if (res.status !== 202) throw new Error("unreachable");
+    return res.json();
+  }
+
+  async function job(client: Client, id: string) {
+    const res = await client.imports.ai.jobs[":id"].$get({ param: { id } });
+    if (res.status !== 200) throw new Error(`Reading the job failed: ${res.status}`);
+    return res.json();
+  }
+
+  it("stores a processing job, then a ready one with an Import Draft in the UI language", async () => {
+    const { client, userId } = await guest({ pro: true });
+
+    const created = await started(client);
+    expect(created).toMatchObject({ status: "processing", draftId: null, error: null });
+    expect(await job(client, created.id)).toEqual(created);
+    expect(api.ai.calls).toEqual([]);
+
+    await api.importQueue.runAll();
+
+    const ready = await job(client, created.id);
+    expect(ready).toMatchObject({ status: "ready", error: null, draftId: expect.any(String) });
+    const [call] = api.ai.calls;
+    expect(call?.prompt).toBe(PASTED);
+    expect(call?.system).toMatch(/Russian/);
+    expect(call?.system).toMatch(/metric/);
+
+    const res = await client.imports.drafts[":id"].$get({ param: { id: ready.draftId ?? "" } });
+    expect(res.status).toBe(200);
+    if (res.status !== 200) throw new Error("unreachable");
+    const draft = await res.json();
+    expect(draft).toMatchObject({
+      source: { url: null, author: null },
+      title: "Сырники",
+      servings: 2,
+      cuisine: "русская",
+      steps: [
+        { text: "Смешать всё.", timerSeconds: null, ingredientKeys: ["i1", "i2", "i3", "i4"] },
+        { text: "Жарить по 3 минуты с каждой стороны.", timerSeconds: 180, ingredientKeys: [] },
+      ],
+    });
+    const [cottageCheese, egg, sugar, unknown] = draft.ingredientGroups[0]?.ingredients ?? [];
+    expect(cottageCheese).toMatchObject({
+      key: "i1",
+      line: "400 г творога",
+      quantity: { amount: 400, unit: "g" },
+    });
+    expect(egg).toMatchObject({ name: "яйцо", quantity: { amount: 1, unit: "pcs" } });
+    expect(egg?.productId).not.toBeNull();
+    expect(sugar?.quantity).toEqual({ amount: 2, unit: "tbsp" });
+    expect(unknown).toMatchObject({ productId: null, quantity: null, note: "щепотка" });
+
+    // The pasted text is not kept once the job is done.
+    const [row] = await api.db
+      .select()
+      .from(schema.importJobs)
+      .where(eq(schema.importJobs.id, created.id));
+    expect(row?.input).toBeNull();
+
+    // The model call went through the AI gateway's cost log.
+    const log = await api.db
+      .select()
+      .from(schema.aiRequests)
+      .where(eq(schema.aiRequests.userId, userId));
+    expect(log).toMatchObject([{ task: "ai-import", costUsd: COST_PER_CALL }]);
+
+    // Confirming works as for Site Import; the Recipe has no Source link.
+    const confirm = await client.imports.drafts[":id"].confirm.$post({
+      param: { id: draft.id },
+      json: importDraftToRecipeInput(draft),
+    });
+    expect(confirm.status).toBe(201);
+    if (confirm.status !== 201) throw new Error("unreachable");
+    expect((await confirm.json()).source).toEqual({ url: null, author: null });
+    expect((await job(client, created.id)).draftId).toBeNull();
+  });
+
+  it("fails the job with no_recipe when the text has no Recipe", async () => {
+    const { client } = await guest({ pro: true });
+    api.ai.answerWith(() => ({ recipe: null }));
+
+    const created = await started(client, "Hello, how are you?");
+    await api.importQueue.runAll();
+
+    expect(await job(client, created.id)).toMatchObject({
+      status: "failed",
+      error: "no_recipe",
+      draftId: null,
+    });
+  });
+
+  it("fails the job when the model fails or answers outside the schema", async () => {
+    const { client } = await guest({ pro: true });
+    api.ai.answerWith(() => ({ recipe: { ...SYRNIKI.recipe, servings: "two" } }));
+    const invalid = await started(client);
+    await api.importQueue.runAll();
+    expect(await job(client, invalid.id)).toMatchObject({ status: "failed", error: "failed" });
+
+    api.ai.fail();
+    const down = await started(client);
+    await api.importQueue.runAll();
+    expect(await job(client, down.id)).toMatchObject({ status: "failed", error: "failed" });
+    expect((await (await client.recipes.$get()).json()).recipes).toEqual([]);
+  });
+
+  it("answers 403 pro_required without Pro and stores no job", async () => {
+    const { client, userId } = await guest({ pro: false });
+
+    const res = await start(client);
+
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "pro_required", feature: "ai-import" });
+    const jobs = await api.db
+      .select()
+      .from(schema.importJobs)
+      .where(eq(schema.importJobs.userId, userId));
+    expect(jobs).toEqual([]);
+  });
+
+  it("shows a job only to its Household", async () => {
+    const { client } = await guest({ pro: true });
+    const { client: stranger } = await guest({ pro: true });
+    const created = await started(client);
+
+    const res = await stranger.imports.ai.jobs[":id"].$get({ param: { id: created.id } });
+    expect(res.status).toBe(404);
+    expect((await stranger.imports.ai.jobs[":id"].$get({ param: { id: "nope" } })).status).toBe(
+      404,
+    );
+  });
+
+  it("answers 400 for empty text", async () => {
+    const { client } = await guest({ pro: true });
+    expect((await start(client, "   ")).status).toBe(400);
+  });
+
+  it("answers 429 at the Quota before storing a job, and fails a queued job that reaches it", async () => {
+    const { client, userId } = await guest({ pro: true });
+    const [quota] = DEFAULT_QUOTAS["ai-import"];
+    if (!quota) throw new Error("ai-import has no Quota");
+    // One request short of the Quota: a job can still start.
+    const used = (n: number) =>
+      api.db.insert(schema.aiRequests).values(
+        Array.from({ length: n }, () => ({
+          userId,
+          task: "ai-import",
+          model: "test/model",
+          inputTokens: 1,
+          outputTokens: 1,
+          costUsd: 0,
+        })),
+      );
+    await used(quota.limit - 1);
+    const queued = await started(client);
+    await used(1);
+
+    const res = await start(client);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({
+      error: "quota_exceeded",
+      retryAfterSeconds: expect.any(Number),
+    });
+
+    await api.importQueue.runAll();
+    expect(await job(client, queued.id)).toMatchObject({
+      status: "failed",
+      error: "quota_exceeded",
+    });
+    expect(api.ai.calls).toEqual([]);
+  });
+
+  it("answers 503 ai_unavailable once the month's AI Budget is spent", async () => {
+    const { client } = await guest({ pro: true });
+    // A month of its own, so other tests keep their budget.
+    api.ai.setNow(new Date("2033-03-15T12:00:00Z"));
+    await api.db.insert(schema.aiSpendDays).values({
+      day: "2033-03-01",
+      task: "ai-import",
+      requests: 1,
+      costUsd: api.ai.config.monthlyBudgetUsd,
+    });
+
+    const res = await start(client);
+
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "ai_unavailable" });
+    expect(api.ai.calls).toEqual([]);
+  });
+});

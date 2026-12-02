@@ -32,9 +32,16 @@ export {
   type Sex,
 } from "./health.js";
 export {
+  type AiImportAnswer,
+  aiImportAnswerSchema,
+  IMPORT_JOB_ERRORS,
+  IMPORT_JOB_STATUSES,
   type ImportDraft,
   type ImportDraftContent,
   type ImportDraftIngredient,
+  type ImportJob,
+  type ImportJobError,
+  type ImportJobStatus,
   importDraftToRecipeInput,
 } from "./import-draft.js";
 export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-line.js";

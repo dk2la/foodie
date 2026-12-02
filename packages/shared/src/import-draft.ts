@@ -1,5 +1,6 @@
+import { z } from "zod";
 import type { RecipeInput } from "./recipe.js";
-import type { Quantity } from "./units.js";
+import { type Quantity, UNITS } from "./units.js";
 
 // An Import Draft: what an Import produced, for the user to review and confirm. It is not a
 // Personal Recipe yet and may not be a valid one (e.g. no Steps); confirming sends a
@@ -19,7 +20,8 @@ export type ImportDraftIngredient = {
 };
 
 export type ImportDraftContent = {
-  source: { url: string; author: string | null };
+  /** `url` is the page of a Site Import; null for an AI Import from pasted text. */
+  source: { url: string | null; author: string | null };
   title: string;
   description: string;
   /** Null when the source does not say. */
@@ -58,3 +60,75 @@ export function importDraftToRecipeInput(draft: ImportDraftContent): RecipeInput
     steps: draft.steps,
   };
 }
+
+// AI Import (ADR 0030): a model reads arbitrary text and answers with this structured output,
+// which the API turns into an Import Draft after matching Ingredients to Products.
+
+const minutes = z.number().int().nonnegative().nullable();
+
+/** What the AI Import model answers: the Recipe in the text, or null when there is none. */
+export const aiImportAnswerSchema = z.object({
+  recipe: z
+    .object({
+      title: z.string(),
+      description: z.string(),
+      author: z.string().nullable(),
+      servings: z.number().int().positive().nullable(),
+      prepMinutes: minutes,
+      cookMinutes: minutes,
+      totalMinutes: minutes,
+      cuisine: z.string().nullable(),
+      ingredientGroups: z.array(
+        z.object({
+          name: z.string().nullable(),
+          ingredients: z.array(
+            z.object({
+              /** The line as the text wrote it. */
+              line: z.string(),
+              /** What to match to a Product, e.g. "yellow onion". */
+              name: z.string(),
+              /** Metric amount in `unit`; null with `unit` when the text gives none. */
+              amount: z.number().positive().nullable(),
+              unit: z.enum(UNITS).nullable(),
+              note: z.string().nullable(),
+            }),
+          ),
+        }),
+      ),
+      steps: z.array(
+        z.object({
+          text: z.string(),
+          timerSeconds: z.number().int().positive().nullable(),
+          /** 1-based positions, across all groups, of the Ingredients this Step uses. */
+          ingredientNumbers: z.array(z.number().int()),
+        }),
+      ),
+    })
+    .nullable(),
+});
+export type AiImportAnswer = z.infer<typeof aiImportAnswerSchema>;
+
+export const IMPORT_JOB_STATUSES = ["processing", "ready", "failed"] as const;
+export type ImportJobStatus = (typeof IMPORT_JOB_STATUSES)[number];
+
+/**
+ * Why an import job failed: no Recipe in the text, a Quota or the AI Budget stopped it, or the
+ * model failed (or the job never finished).
+ */
+export const IMPORT_JOB_ERRORS = [
+  "no_recipe",
+  "quota_exceeded",
+  "ai_unavailable",
+  "failed",
+] as const;
+export type ImportJobError = (typeof IMPORT_JOB_ERRORS)[number];
+
+/** An AI Import running in the background; when `ready`, `draftId` is its Import Draft. */
+export type ImportJob = {
+  id: string;
+  status: ImportJobStatus;
+  /** Set when ready; null again once the draft is confirmed or discarded. */
+  draftId: string | null;
+  error: ImportJobError | null;
+  createdAt: string;
+};

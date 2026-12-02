@@ -3,6 +3,8 @@ import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { deleteAccount } from "./account.js";
 import { type AiConfig, createAiGateway } from "./ai.js";
+import { importJobRunner } from "./ai-import/ai-import.js";
+import { type ImportQueueFactory, inProcessQueue } from "./ai-import/import-queue.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { catalogRoutes } from "./catalog.js";
@@ -32,6 +34,8 @@ export interface AppDeps {
   ai?: AiConfig | null;
   /** Fetches pages for Site Import; tests serve saved HTML instead of the network. */
   fetchPage?: PageFetcher;
+  /** Starts AI Import jobs; by default in this process, in tests a queue the test drains. */
+  importQueue?: ImportQueueFactory;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -46,10 +50,13 @@ export function createApp({
   pro = PRO_DEFAULTS,
   ai = null,
   fetchPage = createPageFetcher(),
+  importQueue = inProcessQueue,
 }: AppDeps) {
   const authed = requireCaller(auth, db);
   const requirePro = proGuard(db, pro);
   const aiGateway = db && ai ? createAiGateway(db, ai) : null;
+  // Without a database no job can be stored, so the runner is never reached.
+  const queue = importQueue(db ? importJobRunner(db, aiGateway) : async () => {});
 
   return new Hono()
     .get("/health", (c) =>
@@ -107,7 +114,15 @@ export function createApp({
         ai: aiGateway,
       }),
     )
-    .route("/imports", importsRoutes(db, authed, fetchPage))
+    .route(
+      "/imports",
+      importsRoutes(db, authed, fetchPage, {
+        // Trial Imports (#63) widen this guard to Users with Trial Imports left.
+        requireAccess: requirePro("ai-import"),
+        ai: aiGateway,
+        queue,
+      }),
+    )
     .route("/catalog", catalogRoutes(db, authed))
     .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
