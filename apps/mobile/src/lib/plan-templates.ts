@@ -7,6 +7,7 @@ import type {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import { queryClient } from "./offline";
+import { refreshShoppingList } from "./shopping-list";
 
 // The Household's Plan Templates (ADR 0055). Online only, like Meal Slot edits: saving reads the
 // server's Meal Plan and applying writes many Planned Meals at once. The list stays in the
@@ -72,7 +73,8 @@ export function useDeletePlanTemplate() {
 
 /**
  * Applies a template from a start date. Every cached Meal Plan week is refetched, since the dates
- * can span several. The stored Shopping List is not rebuilt (ADR 0051).
+ * can span several, and so is the Shopping List, which the server rebuilds when the dates fall in
+ * its range (ADR 0065).
  */
 export function useApplyPlanTemplate() {
   return useMutation({
@@ -87,6 +89,9 @@ export function useApplyPlanTemplate() {
       }
       return res.json();
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["meal-plan"] }),
+    onSettled: () => {
+      refreshShoppingList();
+      return queryClient.invalidateQueries({ queryKey: ["meal-plan"] });
+    },
   });
 }

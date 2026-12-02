@@ -1,0 +1,1 @@
+ALTER TABLE "shopping_lists" ADD COLUMN "language" text DEFAULT 'en' NOT NULL;

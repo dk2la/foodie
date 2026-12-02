@@ -25,7 +25,9 @@ import {
   productNameIn,
   productOf,
   requestLanguage,
+  type Tx,
 } from "./recipes.js";
+import { rebuildShoppingListIfAffected } from "./shopping-list.js";
 
 const {
   mealSlots,
@@ -135,7 +137,7 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
 
 /** The Household's Meal Slots and its Planned Meals from `from` to `to`, both inclusive. */
 export async function getMealPlan(
-  db: Db,
+  db: Db | Tx,
   householdId: string,
   { from, to }: { from: string; to: string },
   language: Language = "en",
@@ -225,6 +227,7 @@ export async function addPlannedMeal(
   // Lost a race with the same add: answer as a replay.
   if (!inserted.length)
     return (await findPlannedMeal(db, householdId, input.id, language)) ?? { status: "id taken" };
+  await rebuildShoppingListIfAffected(db, householdId, [input.date]);
 
   const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, input.id), language);
   if (!plannedMeal) throw new Error("A just added Planned Meal was not found");
@@ -297,6 +300,7 @@ export async function changePlannedMeal(
         or(isNull(plannedMeals.changedAt), lt(plannedMeals.changedAt, at)),
       ),
     );
+  await rebuildShoppingListIfAffected(db, householdId, [current.date, date]);
 
   const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, id), language);
   // Removed meanwhile.
@@ -306,9 +310,15 @@ export async function changePlannedMeal(
 
 /** Removes the Household's Planned Meal; nothing happens if there is none with this id. */
 export async function removePlannedMeal(db: Db, householdId: string, id: string): Promise<void> {
-  await db
+  const removed = await db
     .delete(plannedMeals)
-    .where(and(eq(plannedMeals.id, id), eq(plannedMeals.householdId, householdId)));
+    .where(and(eq(plannedMeals.id, id), eq(plannedMeals.householdId, householdId)))
+    .returning({ date: plannedMeals.date });
+  await rebuildShoppingListIfAffected(
+    db,
+    householdId,
+    removed.map((meal) => meal.date),
+  );
 }
 
 /** The Planned Meal with this id: the Household's ("exists"), another's ("id taken"), or null. */
@@ -342,7 +352,7 @@ function recipeVisibleTo(householdId: string): SQL | undefined {
  * Ingredients with Product facts for Daily Nutrition.
  */
 async function selectPlannedMeals(
-  db: Db,
+  db: Db | Tx,
   where: SQL | undefined,
   language: Language,
 ): Promise<PlannedMeal[]> {
@@ -394,7 +404,7 @@ async function selectPlannedMeals(
 
 /** Each Recipe's Ingredients in order, named and with Products named in `language`. */
 export async function recipeIngredientsOf(
-  db: Db,
+  db: Db | Tx,
   recipeIds: string[],
   language: Language,
 ): Promise<Map<string, PlannedMealIngredient[]>> {

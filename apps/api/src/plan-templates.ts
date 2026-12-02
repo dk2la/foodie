@@ -15,6 +15,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
 import { need } from "./recipes.js";
+import { rebuildShoppingListIfAffected } from "./shopping-list.js";
 
 const { planTemplates, planTemplateMeals, plannedMeals } = schema;
 
@@ -254,6 +255,11 @@ export async function applyPlanTemplate(
       };
     });
     if (rows.length) await tx.insert(plannedMeals).values(rows);
+    await rebuildShoppingListIfAffected(
+      tx,
+      householdId,
+      Array.from({ length: template.days }, (_, day) => addDays(start, day)),
+    );
     return { from, to, added: rows.length };
   });
 }

@@ -56,7 +56,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 - [ ] Aggregation by Products over a date range with unit conversion (`packages/shared`, with tests).
 - [ ] Grouping by Store Sections, Pantry Staples.
 - [ ] Manual items, offline "bought" checkmarks.
-- [ ] Rebuild when the Meal Plan changes, keeping manual items and checkmarks.
+- [x] Rebuild when the Meal Plan changes, keeping manual items and checkmarks.
 - [ ] "Share" as text.
 
 ## Stage 5 — Health Profile, onboarding, legal

@@ -54,10 +54,12 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
     if (slots.status !== 200) throw new Error(`Listing failed: ${slots.status}`);
     const [slot] = (await slots.json()).mealSlots;
     if (!slot) throw new Error("no Meal Slot");
+    const id = crypto.randomUUID();
     const res = await client["meal-plan"]["planned-meals"].$post({
-      json: { id: crypto.randomUUID(), date, mealSlotId: slot.id, recipeId, servings },
+      json: { id, date, mealSlotId: slot.id, recipeId, servings },
     });
     if (res.status !== 201) throw new Error(`Planning failed: ${res.status}`);
+    return id;
   }
 
   async function build(client: Client, from: string, to: string, language = "en") {
@@ -299,7 +301,7 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
     expect(await boughtOf(client)).toEqual([false]);
   });
 
-  it("answers 404 for an item of another Household or of a list built again", async () => {
+  it("answers 404 for an item of another Household or of a list built for other dates", async () => {
     const mine = await newHousehold();
     const theirs = await newHousehold();
     const id = await listWithSalt(theirs);
@@ -308,7 +310,7 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
     expect((await check(mine, "not-a-uuid", true, "2026-12-02T10:00:00Z")).status).toBe(404);
     expect(await boughtOf(theirs)).toEqual([false]);
 
-    await build(theirs, "2026-12-02", "2026-12-02");
+    await build(theirs, "2026-12-01", "2026-12-02");
     expect((await check(theirs, id, true, "2026-12-02T10:00:00Z")).status).toBe(404);
   });
 
@@ -438,5 +440,160 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
     });
     expect(tooLong.status).toBe(400);
     expect((await api.client["shopping-list"].$get()).status).toBe(401);
+  });
+
+  describe("rebuilds when the Meal Plan changes", () => {
+    async function change(client: Client, id: string, edit: { servings?: number; date?: string }) {
+      const res = await client["meal-plan"]["planned-meals"][":id"].$patch({
+        param: { id },
+        json: { ...edit, changedAt: new Date().toISOString() },
+      });
+      if (res.status !== 200) throw new Error(`Changing failed: ${res.status}`);
+    }
+
+    async function unplan(client: Client, id: string) {
+      const res = await client["meal-plan"]["planned-meals"][":id"].$delete({ param: { id } });
+      if (res.status !== 204) throw new Error(`Removing failed: ${res.status}`);
+    }
+
+    /** Each item as name, amount and bought, in the stored order. */
+    async function lines(client: Client) {
+      return (await stored(client))?.items.map((i) => [i.name, i.quantity?.amount, i.bought]);
+    }
+
+    async function itemId(client: Client, name: string) {
+      const item = (await stored(client))?.items.find((i) => i.name === name);
+      if (!item) throw new Error(`no ${name}`);
+      return item.id;
+    }
+
+    /** A list for 2026-12-02..04 with a checked "Salt" and a manual "Towels". */
+    async function checkedList(client: Client) {
+      const salty = await createRecipe(client, 1, [{ name: "Salt", quantity: null }]);
+      await plan(client, salty, "2026-12-02");
+      await build(client, "2026-12-02", "2026-12-04");
+      await check(client, await itemId(client, "Salt"), true, new Date().toISOString());
+      await addManual(client, "Towels");
+    }
+
+    it("after adding a Planned Meal in its range, keeping manual items and checkmarks", async () => {
+      const client = await newHousehold();
+      await checkedList(client);
+      const saltId = await itemId(client, "Salt");
+      const soup = await createRecipe(client, 1, [
+        { name: "Spice mix", quantity: { amount: 1, unit: "tsp" } },
+      ]);
+
+      await plan(client, soup, "2026-12-03");
+
+      expect(await lines(client)).toEqual([
+        ["Salt", undefined, true],
+        ["Spice mix", 1, false],
+        ["Towels", undefined, false],
+      ]);
+      expect(await itemId(client, "Salt")).toBe(saltId);
+    });
+
+    it("not after a change outside its range", async () => {
+      const client = await newHousehold();
+      await checkedList(client);
+      const before = await stored(client);
+      const soup = await createRecipe(client, 1, [{ name: "Pepper", quantity: null }]);
+
+      await plan(client, soup, "2026-12-05");
+
+      expect(await stored(client)).toEqual(before);
+    });
+
+    it("after changing Servings: a checked item that grew is unchecked, one that shrank stays", async () => {
+      const client = await newHousehold();
+      const soup = await createRecipe(client, 1, [
+        { name: "Spice mix", quantity: { amount: 1, unit: "tsp" } },
+      ]);
+      const meal = await plan(client, soup, "2026-12-02");
+      await build(client, "2026-12-02", "2026-12-04");
+      const id = await itemId(client, "Spice mix");
+      await check(client, id, true, new Date().toISOString());
+
+      await change(client, meal, { servings: 3 });
+      expect(await lines(client)).toEqual([["Spice mix", 3, false]]);
+
+      await check(client, id, true, new Date().toISOString());
+      await change(client, meal, { servings: 2 });
+      expect(await lines(client)).toEqual([["Spice mix", 2, true]]);
+      expect(await itemId(client, "Spice mix")).toBe(id);
+    });
+
+    it("after moving a Planned Meal out of its range and after removing one", async () => {
+      const client = await newHousehold();
+      await checkedList(client);
+      const soup = await createRecipe(client, 1, [{ name: "Pepper", quantity: null }]);
+      const meal = await plan(client, soup, "2026-12-03");
+      const other = await plan(client, soup, "2026-12-04");
+      expect(await lines(client)).toContainEqual(["Pepper", undefined, false]);
+
+      await change(client, meal, { date: "2026-12-10" });
+      expect(await lines(client)).toContainEqual(["Pepper", undefined, false]);
+      await unplan(client, other);
+
+      expect(await lines(client)).toEqual([
+        ["Salt", undefined, true],
+        ["Towels", undefined, false],
+      ]);
+    });
+
+    it("keeps item ids, so a checkmark queued before the rebuild still lands", async () => {
+      const client = await newHousehold();
+      const soup = await createRecipe(client, 1, [{ name: "Pepper", quantity: null }]);
+      await plan(client, soup, "2026-12-02");
+      await build(client, "2026-12-02", "2026-12-04");
+      const id = await itemId(client, "Pepper");
+      const tappedAt = new Date().toISOString();
+
+      const salty = await createRecipe(client, 1, [{ name: "Salt", quantity: null }]);
+      await plan(client, salty, "2026-12-03");
+      const late = await check(client, id, true, tappedAt);
+
+      expect(late.status).toBe(200);
+      expect(await lines(client)).toEqual([
+        ["Pepper", undefined, true],
+        ["Salt", undefined, false],
+      ]);
+    });
+
+    it("after removing a Meal Slot with its Planned Meals and after applying a Plan Template", async () => {
+      const client = await newHousehold();
+      await checkedList(client);
+      const soup = await createRecipe(client, 1, [{ name: "Pepper", quantity: null }]);
+      await plan(client, soup, "2026-12-03");
+      const saved = await client["plan-templates"].$post({
+        json: { name: "Soup day", from: "2026-12-03", to: "2026-12-03" },
+      });
+      if (saved.status !== 201) throw new Error(`Saving failed: ${saved.status}`);
+      const template = await saved.json();
+
+      const added = await client["meal-slots"].$post({ json: { name: "Snack" } });
+      if (added.status !== 201) throw new Error(`Adding a slot failed: ${added.status}`);
+      const snack = await added.json();
+      const res = await client["meal-plan"]["planned-meals"].$post({
+        json: { id: crypto.randomUUID(), date: "2026-12-04", mealSlotId: snack.id, recipeId: soup },
+      });
+      expect(res.status).toBe(201);
+      expect((await lines(client))?.filter(([name]) => name === "Pepper")).toHaveLength(2);
+
+      const removed = await client["meal-slots"][":id"].$delete({
+        param: { id: snack.id },
+        query: { plannedMeals: "delete" },
+      });
+      expect(removed.status).toBe(204);
+      expect((await lines(client))?.filter(([name]) => name === "Pepper")).toHaveLength(1);
+
+      const applied = await client["plan-templates"][":id"].apply.$post({
+        param: { id: template.id },
+        json: { start: "2026-12-04", mode: "add" },
+      });
+      expect(applied.status).toBe(200);
+      expect((await lines(client))?.filter(([name]) => name === "Pepper")).toHaveLength(2);
+    });
   });
 });
