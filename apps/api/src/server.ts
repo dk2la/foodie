@@ -4,6 +4,7 @@ import { createApp } from "./app.js";
 import { type Auth, createAuth } from "./auth.js";
 import { emailCodeSender } from "./email.js";
 import { initSentry } from "./observability.js";
+import { readPhotoStore } from "./photos.js";
 import { readProConfig } from "./pro.js";
 
 initSentry(process.env);
@@ -32,7 +33,10 @@ if (db && !pro.webhookAuth) {
   console.warn("REVENUECAT_WEBHOOK_AUTH is not set: Pro purchases will not reach the API");
 }
 
-const app = createApp({ db, auth, pro });
+const photos = readPhotoStore(process.env);
+if (db && !photos) console.warn("R2_* is not set: recipe photo uploads will answer 503");
+
+const app = createApp({ db, auth, pro, photos });
 
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`API listening on :${info.port}`);

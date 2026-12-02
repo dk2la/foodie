@@ -232,5 +232,13 @@
     "finish": "Terminer",
     "notNow": "Pas maintenant",
     "continueWithoutSaving": "Continuer sans enregistrer"
+  },
+  "recipePhoto": {
+    "label": "Photo de la recette",
+    "takePhoto": "Prendre une photo",
+    "chooseFromLibrary": "Choisir une photo",
+    "remove": "Supprimer la photo",
+    "cameraDenied": "Autorisez l'accès à l'appareil photo dans Réglages pour prendre une photo.",
+    "uploadFailed": "La recette est enregistrée, mais la photo n'a pas pu être envoyée. Réessayez depuis Modifier."
   }
 }

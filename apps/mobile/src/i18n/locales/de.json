@@ -232,5 +232,13 @@
     "finish": "Fertig",
     "notNow": "Nicht jetzt",
     "continueWithoutSaving": "Ohne Speichern fortfahren"
+  },
+  "recipePhoto": {
+    "label": "Rezeptfoto",
+    "takePhoto": "Foto aufnehmen",
+    "chooseFromLibrary": "Foto auswählen",
+    "remove": "Foto entfernen",
+    "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
+    "uploadFailed": "Das Rezept ist gespeichert, aber das Foto konnte nicht hochgeladen werden. Versuche es über Bearbeiten erneut."
   }
 }

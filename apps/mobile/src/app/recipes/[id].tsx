@@ -1,4 +1,5 @@
 import type { Recipe } from "@foodie/shared";
+import { Image } from "expo-image";
 import { Link, Stack, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
@@ -66,6 +67,17 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
       className="flex-1 bg-white dark:bg-black"
       contentContainerClassName="gap-6 p-4 pb-16"
     >
+      {recipe.photo ? (
+        <Image
+          source={{ uri: recipe.photo.large }}
+          placeholder={{ uri: recipe.photo.small }}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
+          style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 16 }}
+          accessibilityLabel={recipe.title}
+        />
+      ) : null}
       <View className="gap-2">
         <Text className="text-3xl font-semibold text-black dark:text-white">{recipe.title}</Text>
         {recipe.description ? (

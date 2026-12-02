@@ -232,5 +232,13 @@
     "finish": "Finish",
     "notNow": "Not now",
     "continueWithoutSaving": "Continue without saving"
+  },
+  "recipePhoto": {
+    "label": "Recipe photo",
+    "takePhoto": "Take a photo",
+    "chooseFromLibrary": "Choose a photo",
+    "remove": "Remove photo",
+    "cameraDenied": "Allow camera access in Settings to take a photo.",
+    "uploadFailed": "The recipe is saved, but the photo couldn't be uploaded. Try again from Edit."
   }
 }

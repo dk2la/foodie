@@ -10,24 +10,45 @@ import {
 import { zValidator } from "@hono/zod-validator";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
+import {
+  InvalidPhotoError,
+  MAX_PHOTO_BYTES,
+  type PhotoStore,
+  photoObjectKeys,
+  photoUrls,
+  storePhoto,
+} from "./photos.js";
 
 const { products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } = schema;
 
 class UnknownProductError extends Error {}
 
-/** Personal Recipes of the caller's Household. Every query is scoped by `householdId`. */
-export function recipesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
+/**
+ * Personal Recipes of the caller's Household. Every query is scoped by `householdId`.
+ * Photos go to `photos`; without it photo uploads answer 503 and Recipes show no photo.
+ */
+export function recipesRoutes(
+  db: Db | null,
+  authed: MiddlewareHandler<CallerEnv>,
+  photos: PhotoStore | null,
+) {
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
-      const list = await listRecipes(need(db), c.var.caller.householdId);
+      const list = await listRecipes(need(db), c.var.caller.householdId, photos);
       return c.json({ recipes: list }, 200);
     })
     .post("/", validRecipe, async (c) => {
       try {
-        const recipe = await createRecipe(need(db), c.var.caller.householdId, c.req.valid("json"));
+        const recipe = await createRecipe(
+          need(db),
+          c.var.caller.householdId,
+          c.req.valid("json"),
+          photos,
+        );
         return c.json(recipe, 201);
       } catch (error) {
         if (error instanceof UnknownProductError) {
@@ -38,7 +59,9 @@ export function recipesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
     })
     .get("/:id", async (c) => {
       const id = c.req.param("id");
-      const recipe = isUuid(id) ? await getRecipe(need(db), c.var.caller.householdId, id) : null;
+      const recipe = isUuid(id)
+        ? await getRecipe(need(db), c.var.caller.householdId, id, photos)
+        : null;
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
     })
@@ -46,7 +69,7 @@ export function recipesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
       const id = c.req.param("id");
       try {
         const recipe = isUuid(id)
-          ? await updateRecipe(need(db), c.var.caller.householdId, id, c.req.valid("json"))
+          ? await updateRecipe(need(db), c.var.caller.householdId, id, c.req.valid("json"), photos)
           : null;
         if (!recipe) return c.json({ error: "not found" as const }, 404);
         return c.json(recipe, 200);
@@ -59,9 +82,51 @@ export function recipesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
     })
     .delete("/:id", async (c) => {
       const id = c.req.param("id");
-      const deleted = isUuid(id) && (await deleteRecipe(need(db), c.var.caller.householdId, id));
+      const deleted =
+        isUuid(id) && (await deleteRecipe(need(db), c.var.caller.householdId, id, photos));
       if (!deleted) return c.json({ error: "not found" as const }, 404);
       return c.body(null, 204);
+    })
+    .put(
+      "/:id/photo",
+      bodyLimit({
+        maxSize: MAX_PHOTO_BYTES,
+        onError: (c) => c.json({ error: "photo too large" as const }, 413),
+      }),
+      async (c) => {
+        if (!photos) return c.json({ error: "photos are not configured" as const }, 503);
+        const id = c.req.param("id");
+        const body = await c.req.parseBody().catch(() => null);
+        const file = body?.photo;
+        if (!(file instanceof File)) return c.json({ error: "photo is missing" as const }, 400);
+        try {
+          const recipe = isUuid(id)
+            ? await setRecipePhoto(
+                need(db),
+                c.var.caller.householdId,
+                id,
+                new Uint8Array(await file.arrayBuffer()),
+                photos,
+              )
+            : null;
+          if (!recipe) return c.json({ error: "not found" as const }, 404);
+          return c.json(recipe, 200);
+        } catch (error) {
+          if (error instanceof InvalidPhotoError) {
+            return c.json({ error: "invalid photo" as const }, 400);
+          }
+          throw error;
+        }
+      },
+    )
+    .delete("/:id/photo", async (c) => {
+      if (!photos) return c.json({ error: "photos are not configured" as const }, 503);
+      const id = c.req.param("id");
+      const recipe = isUuid(id)
+        ? await removeRecipePhoto(need(db), c.var.caller.householdId, id, photos)
+        : null;
+      if (!recipe) return c.json({ error: "not found" as const }, 404);
+      return c.json(recipe, 200);
     });
 }
 
@@ -81,7 +146,11 @@ function need(db: Db | null): Db {
   return db;
 }
 
-export async function listRecipes(db: Db, householdId: string): Promise<RecipeSummary[]> {
+export async function listRecipes(
+  db: Db,
+  householdId: string,
+  photos: PhotoStore | null,
+): Promise<RecipeSummary[]> {
   const rows = await db
     .select({
       id: recipes.id,
@@ -90,12 +159,17 @@ export async function listRecipes(db: Db, householdId: string): Promise<RecipeSu
       prepMinutes: recipes.prepMinutes,
       cookMinutes: recipes.cookMinutes,
       totalMinutes: recipes.totalMinutes,
+      photoKey: recipes.photoKey,
       createdAt: recipes.createdAt,
     })
     .from(recipes)
     .where(eq(recipes.householdId, householdId))
     .orderBy(desc(recipes.createdAt), desc(recipes.id));
-  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+  return rows.map(({ photoKey, ...r }) => ({
+    ...r,
+    photo: photoUrls(photos, photoKey),
+    createdAt: r.createdAt.toISOString(),
+  }));
 }
 
 /** Saves a Personal Recipe for the Household and returns it as `getRecipe` would. */
@@ -103,6 +177,7 @@ export async function createRecipe(
   db: Db,
   householdId: string,
   input: ValidRecipeInput,
+  photos: PhotoStore | null,
 ): Promise<Recipe> {
   const recipeId = await db.transaction(async (tx) => {
     await checkProducts(tx, input);
@@ -115,7 +190,7 @@ export async function createRecipe(
     return recipe.id;
   });
 
-  const recipe = await getRecipe(db, householdId, recipeId);
+  const recipe = await getRecipe(db, householdId, recipeId, photos);
   if (!recipe) throw new Error("A just created Recipe was not found");
   return recipe;
 }
@@ -129,6 +204,7 @@ export async function updateRecipe(
   householdId: string,
   id: string,
   input: ValidRecipeInput,
+  photos: PhotoStore | null,
 ): Promise<Recipe | null> {
   const updated = await db.transaction(async (tx) => {
     await checkProducts(tx, input);
@@ -144,16 +220,86 @@ export async function updateRecipe(
     await insertContents(tx, id, input);
     return true;
   });
-  return updated ? getRecipe(db, householdId, id) : null;
+  return updated ? getRecipe(db, householdId, id, photos) : null;
 }
 
-/** Deletes the Household's Recipe with everything in it; false if it has no such Recipe. */
-export async function deleteRecipe(db: Db, householdId: string, id: string): Promise<boolean> {
-  const deleted = await db
+/**
+ * Deletes the Household's Recipe with everything in it, its photo files included;
+ * false if it has no such Recipe.
+ */
+export async function deleteRecipe(
+  db: Db,
+  householdId: string,
+  id: string,
+  photos: PhotoStore | null,
+): Promise<boolean> {
+  const [deleted] = await db
     .delete(recipes)
     .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)))
+    .returning({ photoKey: recipes.photoKey });
+  if (!deleted) return false;
+  if (deleted.photoKey) await photos?.delete(photoObjectKeys(deleted.photoKey));
+  return true;
+}
+
+/**
+ * Stores `bytes` as the Recipe's photo and deletes the files of the photo it replaces.
+ * Null if the Household has no such Recipe; throws InvalidPhotoError for non-images.
+ */
+export async function setRecipePhoto(
+  db: Db,
+  householdId: string,
+  id: string,
+  bytes: Uint8Array,
+  photos: PhotoStore,
+): Promise<Recipe | null> {
+  const old = await currentPhotoKey(db, householdId, id);
+  if (old === undefined) return null;
+  const photoKey = await storePhoto(photos, id, bytes);
+  const [updated] = await db
+    .update(recipes)
+    .set({ photoKey, updatedAt: sql`now()` })
+    .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)))
     .returning({ id: recipes.id });
-  return deleted.length > 0;
+  if (!updated) {
+    // Deleted meanwhile: the new files belong to nothing.
+    await photos.delete(photoObjectKeys(photoKey));
+    return null;
+  }
+  if (old) await photos.delete(photoObjectKeys(old));
+  return getRecipe(db, householdId, id, photos);
+}
+
+/** Removes the Recipe's photo and its files. Null if the Household has no such Recipe. */
+export async function removeRecipePhoto(
+  db: Db,
+  householdId: string,
+  id: string,
+  photos: PhotoStore,
+): Promise<Recipe | null> {
+  const old = await currentPhotoKey(db, householdId, id);
+  if (old === undefined) return null;
+  if (old) {
+    await db
+      .update(recipes)
+      .set({ photoKey: null, updatedAt: sql`now()` })
+      .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)));
+    await photos.delete(photoObjectKeys(old));
+  }
+  return getRecipe(db, householdId, id, photos);
+}
+
+/** The Recipe's photo key: null without a photo, undefined without such a Recipe. */
+async function currentPhotoKey(
+  db: Db,
+  householdId: string,
+  id: string,
+): Promise<string | null | undefined> {
+  const [row] = await db
+    .select({ photoKey: recipes.photoKey })
+    .from(recipes)
+    .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)));
+  return row ? row.photoKey : undefined;
 }
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -238,7 +384,12 @@ async function insertContents(tx: Tx, recipeId: string, input: ValidRecipeInput)
 }
 
 /** The Household's Recipe with everything in it, or null if it has no such Recipe. */
-export async function getRecipe(db: Db, householdId: string, id: string): Promise<Recipe | null> {
+export async function getRecipe(
+  db: Db,
+  householdId: string,
+  id: string,
+  photos: PhotoStore | null,
+): Promise<Recipe | null> {
   const [recipe] = await db
     .select()
     .from(recipes)
@@ -300,6 +451,7 @@ export async function getRecipe(db: Db, householdId: string, id: string): Promis
       timerSeconds: s.timerSeconds,
       ingredientIds: s.ingredientIds,
     })),
+    photo: photoUrls(photos, recipe.photoKey),
     createdAt: recipe.createdAt.toISOString(),
     updatedAt: recipe.updatedAt.toISOString(),
   };

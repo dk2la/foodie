@@ -232,5 +232,13 @@
     "finish": "완료",
     "notNow": "나중에",
     "continueWithoutSaving": "저장하지 않고 계속"
+  },
+  "recipePhoto": {
+    "label": "레시피 사진",
+    "takePhoto": "사진 찍기",
+    "chooseFromLibrary": "사진 선택",
+    "remove": "사진 삭제",
+    "cameraDenied": "사진을 찍으려면 설정에서 카메라 접근을 허용하세요.",
+    "uploadFailed": "레시피는 저장되었지만 사진을 업로드하지 못했습니다. 편집에서 다시 시도하세요."
   }
 }

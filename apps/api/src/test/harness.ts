@@ -6,6 +6,7 @@ import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
+import { memoryPhotoStore } from "./memory-photo-store.js";
 
 /** The Authorization header the test API expects on RevenueCat webhooks. */
 export const TEST_WEBHOOK_AUTH = "Bearer test-revenuecat-webhook-secret";
@@ -17,7 +18,7 @@ export const testDatabaseUrl = inject("databaseUrl");
  * The API in-process over the test Postgres, with its typed client.
  * Call once per test file at module level, inside `describe.skipIf(!testDatabaseUrl)`.
  */
-export function createTestApi() {
+export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = {}) {
   // Skipped suites are still collected; the connection is lazy, so a placeholder URL is never used.
   const db = createDb(testDatabaseUrl ?? "postgres://skipped@localhost/skipped", { max: 2 });
   afterAll(() => db.close());
@@ -45,7 +46,8 @@ export function createTestApi() {
         ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
         : null,
   };
-  const app = createApp({ db, auth, pro });
+  const photos = memoryPhotoStore();
+  const app = createApp({ db, auth, pro, photos: withPhotos ? photos : null });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
   async function signInAsGuest(): Promise<string> {
@@ -119,5 +121,7 @@ export function createTestApi() {
     userExists,
     householdExists,
     revenueCatSubscribers,
+    /** The in-memory photo store (unused by the app when `withPhotos` is false). */
+    photos,
   };
 }

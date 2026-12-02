@@ -1,6 +1,8 @@
-import type { RecipeInput, RecipeSummary } from "@foodie/shared";
+import type { Recipe, RecipeInput, RecipeSummary } from "@foodie/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
+import { type PhotoChange, photoPart } from "./recipe-photo";
+import { apiUrl, session } from "./session";
 
 /** The Household's Personal Recipes, newest first. */
 export function useRecipes() {
@@ -72,6 +74,40 @@ export function useDeleteRecipe(id: string) {
       void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
     },
   });
+}
+
+/**
+ * Applies the form's photo to a saved Recipe: uploads a picked photo (the API resizes it and
+ * deletes the one it replaces) or removes the stored one.
+ */
+export function useSaveRecipePhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, change }: { id: string; change: PhotoChange }) => {
+      if (change.kind === "none") return null;
+      const res =
+        change.kind === "upload"
+          ? await session.fetch(`${apiUrl}/recipes/${id}/photo`, {
+              method: "PUT",
+              body: photoForm(change.uri, change.mimeType),
+            })
+          : await api.recipes[":id"].photo.$delete({ param: { id } });
+      if (res.status !== 200) throw new Error(`Saving the photo failed with HTTP ${res.status}`);
+      return (await res.json()) as Recipe;
+    },
+    onSuccess: (recipe) => {
+      if (!recipe) return;
+      queryClient.setQueryData(["recipes", recipe.id], recipe);
+      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+    },
+  });
+}
+
+function photoForm(uri: string, mimeType: string | null): FormData {
+  const form = new FormData();
+  // React Native uploads a file part given as { uri, name, type }.
+  form.append("photo", photoPart(uri, mimeType) as unknown as Blob);
+  return form;
 }
 
 /** Products matching what the user typed, named in the UI language where the database has it. */

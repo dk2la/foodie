@@ -7,6 +7,7 @@ import { requireCaller } from "./caller.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
+import type { PhotoStore } from "./photos.js";
 import { hasEntitlement, type ProConfig, refreshEntitlement, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
 import { recipesRoutes } from "./recipes.js";
@@ -18,6 +19,8 @@ export interface AppDeps {
   auth: Auth | null;
   /** Webhook secret and free features; by default the webhook is off and every feature is Pro only. */
   pro?: ProConfig;
+  /** Where Recipe photos are stored; null or absent turns photo uploads off (503). */
+  photos?: PhotoStore | null;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -26,7 +29,7 @@ const PRO_DEFAULTS: ProConfig = {
   subscriberLookup: null,
 };
 
-export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
+export function createApp({ db, auth, pro = PRO_DEFAULTS, photos = null }: AppDeps) {
   const authed = requireCaller(auth, db);
 
   return new Hono()
@@ -50,7 +53,7 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
     .delete("/me", authed, async (c) => {
       // Account deletion: the User, their Household and all their data. The app confirms first.
       // `authed` answers 503 without a database, so `db` is set here.
-      if (db) await deleteAccount(db, c.var.caller.userId);
+      if (db) await deleteAccount(db, c.var.caller.userId, photos);
       return c.json({ deleted: true as const }, 200);
     })
     .post("/me/pro/refresh", authed, async (c) => {
@@ -78,7 +81,7 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
     )
     .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
-    .route("/recipes", recipesRoutes(db, authed))
+    .route("/recipes", recipesRoutes(db, authed, photos))
     .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
 }

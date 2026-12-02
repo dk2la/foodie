@@ -232,5 +232,13 @@
     "finish": "完成",
     "notNow": "暂不",
     "continueWithoutSaving": "不保存并继续"
+  },
+  "recipePhoto": {
+    "label": "菜谱照片",
+    "takePhoto": "拍照",
+    "chooseFromLibrary": "选择照片",
+    "remove": "删除照片",
+    "cameraDenied": "请在设置中允许访问相机以拍照。",
+    "uploadFailed": "菜谱已保存，但照片上传失败。请在“编辑”中重试。"
   }
 }

@@ -232,5 +232,13 @@
     "finish": "Concluir",
     "notNow": "Agora não",
     "continueWithoutSaving": "Continuar sem salvar"
+  },
+  "recipePhoto": {
+    "label": "Foto da receita",
+    "takePhoto": "Tirar uma foto",
+    "chooseFromLibrary": "Escolher uma foto",
+    "remove": "Remover foto",
+    "cameraDenied": "Permita o acesso à câmera nos Ajustes para tirar uma foto.",
+    "uploadFailed": "A receita foi salva, mas não foi possível enviar a foto. Tente de novo em Editar."
   }
 }
