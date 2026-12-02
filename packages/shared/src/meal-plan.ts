@@ -156,7 +156,7 @@ export type ValidPlannedMealInput = z.output<typeof plannedMealInputSchema>;
 /**
  * An edit of a Planned Meal: new Servings, or a move to another date or Meal Slot (it goes to the
  * end of that Meal Slot). `changedAt` is when the user made it on the device; the server keeps the
- * latest edit of the row (ADR 0015, ADR 0042).
+ * latest edit of the row (ADR 0015, ADR 0043).
  */
 export const plannedMealChangeSchema = z
   .object({

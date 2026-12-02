@@ -21,7 +21,7 @@ import { queryClient, registerOfflineMutation } from "./offline";
 
 // The Household's Meal Plan, cached by week so the weeks the user opened stay viewable offline
 // (ADR 0004). Adding, editing and removing a Planned Meal shows at once and is sent now or once
-// the device is online, in the order the user made them (one queue scope, ADR 0042).
+// the device is online, in the order the user made them (one queue scope, ADR 0043).
 
 const ADD_PLANNED_MEAL = ["meal-plan", "add"];
 const CHANGE_PLANNED_MEAL = ["meal-plan", "change"];
@@ -147,7 +147,7 @@ export function useAddPlannedMeal() {
 
 /**
  * Changes a Planned Meal's Servings, or moves it to another date or Meal Slot (to the end there),
- * also while offline. The latest edit made on any device wins (ADR 0042).
+ * also while offline. The latest edit made on any device wins (ADR 0043).
  */
 export function useChangePlannedMeal() {
   const { mutate } = useMutation<PlannedMeal | null, Error, ChangeInput>({
