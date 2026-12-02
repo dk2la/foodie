@@ -35,6 +35,7 @@ export {
   type ImportDraft,
   type ImportDraftContent,
   type ImportDraftIngredient,
+  type ImportDraftSummary,
   importDraftToRecipeInput,
 } from "./import-draft.js";
 export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-line.js";

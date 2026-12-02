@@ -34,6 +34,14 @@ export type ImportDraftContent = {
 
 export type ImportDraft = ImportDraftContent & { id: string; createdAt: string };
 
+/** An Import Draft in the list of drafts awaiting review. */
+export type ImportDraftSummary = {
+  id: string;
+  title: string;
+  sourceUrl: string;
+  createdAt: string;
+};
+
 /** The Recipe the draft describes as it stands; Servings fall back to 1 when the source has none. */
 export function importDraftToRecipeInput(draft: ImportDraftContent): RecipeInput {
   return {
