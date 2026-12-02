@@ -25,7 +25,7 @@ import {
 const inputClass =
   "flex-1 rounded-xl border border-neutral-300 px-3 py-2.5 text-base text-black dark:border-neutral-700 dark:text-white";
 
-/** The Household renames, adds, reorders and removes its Meal Slots (online only, ADR 0038). */
+/** The Household renames, adds, reorders and removes its Meal Slots (online only, ADR 0041). */
 export default function MealSlotsScreen() {
   const { t } = useTranslation();
   const week = useMealPlanWeek(weekStart(toIsoDate()));

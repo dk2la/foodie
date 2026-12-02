@@ -2,7 +2,7 @@ import type { MealPlan, MealSlot } from "@foodie/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 
-// Editing the Household's Meal Slots (ADR 0038). Online only: the edits are rare, and a removal
+// Editing the Household's Meal Slots (ADR 0041). Online only: the edits are rare, and a removal
 // needs the server's answer about the Planned Meals in the Meal Slot. Every cached Meal Plan week
 // holds the Meal Slots, so each edit refreshes them all.
 
