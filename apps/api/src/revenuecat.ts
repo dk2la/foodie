@@ -77,3 +77,42 @@ export function parseWebhookEvent(body: unknown): RevenueCatEvent | null {
   }
   return event as RevenueCatEvent;
 }
+
+type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
+
+/**
+ * Asks RevenueCat whether a User has an entitlement right now: when it ends (null: never),
+ * or null when they have never had it. Used when webhooks can't tell yet (ADR 0020).
+ */
+export type SubscriberLookup = (
+  appUserId: string,
+  entitlement: string,
+) => Promise<{ expiresAt: Date | null } | null>;
+
+type SubscriberEntitlement = {
+  expires_date?: string | null;
+  grace_period_expires_date?: string | null;
+};
+
+/** A lookup over the RevenueCat REST API (`GET /v1/subscribers/{id}`) with the secret API key. */
+export function revenueCatSubscriberLookup(
+  secretKey: string,
+  fetch: Fetch = globalThis.fetch,
+): SubscriberLookup {
+  return async (appUserId, entitlement) => {
+    const res = await fetch(
+      `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`,
+      { headers: { Authorization: `Bearer ${secretKey}` } },
+    );
+    if (!res.ok) throw new Error(`RevenueCat subscriber lookup failed with HTTP ${res.status}`);
+    const body = (await res.json()) as {
+      subscriber?: { entitlements?: Record<string, SubscriberEntitlement> };
+    };
+    const found = body.subscriber?.entitlements?.[entitlement];
+    if (!found) return null;
+    const ends = [found.expires_date, found.grace_period_expires_date];
+    if (ends[0] == null) return { expiresAt: null };
+    const times = ends.filter((d): d is string => typeof d === "string").map((d) => Date.parse(d));
+    return { expiresAt: new Date(Math.max(...times)) };
+  };
+}

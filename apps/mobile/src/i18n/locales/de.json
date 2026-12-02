@@ -167,5 +167,16 @@
     "tsp": "TL",
     "tbsp": "EL",
     "pcs": "Stk."
+  },
+  "pro": {
+    "active": "Pro ist aktiv",
+    "inactive": "Kein Pro-Abo",
+    "getPro": "Pro holen",
+    "restore": "Käufe wiederherstellen",
+    "restoring": "Wird wiederhergestellt…",
+    "restored": "Pro wiederhergestellt",
+    "nothingToRestore": "Keine Käufe zum Wiederherstellen",
+    "restoreFailed": "Käufe konnten nicht wiederhergestellt werden. Versuche es später erneut.",
+    "unavailable": "Käufe sind in diesem Build nicht verfügbar"
   }
 }
