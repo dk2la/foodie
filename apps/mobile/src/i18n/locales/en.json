@@ -10,6 +10,11 @@
     "empty": "The catalog is empty for now.",
     "loadFailed": "Couldn't load the catalog."
   },
+  "search": {
+    "placeholder": "Search by title or product",
+    "noResults": "Nothing found",
+    "clear": "Clear search"
+  },
   "profile": {
     "language": "Language",
     "apiStatus": "API: {{status}}",

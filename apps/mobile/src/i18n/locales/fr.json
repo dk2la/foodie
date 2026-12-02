@@ -10,6 +10,11 @@
     "empty": "Le catalogue est vide pour l'instant.",
     "loadFailed": "Impossible de charger le catalogue."
   },
+  "search": {
+    "placeholder": "Rechercher par titre ou produit",
+    "noResults": "Aucun résultat",
+    "clear": "Effacer la recherche"
+  },
   "profile": {
     "language": "Langue",
     "apiStatus": "API : {{status}}",

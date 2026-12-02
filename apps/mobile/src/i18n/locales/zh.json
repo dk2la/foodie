@@ -10,6 +10,11 @@
     "empty": "目录暂时为空。",
     "loadFailed": "无法加载目录。"
   },
+  "search": {
+    "placeholder": "按名称或食材搜索",
+    "noResults": "未找到结果",
+    "clear": "清除搜索"
+  },
   "profile": {
     "language": "语言",
     "apiStatus": "API：{{status}}",

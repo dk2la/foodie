@@ -1,18 +1,41 @@
 import type { Language, RecipeInput, RecipeSummary } from "@foodie/shared";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 
-/** The Household's Personal Recipes, newest first. */
-export function useRecipes() {
+/**
+ * The Household's Personal Recipes, newest first; with a search query `q`, those matching it by
+ * title or Product, title matches first.
+ */
+export function useRecipes(query = "") {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+  const q = query.trim();
   return useQuery({
-    queryKey: ["recipes"],
+    // The full list keeps the key that mutations update in place.
+    queryKey: q ? ["recipes", "search", language, q] : ["recipes"],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const res = await api.recipes.$get();
+      const res = await api.recipes.$get(
+        { query: q ? { q } : {} },
+        { headers: { "Accept-Language": language } },
+      );
       if (!res.ok) throw new Error(`Loading recipes failed with HTTP ${res.status}`);
       return (await res.json()).recipes;
     },
   });
+}
+
+/** Marks the list and every search result stale after a Recipe changes. */
+function invalidateLists(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+  void queryClient.invalidateQueries({ queryKey: ["recipes", "search"] });
 }
 
 /** A Recipe with its Products named in the UI language. */
@@ -47,7 +70,7 @@ export function useCreateRecipe() {
     },
     onSuccess: (recipe) => {
       queryClient.setQueryData(["recipes", recipe.id, language], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
@@ -69,7 +92,7 @@ export function useUpdateRecipe(id: string) {
       // Copies cached in other UI languages are stale now.
       queryClient.removeQueries({ queryKey: ["recipes", recipe.id] });
       queryClient.setQueryData(["recipes", recipe.id, language], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
@@ -88,7 +111,7 @@ export function useDeleteRecipe(id: string) {
       queryClient.setQueryData<RecipeSummary[]>(["recipes"], (list) =>
         list?.filter((r) => r.id !== id),
       );
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
@@ -109,7 +132,7 @@ export function useTranslateRecipe(id: string) {
     },
     onSuccess: (recipe) => {
       queryClient.setQueryData(["recipes", recipe.id], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }

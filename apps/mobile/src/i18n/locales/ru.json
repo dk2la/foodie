@@ -10,6 +10,11 @@
     "empty": "Каталог пока пуст.",
     "loadFailed": "Не удалось загрузить каталог."
   },
+  "search": {
+    "placeholder": "Поиск по названию или продукту",
+    "noResults": "Ничего не найдено",
+    "clear": "Очистить поиск"
+  },
   "profile": {
     "language": "Язык",
     "apiStatus": "API: {{status}}",

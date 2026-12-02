@@ -1,4 +1,4 @@
-import { type Db, schema } from "@foodie/db";
+import { type Db, schema, withTypoTolerance } from "@foodie/db";
 import {
   type Language,
   type RecipeInput,
@@ -8,6 +8,7 @@ import {
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
+import { recipeSearch } from "./recipe-search.js";
 import { getCatalogRecipe, insertRecipe, isUuid, need, requestLanguage } from "./recipes.js";
 
 const { products, recipeTranslations, recipes } = schema;
@@ -33,7 +34,8 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
         c.var.caller.userId,
         c.req.header("accept-language"),
       );
-      return c.json(await listCatalog(need(db), language, { offset, limit }), 200);
+      const q = c.req.query("q");
+      return c.json(await listCatalog(need(db), language, { offset, limit, q }), 200);
     })
     .get("/:id", async (c) => {
       const id = c.req.param("id");
@@ -55,32 +57,42 @@ export type CatalogPage = {
   nextOffset: number | null;
 };
 
-/** One page of Catalog Recipes, newest first, titled in `language` (English when untranslated). */
+/**
+ * One page of Catalog Recipes, newest first, titled in `language` (English when untranslated).
+ * With a search query `q`, only matching Recipes, title matches first (`recipeSearch`).
+ */
 export async function listCatalog(
   db: Db,
   language: Language,
-  { offset, limit }: { offset: number; limit: number },
+  { offset, limit, q }: { offset: number; limit: number; q?: string },
 ): Promise<CatalogPage> {
-  const rows = await db
-    .select({
-      id: recipes.id,
-      title: sql<string>`coalesce(${recipeTranslations.title}, ${recipes.title})`,
-      servings: recipes.servings,
-      prepMinutes: recipes.prepMinutes,
-      cookMinutes: recipes.cookMinutes,
-      totalMinutes: recipes.totalMinutes,
-      createdAt: recipes.createdAt,
-    })
-    .from(recipes)
-    .leftJoin(
-      recipeTranslations,
-      and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
-    )
-    .where(isNull(recipes.householdId))
-    .orderBy(desc(recipes.createdAt), asc(recipes.id))
-    .offset(offset)
-    // One extra row tells whether there is a next page.
-    .limit(limit + 1);
+  const search = q ? recipeSearch(q, language) : null;
+  const rows = await withTypoTolerance(db, (tx) =>
+    tx
+      .select({
+        id: recipes.id,
+        title: sql<string>`coalesce(${recipeTranslations.title}, ${recipes.title})`,
+        servings: recipes.servings,
+        prepMinutes: recipes.prepMinutes,
+        cookMinutes: recipes.cookMinutes,
+        totalMinutes: recipes.totalMinutes,
+        createdAt: recipes.createdAt,
+      })
+      .from(recipes)
+      .leftJoin(
+        recipeTranslations,
+        and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
+      )
+      .where(and(isNull(recipes.householdId), search?.where))
+      .orderBy(
+        ...(search ? [sql`${search.rank} desc`] : []),
+        desc(recipes.createdAt),
+        asc(recipes.id),
+      )
+      .offset(offset)
+      // One extra row tells whether there is a next page.
+      .limit(limit + 1),
+  );
   return {
     recipes: rows.slice(0, limit).map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
     nextOffset: rows.length > limit ? offset + limit : null,

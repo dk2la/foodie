@@ -1,4 +1,4 @@
-import { type Db, schema } from "@foodie/db";
+import { type Db, schema, withTypoTolerance } from "@foodie/db";
 import {
   type Difficulty,
   isLanguage,
@@ -19,6 +19,7 @@ import { z } from "zod";
 import { AiFailedError, type AiGateway } from "./ai.js";
 import type { CallerEnv } from "./caller.js";
 import { getLanguage } from "./language.js";
+import { recipeSearch } from "./recipe-search.js";
 import { translateRecipe } from "./recipe-translation.js";
 
 const {
@@ -51,7 +52,13 @@ export function recipesRoutes(
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
-      const list = await listRecipes(need(db), c.var.caller.householdId);
+      const q = c.req.query("q");
+      const list = await listRecipes(need(db), c.var.caller.householdId, {
+        q,
+        language: q
+          ? await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language"))
+          : "en",
+      });
       return c.json({ recipes: list }, 200);
     })
     .post("/", validRecipe, async (c) => {
@@ -165,20 +172,35 @@ export function need(db: Db | null): Db {
   return db;
 }
 
-export async function listRecipes(db: Db, householdId: string): Promise<RecipeSummary[]> {
-  const rows = await db
-    .select({
-      id: recipes.id,
-      title: recipes.title,
-      servings: recipes.servings,
-      prepMinutes: recipes.prepMinutes,
-      cookMinutes: recipes.cookMinutes,
-      totalMinutes: recipes.totalMinutes,
-      createdAt: recipes.createdAt,
-    })
-    .from(recipes)
-    .where(eq(recipes.householdId, householdId))
-    .orderBy(desc(recipes.createdAt), desc(recipes.id));
+/**
+ * The Household's Personal Recipes, newest first. With a search query `q`, only matching
+ * Recipes, title matches first; Products are matched by their names in `language`.
+ */
+export async function listRecipes(
+  db: Db,
+  householdId: string,
+  { q, language = "en" }: { q?: string; language?: Language } = {},
+): Promise<RecipeSummary[]> {
+  const search = q ? recipeSearch(q, language) : null;
+  const rows = await withTypoTolerance(db, (tx) =>
+    tx
+      .select({
+        id: recipes.id,
+        title: recipes.title,
+        servings: recipes.servings,
+        prepMinutes: recipes.prepMinutes,
+        cookMinutes: recipes.cookMinutes,
+        totalMinutes: recipes.totalMinutes,
+        createdAt: recipes.createdAt,
+      })
+      .from(recipes)
+      .where(and(eq(recipes.householdId, householdId), search?.where))
+      .orderBy(
+        ...(search ? [sql`${search.rank} desc`] : []),
+        desc(recipes.createdAt),
+        desc(recipes.id),
+      ),
+  );
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
 }
 
