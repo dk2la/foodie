@@ -1,4 +1,9 @@
-import type { RecipeSummary } from "@foodie/shared";
+import {
+  activeFilterCount,
+  NO_RECIPE_FILTERS,
+  type RecipeFilters,
+  type RecipeSummary,
+} from "@foodie/shared";
 import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
@@ -8,8 +13,9 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FavoriteButton } from "@/components/favorite-button";
 import { Button } from "@/components/form-fields";
+import { ActiveFilters, FilterButton, FilterSheet } from "@/components/recipe-filters";
 import { SearchField } from "@/components/search-field";
-import { useCatalog } from "@/lib/catalog";
+import { useCatalog, useCatalogFacets } from "@/lib/catalog";
 import { minutesOf } from "@/lib/recipe-card";
 import { useDebounced } from "@/lib/use-debounced";
 
@@ -23,15 +29,29 @@ export default function CatalogScreen() {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
-  const catalog = useCatalog(query);
+  const [filters, setFilters] = useState<RecipeFilters>(NO_RECIPE_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const facets = useCatalogFacets();
+  const catalog = useCatalog(query, filters);
   const recipes = catalog.data?.pages.flatMap((p) => p.recipes) ?? [];
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-black">
-      <Text className="px-4 py-3 text-3xl font-semibold text-black dark:text-white">
-        {t("tabs.catalog")}
-      </Text>
+      <View className="flex-row items-center justify-between px-4 py-3">
+        <Text className="text-3xl font-semibold text-black dark:text-white">
+          {t("tabs.catalog")}
+        </Text>
+        <FilterButton filters={filters} onPress={() => setFiltersOpen(true)} />
+      </View>
       <SearchField value={search} onChange={setSearch} />
+      <ActiveFilters filters={filters} onChange={setFilters} />
+      <FilterSheet
+        visible={filtersOpen}
+        filters={filters}
+        facets={facets.data}
+        onChange={setFilters}
+        onClose={() => setFiltersOpen(false)}
+      />
       {catalog.isPending ? (
         <ActivityIndicator className="mt-8" />
       ) : catalog.isError ? (
@@ -57,7 +77,11 @@ export default function CatalogScreen() {
           contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 32 }}
           ListEmptyComponent={
             <Text className="mt-8 text-center text-base text-neutral-500">
-              {query.trim() ? t("search.noResults") : t("catalog.empty")}
+              {query.trim()
+                ? t("search.noResults")
+                : activeFilterCount(filters)
+                  ? t("filters.noMatch")
+                  : t("catalog.empty")}
             </Text>
           }
           ListFooterComponent={

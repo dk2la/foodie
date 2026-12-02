@@ -110,8 +110,15 @@
     {
       "idx": 15,
       "version": "7",
-      "when": 1796208729177,
-      "tag": "0015_planned_meal_changed_at",
+      "when": 1796183905660,
+      "tag": "0015_product_diet",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796209104831,
+      "tag": "0016_planned_meal_changed_at",
       "breakpoints": true
     }
   ]

@@ -10,6 +10,22 @@
     "empty": "目录暂时为空。",
     "loadFailed": "无法加载目录。"
   },
+  "filters": {
+    "open": "筛选",
+    "title": "筛选",
+    "done": "完成",
+    "clearAll": "全部清除",
+    "remove": "移除此筛选条件",
+    "time": "总时间",
+    "upTo": "最多 {{count}} 分钟",
+    "diet": "饮食",
+    "without": "不含",
+    "withoutItem": "不含{{name}}",
+    "dietNote": "饮食和过敏原筛选依据每种食材对应的产品，并隐藏含有无法识别食材的食谱。请务必查看标签。",
+    "cuisine": "菜系",
+    "tags": "标签",
+    "noMatch": "没有符合这些筛选条件的食谱。"
+  },
   "favorites": {
     "title": "收藏",
     "add": "添加到收藏",
@@ -307,6 +323,12 @@
     "allow": "继续",
     "running": "第 {{number}} 步",
     "runningChannel": "正在运行的步骤计时器"
+  },
+  "timerActivity": {
+    "step": "第 {{number}} 步",
+    "more": "还有 {{count}} 个",
+    "paused": "已暂停",
+    "timeUp": "时间到了"
   },
   "onboarding": {
     "step": "第 {{current}} 步，共 {{total}} 步",

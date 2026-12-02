@@ -10,6 +10,22 @@
     "empty": "카탈로그가 아직 비어 있습니다.",
     "loadFailed": "카탈로그를 불러오지 못했습니다."
   },
+  "filters": {
+    "open": "필터",
+    "title": "필터",
+    "done": "완료",
+    "clearAll": "모두 지우기",
+    "remove": "이 필터를 제거합니다",
+    "time": "총 시간",
+    "upTo": "최대 {{count}}분",
+    "diet": "식단",
+    "without": "제외",
+    "withoutItem": "{{name}} 제외",
+    "dietNote": "식단 및 알레르겐 필터는 각 재료의 식품을 기준으로 하며, 인식하지 못한 재료가 있는 레시피는 숨깁니다. 항상 라벨을 확인하세요.",
+    "cuisine": "요리 종류",
+    "tags": "태그",
+    "noMatch": "이 필터에 맞는 레시피가 없습니다."
+  },
   "favorites": {
     "title": "즐겨찾기",
     "add": "즐겨찾기에 추가",
@@ -307,6 +323,12 @@
     "allow": "계속",
     "running": "{{number}}단계",
     "runningChannel": "진행 중인 단계 타이머"
+  },
+  "timerActivity": {
+    "step": "{{number}}단계",
+    "more": "+{{count}}개 더",
+    "paused": "일시정지됨",
+    "timeUp": "시간이 다 됐어요"
   },
   "onboarding": {
     "step": "{{total}}단계 중 {{current}}단계",
