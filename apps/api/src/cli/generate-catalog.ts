@@ -1,5 +1,5 @@
 /**
- * Generates new Catalog Recipes with a model through OpenRouter (ADR 0029). Each Recipe is
+ * Generates new Catalog Recipes with a model through OpenRouter (ADR 0032). Each Recipe is
  * matched to Products with the Products search and verified against the Products database:
  * passing ones are added to seed/catalog-recipes.json, flagged ones to seed/catalog-review.json
  * with what is wrong. Progress is saved after every Recipe. The owner reviews the result in a

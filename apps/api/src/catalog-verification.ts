@@ -7,7 +7,7 @@ import {
 } from "@foodie/shared";
 import type { CatalogRecipeSeed } from "./catalog.js";
 
-// Deterministic checks a Catalog Recipe must pass before it is seeded (ADR 0029): every
+// Deterministic checks a Catalog Recipe must pass before it is seeded (ADR 0032): every
 // quantified Ingredient is matched to a Product we can weigh, and the Nutrition computed from
 // the Products database is plausible for one serving.
 

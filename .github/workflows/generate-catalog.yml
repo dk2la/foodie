@@ -1,7 +1,7 @@
 name: Generate Catalog
 
 # Generates new Catalog Recipes with a model through OpenRouter, matches their Ingredients to
-# Products, verifies Nutrition and opens a PR into develop for the owner to review (ADR 0029).
+# Products, verifies Nutrition and opens a PR into develop for the owner to review (ADR 0032).
 # Started by hand only, so the OPENROUTER_API_KEY secret never reaches PRs or forks.
 on:
   workflow_dispatch:

@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { CatalogRecipeSeed } from "./catalog.js";
 import { type CatalogVerification, verifyCatalogRecipe } from "./catalog-verification.js";
 
-// Generating Catalog Recipes offline (ADR 0009, ADR 0029): a model plans dishes and writes each
+// Generating Catalog Recipes offline (ADR 0009, ADR 0032): a model plans dishes and writes each
 // Recipe in English, the Products search finds candidates for every Ingredient, the model picks
 // one (or none), and `verifyCatalogRecipe` decides from the Products database whether the
 // Recipe may be seeded or must be reviewed. Translations (#24) and photos (#25) come later.

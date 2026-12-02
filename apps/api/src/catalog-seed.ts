@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import type { CatalogRecipeSeed } from "./catalog.js";
 import type { CatalogVerification } from "./catalog-verification.js";
 
-// The committed catalog (ADR 0009, ADR 0029): reviewed Catalog Recipes in English with their
+// The committed catalog (ADR 0009, ADR 0032): reviewed Catalog Recipes in English with their
 // translations, loaded into the database by `addCatalogRecipes` on every deploy. Recipes the
 // generation script flagged wait in the review file until fixed by hand and moved over.
 
