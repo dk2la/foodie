@@ -1,0 +1,3016 @@
+[
+  {
+    "id": "c47a1000-0000-4000-8000-000000000001",
+    "recipe": {
+      "title": "Shakshuka",
+      "description": "Eggs gently poached in a spiced tomato and onion sauce.",
+      "servings": 2,
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "difficulty": "easy",
+      "cuisine": "Middle Eastern",
+      "tags": [
+        "breakfast",
+        "vegetarian"
+      ],
+      "ingredientGroups": [
+        {
+          "ingredients": [
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              }
+            },
+            {
+              "key": "onion",
+              "name": "Onion",
+              "fdcId": 170000,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "finely chopped"
+            },
+            {
+              "key": "garlic",
+              "name": "Garlic",
+              "fdcId": 1104647,
+              "quantity": {
+                "amount": 6,
+                "unit": "g"
+              },
+              "note": "crushed"
+            },
+            {
+              "key": "cumin",
+              "name": "Ground cumin",
+              "fdcId": 170923,
+              "quantity": {
+                "amount": 1,
+                "unit": "tsp"
+              }
+            },
+            {
+              "key": "tomatoes",
+              "name": "Tomatoes",
+              "fdcId": 170457,
+              "quantity": {
+                "amount": 500,
+                "unit": "g"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "eggs",
+              "name": "Eggs",
+              "fdcId": 748967,
+              "quantity": {
+                "amount": 4,
+                "unit": "pcs"
+              }
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "note": "to taste"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Warm the oil in a frying pan and cook the onion until soft.",
+          "timerSeconds": 300,
+          "ingredientKeys": [
+            "oil",
+            "onion"
+          ]
+        },
+        {
+          "text": "Add the garlic and cumin and stir for a minute.",
+          "timerSeconds": 60,
+          "ingredientKeys": [
+            "garlic",
+            "cumin"
+          ]
+        },
+        {
+          "text": "Add the tomatoes, season with salt and simmer until thick.",
+          "timerSeconds": 600,
+          "ingredientKeys": [
+            "tomatoes",
+            "salt"
+          ]
+        },
+        {
+          "text": "Make four wells, crack in the eggs, cover and cook until the whites set.",
+          "timerSeconds": 360,
+          "ingredientKeys": [
+            "eggs"
+          ]
+        }
+      ]
+    },
+    "translations": {
+      "ru": {
+        "title": "Шакшука",
+        "description": "Яйца, томлённые в пряном соусе из помидоров и лука.",
+        "ingredients": {
+          "oil": {
+            "name": "Оливковое масло"
+          },
+          "onion": {
+            "name": "Лук",
+            "note": "мелко нарезать"
+          },
+          "garlic": {
+            "name": "Чеснок",
+            "note": "раздавить"
+          },
+          "cumin": {
+            "name": "Молотый кумин"
+          },
+          "tomatoes": {
+            "name": "Помидоры",
+            "note": "нарезать"
+          },
+          "eggs": {
+            "name": "Яйца"
+          },
+          "salt": {
+            "name": "Соль",
+            "note": "по вкусу"
+          }
+        },
+        "steps": [
+          "Разогрейте масло на сковороде и обжарьте лук до мягкости.",
+          "Добавьте чеснок и кумин и помешивайте минуту.",
+          "Добавьте помидоры, посолите и тушите, пока соус не загустеет.",
+          "Сделайте четыре углубления, разбейте в них яйца, накройте и готовьте, пока белки не схватятся."
+        ]
+      },
+      "es": {
+        "title": "Shakshuka",
+        "description": "Huevos escalfados en una salsa especiada de tomate y cebolla.",
+        "ingredients": {
+          "oil": {
+            "name": "Aceite de oliva"
+          },
+          "onion": {
+            "name": "Cebolla",
+            "note": "picada fina"
+          },
+          "garlic": {
+            "name": "Ajo",
+            "note": "machacado"
+          },
+          "cumin": {
+            "name": "Comino molido"
+          },
+          "tomatoes": {
+            "name": "Tomates",
+            "note": "picados"
+          },
+          "eggs": {
+            "name": "Huevos"
+          },
+          "salt": {
+            "name": "Sal",
+            "note": "al gusto"
+          }
+        },
+        "steps": [
+          "Calienta el aceite en una sartén y sofríe la cebolla hasta que esté blanda.",
+          "Añade el ajo y el comino y remueve durante un minuto.",
+          "Añade los tomates, sala y cuece a fuego lento hasta que espese.",
+          "Haz cuatro huecos, casca los huevos, tapa y cocina hasta que cuajen las claras."
+        ]
+      },
+      "de": {
+        "title": "Shakshuka",
+        "description": "In würziger Tomaten-Zwiebel-Soße pochierte Eier.",
+        "ingredients": {
+          "oil": {
+            "name": "Olivenöl"
+          },
+          "onion": {
+            "name": "Zwiebel",
+            "note": "fein gehackt"
+          },
+          "garlic": {
+            "name": "Knoblauch",
+            "note": "zerdrückt"
+          },
+          "cumin": {
+            "name": "Gemahlener Kreuzkümmel"
+          },
+          "tomatoes": {
+            "name": "Tomaten",
+            "note": "gehackt"
+          },
+          "eggs": {
+            "name": "Eier"
+          },
+          "salt": {
+            "name": "Salz",
+            "note": "nach Geschmack"
+          }
+        },
+        "steps": [
+          "Das Öl in einer Pfanne erhitzen und die Zwiebel weich dünsten.",
+          "Knoblauch und Kreuzkümmel zugeben und eine Minute rühren.",
+          "Tomaten zugeben, salzen und köcheln lassen, bis die Soße eindickt.",
+          "Vier Mulden formen, die Eier hineinschlagen, zudecken und garen, bis das Eiweiß fest ist."
+        ]
+      }
+    }
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000002",
+    "recipe": {
+      "title": "Overnight oats with banana",
+      "description": "No-cook oats soaked in milk overnight, ready for breakfast.",
+      "servings": 1,
+      "prepMinutes": 5,
+      "totalMinutes": 485,
+      "difficulty": "easy",
+      "tags": [
+        "breakfast",
+        "vegetarian",
+        "make-ahead"
+      ],
+      "ingredientGroups": [
+        {
+          "ingredients": [
+            {
+              "key": "oats",
+              "name": "Rolled oats",
+              "fdcId": 2346396,
+              "quantity": {
+                "amount": 50,
+                "unit": "g"
+              }
+            },
+            {
+              "key": "milk",
+              "name": "Milk",
+              "fdcId": 746782,
+              "quantity": {
+                "amount": 150,
+                "unit": "ml"
+              }
+            },
+            {
+              "key": "cinnamon",
+              "name": "Cinnamon",
+              "fdcId": 171320,
+              "quantity": {
+                "amount": 0.5,
+                "unit": "tsp"
+              }
+            }
+          ]
+        },
+        {
+          "name": "To serve",
+          "ingredients": [
+            {
+              "key": "banana",
+              "name": "Banana",
+              "fdcId": 173944,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "sliced"
+            },
+            {
+              "key": "honey",
+              "name": "Honey",
+              "fdcId": 169640,
+              "quantity": {
+                "amount": 1,
+                "unit": "tsp"
+              }
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Mix the oats, milk and cinnamon in a jar.",
+          "ingredientKeys": [
+            "oats",
+            "milk",
+            "cinnamon"
+          ]
+        },
+        {
+          "text": "Cover and leave in the fridge overnight.",
+          "timerSeconds": 28800
+        },
+        {
+          "text": "Top with banana and honey before serving.",
+          "ingredientKeys": [
+            "banana",
+            "honey"
+          ]
+        }
+      ]
+    },
+    "translations": {
+      "ru": {
+        "title": "Ленивая овсянка с бананом",
+        "description": "Овсянка без варки: замочите в молоке на ночь, и завтрак готов.",
+        "groupNames": [
+          null,
+          "Для подачи"
+        ],
+        "ingredients": {
+          "oats": {
+            "name": "Овсяные хлопья"
+          },
+          "milk": {
+            "name": "Молоко"
+          },
+          "cinnamon": {
+            "name": "Корица"
+          },
+          "banana": {
+            "name": "Банан",
+            "note": "нарезать"
+          },
+          "honey": {
+            "name": "Мёд"
+          }
+        },
+        "steps": [
+          "Смешайте хлопья, молоко и корицу в банке.",
+          "Накройте и оставьте в холодильнике на ночь.",
+          "Перед подачей выложите сверху банан и полейте мёдом."
+        ]
+      },
+      "es": {
+        "title": "Avena nocturna con plátano",
+        "description": "Avena sin cocción remojada en leche toda la noche, lista para el desayuno.",
+        "groupNames": [
+          null,
+          "Para servir"
+        ],
+        "ingredients": {
+          "oats": {
+            "name": "Copos de avena"
+          },
+          "milk": {
+            "name": "Leche"
+          },
+          "cinnamon": {
+            "name": "Canela"
+          },
+          "banana": {
+            "name": "Plátano",
+            "note": "en rodajas"
+          },
+          "honey": {
+            "name": "Miel"
+          }
+        },
+        "steps": [
+          "Mezcla la avena, la leche y la canela en un frasco.",
+          "Tapa y deja en la nevera toda la noche.",
+          "Cubre con plátano y miel antes de servir."
+        ]
+      },
+      "de": {
+        "title": "Overnight Oats mit Banane",
+        "description": "Haferflocken ohne Kochen, über Nacht in Milch eingeweicht.",
+        "groupNames": [
+          null,
+          "Zum Servieren"
+        ],
+        "ingredients": {
+          "oats": {
+            "name": "Haferflocken"
+          },
+          "milk": {
+            "name": "Milch"
+          },
+          "cinnamon": {
+            "name": "Zimt"
+          },
+          "banana": {
+            "name": "Banane",
+            "note": "in Scheiben"
+          },
+          "honey": {
+            "name": "Honig"
+          }
+        },
+        "steps": [
+          "Haferflocken, Milch und Zimt in einem Glas verrühren.",
+          "Abdecken und über Nacht in den Kühlschrank stellen.",
+          "Vor dem Servieren mit Banane und Honig belegen."
+        ]
+      }
+    }
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000003",
+    "recipe": {
+      "title": "Red lentil soup",
+      "description": "A thick, warming soup of red lentils, carrot and cumin with a squeeze of lemon.",
+      "servings": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 30,
+      "difficulty": "easy",
+      "cuisine": "Turkish",
+      "tags": [
+        "soup",
+        "vegan"
+      ],
+      "ingredientGroups": [
+        {
+          "name": "Soup",
+          "ingredients": [
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              }
+            },
+            {
+              "key": "onion",
+              "name": "Onion",
+              "fdcId": 170000,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "carrot",
+              "name": "Carrot",
+              "fdcId": 170393,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "grated"
+            },
+            {
+              "key": "cumin",
+              "name": "Ground cumin",
+              "fdcId": 170923,
+              "quantity": {
+                "amount": 2,
+                "unit": "tsp"
+              }
+            },
+            {
+              "key": "lentils",
+              "name": "Red lentils",
+              "fdcId": 174284,
+              "quantity": {
+                "amount": 250,
+                "unit": "g"
+              },
+              "note": "rinsed"
+            },
+            {
+              "key": "water",
+              "name": "Water",
+              "quantity": {
+                "amount": 1.2,
+                "unit": "l"
+              }
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "note": "to taste"
+            }
+          ]
+        },
+        {
+          "name": "To serve",
+          "ingredients": [
+            {
+              "key": "lemon",
+              "name": "Lemon juice",
+              "fdcId": 167747,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              }
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Cook the onion and carrot in the oil until soft.",
+          "timerSeconds": 480,
+          "ingredientKeys": [
+            "oil",
+            "onion",
+            "carrot"
+          ]
+        },
+        {
+          "text": "Stir in the cumin, then add the lentils and water.",
+          "ingredientKeys": [
+            "cumin",
+            "lentils",
+            "water"
+          ]
+        },
+        {
+          "text": "Simmer until the lentils fall apart, then blend until smooth and season with salt.",
+          "timerSeconds": 1200,
+          "ingredientKeys": [
+            "salt"
+          ]
+        },
+        {
+          "text": "Serve with lemon juice.",
+          "ingredientKeys": [
+            "lemon"
+          ]
+        }
+      ]
+    },
+    "translations": {
+      "ru": {
+        "title": "Суп из красной чечевицы",
+        "description": "Густой согревающий суп из красной чечевицы, моркови и кумина с лимонным соком.",
+        "groupNames": [
+          "Суп",
+          "Для подачи"
+        ],
+        "ingredients": {
+          "oil": {
+            "name": "Оливковое масло"
+          },
+          "onion": {
+            "name": "Лук",
+            "note": "нарезать"
+          },
+          "carrot": {
+            "name": "Морковь",
+            "note": "натереть"
+          },
+          "cumin": {
+            "name": "Молотый кумин"
+          },
+          "lentils": {
+            "name": "Красная чечевица",
+            "note": "промыть"
+          },
+          "water": {
+            "name": "Вода"
+          },
+          "salt": {
+            "name": "Соль",
+            "note": "по вкусу"
+          },
+          "lemon": {
+            "name": "Лимонный сок"
+          }
+        },
+        "steps": [
+          "Обжарьте лук и морковь на масле до мягкости.",
+          "Добавьте кумин, затем чечевицу и воду.",
+          "Варите, пока чечевица не разварится, затем пюрируйте блендером и посолите.",
+          "Подавайте с лимонным соком."
+        ]
+      },
+      "es": {
+        "title": "Sopa de lentejas rojas",
+        "description": "Una sopa espesa de lentejas rojas, zanahoria y comino con un chorrito de limón.",
+        "groupNames": [
+          "Sopa",
+          "Para servir"
+        ],
+        "ingredients": {
+          "oil": {
+            "name": "Aceite de oliva"
+          },
+          "onion": {
+            "name": "Cebolla",
+            "note": "picada"
+          },
+          "carrot": {
+            "name": "Zanahoria",
+            "note": "rallada"
+          },
+          "cumin": {
+            "name": "Comino molido"
+          },
+          "lentils": {
+            "name": "Lentejas rojas",
+            "note": "enjuagadas"
+          },
+          "water": {
+            "name": "Agua"
+          },
+          "salt": {
+            "name": "Sal",
+            "note": "al gusto"
+          },
+          "lemon": {
+            "name": "Zumo de limón"
+          }
+        },
+        "steps": [
+          "Sofríe la cebolla y la zanahoria en el aceite hasta que estén blandas.",
+          "Añade el comino y luego las lentejas y el agua.",
+          "Cuece hasta que las lentejas se deshagan, tritura y sala.",
+          "Sirve con zumo de limón."
+        ]
+      },
+      "de": {
+        "title": "Rote Linsensuppe",
+        "description": "Eine dicke, wärmende Suppe aus roten Linsen, Karotte und Kreuzkümmel mit Zitrone.",
+        "groupNames": [
+          "Suppe",
+          "Zum Servieren"
+        ],
+        "ingredients": {
+          "oil": {
+            "name": "Olivenöl"
+          },
+          "onion": {
+            "name": "Zwiebel",
+            "note": "gehackt"
+          },
+          "carrot": {
+            "name": "Karotte",
+            "note": "gerieben"
+          },
+          "cumin": {
+            "name": "Gemahlener Kreuzkümmel"
+          },
+          "lentils": {
+            "name": "Rote Linsen",
+            "note": "abgespült"
+          },
+          "water": {
+            "name": "Wasser"
+          },
+          "salt": {
+            "name": "Salz",
+            "note": "nach Geschmack"
+          },
+          "lemon": {
+            "name": "Zitronensaft"
+          }
+        },
+        "steps": [
+          "Zwiebel und Karotte im Öl weich dünsten.",
+          "Kreuzkümmel einrühren, dann Linsen und Wasser zugeben.",
+          "Köcheln, bis die Linsen zerfallen, dann pürieren und salzen.",
+          "Mit Zitronensaft servieren."
+        ]
+      }
+    }
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000004",
+    "recipe": {
+      "title": "Avocado toast",
+      "description": "Crushed avocado with lemon and black pepper on toasted wholemeal bread.",
+      "servings": 1,
+      "prepMinutes": 5,
+      "difficulty": "easy",
+      "tags": [
+        "breakfast",
+        "vegan",
+        "quick"
+      ],
+      "ingredientGroups": [
+        {
+          "ingredients": [
+            {
+              "key": "bread",
+              "name": "Wholemeal bread",
+              "fdcId": 172688,
+              "quantity": {
+                "amount": 2,
+                "unit": "pcs"
+              },
+              "note": "slices"
+            },
+            {
+              "key": "avocado",
+              "name": "Avocado",
+              "fdcId": 171705,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              }
+            },
+            {
+              "key": "lemon",
+              "name": "Lemon juice",
+              "fdcId": 167747,
+              "quantity": {
+                "amount": 1,
+                "unit": "tsp"
+              }
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "note": "to taste"
+            },
+            {
+              "key": "pepper",
+              "name": "Black pepper",
+              "fdcId": 170931,
+              "note": "to taste"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Toast the bread.",
+          "ingredientKeys": [
+            "bread"
+          ]
+        },
+        {
+          "text": "Crush the avocado with the lemon juice, salt and pepper and spread it on the toast.",
+          "ingredientKeys": [
+            "avocado",
+            "lemon",
+            "salt",
+            "pepper"
+          ]
+        }
+      ]
+    },
+    "translations": {
+      "ru": {
+        "title": "Тост с авокадо",
+        "description": "Размятый авокадо с лимоном и чёрным перцем на поджаренном цельнозерновом хлебе.",
+        "ingredients": {
+          "bread": {
+            "name": "Цельнозерновой хлеб",
+            "note": "ломтики"
+          },
+          "avocado": {
+            "name": "Авокадо"
+          },
+          "lemon": {
+            "name": "Лимонный сок"
+          },
+          "salt": {
+            "name": "Соль",
+            "note": "по вкусу"
+          },
+          "pepper": {
+            "name": "Чёрный перец",
+            "note": "по вкусу"
+          }
+        },
+        "steps": [
+          "Поджарьте хлеб.",
+          "Разомните авокадо с лимонным соком, солью и перцем и намажьте на тосты."
+        ]
+      },
+      "es": {
+        "title": "Tostada de aguacate",
+        "description": "Aguacate machacado con limón y pimienta negra sobre pan integral tostado.",
+        "ingredients": {
+          "bread": {
+            "name": "Pan integral",
+            "note": "rebanadas"
+          },
+          "avocado": {
+            "name": "Aguacate"
+          },
+          "lemon": {
+            "name": "Zumo de limón"
+          },
+          "salt": {
+            "name": "Sal",
+            "note": "al gusto"
+          },
+          "pepper": {
+            "name": "Pimienta negra",
+            "note": "al gusto"
+          }
+        },
+        "steps": [
+          "Tuesta el pan.",
+          "Machaca el aguacate con el zumo de limón, la sal y la pimienta y úntalo en las tostadas."
+        ]
+      },
+      "de": {
+        "title": "Avocado-Toast",
+        "description": "Zerdrückte Avocado mit Zitrone und schwarzem Pfeffer auf geröstetem Vollkornbrot.",
+        "ingredients": {
+          "bread": {
+            "name": "Vollkornbrot",
+            "note": "Scheiben"
+          },
+          "avocado": {
+            "name": "Avocado"
+          },
+          "lemon": {
+            "name": "Zitronensaft"
+          },
+          "salt": {
+            "name": "Salz",
+            "note": "nach Geschmack"
+          },
+          "pepper": {
+            "name": "Schwarzer Pfeffer",
+            "note": "nach Geschmack"
+          }
+        },
+        "steps": [
+          "Das Brot toasten.",
+          "Die Avocado mit Zitronensaft, Salz und Pfeffer zerdrücken und auf den Toast streichen."
+        ]
+      }
+    }
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000005",
+    "recipe": {
+      "title": "Spaghetti aglio e olio",
+      "description": "Spaghetti tossed in olive oil gently fried with garlic and chili, finished with parsley.",
+      "servings": 2,
+      "prepMinutes": 5,
+      "cookMinutes": 15,
+      "difficulty": "easy",
+      "cuisine": "Italian",
+      "tags": [
+        "dinner",
+        "vegetarian",
+        "quick"
+      ],
+      "steps": [
+        {
+          "text": "Cook the spaghetti in plenty of well-salted boiling water until al dente.",
+          "timerSeconds": 600,
+          "ingredientKeys": [
+            "pasta",
+            "salt"
+          ]
+        },
+        {
+          "text": "Meanwhile, warm the oil in a large pan over low heat and cook the garlic and chili until the garlic is pale golden.",
+          "timerSeconds": 180,
+          "ingredientKeys": [
+            "oil",
+            "garlic",
+            "chili"
+          ]
+        },
+        {
+          "text": "Keep a cup of the pasta water, drain the spaghetti and toss it in the pan with a splash of the water until glossy.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "pasta"
+          ]
+        },
+        {
+          "text": "Stir in the parsley and serve at once.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "parsley"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "pasta",
+              "name": "Spaghetti",
+              "fdcId": 2758998,
+              "quantity": {
+                "amount": 200,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 4,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "garlic",
+              "name": "Garlic",
+              "fdcId": 1104647,
+              "quantity": {
+                "amount": 12,
+                "unit": "g"
+              },
+              "note": "thinly sliced"
+            },
+            {
+              "key": "chili",
+              "name": "Chili flakes",
+              "fdcId": 170932,
+              "quantity": {
+                "amount": 0.5,
+                "unit": "tsp"
+              },
+              "note": null
+            },
+            {
+              "key": "parsley",
+              "name": "Parsley",
+              "fdcId": 170416,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "for the pasta water"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000006",
+    "recipe": {
+      "title": "Greek salad",
+      "description": "Ripe tomatoes, cucumber, peppers and olives under a slab of feta, dressed with olive oil and oregano.",
+      "servings": 2,
+      "prepMinutes": 15,
+      "cookMinutes": 0,
+      "difficulty": "easy",
+      "cuisine": "Greek",
+      "tags": [
+        "salad",
+        "lunch",
+        "vegetarian",
+        "gluten-free",
+        "quick"
+      ],
+      "steps": [
+        {
+          "text": "Put the tomatoes, cucumber, onion, pepper and olives in a bowl and season lightly with salt.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "tomatoes",
+            "cucumber",
+            "onion",
+            "pepper",
+            "olives",
+            "salt"
+          ]
+        },
+        {
+          "text": "Lay the feta on top, pour over the oil and sprinkle with oregano.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "feta",
+            "oil",
+            "oregano"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "tomatoes",
+              "name": "Tomatoes",
+              "fdcId": 170457,
+              "quantity": {
+                "amount": 300,
+                "unit": "g"
+              },
+              "note": "cut into wedges"
+            },
+            {
+              "key": "cucumber",
+              "name": "Cucumber",
+              "fdcId": 2346406,
+              "quantity": {
+                "amount": 200,
+                "unit": "g"
+              },
+              "note": "thickly sliced"
+            },
+            {
+              "key": "onion",
+              "name": "Red onion",
+              "fdcId": 170000,
+              "quantity": {
+                "amount": 0.5,
+                "unit": "pcs"
+              },
+              "note": "thinly sliced"
+            },
+            {
+              "key": "pepper",
+              "name": "Green bell pepper",
+              "fdcId": 170427,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "sliced into rings"
+            },
+            {
+              "key": "olives",
+              "name": "Black olives",
+              "fdcId": 169094,
+              "quantity": {
+                "amount": 50,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "feta",
+              "name": "Feta",
+              "fdcId": 173420,
+              "quantity": {
+                "amount": 150,
+                "unit": "g"
+              },
+              "note": "in one piece"
+            },
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 3,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "oregano",
+              "name": "Dried oregano",
+              "fdcId": 171328,
+              "quantity": {
+                "amount": 1,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000007",
+    "recipe": {
+      "title": "Guacamole",
+      "description": "Chunky mashed avocado with lime, onion, tomato, cilantro and a little chili.",
+      "servings": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 0,
+      "difficulty": "easy",
+      "cuisine": "Mexican",
+      "tags": [
+        "snack",
+        "vegan",
+        "gluten-free",
+        "quick"
+      ],
+      "steps": [
+        {
+          "text": "Halve the avocados, remove the stones and scoop the flesh into a bowl.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "avocados"
+          ]
+        },
+        {
+          "text": "Mash with a fork, leaving it a little chunky, and stir in the lime juice.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "lime"
+          ]
+        },
+        {
+          "text": "Fold in the onion, tomato, cilantro and jalapeño and season with salt. Serve straight away.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "onion",
+            "tomato",
+            "cilantro",
+            "jalapeno",
+            "salt"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "avocados",
+              "name": "Ripe avocados",
+              "fdcId": 171705,
+              "quantity": {
+                "amount": 3,
+                "unit": "pcs"
+              },
+              "note": null
+            },
+            {
+              "key": "lime",
+              "name": "Lime juice",
+              "fdcId": 168156,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "onion",
+              "name": "White onion",
+              "fdcId": 170000,
+              "quantity": {
+                "amount": 40,
+                "unit": "g"
+              },
+              "note": "finely chopped"
+            },
+            {
+              "key": "tomato",
+              "name": "Tomato",
+              "fdcId": 170457,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "seeded and diced"
+            },
+            {
+              "key": "cilantro",
+              "name": "Cilantro",
+              "fdcId": 169997,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "jalapeno",
+              "name": "Jalapeño",
+              "fdcId": 168576,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "seeded and finely chopped"
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000008",
+    "recipe": {
+      "title": "Chicken and broccoli stir-fry",
+      "description": "Tender chicken and crisp broccoli in a garlicky ginger and soy glaze, served over rice.",
+      "servings": 2,
+      "prepMinutes": 15,
+      "cookMinutes": 20,
+      "difficulty": "easy",
+      "cuisine": "Chinese",
+      "tags": [
+        "dinner"
+      ],
+      "steps": [
+        {
+          "text": "Rinse the rice, cover with 300 ml water, bring to a boil and simmer covered on low heat until the water is absorbed.",
+          "timerSeconds": 1080,
+          "ingredientKeys": [
+            "rice"
+          ]
+        },
+        {
+          "text": "Heat the oil in a wok over high heat and stir-fry the chicken until no longer pink.",
+          "timerSeconds": 300,
+          "ingredientKeys": [
+            "oil",
+            "chicken"
+          ]
+        },
+        {
+          "text": "Add the broccoli, pepper, garlic and ginger with 3 tbsp water and stir-fry until the broccoli is just tender.",
+          "timerSeconds": 240,
+          "ingredientKeys": [
+            "broccoli",
+            "pepper",
+            "garlic",
+            "ginger"
+          ]
+        },
+        {
+          "text": "Stir in the soy sauce, toss for a minute and serve over the rice.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "soy",
+            "rice"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "rice",
+              "name": "Long-grain white rice",
+              "fdcId": 168877,
+              "quantity": {
+                "amount": 150,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "chicken",
+              "name": "Chicken breast",
+              "fdcId": 2646170,
+              "quantity": {
+                "amount": 300,
+                "unit": "g"
+              },
+              "note": "thinly sliced"
+            },
+            {
+              "key": "broccoli",
+              "name": "Broccoli",
+              "fdcId": 747447,
+              "quantity": {
+                "amount": 250,
+                "unit": "g"
+              },
+              "note": "cut into small florets"
+            },
+            {
+              "key": "pepper",
+              "name": "Red bell pepper",
+              "fdcId": 170108,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "sliced"
+            },
+            {
+              "key": "garlic",
+              "name": "Garlic",
+              "fdcId": 1104647,
+              "quantity": {
+                "amount": 6,
+                "unit": "g"
+              },
+              "note": "crushed"
+            },
+            {
+              "key": "ginger",
+              "name": "Fresh ginger",
+              "fdcId": 169231,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": "grated"
+            },
+            {
+              "key": "soy",
+              "name": "Soy sauce",
+              "fdcId": 174277,
+              "quantity": {
+                "amount": 3,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "oil",
+              "name": "Vegetable oil",
+              "fdcId": 172336,
+              "quantity": {
+                "amount": 1,
+                "unit": "tbsp"
+              },
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000009",
+    "recipe": {
+      "title": "Fluffy pancakes",
+      "description": "Thick, soft American-style pancakes for a weekend breakfast.",
+      "servings": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "difficulty": "easy",
+      "cuisine": "American",
+      "tags": [
+        "breakfast",
+        "vegetarian"
+      ],
+      "steps": [
+        {
+          "text": "Whisk the flour, sugar, baking powder and salt in a bowl.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "flour",
+            "sugar",
+            "bakingPowder",
+            "salt"
+          ]
+        },
+        {
+          "text": "Whisk the milk, egg and melted butter together, pour into the dry ingredients and stir until just combined; a few lumps are fine.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "milk",
+            "egg",
+            "butter"
+          ]
+        },
+        {
+          "text": "Heat a lightly buttered frying pan over medium heat and pour in a small ladle of batter per pancake.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "butter"
+          ]
+        },
+        {
+          "text": "Cook until bubbles appear on top, flip and cook until golden on the other side.",
+          "timerSeconds": 150,
+          "ingredientKeys": []
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "flour",
+              "name": "All-purpose flour",
+              "fdcId": 168894,
+              "quantity": {
+                "amount": 200,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "sugar",
+              "name": "Sugar",
+              "fdcId": 746784,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "bakingPowder",
+              "name": "Baking powder",
+              "fdcId": 172803,
+              "quantity": {
+                "amount": 2,
+                "unit": "tsp"
+              },
+              "note": null
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "a pinch"
+            },
+            {
+              "key": "milk",
+              "name": "Milk",
+              "fdcId": 746782,
+              "quantity": {
+                "amount": 300,
+                "unit": "ml"
+              },
+              "note": null
+            },
+            {
+              "key": "egg",
+              "name": "Egg",
+              "fdcId": 748967,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": null
+            },
+            {
+              "key": "butter",
+              "name": "Butter",
+              "fdcId": 173410,
+              "quantity": {
+                "amount": 30,
+                "unit": "g"
+              },
+              "note": "melted, plus a little for the pan"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000010",
+    "recipe": {
+      "title": "Borscht",
+      "description": "Hearty beet and cabbage soup with potatoes, brightened with vinegar and served with sour cream and dill.",
+      "servings": 6,
+      "prepMinutes": 25,
+      "cookMinutes": 60,
+      "difficulty": "medium",
+      "cuisine": "Ukrainian",
+      "tags": [
+        "soup",
+        "lunch",
+        "vegetarian",
+        "gluten-free"
+      ],
+      "steps": [
+        {
+          "text": "Bring the water to a boil with a little salt, add the potatoes and simmer.",
+          "timerSeconds": 600,
+          "ingredientKeys": [
+            "water",
+            "potatoes",
+            "salt"
+          ]
+        },
+        {
+          "text": "Meanwhile, cook the onion and carrot in the oil in a frying pan until soft.",
+          "timerSeconds": 360,
+          "ingredientKeys": [
+            "oil",
+            "onion",
+            "carrot"
+          ]
+        },
+        {
+          "text": "Add the beets, tomato paste and vinegar to the pan and cook gently, stirring now and then.",
+          "timerSeconds": 600,
+          "ingredientKeys": [
+            "beets",
+            "paste",
+            "vinegar"
+          ]
+        },
+        {
+          "text": "Add the cabbage to the pot and simmer until the potatoes are tender.",
+          "timerSeconds": 600,
+          "ingredientKeys": [
+            "cabbage"
+          ]
+        },
+        {
+          "text": "Stir in the beet mixture and simmer for a few more minutes; the soup should be deep red.",
+          "timerSeconds": 300,
+          "ingredientKeys": []
+        },
+        {
+          "text": "Add the garlic, season with salt and pepper and let it rest off the heat.",
+          "timerSeconds": 900,
+          "ingredientKeys": [
+            "garlic",
+            "salt",
+            "pepper"
+          ]
+        },
+        {
+          "text": "Serve with a spoonful of sour cream and plenty of dill.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "sourCream",
+            "dill"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "beets",
+              "name": "Beets",
+              "fdcId": 2685576,
+              "quantity": {
+                "amount": 500,
+                "unit": "g"
+              },
+              "note": "peeled and grated"
+            },
+            {
+              "key": "cabbage",
+              "name": "White cabbage",
+              "fdcId": 169975,
+              "quantity": {
+                "amount": 300,
+                "unit": "g"
+              },
+              "note": "finely shredded"
+            },
+            {
+              "key": "potatoes",
+              "name": "Potatoes",
+              "fdcId": 170028,
+              "quantity": {
+                "amount": 300,
+                "unit": "g"
+              },
+              "note": "diced"
+            },
+            {
+              "key": "carrot",
+              "name": "Carrot",
+              "fdcId": 170393,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "grated"
+            },
+            {
+              "key": "onion",
+              "name": "Onion",
+              "fdcId": 170000,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "paste",
+              "name": "Tomato paste",
+              "fdcId": 170459,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "oil",
+              "name": "Vegetable oil",
+              "fdcId": 172336,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "vinegar",
+              "name": "Red wine vinegar",
+              "fdcId": 172240,
+              "quantity": {
+                "amount": 1,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "water",
+              "name": "Water",
+              "quantity": {
+                "amount": 2,
+                "unit": "l"
+              },
+              "note": null
+            },
+            {
+              "key": "garlic",
+              "name": "Garlic",
+              "fdcId": 1104647,
+              "quantity": {
+                "amount": 6,
+                "unit": "g"
+              },
+              "note": "crushed"
+            },
+            {
+              "key": "dill",
+              "name": "Dill",
+              "fdcId": 172233,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "sourCream",
+              "name": "Sour cream",
+              "fdcId": 171257,
+              "quantity": {
+                "amount": 120,
+                "unit": "g"
+              },
+              "note": "to serve"
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            },
+            {
+              "key": "pepper",
+              "name": "Black pepper",
+              "fdcId": 170931,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000011",
+    "recipe": {
+      "title": "Hummus",
+      "description": "Silky chickpea and tahini dip with lemon and garlic, finished with a pool of olive oil.",
+      "servings": 6,
+      "prepMinutes": 10,
+      "cookMinutes": 0,
+      "difficulty": "easy",
+      "cuisine": "Middle Eastern",
+      "tags": [
+        "snack",
+        "vegan",
+        "gluten-free",
+        "quick"
+      ],
+      "steps": [
+        {
+          "text": "Blend the tahini, lemon juice and garlic in a food processor until pale and thick.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "tahini",
+            "lemon",
+            "garlic"
+          ]
+        },
+        {
+          "text": "Add the chickpeas, cumin and a little salt and blend, adding the ice water a spoonful at a time, until very smooth.",
+          "timerSeconds": 180,
+          "ingredientKeys": [
+            "chickpeas",
+            "cumin",
+            "salt",
+            "water"
+          ]
+        },
+        {
+          "text": "Spread in a shallow bowl and pour the oil over to serve.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "oil"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "chickpeas",
+              "name": "Canned chickpeas",
+              "fdcId": 173801,
+              "quantity": {
+                "amount": 480,
+                "unit": "g"
+              },
+              "note": "drained and rinsed"
+            },
+            {
+              "key": "tahini",
+              "name": "Tahini",
+              "fdcId": 170189,
+              "quantity": {
+                "amount": 120,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "lemon",
+              "name": "Lemon juice",
+              "fdcId": 167747,
+              "quantity": {
+                "amount": 3,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "garlic",
+              "name": "Garlic",
+              "fdcId": 1104647,
+              "quantity": {
+                "amount": 6,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "water",
+              "name": "Ice water",
+              "quantity": {
+                "amount": 4,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "cumin",
+              "name": "Ground cumin",
+              "fdcId": 170923,
+              "quantity": {
+                "amount": 0.5,
+                "unit": "tsp"
+              },
+              "note": null
+            },
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              },
+              "note": "to serve"
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000012",
+    "recipe": {
+      "title": "Caprese salad",
+      "description": "Slices of ripe tomato and fresh mozzarella with basil and good olive oil.",
+      "servings": 2,
+      "prepMinutes": 10,
+      "cookMinutes": 0,
+      "difficulty": "easy",
+      "cuisine": "Italian",
+      "tags": [
+        "salad",
+        "lunch",
+        "vegetarian",
+        "gluten-free",
+        "quick"
+      ],
+      "steps": [
+        {
+          "text": "Arrange the tomato and mozzarella slices on a plate, overlapping, and tuck in the basil leaves.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "tomatoes",
+            "mozzarella",
+            "basil"
+          ]
+        },
+        {
+          "text": "Season with salt and pepper and drizzle with the oil.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "salt",
+            "pepper",
+            "oil"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "tomatoes",
+              "name": "Ripe tomatoes",
+              "fdcId": 170457,
+              "quantity": {
+                "amount": 300,
+                "unit": "g"
+              },
+              "note": "sliced"
+            },
+            {
+              "key": "mozzarella",
+              "name": "Fresh mozzarella",
+              "fdcId": 170845,
+              "quantity": {
+                "amount": 200,
+                "unit": "g"
+              },
+              "note": "sliced"
+            },
+            {
+              "key": "basil",
+              "name": "Fresh basil",
+              "fdcId": 172232,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            },
+            {
+              "key": "pepper",
+              "name": "Black pepper",
+              "fdcId": 170931,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000013",
+    "recipe": {
+      "title": "Chana masala",
+      "description": "Chickpeas simmered in a spiced onion and tomato sauce, served with rice.",
+      "servings": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 35,
+      "difficulty": "easy",
+      "cuisine": "Indian",
+      "tags": [
+        "dinner",
+        "vegan",
+        "gluten-free",
+        "one-pot"
+      ],
+      "steps": [
+        {
+          "text": "Rinse the rice, cover with 600 ml water, bring to a boil and simmer covered on low heat until the water is absorbed.",
+          "timerSeconds": 1080,
+          "ingredientKeys": [
+            "rice"
+          ]
+        },
+        {
+          "text": "Meanwhile, heat the oil in a deep pan and cook the onions until golden brown.",
+          "timerSeconds": 600,
+          "ingredientKeys": [
+            "oil",
+            "onions"
+          ]
+        },
+        {
+          "text": "Add the garlic, ginger, chili, curry powder and cumin and stir for a minute until fragrant.",
+          "timerSeconds": 60,
+          "ingredientKeys": [
+            "garlic",
+            "ginger",
+            "chili",
+            "curry",
+            "cumin"
+          ]
+        },
+        {
+          "text": "Add the tomatoes, crushing them with a spoon, and cook until thick.",
+          "timerSeconds": 300,
+          "ingredientKeys": [
+            "tomatoes"
+          ]
+        },
+        {
+          "text": "Add the chickpeas and 200 ml water, season with salt and simmer, stirring now and then.",
+          "timerSeconds": 900,
+          "ingredientKeys": [
+            "chickpeas",
+            "salt"
+          ]
+        },
+        {
+          "text": "Stir in the lemon juice, scatter with cilantro and serve with the rice.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "lemon",
+            "cilantro",
+            "rice"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "rice",
+              "name": "Long-grain white rice",
+              "fdcId": 168877,
+              "quantity": {
+                "amount": 300,
+                "unit": "g"
+              },
+              "note": "to serve"
+            },
+            {
+              "key": "oil",
+              "name": "Vegetable oil",
+              "fdcId": 172336,
+              "quantity": {
+                "amount": 3,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "onions",
+              "name": "Onions",
+              "fdcId": 170000,
+              "quantity": {
+                "amount": 2,
+                "unit": "pcs"
+              },
+              "note": "finely chopped"
+            },
+            {
+              "key": "garlic",
+              "name": "Garlic",
+              "fdcId": 1104647,
+              "quantity": {
+                "amount": 9,
+                "unit": "g"
+              },
+              "note": "crushed"
+            },
+            {
+              "key": "ginger",
+              "name": "Fresh ginger",
+              "fdcId": 169231,
+              "quantity": {
+                "amount": 15,
+                "unit": "g"
+              },
+              "note": "grated"
+            },
+            {
+              "key": "chili",
+              "name": "Green chili",
+              "fdcId": 168576,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "finely chopped"
+            },
+            {
+              "key": "curry",
+              "name": "Curry powder",
+              "fdcId": 170924,
+              "quantity": {
+                "amount": 2,
+                "unit": "tsp"
+              },
+              "note": null
+            },
+            {
+              "key": "cumin",
+              "name": "Ground cumin",
+              "fdcId": 170923,
+              "quantity": {
+                "amount": 1,
+                "unit": "tsp"
+              },
+              "note": null
+            },
+            {
+              "key": "tomatoes",
+              "name": "Canned tomatoes",
+              "fdcId": 170051,
+              "quantity": {
+                "amount": 400,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "chickpeas",
+              "name": "Canned chickpeas",
+              "fdcId": 173801,
+              "quantity": {
+                "amount": 480,
+                "unit": "g"
+              },
+              "note": "drained"
+            },
+            {
+              "key": "lemon",
+              "name": "Lemon juice",
+              "fdcId": 167747,
+              "quantity": {
+                "amount": 1,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "cilantro",
+              "name": "Cilantro",
+              "fdcId": 169997,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000014",
+    "recipe": {
+      "title": "Egg fried rice",
+      "description": "Quick fried rice with egg, peas, carrot and spring onions; best made with day-old rice.",
+      "servings": 2,
+      "prepMinutes": 10,
+      "cookMinutes": 10,
+      "difficulty": "easy",
+      "cuisine": "Chinese",
+      "tags": [
+        "dinner",
+        "vegetarian",
+        "quick"
+      ],
+      "steps": [
+        {
+          "text": "Heat half the oil in a wok over high heat, scramble the eggs until just set and tip them onto a plate.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "oil",
+            "eggs"
+          ]
+        },
+        {
+          "text": "Heat the rest of the oil and stir-fry the carrot and peas.",
+          "timerSeconds": 120,
+          "ingredientKeys": [
+            "oil",
+            "carrot",
+            "peas"
+          ]
+        },
+        {
+          "text": "Add the rice, breaking up any clumps, and stir-fry until hot and starting to crisp.",
+          "timerSeconds": 240,
+          "ingredientKeys": [
+            "rice"
+          ]
+        },
+        {
+          "text": "Return the eggs, add the soy sauce and spring onions and toss together.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "eggs",
+            "soy",
+            "onions"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "rice",
+              "name": "Long-grain white rice",
+              "fdcId": 168877,
+              "quantity": {
+                "amount": 150,
+                "unit": "g"
+              },
+              "note": "cooked and cooled, ideally the day before"
+            },
+            {
+              "key": "oil",
+              "name": "Vegetable oil",
+              "fdcId": 172336,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "eggs",
+              "name": "Eggs",
+              "fdcId": 748967,
+              "quantity": {
+                "amount": 3,
+                "unit": "pcs"
+              },
+              "note": "beaten"
+            },
+            {
+              "key": "carrot",
+              "name": "Carrot",
+              "fdcId": 170393,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "finely diced"
+            },
+            {
+              "key": "peas",
+              "name": "Frozen peas",
+              "fdcId": 170016,
+              "quantity": {
+                "amount": 100,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "onions",
+              "name": "Spring onions",
+              "fdcId": 170005,
+              "quantity": {
+                "amount": 3,
+                "unit": "pcs"
+              },
+              "note": "sliced"
+            },
+            {
+              "key": "soy",
+              "name": "Soy sauce",
+              "fdcId": 174277,
+              "quantity": {
+                "amount": 2,
+                "unit": "tbsp"
+              },
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000015",
+    "recipe": {
+      "title": "Mushroom risotto",
+      "description": "Creamy risotto with browned mushrooms, white wine and parmesan.",
+      "servings": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 35,
+      "difficulty": "medium",
+      "cuisine": "Italian",
+      "tags": [
+        "dinner",
+        "vegetarian",
+        "gluten-free"
+      ],
+      "steps": [
+        {
+          "text": "Fry the mushrooms in the oil and half the butter over high heat until browned, then set aside.",
+          "timerSeconds": 480,
+          "ingredientKeys": [
+            "mushrooms",
+            "oil",
+            "butter"
+          ]
+        },
+        {
+          "text": "In the same pan, soften the onion and garlic over medium heat.",
+          "timerSeconds": 300,
+          "ingredientKeys": [
+            "onion",
+            "garlic"
+          ]
+        },
+        {
+          "text": "Add the rice and stir until the grains look translucent at the edges, then pour in the wine and let it bubble away.",
+          "timerSeconds": 120,
+          "ingredientKeys": [
+            "rice",
+            "wine"
+          ]
+        },
+        {
+          "text": "Add the hot broth a ladle at a time, stirring often and waiting until each ladle is absorbed, until the rice is creamy and just tender.",
+          "timerSeconds": 1080,
+          "ingredientKeys": [
+            "broth"
+          ]
+        },
+        {
+          "text": "Stir in the mushrooms, the rest of the butter and the parmesan, season with salt and pepper, cover and rest.",
+          "timerSeconds": 120,
+          "ingredientKeys": [
+            "mushrooms",
+            "butter",
+            "parmesan",
+            "salt",
+            "pepper"
+          ]
+        },
+        {
+          "text": "Serve scattered with parsley.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "parsley"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "broth",
+              "name": "Vegetable broth",
+              "fdcId": 171583,
+              "quantity": {
+                "amount": 1.2,
+                "unit": "l"
+              },
+              "note": "kept hot"
+            },
+            {
+              "key": "mushrooms",
+              "name": "Mushrooms",
+              "fdcId": 169251,
+              "quantity": {
+                "amount": 400,
+                "unit": "g"
+              },
+              "note": "sliced"
+            },
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 1,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "butter",
+              "name": "Butter",
+              "fdcId": 173410,
+              "quantity": {
+                "amount": 40,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "onion",
+              "name": "Onion",
+              "fdcId": 170000,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "finely chopped"
+            },
+            {
+              "key": "garlic",
+              "name": "Garlic",
+              "fdcId": 1104647,
+              "quantity": {
+                "amount": 6,
+                "unit": "g"
+              },
+              "note": "crushed"
+            },
+            {
+              "key": "rice",
+              "name": "Arborio rice",
+              "fdcId": 168879,
+              "quantity": {
+                "amount": 300,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "wine",
+              "name": "Dry white wine",
+              "fdcId": 174837,
+              "quantity": {
+                "amount": 150,
+                "unit": "ml"
+              },
+              "note": null
+            },
+            {
+              "key": "parmesan",
+              "name": "Parmesan",
+              "fdcId": 170848,
+              "quantity": {
+                "amount": 60,
+                "unit": "g"
+              },
+              "note": "grated"
+            },
+            {
+              "key": "parsley",
+              "name": "Parsley",
+              "fdcId": 170416,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            },
+            {
+              "key": "pepper",
+              "name": "Black pepper",
+              "fdcId": 170931,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000016",
+    "recipe": {
+      "title": "Banana bread",
+      "description": "Moist, simple loaf that turns overripe bananas into an easy treat.",
+      "servings": 10,
+      "prepMinutes": 15,
+      "cookMinutes": 60,
+      "difficulty": "easy",
+      "cuisine": "American",
+      "tags": [
+        "baking",
+        "dessert",
+        "snack",
+        "vegetarian"
+      ],
+      "steps": [
+        {
+          "text": "Heat the oven to 175 °C and butter a loaf tin.",
+          "timerSeconds": null,
+          "ingredientKeys": []
+        },
+        {
+          "text": "Mash the bananas in a bowl, then stir in the melted butter, sugar, egg and vanilla.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "bananas",
+            "butter",
+            "sugar",
+            "egg",
+            "vanilla"
+          ]
+        },
+        {
+          "text": "Sprinkle over the baking soda and salt, then fold in the flour until just combined.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "soda",
+            "salt",
+            "flour"
+          ]
+        },
+        {
+          "text": "Pour into the tin and bake until a skewer comes out clean.",
+          "timerSeconds": 3600,
+          "ingredientKeys": []
+        },
+        {
+          "text": "Cool in the tin before slicing.",
+          "timerSeconds": 900,
+          "ingredientKeys": []
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "bananas",
+              "name": "Very ripe bananas",
+              "fdcId": 173944,
+              "quantity": {
+                "amount": 3,
+                "unit": "pcs"
+              },
+              "note": null
+            },
+            {
+              "key": "butter",
+              "name": "Butter",
+              "fdcId": 173410,
+              "quantity": {
+                "amount": 80,
+                "unit": "g"
+              },
+              "note": "melted"
+            },
+            {
+              "key": "sugar",
+              "name": "Sugar",
+              "fdcId": 746784,
+              "quantity": {
+                "amount": 150,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "egg",
+              "name": "Egg",
+              "fdcId": 748967,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "beaten"
+            },
+            {
+              "key": "vanilla",
+              "name": "Vanilla extract",
+              "fdcId": 173471,
+              "quantity": {
+                "amount": 1,
+                "unit": "tsp"
+              },
+              "note": null
+            },
+            {
+              "key": "soda",
+              "name": "Baking soda",
+              "fdcId": 175040,
+              "quantity": {
+                "amount": 1,
+                "unit": "tsp"
+              },
+              "note": null
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "a pinch"
+            },
+            {
+              "key": "flour",
+              "name": "All-purpose flour",
+              "fdcId": 168894,
+              "quantity": {
+                "amount": 190,
+                "unit": "g"
+              },
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000017",
+    "recipe": {
+      "title": "French omelette",
+      "description": "A soft, pale, rolled omelette with butter and chives, ready in minutes.",
+      "servings": 1,
+      "prepMinutes": 2,
+      "cookMinutes": 3,
+      "difficulty": "medium",
+      "cuisine": "French",
+      "tags": [
+        "breakfast",
+        "vegetarian",
+        "gluten-free",
+        "quick"
+      ],
+      "steps": [
+        {
+          "text": "Beat the eggs with a pinch of salt until no streaks of white remain.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "eggs",
+            "salt"
+          ]
+        },
+        {
+          "text": "Melt the butter in a nonstick pan over medium-low heat until foaming.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "butter"
+          ]
+        },
+        {
+          "text": "Add the eggs and stir quickly with a spatula while shaking the pan until softly set but still glossy.",
+          "timerSeconds": 90,
+          "ingredientKeys": [
+            "eggs"
+          ]
+        },
+        {
+          "text": "Sprinkle with chives and pepper, roll the omelette onto a plate seam side down and serve.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "chives",
+            "pepper"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "eggs",
+              "name": "Eggs",
+              "fdcId": 748967,
+              "quantity": {
+                "amount": 3,
+                "unit": "pcs"
+              },
+              "note": null
+            },
+            {
+              "key": "butter",
+              "name": "Butter",
+              "fdcId": 173410,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "chives",
+              "name": "Chives",
+              "fdcId": 169994,
+              "quantity": {
+                "amount": 5,
+                "unit": "g"
+              },
+              "note": "finely chopped"
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            },
+            {
+              "key": "pepper",
+              "name": "Black pepper",
+              "fdcId": 170931,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000018",
+    "recipe": {
+      "title": "Tabbouleh",
+      "description": "Fresh herb salad of parsley, mint and tomato with a little bulgur and a sharp lemon dressing.",
+      "servings": 4,
+      "prepMinutes": 25,
+      "cookMinutes": 0,
+      "difficulty": "easy",
+      "cuisine": "Lebanese",
+      "tags": [
+        "salad",
+        "side",
+        "vegan"
+      ],
+      "steps": [
+        {
+          "text": "Rinse the bulgur, cover with boiling water and leave until tender, then drain well.",
+          "timerSeconds": 900,
+          "ingredientKeys": [
+            "bulgur"
+          ]
+        },
+        {
+          "text": "Mix the parsley, mint, tomatoes and spring onions in a bowl.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "parsley",
+            "mint",
+            "tomatoes",
+            "onions"
+          ]
+        },
+        {
+          "text": "Add the bulgur, lemon juice and oil, season with salt and toss. Serve the same day.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "bulgur",
+            "lemon",
+            "oil",
+            "salt"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "bulgur",
+              "name": "Fine bulgur",
+              "fdcId": 170688,
+              "quantity": {
+                "amount": 60,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "parsley",
+              "name": "Flat-leaf parsley",
+              "fdcId": 170416,
+              "quantity": {
+                "amount": 120,
+                "unit": "g"
+              },
+              "note": "finely chopped"
+            },
+            {
+              "key": "mint",
+              "name": "Fresh mint",
+              "fdcId": 173475,
+              "quantity": {
+                "amount": 20,
+                "unit": "g"
+              },
+              "note": "finely chopped"
+            },
+            {
+              "key": "tomatoes",
+              "name": "Tomatoes",
+              "fdcId": 170457,
+              "quantity": {
+                "amount": 3,
+                "unit": "pcs"
+              },
+              "note": "finely diced"
+            },
+            {
+              "key": "onions",
+              "name": "Spring onions",
+              "fdcId": 170005,
+              "quantity": {
+                "amount": 4,
+                "unit": "pcs"
+              },
+              "note": "thinly sliced"
+            },
+            {
+              "key": "lemon",
+              "name": "Lemon juice",
+              "fdcId": 167747,
+              "quantity": {
+                "amount": 4,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 4,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  },
+  {
+    "id": "c47a1000-0000-4000-8000-000000000019",
+    "recipe": {
+      "title": "Ratatouille",
+      "description": "Provençal stew of eggplant, zucchini, peppers and tomatoes slowly cooked in olive oil with thyme.",
+      "servings": 4,
+      "prepMinutes": 20,
+      "cookMinutes": 50,
+      "difficulty": "medium",
+      "cuisine": "French",
+      "tags": [
+        "dinner",
+        "side",
+        "vegan",
+        "gluten-free",
+        "one-pot"
+      ],
+      "steps": [
+        {
+          "text": "Heat 2 tbsp of the oil in a large pot and brown the eggplant, then set aside.",
+          "timerSeconds": 480,
+          "ingredientKeys": [
+            "oil",
+            "eggplant"
+          ]
+        },
+        {
+          "text": "Add another tbsp of oil and brown the zucchini, then set aside.",
+          "timerSeconds": 300,
+          "ingredientKeys": [
+            "oil",
+            "zucchini"
+          ]
+        },
+        {
+          "text": "Add the rest of the oil and cook the onion and peppers until soft.",
+          "timerSeconds": 480,
+          "ingredientKeys": [
+            "oil",
+            "onion",
+            "peppers"
+          ]
+        },
+        {
+          "text": "Add the garlic, tomatoes and thyme and cook until the tomatoes break down.",
+          "timerSeconds": 300,
+          "ingredientKeys": [
+            "garlic",
+            "tomatoes",
+            "thyme"
+          ]
+        },
+        {
+          "text": "Return the eggplant and zucchini, season with salt and pepper, cover and simmer gently, stirring now and then.",
+          "timerSeconds": 1800,
+          "ingredientKeys": [
+            "eggplant",
+            "zucchini",
+            "salt",
+            "pepper"
+          ]
+        },
+        {
+          "text": "Stir in the basil and serve warm or at room temperature.",
+          "timerSeconds": null,
+          "ingredientKeys": [
+            "basil"
+          ]
+        }
+      ],
+      "ingredientGroups": [
+        {
+          "name": null,
+          "ingredients": [
+            {
+              "key": "oil",
+              "name": "Olive oil",
+              "fdcId": 171413,
+              "quantity": {
+                "amount": 5,
+                "unit": "tbsp"
+              },
+              "note": null
+            },
+            {
+              "key": "onion",
+              "name": "Onion",
+              "fdcId": 170000,
+              "quantity": {
+                "amount": 1,
+                "unit": "pcs"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "peppers",
+              "name": "Red bell peppers",
+              "fdcId": 170108,
+              "quantity": {
+                "amount": 2,
+                "unit": "pcs"
+              },
+              "note": "cut into chunks"
+            },
+            {
+              "key": "eggplant",
+              "name": "Eggplant",
+              "fdcId": 2685577,
+              "quantity": {
+                "amount": 400,
+                "unit": "g"
+              },
+              "note": "cut into chunks"
+            },
+            {
+              "key": "zucchini",
+              "name": "Zucchini",
+              "fdcId": 169291,
+              "quantity": {
+                "amount": 2,
+                "unit": "pcs"
+              },
+              "note": "cut into chunks"
+            },
+            {
+              "key": "garlic",
+              "name": "Garlic",
+              "fdcId": 1104647,
+              "quantity": {
+                "amount": 9,
+                "unit": "g"
+              },
+              "note": "crushed"
+            },
+            {
+              "key": "tomatoes",
+              "name": "Tomatoes",
+              "fdcId": 170457,
+              "quantity": {
+                "amount": 4,
+                "unit": "pcs"
+              },
+              "note": "chopped"
+            },
+            {
+              "key": "thyme",
+              "name": "Dried thyme",
+              "fdcId": 170938,
+              "quantity": {
+                "amount": 1,
+                "unit": "g"
+              },
+              "note": null
+            },
+            {
+              "key": "basil",
+              "name": "Fresh basil",
+              "fdcId": 172232,
+              "quantity": {
+                "amount": 10,
+                "unit": "g"
+              },
+              "note": "torn"
+            },
+            {
+              "key": "salt",
+              "name": "Salt",
+              "fdcId": 173468,
+              "quantity": null,
+              "note": "to taste"
+            },
+            {
+              "key": "pepper",
+              "name": "Black pepper",
+              "fdcId": 170931,
+              "quantity": null,
+              "note": "to taste"
+            }
+          ]
+        }
+      ]
+    },
+    "translations": {}
+  }
+]

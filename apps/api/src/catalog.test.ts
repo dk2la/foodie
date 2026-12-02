@@ -9,10 +9,13 @@ import type { Recipe } from "@foodie/shared";
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { addCatalogRecipes } from "./catalog.js";
-import { CATALOG_SEED } from "./catalog-seed.js";
+import { readCatalogSeed } from "./catalog-seed.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
+
+/** The four hand-written Recipes the catalog starts with; generated ones follow them. */
+const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
 
 const SHAKSHUKA = "c47a1000-0000-4000-8000-000000000001";
 const OATS = "c47a1000-0000-4000-8000-000000000002";
@@ -234,6 +237,43 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     expect((await fork(id)).status).toBe(404);
     expect((await fork("c47a1000-0000-4000-8000-0000000000ff")).status).toBe(404);
     expect((await fork("not-a-uuid")).status).toBe(404);
+  });
+
+  it("tells anyone a Catalog Recipe's title for its Recipe Link page, but no Personal Recipe", async () => {
+    const link = (id: string, language?: string) =>
+      api.client.links.catalog[":id"].$get(
+        { param: { id } },
+        {
+          headers: {
+            Origin: "https://site.example",
+            ...(language && { "Accept-Language": language }),
+          },
+        },
+      );
+
+    const res = await link(SHAKSHUKA, "ru-RU,ru;q=0.9");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await res.json()).toEqual({
+      id: SHAKSHUKA,
+      title: (await catalogRecipe(SHAKSHUKA, "ru")).title,
+    });
+    expect(await (await link(SHAKSHUKA)).json()).toEqual({
+      id: SHAKSHUKA,
+      title: (await catalogRecipe(SHAKSHUKA)).title,
+    });
+
+    const created = await api.clientFor(token).recipes.$post({
+      json: {
+        title: "My secret toast",
+        servings: 1,
+        ingredientGroups: [{ ingredients: [{ key: "a", name: "Bread" }] }],
+        steps: [{ text: "Toast it." }],
+      },
+    });
+    if (created.status !== 201) throw new Error(`create failed: ${created.status}`);
+    expect((await link((await created.json()).id)).status).toBe(404);
+    expect((await link("not-a-uuid")).status).toBe(404);
   });
 
   it("requires a session", async () => {

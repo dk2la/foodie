@@ -1,4 +1,4 @@
-import { type Db, schema } from "@foodie/db";
+import { type Db, schema, withTypoTolerance } from "@foodie/db";
 import {
   type Difficulty,
   isLanguage,
@@ -28,6 +28,7 @@ import {
   photoUrls,
   storePhoto,
 } from "./photos.js";
+import { recipeSearch } from "./recipe-search.js";
 import { translateRecipe } from "./recipe-translation.js";
 
 const {
@@ -72,7 +73,13 @@ export function recipesRoutes(
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
-      const list = await listRecipes(need(db), c.var.caller.householdId, photos);
+      const q = c.req.query("q");
+      const list = await listRecipes(need(db), c.var.caller.householdId, photos, {
+        q,
+        language: q
+          ? await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language"))
+          : "en",
+      });
       return c.json({ recipes: list }, 200);
     })
     .post("/", validRecipe, async (c) => {
@@ -235,25 +242,37 @@ export function need(db: Db | null): Db {
   return db;
 }
 
+/**
+ * The Household's Personal Recipes, newest first. With a search query `q`, only matching
+ * Recipes, title matches first; Products are matched by their names in `language`.
+ */
 export async function listRecipes(
   db: Db,
   householdId: string,
   photos: PhotoStore | null,
+  { q, language = "en" }: { q?: string; language?: Language } = {},
 ): Promise<RecipeSummary[]> {
-  const rows = await db
-    .select({
-      id: recipes.id,
-      title: recipes.title,
-      servings: recipes.servings,
-      prepMinutes: recipes.prepMinutes,
-      cookMinutes: recipes.cookMinutes,
-      totalMinutes: recipes.totalMinutes,
-      photoKey: recipes.photoKey,
-      createdAt: recipes.createdAt,
-    })
-    .from(recipes)
-    .where(eq(recipes.householdId, householdId))
-    .orderBy(desc(recipes.createdAt), desc(recipes.id));
+  const search = q ? recipeSearch(q, language) : null;
+  const rows = await withTypoTolerance(db, (tx) =>
+    tx
+      .select({
+        id: recipes.id,
+        title: recipes.title,
+        servings: recipes.servings,
+        prepMinutes: recipes.prepMinutes,
+        cookMinutes: recipes.cookMinutes,
+        totalMinutes: recipes.totalMinutes,
+        photoKey: recipes.photoKey,
+        createdAt: recipes.createdAt,
+      })
+      .from(recipes)
+      .where(and(eq(recipes.householdId, householdId), search?.where))
+      .orderBy(
+        ...(search ? [sql`${search.rank} desc`] : []),
+        desc(recipes.createdAt),
+        desc(recipes.id),
+      ),
+  );
   return rows.map(({ photoKey, ...r }) => ({
     ...r,
     photo: photoUrls(photos, photoKey),
@@ -401,7 +420,7 @@ export type InsertedRecipe = {
 
 /**
  * Inserts a Recipe with everything in it: a Personal Recipe of `householdId`, or a Catalog
- * Recipe when it is null. `id` fixes its id; `forkedFromId` marks a Fork (ADR 0033).
+ * Recipe when it is null. `id` fixes its id; `forkedFromId` marks a Fork (ADR 0034).
  * Products are not checked here.
  */
 export async function insertRecipe(
