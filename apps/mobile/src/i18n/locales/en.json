@@ -209,6 +209,7 @@
     "open": "Import",
     "title": "Import a recipe",
     "intro": "Paste a link to a recipe page or to a YouTube, TikTok or Instagram video. You'll check the recipe before it's saved.",
+    "shared": "Got it from the share sheet. You'll check the recipe before it's saved.",
     "link": "Link",
     "start": "Import",
     "reading": "Reading the page…",

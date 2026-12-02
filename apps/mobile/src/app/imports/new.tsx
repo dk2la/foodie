@@ -1,7 +1,7 @@
 import { videoPlatformOf } from "@foodie/shared";
 import { onlineManager } from "@tanstack/react-query";
-import { Stack, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { Button, TextField } from "@/components/form-fields";
@@ -16,14 +16,16 @@ type Problem = "offline" | "invalid-link" | "unavailable" | "no-recipe" | "faile
  * Import from a link: Site Import reads the page's schema.org/Recipe into an Import Draft for
  * review. A page without one gets the AI Import offer instead. A YouTube, TikTok or Instagram
  * link starts a video AI Import (Pro or a Trial Import) that runs in the background: the user may leave, and the
- * import shows in Recipes until its draft is ready. Needs a connection.
+ * import shows in Recipes until its draft is ready. Needs a connection. A link shared from
+ * another app (`shared`, ADR 0053) arrives prefilled and starts at once.
  */
 export default function ImportScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const siteImport = useSiteImport();
   const videoImport = useStartVideoImport();
-  const [text, setText] = useState("");
+  const { shared } = useLocalSearchParams<{ shared?: string }>();
+  const [text, setText] = useState(shared ?? "");
   const [problem, setProblem] = useState<{ kind: Problem; url?: string } | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const job = useImportJob(jobId);
@@ -45,8 +47,16 @@ export default function ImportScreen() {
           ? t("import.ai.failed")
           : null;
 
-  async function start() {
-    const url = linkFromText(text);
+  // A share starts the import once, as if the user tapped Import.
+  const startedShare = useRef(false);
+  useEffect(() => {
+    if (!shared || startedShare.current) return;
+    startedShare.current = true;
+    void start(shared);
+  });
+
+  async function start(from = text) {
+    const url = linkFromText(from);
     if (!url) return setProblem({ kind: "invalid-link" });
     if (!onlineManager.isOnline()) return setProblem({ kind: "offline" });
     setProblem(null);
@@ -79,7 +89,7 @@ export default function ImportScreen() {
         contentContainerClassName="gap-4 p-4"
       >
         <Text className="text-base text-neutral-600 dark:text-neutral-400">
-          {t("import.intro")}
+          {shared ? t("import.shared") : t("import.intro")}
         </Text>
         <TextField
           label={t("import.link")}

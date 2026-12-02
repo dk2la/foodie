@@ -209,6 +209,7 @@
     "open": "Importer",
     "title": "Importer une recette",
     "intro": "Colle un lien vers une page de recette ou vers une vidéo YouTube, TikTok ou Instagram. Tu vérifieras la recette avant qu'elle soit enregistrée.",
+    "shared": "Reçu depuis le menu Partager. Vous vérifierez la recette avant qu'elle soit enregistrée.",
     "link": "Lien",
     "start": "Importer",
     "reading": "Lecture de la page…",

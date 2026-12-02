@@ -77,6 +77,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         widgets: [],
       },
     ],
+    // Share extension: Foodie in the iOS share sheet for links and text (ADR 0053). It opens the
+    // app with what was shared, and `src/lib/share-intent.ts` routes it to Import. The extension
+    // shares the widgets' App Group. Android is off here until the Android share target (#69).
+    [
+      "expo-share-intent",
+      {
+        iosActivationRules: {
+          NSExtensionActivationSupportsWebURLWithMaxCount: 1,
+          NSExtensionActivationSupportsWebPageWithMaxCount: 1,
+          NSExtensionActivationSupportsText: true,
+        },
+        iosShareExtensionName: "Foodie Share",
+        iosShareExtensionBundleIdentifier: "com.foodie.app.ShareExtension",
+        iosAppGroupIdentifier: "group.com.foodie.app",
+        disableAndroid: true,
+      },
+    ],
     [
       "expo-image-picker",
       {

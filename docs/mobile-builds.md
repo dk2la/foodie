@@ -69,3 +69,16 @@ Check on the first iOS EAS build (it cannot be checked locally; there are no nat
 6. Let the last timer run out with the app in the background: the activity says "Time's up". Open the app: it ends and leaves the lock screen after a while.
 7. Settings → Foodie → Live Activities off: timers and notifications still work, no Live Activity, no error.
 8. The Android build is unchanged (no Live Activity, no crash at launch).
+
+## Share extension (iOS, ADR 0053)
+
+The iOS build has a third target, the share extension `FoodieShare` (bundle ID `com.foodie.app.ShareExtension`, display name "Foodie Share"), on the same App Group `group.com.foodie.app`. `expo-share-intent` adds it at prebuild and lists it in `extra.eas.build.experimental.ios.appExtensions` next to `ExpoWidgetsTarget`, so EAS creates its App ID and provisioning profile like the widget's. A non-interactive CI build cannot create them: after this target lands, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or one interactive `npx eas-cli build -p ios`) so EAS sets up the new target, then CI builds work again.
+
+Check on the first iOS EAS build with the share extension:
+
+1. The build passes: both extension targets compile and are signed; no `FoodieShare` or App Group errors in the log.
+2. Safari → Share on a recipe page: Foodie is in the share sheet (it may need "More" → enable once). Tapping it opens Foodie on Import with "Got it from the share sheet", the link prefilled, and Site Import starts; the Import Draft opens.
+3. Share a YouTube/TikTok/Instagram video link: Import opens and starts the video AI Import (or the paywall when no Trial Imports are left).
+4. Share plain recipe text (Notes → select → Share): AI Import opens with the text prefilled.
+5. Share while Foodie is closed (cold start) and while it is open in the background: both land on Import once, not twice; going back leads into the app.
+6. Live Activity and Recipe Links (`/r/<id>`) still work.

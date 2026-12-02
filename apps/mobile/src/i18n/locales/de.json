@@ -209,6 +209,7 @@
     "open": "Import",
     "title": "Rezept importieren",
     "intro": "Füge einen Link zu einer Rezeptseite oder zu einem YouTube-, TikTok- oder Instagram-Video ein. Du prüfst das Rezept, bevor es gespeichert wird.",
+    "shared": "Aus dem Teilen-Menü erhalten. Du prüfst das Rezept, bevor es gespeichert wird.",
     "link": "Link",
     "start": "Importieren",
     "reading": "Seite wird gelesen…",
