@@ -216,7 +216,22 @@
     "stopTimer": "정지",
     "timerDone": "시간이 다 됐어요",
     "sourceBy": "작성자: {{author}}",
-    "openSource": "원본 열기"
+    "openSource": "원본 열기",
+    "noPhoto": "사진 없음",
+    "servings": "인분",
+    "fewerServings": "인분 줄이기",
+    "moreServings": "인분 늘리기",
+    "nutrition": "1인분 영양",
+    "calories": "칼로리",
+    "protein": "단백질",
+    "fat": "지방",
+    "carbs": "탄수화물",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "영양에 포함되지 않음: {{names}}",
+    "noProduct": "식품 매칭 없음",
+    "noQuantity": "분량 없음",
+    "noConversion": "그램으로 환산 불가"
   },
   "onboarding": {
     "step": "{{total}}단계 중 {{current}}단계",
@@ -232,5 +247,29 @@
     "finish": "완료",
     "notNow": "나중에",
     "continueWithoutSaving": "저장하지 않고 계속"
+  },
+  "targets": {
+    "title": "일일 목표",
+    "calories": "하루 {{calories}} kcal",
+    "macros": "단백질 {{protein}} g · 지방 {{fat}} g · 탄수화물 {{carbs}} g",
+    "maxPace": "안전을 위해 속도는 주당 체중의 1%({{kg}} kg)로 제한됩니다.",
+    "minCalories": "안전을 위해 칼로리는 최소 {{calories}} kcal로 유지됩니다.",
+    "redFlags": "다음의 경우 Foodie는 일일 목표를 계산하지 않습니다: {{list}}. 의사나 영양사와 상담하세요.",
+    "incomplete": "일일 목표를 보려면 건강 프로필을 입력하세요: {{list}}.",
+    "redFlag": {
+      "pregnancy": "임신 또는 수유",
+      "diabetes": "당뇨병",
+      "kidney_disease": "신장 질환",
+      "eating_disorder": "섭식 장애",
+      "under_18": "18세 미만"
+    },
+    "field": {
+      "sex": "성별",
+      "age": "나이",
+      "heightCm": "키",
+      "weightKg": "체중",
+      "activityLevel": "활동 수준",
+      "goal": "목표"
+    }
   }
 }

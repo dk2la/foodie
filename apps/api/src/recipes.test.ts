@@ -1,5 +1,13 @@
-import { importProducts, readProductSeed, searchProducts } from "@foodie/db";
+import {
+  importProductNames,
+  importProducts,
+  readProductNames,
+  readProductSeed,
+  schema,
+  searchProducts,
+} from "@foodie/db";
 import type { RecipeInput } from "@foodie/shared";
+import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
@@ -10,6 +18,7 @@ describe.skipIf(!testDatabaseUrl)("Personal Recipes (real Postgres)", () => {
 
   beforeAll(async () => {
     await importProducts(api.db, await readProductSeed());
+    await importProductNames(api.db, await readProductNames());
     const [onion] = await searchProducts(api.db, "onion", { limit: 1 });
     if (!onion) throw new Error("the seed has no onion");
     onionId = onion.id;
@@ -100,6 +109,41 @@ describe.skipIf(!testDatabaseUrl)("Personal Recipes (real Postgres)", () => {
       { text: "Fry the onion slowly.", timerSeconds: 900, ingredientIds: [onion] },
       { text: "Season and serve on bread.", timerSeconds: null, ingredientIds: [salt, bread] },
     ]);
+  });
+
+  it("returns each matched Product's facts for Nutrition, named in the UI language", async () => {
+    const token = await api.signInAsGuest();
+    const created = await createRecipe(token);
+    const [onion] = await searchProducts(api.db, "onion", { limit: 1 });
+    const [ruOnion] = await api.db
+      .select({ name: schema.productNames.name })
+      .from(schema.productNames)
+      .where(
+        and(eq(schema.productNames.productId, onionId), eq(schema.productNames.language, "ru")),
+      );
+
+    expect(ruOnion?.name).toBeTruthy();
+    const res = await api
+      .clientFor(token)
+      .recipes[":id"].$get(
+        { param: { id: created.id } },
+        { headers: { "Accept-Language": "ru-RU,ru;q=0.9" } },
+      );
+    if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+    const [main] = (await res.json()).ingredientGroups;
+    expect(main?.ingredients[0]?.product).toEqual({
+      id: onionId,
+      name: ruOnion?.name,
+      caloriesPer100g: onion?.caloriesPer100g,
+      proteinPer100g: onion?.proteinPer100g,
+      fatPer100g: onion?.fatPer100g,
+      carbsPer100g: onion?.carbsPer100g,
+      pieceWeightG: onion?.pieceWeightG,
+      densityGPerMl: onion?.densityGPerMl,
+    });
+    expect(main?.ingredients[1]?.product).toBeNull();
+    // Without `lang` and with no saved language, Products are named in English.
+    expect(created.ingredientGroups[0]?.ingredients[0]?.product?.name).toBe(onion?.name);
   });
 
   it("lists the Household's recipes, newest first", async () => {

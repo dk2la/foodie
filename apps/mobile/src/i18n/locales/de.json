@@ -216,7 +216,22 @@
     "stopTimer": "Stopp",
     "timerDone": "Zeit ist um",
     "sourceBy": "Von {{author}}",
-    "openSource": "Original öffnen"
+    "openSource": "Original öffnen",
+    "noPhoto": "Kein Foto",
+    "servings": "Portionen",
+    "fewerServings": "Weniger Portionen",
+    "moreServings": "Mehr Portionen",
+    "nutrition": "Nährwerte pro Portion",
+    "calories": "Kalorien",
+    "protein": "Eiweiß",
+    "fat": "Fett",
+    "carbs": "Kohlenhydrate",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "Nicht in den Nährwerten: {{names}}",
+    "noProduct": "kein Produkt zugeordnet",
+    "noQuantity": "ohne Menge",
+    "noConversion": "nicht in Gramm umrechenbar"
   },
   "onboarding": {
     "step": "Schritt {{current}} von {{total}}",
@@ -232,5 +247,29 @@
     "finish": "Fertig",
     "notNow": "Nicht jetzt",
     "continueWithoutSaving": "Ohne Speichern fortfahren"
+  },
+  "targets": {
+    "title": "Tagesziele",
+    "calories": "{{calories}} kcal pro Tag",
+    "macros": "Eiweiß {{protein}} g · Fett {{fat}} g · Kohlenhydrate {{carbs}} g",
+    "maxPace": "Zu deiner Sicherheit ist dein Tempo auf 1 % des Körpergewichts pro Woche begrenzt: {{kg}} kg.",
+    "minCalories": "Zu deiner Sicherheit bleiben die Kalorien beim Minimum von {{calories}} kcal.",
+    "redFlags": "Foodie berechnet keine Tagesziele bei: {{list}}. Bitte sprich mit einer Ärztin, einem Arzt oder einer Ernährungsfachkraft.",
+    "incomplete": "Fülle dein Gesundheitsprofil aus, um Tagesziele zu sehen: {{list}}.",
+    "redFlag": {
+      "pregnancy": "Schwangerschaft oder Stillzeit",
+      "diabetes": "Diabetes",
+      "kidney_disease": "Nierenerkrankung",
+      "eating_disorder": "Essstörung",
+      "under_18": "Alter unter 18"
+    },
+    "field": {
+      "sex": "Geschlecht",
+      "age": "Alter",
+      "heightCm": "Größe",
+      "weightKg": "Gewicht",
+      "activityLevel": "Aktivitätslevel",
+      "goal": "Ziel"
+    }
   }
 }
