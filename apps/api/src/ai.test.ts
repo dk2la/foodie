@@ -117,8 +117,23 @@ describe.skipIf(!testDatabaseUrl)("AI gateway (real Postgres, mock model)", () =
   it("answers with an object matching the schema from the task's model", async () => {
     expect(await ask()).toEqual({ greeting: "[translated] hello" });
     expect(mock.calls).toEqual([
-      { modelId: "test/model-a", system: "Be brief.", prompt: '{"greeting":"hello"}' },
+      { modelId: "test/model-a", system: "Be brief.", prompt: '{"greeting":"hello"}', files: [] },
     ]);
+  });
+
+  it("sends audio after the prompt as a file the model hears", async () => {
+    const answer = await gateway.generateObject({
+      userId,
+      task: "recipe-translation",
+      schema: answerSchema,
+      system: "Be brief.",
+      prompt: '{"greeting":"hello"}',
+      audio: { data: new Uint8Array([0xff, 0xf3]), mediaType: "audio/mpeg" },
+    });
+
+    expect(answer).toEqual({ greeting: "[translated] hello" });
+    expect(mock.calls).toMatchObject([{ prompt: '{"greeting":"hello"}', files: ["audio/mpeg"] }]);
+    expect(await loggedRequests()).toHaveLength(1);
   });
 
   it("logs the User, task, model, tokens and cost of the request", async () => {

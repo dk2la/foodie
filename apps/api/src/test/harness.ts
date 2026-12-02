@@ -3,7 +3,12 @@ import { eq } from "drizzle-orm";
 import { testClient } from "hono/testing";
 import { afterAll, inject } from "vitest";
 import { createMemoryQueue } from "../ai-import/import-queue.js";
-import { VideoFetchError, type VideoInfo } from "../ai-import/video.js";
+import {
+  type VideoAudio,
+  VideoFetchError,
+  type VideoInfo,
+  VideoTooLongError,
+} from "../ai-import/video.js";
 import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
@@ -63,6 +68,8 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
   const importQueue = createMemoryQueue();
   /** Videos AI Import can "read": link → what yt-dlp would have found. Any other link fails. */
   const videos = new Map<string, VideoInfo>();
+  /** Video audio AI Import can "download": canonical link → audio, or "too_long". Else it fails. */
+  const audios = new Map<string, VideoAudio | "too_long">();
   /** Pushes the fake push service "delivered", in order. */
   const pushes: { token: string; message: PushMessage }[] = [];
   const push = {
@@ -92,6 +99,12 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
       const video = videos.get(url);
       if (!video) throw new VideoFetchError("unavailable");
       return video;
+    },
+    fetchAudio: async (url) => {
+      const audio = audios.get(url);
+      if (audio === "too_long") throw new VideoTooLongError("over the download limit");
+      if (!audio) throw new VideoFetchError("unavailable");
+      return audio;
     },
     push: pushSender,
   });
@@ -176,6 +189,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     /** Queued AI Import jobs; `importQueue.runAll()` runs them. */
     importQueue,
     videos,
+    audios,
     /** The fake Expo Push Service. */
     push,
   };

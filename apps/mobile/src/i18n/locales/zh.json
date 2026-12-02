@@ -238,7 +238,8 @@
       "trialsLeft": "剩余免费 AI 导入次数：{{count}}",
       "trialsOver": "免费 AI 导入次数已用完。升级 Pro 即可继续使用。",
       "videoUnavailable": "无法读取此视频：它可能是私密的、已删除或被屏蔽。请改为粘贴食谱文字。",
-      "noRecipeVideo": "在视频的简介和字幕中没有找到食谱。"
+      "noRecipeVideo": "在此视频中没有找到食谱。",
+      "videoTooLong": "此视频没有食谱文字，且太长无法收听（超过 15 分钟）。请改为粘贴食谱文字。"
     },
     "pasteText": "改为粘贴食谱文字",
     "video": {
