@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 import { DeleteAccountButton } from "@/components/delete-account-button";
 import { LanguagePicker } from "@/components/language-picker";
+import { LinkAccount } from "@/components/link-account";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
 import { ProSection } from "@/components/pro-section";
 import { useApiHealth } from "@/lib/use-api-health";
@@ -31,6 +32,7 @@ export default function ProfileScreen() {
       <Text className="text-base text-neutral-600 dark:text-neutral-400">
         {t("profile.apiStatus", { status })}
       </Text>
+      {me.data?.user.isGuest && <LinkAccount />}
       <ProSection />
       <Link
         href="/health-profile"

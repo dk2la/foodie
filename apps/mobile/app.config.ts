@@ -7,6 +7,15 @@ const DEFAULT_API_URL = "http://localhost:8080";
 // the project: EAS builds need it, local `expo start` does not. See docs/mobile-builds.md.
 const EAS_PROJECT_ID = "";
 
+// Google OAuth client IDs (docs/sign-in.md). Without them the Google button is hidden.
+const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+
+/** "123-abc.apps.googleusercontent.com" → "com.googleusercontent.apps.123-abc", the iOS URL scheme. */
+function reversedClientId(clientId: string): string {
+  return clientId.split(".").reverse().join(".");
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Foodie",
@@ -19,6 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: "com.foodie.app",
     supportsTablet: true,
+    usesAppleSignIn: true,
   },
   android: {
     package: "com.foodie.app",
@@ -36,6 +46,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-router",
     "expo-status-bar",
     "expo-localization",
+    "expo-apple-authentication",
+    // The Google plugin needs the iOS client ID; without it Google sign-in is off.
+    ...(GOOGLE_IOS_CLIENT_ID
+      ? [
+          [
+            "@react-native-google-signin/google-signin",
+            { iosUrlScheme: reversedClientId(GOOGLE_IOS_CLIENT_ID) },
+          ] as [string, unknown],
+        ]
+      : []),
     [
       "@sentry/react-native/expo",
       {
@@ -55,6 +75,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
     posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY,
     posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST,
+    // Public OAuth client IDs, not secrets.
+    googleWebClientId: GOOGLE_WEB_CLIENT_ID,
+    googleIosClientId: GOOGLE_IOS_CLIENT_ID,
     // RevenueCat public SDK keys; absent locally, so the paywall stays off (docs/pro.md).
     revenueCatAppleKey: process.env.EXPO_PUBLIC_REVENUECAT_APPLE_KEY,
     revenueCatGoogleKey: process.env.EXPO_PUBLIC_REVENUECAT_GOOGLE_KEY,

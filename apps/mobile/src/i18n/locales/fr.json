@@ -179,6 +179,24 @@
     "restoreFailed": "Impossible de restaurer les achats. Réessayez plus tard.",
     "unavailable": "Les achats ne sont pas disponibles dans cette version"
   },
+  "link": {
+    "title": "Gardez vos recettes",
+    "why": "Connectez-vous pour garder vos données et les retrouver sur un autre appareil.",
+    "google": "Continuer avec Google",
+    "emailPlaceholder": "E-mail",
+    "sendCode": "M’envoyer un code",
+    "codeSent": "Nous avons envoyé un code à {{email}}.",
+    "codePlaceholder": "Code",
+    "linkEmail": "Associer l’e-mail",
+    "invalidCode": "Ce code est incorrect ou expiré.",
+    "failed": "Un problème est survenu. Réessayez.",
+    "taken": {
+      "title": "Déjà utilisé",
+      "message": "Cette connexion appartient déjà à un autre compte Foodie. Y basculer ? Ce que vous avez ajouté ici en tant qu’invité sera supprimé.",
+      "cancel": "Annuler",
+      "switch": "Basculer"
+    }
+  },
   "onboarding": {
     "step": "Étape {{current}} sur {{total}}",
     "languageTitle": "Choisissez votre langue",
