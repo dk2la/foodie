@@ -179,6 +179,24 @@
     "restoreFailed": "无法恢复购买，请稍后再试。",
     "unavailable": "此版本无法购买"
   },
+  "link": {
+    "title": "保存你的食谱",
+    "why": "登录即可保存数据，并在其他设备上找回。",
+    "google": "使用 Google 继续",
+    "emailPlaceholder": "邮箱",
+    "sendCode": "发送验证码",
+    "codeSent": "验证码已发送至 {{email}}。",
+    "codePlaceholder": "验证码",
+    "linkEmail": "绑定邮箱",
+    "invalidCode": "验证码错误或已过期。",
+    "failed": "出了点问题，请重试。",
+    "taken": {
+      "title": "已被使用",
+      "message": "此登录方式已属于另一个 Foodie 账户。要切换过去吗？你在这里以访客身份添加的内容将被删除。",
+      "cancel": "取消",
+      "switch": "切换"
+    }
+  },
   "targets": {
     "title": "每日目标",
     "calories": "每天 {{calories}} 千卡",

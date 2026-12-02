@@ -179,6 +179,24 @@
     "restoreFailed": "購入を復元できませんでした。後でもう一度お試しください。",
     "unavailable": "このビルドでは購入できません"
   },
+  "link": {
+    "title": "レシピを残す",
+    "why": "サインインするとデータが保存され、別の端末でも使えます。",
+    "google": "Googleで続ける",
+    "emailPlaceholder": "メールアドレス",
+    "sendCode": "コードをメールで受け取る",
+    "codeSent": "{{email}} にコードを送信しました。",
+    "codePlaceholder": "コード",
+    "linkEmail": "メールを連携",
+    "invalidCode": "コードが間違っているか、期限切れです。",
+    "failed": "問題が発生しました。もう一度お試しください。",
+    "taken": {
+      "title": "使用済み",
+      "message": "このサインインは別のFoodieアカウントで使われています。切り替えますか？ゲストとしてここで追加した内容は削除されます。",
+      "cancel": "キャンセル",
+      "switch": "切り替える"
+    }
+  },
   "targets": {
     "title": "1日の目標",
     "calories": "1日 {{calories}} kcal",

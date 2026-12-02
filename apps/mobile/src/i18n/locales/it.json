@@ -179,6 +179,24 @@
     "restoreFailed": "Impossibile ripristinare gli acquisti. Riprova più tardi.",
     "unavailable": "Gli acquisti non sono disponibili in questa build"
   },
+  "link": {
+    "title": "Conserva le ricette",
+    "why": "Accedi per conservare i tuoi dati e ritrovarli su un altro dispositivo.",
+    "google": "Continua con Google",
+    "emailPlaceholder": "Email",
+    "sendCode": "Inviami un codice",
+    "codeSent": "Abbiamo inviato un codice a {{email}}.",
+    "codePlaceholder": "Codice",
+    "linkEmail": "Collega email",
+    "invalidCode": "Il codice è errato o scaduto.",
+    "failed": "Qualcosa è andato storto. Riprova.",
+    "taken": {
+      "title": "Già in uso",
+      "message": "Questo accesso appartiene già a un altro account Foodie. Passare a quello? Ciò che hai aggiunto qui come ospite verrà eliminato.",
+      "cancel": "Annulla",
+      "switch": "Passa"
+    }
+  },
   "targets": {
     "title": "Obiettivi giornalieri",
     "calories": "{{calories}} kcal al giorno",

@@ -179,6 +179,24 @@
     "restoreFailed": "Não foi possível restaurar as compras. Tente novamente mais tarde.",
     "unavailable": "Compras não estão disponíveis nesta versão"
   },
+  "link": {
+    "title": "Guarde suas receitas",
+    "why": "Entre para manter seus dados e recuperá-los em outro dispositivo.",
+    "google": "Continuar com o Google",
+    "emailPlaceholder": "E-mail",
+    "sendCode": "Enviar um código",
+    "codeSent": "Enviamos um código para {{email}}.",
+    "codePlaceholder": "Código",
+    "linkEmail": "Vincular e-mail",
+    "invalidCode": "O código está errado ou expirou.",
+    "failed": "Algo deu errado. Tente novamente.",
+    "taken": {
+      "title": "Já em uso",
+      "message": "Este login já pertence a outra conta do Foodie. Mudar para ela? O que você adicionou aqui como convidado será apagado.",
+      "cancel": "Cancelar",
+      "switch": "Mudar"
+    }
+  },
   "targets": {
     "title": "Metas diárias",
     "calories": "{{calories}} kcal por dia",

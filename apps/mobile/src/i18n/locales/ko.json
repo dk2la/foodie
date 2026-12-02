@@ -179,6 +179,24 @@
     "restoreFailed": "구매를 복원하지 못했습니다. 나중에 다시 시도하세요.",
     "unavailable": "이 빌드에서는 구매할 수 없습니다"
   },
+  "link": {
+    "title": "레시피 보관하기",
+    "why": "로그인하면 데이터를 보관하고 다른 기기에서도 불러올 수 있어요.",
+    "google": "Google로 계속하기",
+    "emailPlaceholder": "이메일",
+    "sendCode": "코드 받기",
+    "codeSent": "{{email}}(으)로 코드를 보냈어요.",
+    "codePlaceholder": "코드",
+    "linkEmail": "이메일 연결",
+    "invalidCode": "코드가 틀렸거나 만료되었어요.",
+    "failed": "문제가 발생했어요. 다시 시도해 주세요.",
+    "taken": {
+      "title": "이미 사용 중",
+      "message": "이 로그인은 이미 다른 Foodie 계정에 연결되어 있어요. 전환할까요? 게스트로 여기서 추가한 내용은 삭제돼요.",
+      "cancel": "취소",
+      "switch": "전환"
+    }
+  },
   "targets": {
     "title": "일일 목표",
     "calories": "하루 {{calories}} kcal",
