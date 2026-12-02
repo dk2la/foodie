@@ -4,6 +4,7 @@
     "recipes": "Recipes",
     "plan": "Plan",
     "shopping": "Shopping",
+    "nutritionist": "Nutritionist",
     "profile": "Profile"
   },
   "catalog": {
@@ -433,5 +434,21 @@
     "moveTo": "Move to {{slot}}",
     "deleteThem": "Delete them",
     "failed": "Couldn't save. Check the connection and try again."
+  },
+  "nutritionist": {
+    "new": "New",
+    "newTitle": "New conversation",
+    "empty": "No conversations yet. Ask the Nutritionist about nutrition, your goal or meals.",
+    "intro": "Ask about nutrition, your goal, recipes or meal ideas.",
+    "offline": "The Nutritionist needs an internet connection.",
+    "loadFailed": "Couldn't load conversations.",
+    "placeholder": "Message the Nutritionist",
+    "send": "Send",
+    "rename": "Rename",
+    "save": "Save",
+    "deleteTitle": "Delete this conversation?",
+    "deleteMessage": "Its messages will be deleted for good.",
+    "actionFailed": "That didn't work. Please try again.",
+    "replyFailed": "The Nutritionist couldn't reply. Please try again."
   }
 }
