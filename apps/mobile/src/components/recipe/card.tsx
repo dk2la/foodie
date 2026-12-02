@@ -1,5 +1,6 @@
 import type { Recipe } from "@foodie/shared";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { Stack } from "expo-router";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +18,8 @@ type CardActions = {
   headerRight?: (recipe: Recipe) => ReactNode;
   /** Starts Cooking Mode at the Servings shown; no button without it. */
   onCook?: (servings: number) => void;
+  /** Opens "Add to Meal Plan" for the Recipe; no button without it. */
+  onAddToPlan?: (recipe: Recipe) => void;
   /** Shown at the bottom of the card. */
   footer?: ReactNode;
 };
@@ -62,6 +65,7 @@ export function RecipeCardScreen({
 function RecipeCard({
   recipe,
   onCook,
+  onAddToPlan,
   footer,
 }: Omit<CardActions, "headerRight"> & { recipe: Recipe }) {
   const { t } = useTranslation();
@@ -74,7 +78,25 @@ function RecipeCard({
       className="flex-1 bg-white dark:bg-black"
       contentContainerClassName="gap-8 p-4 pb-16"
     >
+      {recipe.photo ? (
+        <Image
+          source={{ uri: recipe.photo.large }}
+          placeholder={{ uri: recipe.photo.small }}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
+          style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 16 }}
+          accessibilityLabel={recipe.title}
+        />
+      ) : null}
       <RecipeHeader recipe={recipe} />
+      {onAddToPlan ? (
+        <Button
+          variant="secondary"
+          title={t("plan.addToPlan")}
+          onPress={() => onAddToPlan(recipe)}
+        />
+      ) : null}
       <RecipeIngredients
         recipe={recipe}
         servings={servings}

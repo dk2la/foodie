@@ -261,6 +261,14 @@
     "noQuantity": "senza quantità",
     "noConversion": "impossibile convertire in grammi"
   },
+  "timerNotification": {
+    "body": "Passaggio {{number}}: tempo scaduto",
+    "channel": "Timer dei passaggi",
+    "askTitle": "Ricevere un avviso quando finisce un timer?",
+    "askMessage": "Foodie può avvisarti quando finisce il timer di un passaggio, anche se l'app è in background. Puoi cambiarlo in seguito nelle Impostazioni.",
+    "notNow": "Non ora",
+    "allow": "Continua"
+  },
   "onboarding": {
     "step": "Passo {{current}} di {{total}}",
     "languageTitle": "Scegli la lingua",
@@ -307,5 +315,35 @@
     "next": "Avanti",
     "finish": "Fatto",
     "ingredients": "Ingredienti per questo passo"
+  },
+  "ai": {
+    "quotaReached": "Oggi hai già usato molto questa funzione. Riprova più tardi.",
+    "unavailable": "Le funzioni di IA sono temporaneamente non disponibili. Riprova più tardi."
+  },
+  "recipePhoto": {
+    "label": "Foto della ricetta",
+    "takePhoto": "Scatta una foto",
+    "chooseFromLibrary": "Scegli una foto",
+    "remove": "Rimuovi la foto",
+    "cameraDenied": "Consenti l'accesso alla fotocamera in Impostazioni per scattare una foto.",
+    "uploadFailed": "La ricetta è salvata, ma non è stato possibile caricare la foto. Riprova da Modifica."
+  },
+  "plan": {
+    "today": "Oggi",
+    "previousWeek": "Settimana precedente",
+    "nextWeek": "Settimana successiva",
+    "loadFailed": "Impossibile caricare il piano pasti.",
+    "addTo": "Aggiungi a {{slot}}",
+    "nothingPlanned": "Niente in programma",
+    "addTitle": "Aggiungi al piano pasti",
+    "noRecipes": "Ancora nessuna ricetta. Creane una in Ricette.",
+    "addToPlan": "Aggiungi al piano pasti",
+    "noCatalogRecipes": "Il catalogo è vuoto."
+  },
+  "mealSlots": {
+    "breakfast": "Colazione",
+    "lunch": "Pranzo",
+    "dinner": "Cena",
+    "snack": "Spuntino"
   }
 }

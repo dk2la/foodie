@@ -81,7 +81,13 @@ export function importsRoutes(
           author: input.source ? input.source.author : row.content.source.author,
         };
         try {
-          const recipe = await createRecipe(need(db), householdId, { ...input, source });
+          const recipe = await createRecipe(
+            need(db),
+            householdId,
+            { ...input, source },
+            // A new Recipe has no photo yet.
+            { language: "en", photos: null },
+          );
           await need(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
           return c.json(recipe, 201);
         } catch (error) {

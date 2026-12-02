@@ -1,4 +1,4 @@
-import { type RecipeFilters, recipeFiltersQuery } from "@foodie/shared";
+import { NO_RECIPE_FILTERS, type RecipeFilters, recipeFiltersQuery } from "@foodie/shared";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
@@ -7,7 +7,7 @@ import { api } from "./api";
  * Catalog Recipes passing `filters` in the UI language, a page at a time (the API falls back
  * to English).
  */
-export function useCatalog(filters: RecipeFilters) {
+export function useCatalog(filters: RecipeFilters = NO_RECIPE_FILTERS) {
   const { i18n } = useTranslation();
   const language = i18n.language;
   const query = recipeFiltersQuery(filters);

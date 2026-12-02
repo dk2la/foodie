@@ -1,5 +1,5 @@
 {
-  "id": "fdada47e-3f52-4210-b7ae-4bcd9995add4",
+  "id": "53649337-1b74-41e0-8f31-6ece5cc9ca9f",
   "prevId": "8f00f613-3bb4-45d8-857b-13820c4f470a",
   "version": "7",
   "dialect": "postgresql",
@@ -119,6 +119,51 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ai_spend_days": {
+      "name": "ai_spend_days",
+      "schema": "",
+      "columns": {
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "task": {
+          "name": "task",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "requests": {
+          "name": "requests",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cost_usd": {
+          "name": "cost_usd",
+          "type": "numeric(14, 6)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "ai_spend_days_day_task_pk": {
+          "name": "ai_spend_days_day_task_pk",
+          "columns": [
+            "day",
+            "task"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -1103,18 +1148,6 @@
           "notNull": true,
           "default": false
         },
-        "diet": {
-          "name": "diet",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "allergens": {
-          "name": "allergens",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": false
-        },
         "search_vector": {
           "name": "search_vector",
           "type": "tsvector",
@@ -1182,14 +1215,6 @@
         "products_store_section_check": {
           "name": "products_store_section_check",
           "value": "\"products\".\"store_section\" in ('produce', 'bakery', 'meat', 'fish', 'dairy', 'frozen', 'grains', 'baking', 'canned', 'condiments', 'spices', 'nuts', 'sweets', 'drinks', 'other')"
-        },
-        "products_diet_check": {
-          "name": "products_diet_check",
-          "value": "\"products\".\"diet\" in ('omnivore', 'pescatarian', 'vegetarian', 'vegan')"
-        },
-        "products_allergens_check": {
-          "name": "products_allergens_check",
-          "value": "\"products\".\"allergens\" <@ array['gluten', 'lactose', 'milk', 'eggs', 'peanuts', 'tree_nuts', 'soy', 'fish', 'shellfish', 'sesame']::text[]"
         }
       },
       "isRLSEnabled": false
