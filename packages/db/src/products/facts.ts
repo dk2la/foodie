@@ -11,9 +11,9 @@ export interface ProductFacts {
   storeSection: StoreSection;
   /** Whether the Product is a Pantry Staple by default. */
   pantryStaple: boolean;
-  /** The strictest diet the Product fits (ADR 0033); null when not derived yet. */
+  /** The strictest diet the Product fits (ADR 0035); null when not derived yet. */
   diet: DietType | null;
-  /** Allergens the Product contains or may contain (ADR 0033); null when not derived yet. */
+  /** Allergens the Product contains or may contain (ADR 0035); null when not derived yet. */
   allergens: Allergy[] | null;
 }
 

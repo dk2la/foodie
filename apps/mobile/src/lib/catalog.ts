@@ -4,21 +4,22 @@ import { useTranslation } from "react-i18next";
 import { api } from "./api";
 
 /**
- * Catalog Recipes passing `filters` in the UI language, a page at a time (the API falls back
- * to English).
+ * Catalog Recipes in the UI language, a page at a time (the API falls back to English); with a
+ * search query `q`, those matching it by title or Product, title matches first; with `filters`,
+ * those passing them.
  */
-export function useCatalog(filters: RecipeFilters = NO_RECIPE_FILTERS) {
+export function useCatalog(query = "", filters: RecipeFilters = NO_RECIPE_FILTERS) {
   const { i18n } = useTranslation();
   const language = i18n.language;
-  const query = recipeFiltersQuery(filters);
+  const q = query.trim();
+  const filterQuery = recipeFiltersQuery(filters);
   return useInfiniteQuery({
-    queryKey: ["catalog", language, query],
+    queryKey: ["catalog", language, q, filterQuery],
     initialPageParam: 0,
-    // Keep showing the last list while a changed filter loads.
     placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }) => {
       const res = await api.catalog.$get(
-        { query: { ...query, offset: String(pageParam) } },
+        { query: { ...filterQuery, offset: String(pageParam), ...(q ? { q } : {}) } },
         { headers: { "Accept-Language": language } },
       );
       if (res.status !== 200) throw new Error(`Loading the catalog failed with HTTP ${res.status}`);

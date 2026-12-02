@@ -14,11 +14,11 @@ export type RecipeFilters = {
   /** Total time (or prep plus cook time) is at most this; Recipes with no time are left out. */
   maxMinutes: number | null;
   /**
-   * Every Ingredient is a Product that fits this diet (ADR 0033). The same values as the
+   * Every Ingredient is a Product that fits this diet (ADR 0035). The same values as the
    * Health Profile's diet type; "omnivore" filters nothing.
    */
   diet: DietType | null;
-  /** No Ingredient is a Product that contains any of these (ADR 0033). Health Profile values. */
+  /** No Ingredient is a Product that contains any of these (ADR 0035). Health Profile values. */
   allergens: Allergy[];
 };
 

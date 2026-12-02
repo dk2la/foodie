@@ -26,6 +26,11 @@
     "tags": "Tags",
     "noMatch": "No recipes match these filters."
   },
+  "search": {
+    "placeholder": "Search by title or product",
+    "noResults": "Nothing found",
+    "clear": "Clear search"
+  },
   "profile": {
     "language": "Language",
     "apiStatus": "API: {{status}}",
@@ -259,7 +264,8 @@
     "notCounted": "Not counted in Nutrition: {{names}}",
     "noProduct": "no product match",
     "noQuantity": "no quantity",
-    "noConversion": "can't convert to grams"
+    "noConversion": "can't convert to grams",
+    "shareLink": "Share link"
   },
   "timerNotification": {
     "body": "Step {{number}}: time's up",

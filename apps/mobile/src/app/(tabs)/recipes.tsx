@@ -7,17 +7,23 @@ import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
 import { ActiveFilters, FilterButton, FilterSheet } from "@/components/recipe-filters";
+import { SearchField } from "@/components/search-field";
 import { minutesOf } from "@/lib/recipe-card";
 import { useRecipeFacets, useRecipes } from "@/lib/recipes";
+import { useDebounced } from "@/lib/use-debounced";
 
-/** The Household's Personal Recipes. */
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** The Household's Personal Recipes, searchable by title and Product. */
 export default function RecipesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const [search, setSearch] = useState("");
+  const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
   const [filters, setFilters] = useState<RecipeFilters>(NO_RECIPE_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const facets = useRecipeFacets();
-  const recipes = useRecipes(filters);
+  const recipes = useRecipes(query, filters);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-black">
@@ -30,6 +36,7 @@ export default function RecipesScreen() {
           <Button title={t("recipes.new")} onPress={() => router.push("/recipes/new")} />
         </View>
       </View>
+      <SearchField value={search} onChange={setSearch} />
       <ActiveFilters filters={filters} onChange={setFilters} />
       <FilterSheet
         visible={filtersOpen}
@@ -58,7 +65,11 @@ export default function RecipesScreen() {
           contentContainerClassName="gap-2 px-4 pb-8"
           ListEmptyComponent={
             <Text className="mt-8 text-center text-base text-neutral-500">
-              {activeFilterCount(filters) ? t("filters.noMatch") : t("recipes.empty")}
+              {query.trim()
+                ? t("search.noResults")
+                : activeFilterCount(filters)
+                  ? t("filters.noMatch")
+                  : t("recipes.empty")}
             </Text>
           }
           renderItem={({ item }) => {

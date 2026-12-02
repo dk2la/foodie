@@ -1,6 +1,6 @@
 import { ALLERGIES, type Allergy, type DietType } from "@foodie/shared";
 
-/** What a Product tells the diet and allergen filters (ADR 0033). */
+/** What a Product tells the diet and allergen filters (ADR 0035). */
 export interface DietFacts {
   /** The strictest diet the Product fits: vegan, else vegetarian, else pescatarian, else omnivore. */
   diet: DietType;

@@ -1,4 +1,4 @@
-import { type Db, schema } from "@foodie/db";
+import { type Db, schema, withTypoTolerance } from "@foodie/db";
 import {
   type Difficulty,
   isLanguage,
@@ -31,6 +31,7 @@ import {
   storePhoto,
 } from "./photos.js";
 import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
+import { recipeSearch } from "./recipe-search.js";
 import { translateRecipe } from "./recipe-translation.js";
 
 const {
@@ -75,9 +76,17 @@ export function recipesRoutes(
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
+      // Plain text keeps the typed client's list response type unchanged.
       const filters = parseRecipeFilters(c.req.queries());
       if (!filters) return c.text("invalid filters", 400);
-      const list = await listRecipes(need(db), c.var.caller.householdId, photos, filters);
+      const q = c.req.query("q");
+      const list = await listRecipes(need(db), c.var.caller.householdId, photos, {
+        q,
+        filters,
+        language: q
+          ? await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language"))
+          : "en",
+      });
       return c.json({ recipes: list }, 200);
     })
     .get("/facets", async (c) => {
@@ -245,27 +254,42 @@ export function need(db: Db | null): Db {
   return db;
 }
 
-/** The Household's Personal Recipes passing `filters`, newest first. */
+/**
+ * The Household's Personal Recipes, newest first. With a search query `q`, only matching
+ * Recipes, title matches first; Products are matched by their names in `language`. With
+ * `filters`, only Recipes passing them (`recipeFiltersWhere`).
+ */
 export async function listRecipes(
   db: Db,
   householdId: string,
   photos: PhotoStore | null,
-  filters: RecipeFilters = NO_RECIPE_FILTERS,
+  {
+    q,
+    language = "en",
+    filters = NO_RECIPE_FILTERS,
+  }: { q?: string; language?: Language; filters?: RecipeFilters } = {},
 ): Promise<RecipeSummary[]> {
-  const rows = await db
-    .select({
-      id: recipes.id,
-      title: recipes.title,
-      servings: recipes.servings,
-      prepMinutes: recipes.prepMinutes,
-      cookMinutes: recipes.cookMinutes,
-      totalMinutes: recipes.totalMinutes,
-      photoKey: recipes.photoKey,
-      createdAt: recipes.createdAt,
-    })
-    .from(recipes)
-    .where(and(eq(recipes.householdId, householdId), recipeFiltersWhere(filters)))
-    .orderBy(desc(recipes.createdAt), desc(recipes.id));
+  const search = q ? recipeSearch(q, language) : null;
+  const rows = await withTypoTolerance(db, (tx) =>
+    tx
+      .select({
+        id: recipes.id,
+        title: recipes.title,
+        servings: recipes.servings,
+        prepMinutes: recipes.prepMinutes,
+        cookMinutes: recipes.cookMinutes,
+        totalMinutes: recipes.totalMinutes,
+        photoKey: recipes.photoKey,
+        createdAt: recipes.createdAt,
+      })
+      .from(recipes)
+      .where(and(eq(recipes.householdId, householdId), search?.where, recipeFiltersWhere(filters)))
+      .orderBy(
+        ...(search ? [sql`${search.rank} desc`] : []),
+        desc(recipes.createdAt),
+        desc(recipes.id),
+      ),
+  );
   return rows.map(({ photoKey, ...r }) => ({
     ...r,
     photo: photoUrls(photos, photoKey),

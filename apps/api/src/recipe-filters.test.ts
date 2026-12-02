@@ -8,10 +8,11 @@ import {
 import { inArray } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { addCatalogRecipes } from "./catalog.js";
-import { CATALOG_SEED } from "./catalog-seed.js";
+import { readCatalogSeed } from "./catalog-seed.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
+const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
 
 /** USDA names of the Products the test Recipes use, by a short key. */
 const PRODUCTS = {
@@ -176,6 +177,16 @@ describe.skipIf(!testDatabaseUrl)("Recipe filters (real Postgres)", () => {
     ]);
   });
 
+  it("combines with search", async () => {
+    const res = await api.clientFor(token).recipes.$get({
+      query: { q: "onion", ...recipeFiltersQuery({ ...NO_RECIPE_FILTERS, diet: "vegetarian" }) },
+    });
+    expect(res.status).toBe(200);
+    const found = (await res.json()).recipes.map((r) => r.title).sort();
+    // Mystery soup has onion too, but an unmatched Ingredient.
+    expect(found).toEqual(["Omelette", "Onion tofu stir-fry"]);
+  });
+
   it("treats a Product whose facts are not derived yet as unknown", async () => {
     const [underived] = await api.db
       .insert(schema.products)
@@ -225,7 +236,12 @@ describe.skipIf(!testDatabaseUrl)("Recipe filters (real Postgres)", () => {
       const query = recipeFiltersQuery({ ...NO_RECIPE_FILTERS, ...filters });
       const res = await client.catalog.$get({ query: { ...query, limit: "50" } });
       expect(res.status).toBe(200);
-      return (await res.json()).recipes.map((r) => r.title).sort();
+      // Other test files may add more Catalog Recipes; look at the ones added here.
+      const seedIds = new Set(CATALOG_SEED.map((r) => r.id));
+      return (await res.json()).recipes
+        .filter((r) => seedIds.has(r.id))
+        .map((r) => r.title)
+        .sort();
     };
     expect(await catalogTitles({ tags: ["breakfast"], allergens: ["milk"] })).toEqual([
       "Avocado toast",

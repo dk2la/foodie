@@ -26,6 +26,11 @@
     "tags": "태그",
     "noMatch": "이 필터에 맞는 레시피가 없습니다."
   },
+  "search": {
+    "placeholder": "제목 또는 재료로 검색",
+    "noResults": "검색 결과가 없습니다",
+    "clear": "검색 지우기"
+  },
   "profile": {
     "language": "언어",
     "apiStatus": "API: {{status}}",
@@ -259,7 +264,8 @@
     "notCounted": "영양에 포함되지 않음: {{names}}",
     "noProduct": "식품 매칭 없음",
     "noQuantity": "분량 없음",
-    "noConversion": "그램으로 환산 불가"
+    "noConversion": "그램으로 환산 불가",
+    "shareLink": "링크 공유"
   },
   "timerNotification": {
     "body": "{{number}}단계: 시간이 다 됐어요",

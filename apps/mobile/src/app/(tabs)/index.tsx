@@ -13,19 +13,25 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
 import { ActiveFilters, FilterButton, FilterSheet } from "@/components/recipe-filters";
+import { SearchField } from "@/components/search-field";
 import { useCatalog, useCatalogFacets } from "@/lib/catalog";
 import { minutesOf } from "@/lib/recipe-card";
+import { useDebounced } from "@/lib/use-debounced";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 /** Shown until Catalog Recipes have photos: a soft neutral blur. */
 const PHOTO_PLACEHOLDER = { blurhash: "L5H2EC=PM+yV0g-mq.wG9c010J}I" };
 
-/** The Catalog tab: Catalog Recipes in the UI language, loaded a page at a time. */
+/** The Catalog tab: Catalog Recipes in the UI language, loaded a page at a time, searchable. */
 export default function CatalogScreen() {
   const { t } = useTranslation();
+  const [search, setSearch] = useState("");
+  const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
   const [filters, setFilters] = useState<RecipeFilters>(NO_RECIPE_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const facets = useCatalogFacets();
-  const catalog = useCatalog(filters);
+  const catalog = useCatalog(query, filters);
   const recipes = catalog.data?.pages.flatMap((p) => p.recipes) ?? [];
 
   return (
@@ -36,6 +42,7 @@ export default function CatalogScreen() {
         </Text>
         <FilterButton filters={filters} onPress={() => setFiltersOpen(true)} />
       </View>
+      <SearchField value={search} onChange={setSearch} />
       <ActiveFilters filters={filters} onChange={setFilters} />
       <FilterSheet
         visible={filtersOpen}
@@ -69,7 +76,11 @@ export default function CatalogScreen() {
           contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 32 }}
           ListEmptyComponent={
             <Text className="mt-8 text-center text-base text-neutral-500">
-              {activeFilterCount(filters) ? t("filters.noMatch") : t("catalog.empty")}
+              {query.trim()
+                ? t("search.noResults")
+                : activeFilterCount(filters)
+                  ? t("filters.noMatch")
+                  : t("catalog.empty")}
             </Text>
           }
           ListFooterComponent={

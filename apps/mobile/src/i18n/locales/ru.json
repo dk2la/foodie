@@ -26,6 +26,11 @@
     "tags": "Теги",
     "noMatch": "Нет рецептов под эти фильтры."
   },
+  "search": {
+    "placeholder": "Поиск по названию или продукту",
+    "noResults": "Ничего не найдено",
+    "clear": "Очистить поиск"
+  },
   "profile": {
     "language": "Язык",
     "apiStatus": "API: {{status}}",
@@ -259,7 +264,8 @@
     "notCounted": "Не учтено в пищевой ценности: {{names}}",
     "noProduct": "продукт не найден",
     "noQuantity": "без количества",
-    "noConversion": "не перевести в граммы"
+    "noConversion": "не перевести в граммы",
+    "shareLink": "Поделиться ссылкой"
   },
   "timerNotification": {
     "body": "Шаг {{number}}: время вышло",

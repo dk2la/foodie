@@ -1,5 +1,6 @@
-import { type Db, schema } from "@foodie/db";
+import { type Db, schema, withTypoTolerance } from "@foodie/db";
 import {
+  isLanguage,
   type Language,
   NO_RECIPE_FILTERS,
   type RecipeFilters,
@@ -9,8 +10,10 @@ import {
 } from "@foodie/shared";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
+import { cors } from "hono/cors";
 import type { CallerEnv } from "./caller.js";
 import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
+import { recipeSearch } from "./recipe-search.js";
 import { getCatalogRecipe, insertRecipe, isUuid, need, requestLanguage } from "./recipes.js";
 
 const { products, recipeTranslations, recipes } = schema;
@@ -26,6 +29,7 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
+      // Plain text keeps the typed client's list response type unchanged.
       const filters = parseRecipeFilters(c.req.queries());
       if (!filters) return c.text("invalid filters", 400);
       const offset = Math.max(Math.trunc(Number(c.req.query("offset"))) || 0, 0);
@@ -38,7 +42,8 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
         c.var.caller.userId,
         c.req.header("accept-language"),
       );
-      return c.json(await listCatalog(need(db), language, { offset, limit }, filters), 200);
+      const q = c.req.query("q");
+      return c.json(await listCatalog(need(db), language, { offset, limit, q, filters }), 200);
     })
     .get("/facets", async (c) => {
       // Tags and cuisines to offer in the filter sheet.
@@ -58,6 +63,37 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
     });
 }
 
+/**
+ * What the site's Recipe Link page shows to people without the app (ADR 0033): only the title,
+ * with no session, to any origin. Catalog Recipes are public; Personal Recipes are never served.
+ */
+export function catalogLinkRoutes(db: Db | null) {
+  return new Hono().use(cors({ origin: "*", allowMethods: ["GET"] })).get("/:id", async (c) => {
+    if (!db) return c.json({ error: "database is not configured" as const }, 503);
+    const id = c.req.param("id");
+    const requested = c.req.header("accept-language")?.split(/[,;-]/)[0]?.trim().toLowerCase();
+    const language: Language = isLanguage(requested) ? requested : "en";
+    const [found] = isUuid(id)
+      ? await db
+          .select({
+            id: recipes.id,
+            title: sql<string>`coalesce(${recipeTranslations.title}, ${recipes.title})`,
+          })
+          .from(recipes)
+          .leftJoin(
+            recipeTranslations,
+            and(
+              eq(recipeTranslations.recipeId, recipes.id),
+              eq(recipeTranslations.language, language),
+            ),
+          )
+          .where(and(eq(recipes.id, id), isNull(recipes.householdId)))
+      : [];
+    if (!found) return c.json({ error: "not found" as const }, 404);
+    return c.json(found, 200);
+  });
+}
+
 export type CatalogPage = {
   recipes: RecipeSummary[];
   /** Pass as `offset` for the next page; null on the last one. */
@@ -65,35 +101,47 @@ export type CatalogPage = {
 };
 
 /**
- * One page of the Catalog Recipes passing `filters`, newest first, titled in `language`
- * (English when untranslated).
+ * One page of Catalog Recipes, newest first, titled in `language` (English when untranslated).
+ * With a search query `q`, only matching Recipes, title matches first (`recipeSearch`); with
+ * `filters`, only Recipes passing them (`recipeFiltersWhere`).
  */
 export async function listCatalog(
   db: Db,
   language: Language,
-  { offset, limit }: { offset: number; limit: number },
-  filters: RecipeFilters = NO_RECIPE_FILTERS,
+  {
+    offset,
+    limit,
+    q,
+    filters = NO_RECIPE_FILTERS,
+  }: { offset: number; limit: number; q?: string; filters?: RecipeFilters },
 ): Promise<CatalogPage> {
-  const rows = await db
-    .select({
-      id: recipes.id,
-      title: sql<string>`coalesce(${recipeTranslations.title}, ${recipes.title})`,
-      servings: recipes.servings,
-      prepMinutes: recipes.prepMinutes,
-      cookMinutes: recipes.cookMinutes,
-      totalMinutes: recipes.totalMinutes,
-      createdAt: recipes.createdAt,
-    })
-    .from(recipes)
-    .leftJoin(
-      recipeTranslations,
-      and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
-    )
-    .where(and(isNull(recipes.householdId), recipeFiltersWhere(filters)))
-    .orderBy(desc(recipes.createdAt), asc(recipes.id))
-    .offset(offset)
-    // One extra row tells whether there is a next page.
-    .limit(limit + 1);
+  const search = q ? recipeSearch(q, language) : null;
+  const rows = await withTypoTolerance(db, (tx) =>
+    tx
+      .select({
+        id: recipes.id,
+        title: sql<string>`coalesce(${recipeTranslations.title}, ${recipes.title})`,
+        servings: recipes.servings,
+        prepMinutes: recipes.prepMinutes,
+        cookMinutes: recipes.cookMinutes,
+        totalMinutes: recipes.totalMinutes,
+        createdAt: recipes.createdAt,
+      })
+      .from(recipes)
+      .leftJoin(
+        recipeTranslations,
+        and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
+      )
+      .where(and(isNull(recipes.householdId), search?.where, recipeFiltersWhere(filters)))
+      .orderBy(
+        ...(search ? [sql`${search.rank} desc`] : []),
+        desc(recipes.createdAt),
+        asc(recipes.id),
+      )
+      .offset(offset)
+      // One extra row tells whether there is a next page.
+      .limit(limit + 1),
+  );
   return {
     // Catalog Recipes have no uploaded photos yet.
     recipes: rows

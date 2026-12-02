@@ -1,4 +1,5 @@
 import {
+  activeFilterCount,
   type Language,
   NO_RECIPE_FILTERS,
   type Recipe,
@@ -7,25 +8,38 @@ import {
   type RecipeSummary,
   recipeFiltersQuery,
 } from "@foodie/shared";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { aiRefusal } from "./ai-errors";
 import { api } from "./api";
 import { type PhotoChange, photoPart } from "./recipe-photo";
 import { apiUrl, session } from "./session";
 
-/** Lists of Personal Recipes, one per set of filters: `["recipes", "list", query]`. */
-const LISTS = ["recipes", "list"] as const;
-
-/** The Household's Personal Recipes passing `filters`, newest first. */
-export function useRecipes(filters: RecipeFilters = NO_RECIPE_FILTERS) {
-  const query = recipeFiltersQuery(filters);
+/**
+ * The Household's Personal Recipes, newest first; with a search query `q`, those matching it by
+ * title or Product, title matches first; with `filters`, those passing them.
+ */
+export function useRecipes(query = "", filters: RecipeFilters = NO_RECIPE_FILTERS) {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+  const q = query.trim();
+  const filtered = activeFilterCount(filters) > 0;
+  const filterQuery = recipeFiltersQuery(filters);
   return useQuery({
-    queryKey: [...LISTS, query],
-    // Keep showing the last list while a changed filter loads.
+    // The full list keeps the key that mutations update in place.
+    queryKey: q || filtered ? ["recipes", "search", language, q, filterQuery] : ["recipes"],
     placeholderData: keepPreviousData,
     queryFn: async () => {
-      const res = await api.recipes.$get({ query });
+      const res = await api.recipes.$get(
+        { query: { ...filterQuery, ...(q ? { q } : {}) } },
+        { headers: { "Accept-Language": language } },
+      );
       if (res.status !== 200) throw new Error(`Loading recipes failed with HTTP ${res.status}`);
       return (await res.json()).recipes;
     },
@@ -44,9 +58,10 @@ export function useRecipeFacets() {
   });
 }
 
-/** After a Personal Recipe changes: its lists and the filter options are stale. */
-function invalidateLists(queryClient: ReturnType<typeof useQueryClient>) {
-  void queryClient.invalidateQueries({ queryKey: LISTS });
+/** Marks the list, every search or filter result and the filter options stale after a change. */
+function invalidateLists(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+  void queryClient.invalidateQueries({ queryKey: ["recipes", "search"] });
   void queryClient.invalidateQueries({ queryKey: ["recipes", "facets"] });
 }
 
@@ -120,7 +135,7 @@ export function useDeleteRecipe(id: string) {
       }
     },
     onSuccess: () => {
-      queryClient.setQueriesData<RecipeSummary[]>({ queryKey: LISTS }, (list) =>
+      queryClient.setQueryData<RecipeSummary[]>(["recipes"], (list) =>
         list?.filter((r) => r.id !== id),
       );
       invalidateLists(queryClient);

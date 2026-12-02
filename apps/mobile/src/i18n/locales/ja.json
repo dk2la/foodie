@@ -26,6 +26,11 @@
     "tags": "タグ",
     "noMatch": "条件に合うレシピはありません。"
   },
+  "search": {
+    "placeholder": "料理名や食材で検索",
+    "noResults": "見つかりませんでした",
+    "clear": "検索をクリア"
+  },
   "profile": {
     "language": "言語",
     "apiStatus": "API：{{status}}",
@@ -259,7 +264,8 @@
     "notCounted": "栄養に含まれていません：{{names}}",
     "noProduct": "食品が見つかりません",
     "noQuantity": "分量なし",
-    "noConversion": "グラムに換算できません"
+    "noConversion": "グラムに換算できません",
+    "shareLink": "リンクを共有"
   },
   "timerNotification": {
     "body": "ステップ{{number}}：時間です",
