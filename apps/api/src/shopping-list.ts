@@ -143,7 +143,7 @@ export async function getShoppingList(
       approximate: shoppingItems.approximate,
       pieces: shoppingItems.pieces,
       storeSection: sql<StoreSection>`coalesce(${products.storeSection}, 'other')`,
-      // The Household's own mark first, then the Product's default (ADR 0052).
+      // The Household's own mark first, then the Product's default (ADR 0053).
       pantryStaple: sql<boolean>`coalesce(${pantryStaples.pantryStaple}, ${products.pantryStaple}, false)`,
     })
     .from(shoppingItems)

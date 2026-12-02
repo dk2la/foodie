@@ -2,6 +2,7 @@ import {
   type ImportDraft,
   type ImportDraftContent,
   type ImportJobError,
+  type ImportJobKind,
   importDraftToRecipeInput,
   type RecipeInput,
 } from "@foodie/shared";
@@ -68,8 +69,13 @@ export function draftToForm(draft: ImportDraftContent): {
 export const IMPORT_JOB_POLL_MS = 2000;
 
 /** The message for a failed AI Import job, as an i18n key. */
-export function importJobFailureKey(error: ImportJobError | null) {
-  if (error === "no_recipe") return "import.ai.noRecipe" as const;
+export function importJobFailureKey(error: ImportJobError | null, kind: ImportJobKind = "text") {
+  if (error === "no_recipe") {
+    return kind === "video"
+      ? ("import.ai.noRecipeVideo" as const)
+      : ("import.ai.noRecipe" as const);
+  }
+  if (error === "video_unavailable") return "import.ai.videoUnavailable" as const;
   if (error === "quota_exceeded") return "ai.quotaReached" as const;
   if (error === "ai_unavailable") return "ai.unavailable" as const;
   return "import.ai.failed" as const;

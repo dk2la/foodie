@@ -52,7 +52,7 @@ registerOfflineMutation<PantryStapleInput>(queryClient, SET_PANTRY_STAPLE, {
 });
 
 /**
- * Marks or unmarks a Product as the Household's Pantry Staple (ADR 0052). Shows at once, also
+ * Marks or unmarks a Product as the Household's Pantry Staple (ADR 0053). Shows at once, also
  * while offline, and is sent once the device is online; the latest mark on any device wins.
  */
 export function useSetPantryStaple() {

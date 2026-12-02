@@ -4,8 +4,9 @@ import { validator } from "hono/validator";
 import { deleteAccount } from "./account.js";
 import { type AiConfig, createAiGateway } from "./ai.js";
 import { importJobRunner } from "./ai-import/ai-import.js";
-import { type ImportQueueFactory, inProcessQueue } from "./ai-import/import-queue.js";
+import type { ImportQueueFactory } from "./ai-import/import-queue.js";
 import { aiImportAccess, trialImportsLeft } from "./ai-import/trial-imports.js";
+import { noVideoFetcher, type VideoFetcher } from "./ai-import/video.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { catalogLinkRoutes, catalogRoutes } from "./catalog.js";
@@ -44,8 +45,13 @@ export interface AppDeps {
   ai?: AiConfig | null;
   /** Fetches pages for Site Import; tests serve saved HTML instead of the network. */
   fetchPage?: PageFetcher;
-  /** Starts AI Import jobs; by default in this process, in tests a queue the test drains. */
-  importQueue?: ImportQueueFactory;
+  /**
+   * Starts AI Import jobs: Cloud Tasks to the worker in production, in this process in dev, a
+   * queue the test drains in tests. Null (the default): starting an AI Import answers 503.
+   */
+  importQueue?: ImportQueueFactory | null;
+  /** Reads video links for jobs run in this process; the API has no yt-dlp, so by default none. */
+  fetchVideo?: VideoFetcher;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -61,13 +67,15 @@ export function createApp({
   ai = null,
   photos = null,
   fetchPage = createPageFetcher(),
-  importQueue = inProcessQueue,
+  importQueue = null,
+  fetchVideo = noVideoFetcher,
 }: AppDeps) {
   const authed = requireCaller(auth, db);
   const requirePro = proGuard(db, pro);
   const aiGateway = db && ai ? createAiGateway(db, ai) : null;
   // Without a database no job can be stored, so the runner is never reached.
-  const queue = importQueue(db ? importJobRunner(db, aiGateway) : async () => {});
+  const runJob = db ? importJobRunner(db, { ai: aiGateway, fetchVideo }) : async () => {};
+  const queue = importQueue ? importQueue(runJob) : null;
 
   return new Hono()
     .get("/health", (c) =>

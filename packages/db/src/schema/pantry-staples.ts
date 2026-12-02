@@ -5,7 +5,7 @@ import { products } from "./products.js";
 /**
  * A Household's own Pantry Staple mark on a Product, overriding the Product's default
  * (`products.pantry_staple`). Edits are last-write-wins by `changedAt` (ADR 0015), so they can be
- * queued offline. ADR 0052.
+ * queued offline. ADR 0053.
  */
 export const pantryStaples = pgTable(
   "pantry_staples",

@@ -59,3 +59,26 @@ jobs:
           "
       - if: failure()
         run: docker logs api || true
+
+  worker-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the import worker image (no push)
+        run: docker build -f apps/worker/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t foodie-worker:ci .
+      - name: Check yt-dlp and ffmpeg in the image
+        run: |
+          docker run --rm foodie-worker:ci yt-dlp --version
+          docker run --rm foodie-worker:ci sh -c 'yt-dlp --help | grep -q -- --js-runtimes'
+          docker run --rm foodie-worker:ci ffmpeg -hide_banner -version | head -1
+      - name: Smoke-test the health check
+        run: |
+          docker run -d --name worker -p 8080:8080 foodie-worker:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8080/health > health.json; then break; fi
+            sleep 1
+          done
+          cat health.json
+          grep -q '"commit":"${{ github.sha }}"' health.json
+      - if: failure()
+        run: docker logs worker || true
