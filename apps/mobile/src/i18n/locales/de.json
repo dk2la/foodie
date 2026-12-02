@@ -10,6 +10,11 @@
     "empty": "Der Katalog ist noch leer.",
     "loadFailed": "Der Katalog konnte nicht geladen werden."
   },
+  "search": {
+    "placeholder": "Nach Titel oder Produkt suchen",
+    "noResults": "Nichts gefunden",
+    "clear": "Suche löschen"
+  },
   "profile": {
     "language": "Sprache",
     "apiStatus": "API: {{status}}",
@@ -243,7 +248,8 @@
     "notCounted": "Nicht in den Nährwerten: {{names}}",
     "noProduct": "kein Produkt zugeordnet",
     "noQuantity": "ohne Menge",
-    "noConversion": "nicht in Gramm umrechenbar"
+    "noConversion": "nicht in Gramm umrechenbar",
+    "shareLink": "Link teilen"
   },
   "timerNotification": {
     "body": "Schritt {{number}}: Zeit ist um",

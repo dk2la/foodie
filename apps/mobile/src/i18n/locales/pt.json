@@ -10,6 +10,11 @@
     "empty": "O catálogo está vazio por enquanto.",
     "loadFailed": "Não foi possível carregar o catálogo."
   },
+  "search": {
+    "placeholder": "Pesquisar por título ou produto",
+    "noResults": "Nada encontrado",
+    "clear": "Limpar pesquisa"
+  },
   "profile": {
     "language": "Idioma",
     "apiStatus": "API: {{status}}",
@@ -243,7 +248,8 @@
     "notCounted": "Não incluído na nutrição: {{names}}",
     "noProduct": "sem produto associado",
     "noQuantity": "sem quantidade",
-    "noConversion": "não dá para converter em gramas"
+    "noConversion": "não dá para converter em gramas",
+    "shareLink": "Compartilhar link"
   },
   "timerNotification": {
     "body": "Passo {{number}}: o tempo acabou",

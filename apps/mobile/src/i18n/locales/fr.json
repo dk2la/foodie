@@ -10,6 +10,11 @@
     "empty": "Le catalogue est vide pour l'instant.",
     "loadFailed": "Impossible de charger le catalogue."
   },
+  "search": {
+    "placeholder": "Rechercher par titre ou produit",
+    "noResults": "Aucun résultat",
+    "clear": "Effacer la recherche"
+  },
   "profile": {
     "language": "Langue",
     "apiStatus": "API : {{status}}",
@@ -243,7 +248,8 @@
     "notCounted": "Non pris en compte : {{names}}",
     "noProduct": "aucun produit associé",
     "noQuantity": "sans quantité",
-    "noConversion": "conversion en grammes impossible"
+    "noConversion": "conversion en grammes impossible",
+    "shareLink": "Partager le lien"
   },
   "timerNotification": {
     "body": "Étape {{number}} : c'est l'heure",
