@@ -5,8 +5,8 @@ import type { ValidRecipeInput } from "./recipe.js";
 
 // GLOSSARY: Proposal. A change the Nutritionist suggests in a Conversation, applied only when the
 // User confirms it (ADR 0006, ADR 0061). Each kind has its content (what the change is, with every
-// number computed by code) and its result (what confirming made). New kinds (#74 build a Meal
-// Plan) join the `Proposal` union.
+// number computed by code) and its result (what confirming made). New kinds join the `Proposal`
+// union.
 
 export const PROPOSAL_STATUSES = ["pending", "confirmed", "rejected"] as const;
 export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
@@ -82,15 +82,46 @@ export type ReplacementProposal = ProposalOf<
   { plannedMealId: string; recipeId: string }
 >;
 
-export type Proposal = RecipeProposal | ReplacementProposal;
+/** How confirming a Meal Plan puts it in: next to the Planned Meals there, or instead of them. */
+export const MEAL_PLAN_APPLY_MODES = ["add", "replace"] as const;
+export type MealPlanApplyMode = (typeof MEAL_PLAN_APPLY_MODES)[number];
+
+/** Planned Meals for each day of a date range, from existing Recipes. */
+export type MealPlanProposalContent = {
+  /** The inclusive range, YYYY-MM-DD; every day in it has Planned Meals. */
+  from: string;
+  to: string;
+  /** The Household's Meal Slots, to name them. */
+  mealSlots: MealSlot[];
+  days: {
+    date: string;
+    meals: { mealSlotId: string; servings: number; recipe: ProposedMealRecipe & { id: string } }[];
+    /** The day's Daily Nutrition from these Planned Meals alone, within the safe limits. */
+    nutrition: ProposalDayNutrition;
+  }[];
+  /** The User's Daily Targets when they have them (ADR 0006), else null. */
+  dailyTargets: DailyTargets | null;
+  /** Planned Meals the range had when proposed: replacing removes them. */
+  existingPlannedMeals: number;
+};
+
+export type MealPlanProposal = ProposalOf<
+  "build_meal_plan",
+  MealPlanProposalContent,
+  { mode: MealPlanApplyMode; plannedMealIds: string[] }
+>;
+
+export type Proposal = RecipeProposal | ReplacementProposal | MealPlanProposal;
 export type ProposalKind = Proposal["kind"];
 
 export const PROPOSAL_KINDS = [
   "create_recipe",
   "replace_planned_meal",
+  "build_meal_plan",
 ] as const satisfies readonly ProposalKind[];
 
 /** Proposals that change the Meal Plan: never made or applied on a Red Flag (ADR 0047). */
 export const MEAL_PLAN_PROPOSAL_KINDS = [
   "replace_planned_meal",
+  "build_meal_plan",
 ] as const satisfies readonly ProposalKind[];

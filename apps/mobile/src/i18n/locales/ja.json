@@ -524,7 +524,12 @@
       "replace": "入れ替える",
       "replaced": "献立で入れ替えました。",
       "savedAsNewRecipe": "確定するとあなたのレシピに保存されます。",
-      "uncounted": "計算に含まれない材料: {{count}}"
+      "uncounted": "計算に含まれない材料: {{count}}",
+      "mealPlan": "献立の提案",
+      "addToPlan": "献立に追加",
+      "replacePlan": "予定の料理を置き換える",
+      "planAdded": "献立に追加しました。",
+      "alreadyPlanned": "この期間に予定済みの料理: {{count}}。追加するか、置き換えてください。"
     }
   },
   "shopping": {

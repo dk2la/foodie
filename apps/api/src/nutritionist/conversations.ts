@@ -4,6 +4,7 @@ import {
   type ConversationSummary,
   conversationTitle,
   conversationTitleInput,
+  MEAL_PLAN_APPLY_MODES,
   type NutritionistEvent,
   nutritionistEventLine,
   nutritionistMessageInput,
@@ -153,6 +154,7 @@ export function conversationsRoutes(
               db: conn,
               householdId: c.var.caller.householdId,
               language: context.language ?? "en",
+              today,
               safety: safetyOf(context.health),
               dailyTargets:
                 context.health?.dailyTargets.status === "ok"
@@ -222,21 +224,30 @@ export function conversationsRoutes(
         });
       },
     )
-    .post("/:id/proposals/:proposalId/confirm", validProposalId, async (c) => {
-      // Applies the Proposal: the only way one changes anything (ADR 0061). Needs no Pro: the
-      // model is not called, and a Proposal exists only because the User had Pro.
-      const { id, proposalId } = c.req.valid("param");
-      const { userId, householdId } = c.var.caller;
-      return decided(
-        c,
-        await confirmProposal(requireDb(db), {
-          userId,
-          householdId,
-          conversationId: id,
-          proposalId,
-        }),
-      );
-    })
+    .post(
+      "/:id/proposals/:proposalId/confirm",
+      validProposalId,
+      zValidator(
+        "query",
+        // How a Meal Plan goes in: next to what is planned (default) or instead of it.
+        z.object({ mode: z.enum(MEAL_PLAN_APPLY_MODES).optional() }),
+        invalidInput,
+      ),
+      async (c) => {
+        // Applies the Proposal: the only way one changes anything (ADR 0061). Needs no Pro: the
+        // model is not called, and a Proposal exists only because the User had Pro.
+        const { id, proposalId } = c.req.valid("param");
+        const { userId, householdId } = c.var.caller;
+        return decided(
+          c,
+          await confirmProposal(
+            requireDb(db),
+            { userId, householdId, conversationId: id, proposalId },
+            c.req.valid("query").mode,
+          ),
+        );
+      },
+    )
     .post("/:id/proposals/:proposalId/reject", validProposalId, async (c) => {
       const { id, proposalId } = c.req.valid("param");
       const { userId, householdId } = c.var.caller;

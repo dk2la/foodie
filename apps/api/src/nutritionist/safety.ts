@@ -9,6 +9,8 @@ import {
   type RedFlag,
   type RedFlagCondition,
   redFlags,
+  type Sex,
+  safeMinimumCalories,
   type ValidRecipeInput,
 } from "@foodie/shared";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
@@ -28,9 +30,12 @@ export type Safety = {
   redFlags: RedFlag[];
   /** The Health Profile's diet and allergies; null without one (no consent). */
   restrictions: DietaryRestrictions | null;
+  /** No day of a proposed Meal Plan may have fewer calories. */
+  minimumDayCalories: number;
 };
 
 type HealthFacts = {
+  sex: Sex | null;
   age: number | null;
   redFlags: readonly RedFlagCondition[];
   dietType: DietType | null;
@@ -38,10 +43,12 @@ type HealthFacts = {
 };
 
 export function safetyOf(health: HealthFacts | null): Safety {
-  if (!health) return { redFlags: [], restrictions: null };
+  if (!health)
+    return { redFlags: [], restrictions: null, minimumDayCalories: safeMinimumCalories(null) };
   return {
     redFlags: redFlags(health),
     restrictions: { dietType: health.dietType, allergies: health.allergies },
+    minimumDayCalories: safeMinimumCalories(health.sex),
   };
 }
 

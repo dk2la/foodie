@@ -1,6 +1,7 @@
 import {
   type Conversation,
   type ConversationSummary,
+  type MealPlanApplyMode,
   type Proposal,
   toIsoDate,
 } from "@foodie/shared";
@@ -157,12 +158,18 @@ export function useDecideProposal(id: string) {
     mutationFn: async ({
       proposalId,
       action,
+      mode,
     }: {
       proposalId: string;
       action: "confirm" | "reject";
+      /** How a Meal Plan goes in: next to what is planned, or instead of it. */
+      mode?: MealPlanApplyMode;
     }): Promise<Proposal> => {
-      const route = api.conversations[":id"].proposals[":proposalId"][action];
-      const res = await route.$post({ param: { id, proposalId } });
+      const route = api.conversations[":id"].proposals[":proposalId"];
+      const res =
+        action === "confirm"
+          ? await route.confirm.$post({ param: { id, proposalId }, query: mode ? { mode } : {} })
+          : await route.reject.$post({ param: { id, proposalId } });
       // 409 already_decided carries the Proposal as it was decided, e.g. on another device.
       if (res.status !== 200 && res.status !== 409) throw new ProposalError(res.status);
       const body = (await res.json()) as { proposal?: Proposal; error?: string };
@@ -184,7 +191,7 @@ export function useDecideProposal(id: string) {
       if (!proposal.result) return;
       // A replacement may save a new Recipe too.
       void queryClient.invalidateQueries({ queryKey: ["recipes"] });
-      if (proposal.kind === "replace_planned_meal") {
+      if (proposal.kind !== "create_recipe") {
         void queryClient.invalidateQueries({ queryKey: ["meal-plan"] });
       }
     },

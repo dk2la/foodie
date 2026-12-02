@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { type Db, schema } from "@foodie/db";
-import { type Proposal, type ProposalKind, recipeInputSchema } from "@foodie/shared";
-import { and, eq, inArray } from "drizzle-orm";
+import {
+  MEAL_PLAN_PROPOSAL_KINDS,
+  type MealPlanApplyMode,
+  type Proposal,
+  type ProposalKind,
+  recipeInputSchema,
+} from "@foodie/shared";
+import { and, eq, gte, inArray, lte, max } from "drizzle-orm";
 import { checkProducts, insertRecipe, type Tx, UnknownProductError } from "../recipes.js";
 import { loadSafety, recipeInputConflicts, type Safety, unplannableRecipeIds } from "./safety.js";
 
@@ -9,7 +15,7 @@ import { loadSafety, recipeInputConflicts, type Safety, unplannableRecipeIds } f
 // reply, and applied only through the confirm endpoint. A new kind adds its content and result
 // to `Proposal` in @foodie/shared and its `apply` below.
 
-const { conversations, plannedMeals, proposals } = schema;
+const { conversations, mealSlots, plannedMeals, proposals } = schema;
 
 type ProposalOfKind<K extends ProposalKind> = Extract<Proposal, { kind: K }>;
 
@@ -36,7 +42,12 @@ export function newProposal(draft: ProposalDraft): Proposal {
 export class OutdatedProposalError extends Error {}
 
 /** Whom a Proposal is applied for, held to the same safety as when it was made. */
-type ApplyScope = { householdId: string; safety: Safety };
+type ApplyScope = {
+  householdId: string;
+  safety: Safety;
+  /** How a Meal Plan goes in; the User picks it when confirming. */
+  mode: MealPlanApplyMode;
+};
 
 /** What applying each kind of Proposal does, inside the confirming transaction. */
 const apply: {
@@ -51,7 +62,6 @@ const apply: {
   }),
   replace_planned_meal: async (tx, scope, { content }) => {
     const { householdId, safety } = scope;
-    if (safety.redFlags.length) throw new OutdatedProposalError();
     let recipeId = content.replacement.id;
     if (recipeId === null) {
       if (!content.newRecipe) throw new Error("A replacement has neither a Recipe nor a new one");
@@ -83,6 +93,57 @@ const apply: {
     // it lands, so the Shopping List follows the new Recipe.
     return { plannedMealId: row.id, recipeId };
   },
+  build_meal_plan: async (tx, { householdId, safety, mode }, { content }) => {
+    const { from, to } = content;
+    const meals = content.days.flatMap((d) => d.meals.map((m) => ({ ...m, date: d.date })));
+    const slotIds = [...new Set(meals.map((m) => m.mealSlotId))];
+    const slots = await tx
+      .select({ id: mealSlots.id })
+      .from(mealSlots)
+      .where(and(eq(mealSlots.householdId, householdId), inArray(mealSlots.id, slotIds)));
+    const recipeIds = meals.map((m) => m.recipe.id);
+    if (
+      slots.length !== slotIds.length ||
+      (await unplannableRecipeIds(tx, householdId, recipeIds, safety.restrictions)).size
+    ) {
+      throw new OutdatedProposalError();
+    }
+    const inRange = and(
+      eq(plannedMeals.householdId, householdId),
+      gte(plannedMeals.date, from),
+      lte(plannedMeals.date, to),
+    );
+    if (mode === "replace") await tx.delete(plannedMeals).where(inRange);
+    // Each goes at the end of its Meal Slot on its date.
+    const last = await tx
+      .select({
+        date: plannedMeals.date,
+        mealSlotId: plannedMeals.mealSlotId,
+        position: max(plannedMeals.position),
+      })
+      .from(plannedMeals)
+      .where(inRange)
+      .groupBy(plannedMeals.date, plannedMeals.mealSlotId);
+    const next = new Map(last.map((l) => [`${l.date}/${l.mealSlotId}`, (l.position ?? -1) + 1]));
+    const rows = meals.map((m) => {
+      const key = `${m.date}/${m.mealSlotId}`;
+      const position = next.get(key) ?? 0;
+      next.set(key, position + 1);
+      return {
+        id: randomUUID(),
+        householdId,
+        mealSlotId: m.mealSlotId,
+        recipeId: m.recipe.id,
+        date: m.date,
+        servings: m.servings,
+        position,
+      };
+    });
+    await tx.insert(plannedMeals).values(rows);
+    // TODO(#44): call rebuildShoppingListIfAffected(tx, householdId, dates from..to) once it
+    // lands, so the Shopping List follows the new Planned Meals.
+    return { mode, plannedMealIds: rows.map((r) => r.id) };
+  },
 };
 
 /** Saves a proposed Recipe as a Personal Recipe, if it still fits the User's diet and allergies. */
@@ -109,8 +170,16 @@ type Target = { userId: string; householdId: string; conversationId: string; pro
  * Confirms a pending Proposal of the User's Conversation and applies it for their Household, in
  * one transaction: it is applied once, even when confirmed twice at the same time.
  */
-export async function confirmProposal(db: Db, target: Target): Promise<DecideResult> {
-  const scope = { householdId: target.householdId, safety: await loadSafety(db, target.userId) };
+export async function confirmProposal(
+  db: Db,
+  target: Target,
+  mode: MealPlanApplyMode = "add",
+): Promise<DecideResult> {
+  const scope = {
+    householdId: target.householdId,
+    safety: await loadSafety(db, target.userId),
+    mode,
+  };
   try {
     return await db.transaction(async (tx) => {
       const [row] = await tx
@@ -136,11 +205,16 @@ export async function confirmProposal(db: Db, target: Target): Promise<DecideRes
 
 /** The Proposal applied, with its result. */
 async function applyProposal(tx: Tx, scope: ApplyScope, proposal: Proposal): Promise<Proposal> {
+  // A Red Flag added since it was made: the Meal Plan is not changed for them (ADR 0047).
+  const changesPlan = (MEAL_PLAN_PROPOSAL_KINDS as readonly ProposalKind[]).includes(proposal.kind);
+  if (changesPlan && scope.safety.redFlags.length) throw new OutdatedProposalError();
   switch (proposal.kind) {
     case "create_recipe":
       return { ...proposal, result: await apply.create_recipe(tx, scope, proposal) };
     case "replace_planned_meal":
       return { ...proposal, result: await apply.replace_planned_meal(tx, scope, proposal) };
+    case "build_meal_plan":
+      return { ...proposal, result: await apply.build_meal_plan(tx, scope, proposal) };
   }
 }
 
@@ -196,6 +270,14 @@ export function proposalNote(proposal: Proposal): string {
     case "replace_planned_meal": {
       const { plannedMeal, replacement } = proposal.content;
       return `[Proposed replacing "${plannedMeal.recipe.title}" on ${plannedMeal.date} with "${replacement.title}": ${proposal.status}]`;
+    }
+    case "build_meal_plan": {
+      const { from, to, days } = proposal.content;
+      const count = days.reduce((n, d) => n + d.meals.length, 0);
+      const how = proposal.result
+        ? `, ${proposal.result.mode === "add" ? "added" : "replacing what was planned"}`
+        : "";
+      return `[Proposed a Meal Plan for ${from} to ${to} (${count} Planned Meals): ${proposal.status}${how}]`;
     }
   }
 }

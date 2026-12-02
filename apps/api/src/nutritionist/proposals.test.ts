@@ -156,7 +156,7 @@ describe.skipIf(!testDatabaseUrl)("Proposals: create a Recipe (real Postgres, mo
     expect(res.status).toBe(200);
     const confirmed = ((await res.json()) as { proposal: Proposal }).proposal;
     expect(confirmed).toMatchObject({ id: proposal.id, status: "confirmed" });
-    const recipeId = confirmed.result?.recipeId;
+    const recipeId = confirmed.kind === "create_recipe" ? confirmed.result?.recipeId : null;
     if (!recipeId) throw new Error("no recipe");
     const recipe = await client.recipes[":id"].$get({ param: { id: recipeId } });
     expect(recipe.status).toBe(200);

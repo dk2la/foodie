@@ -14,6 +14,7 @@ export {
   type RedFlag,
   redFlags,
   type SafeLimit,
+  safeMinimumCalories,
 } from "./daily-targets.js";
 export {
   ACTIVITY_LEVELS,
@@ -124,6 +125,7 @@ export {
   nutritionistMessageInput,
   readNutritionistEvents,
 } from "./nutritionist.js";
+export { type PlanDayProblem, planDayProblems } from "./plan-limits.js";
 export {
   type AppliedPlanTemplate,
   type ApplyPlanTemplate,
@@ -138,7 +140,11 @@ export {
   savePlanTemplateSchema,
 } from "./plan-templates.js";
 export {
+  MEAL_PLAN_APPLY_MODES,
   MEAL_PLAN_PROPOSAL_KINDS,
+  type MealPlanApplyMode,
+  type MealPlanProposal,
+  type MealPlanProposalContent,
   PROPOSAL_KINDS,
   PROPOSAL_STATUSES,
   type Proposal,
