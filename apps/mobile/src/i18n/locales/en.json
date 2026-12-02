@@ -236,7 +236,8 @@
       "trialsLeft": "Free AI Imports left: {{count}}",
       "trialsOver": "You've used all free AI Imports. AI Import continues with Pro.",
       "videoUnavailable": "Couldn't read this video: it may be private, removed or blocked. Paste the recipe text instead.",
-      "noRecipeVideo": "Couldn't find a recipe in this video's description or subtitles."
+      "noRecipeVideo": "Couldn't find a recipe in this video.",
+      "videoTooLong": "This video has no recipe text and is too long to listen to (over 15 minutes). Paste the recipe text instead."
     },
     "pasteText": "Paste recipe text instead",
     "video": {

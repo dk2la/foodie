@@ -118,5 +118,6 @@ describe("importJobFailureKey", () => {
   it("explains why a video import failed", () => {
     expect(importJobFailureKey("video_unavailable", "video")).toBe("import.ai.videoUnavailable");
     expect(importJobFailureKey("no_recipe", "video")).toBe("import.ai.noRecipeVideo");
+    expect(importJobFailureKey("video_too_long", "video")).toBe("import.ai.videoTooLong");
   });
 });

@@ -71,6 +71,13 @@ jobs:
           docker run --rm foodie-worker:ci yt-dlp --version
           docker run --rm foodie-worker:ci sh -c 'yt-dlp --help | grep -q -- --js-runtimes'
           docker run --rm foodie-worker:ci ffmpeg -hide_banner -version | head -1
+      # The audio of videos without text becomes mono mp3 for the model (ADR 0053).
+      - name: Transcode the audio fixture with the image's ffmpeg
+        run: |
+          docker run --rm -v "$PWD/apps/worker/src/fixtures:/fixtures:ro" foodie-worker:ci \
+            ffmpeg -nostdin -loglevel error -i /fixtures/tone.webm -vn -ac 1 -ar 16000 \
+            -c:a libmp3lame -b:a 32k -f mp3 - > tone.mp3
+          test "$(wc -c < tone.mp3)" -gt 1000
       - name: Smoke-test the health check
         run: |
           docker run -d --name worker -p 8080:8080 foodie-worker:ci

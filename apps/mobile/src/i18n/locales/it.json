@@ -236,7 +236,8 @@
       "trialsLeft": "Importazioni IA gratuite rimaste: {{count}}",
       "trialsOver": "Hai usato tutte le importazioni IA gratuite. Con Pro puoi continuare.",
       "videoUnavailable": "Impossibile leggere questo video: potrebbe essere privato, rimosso o bloccato. Incolla invece il testo della ricetta.",
-      "noRecipeVideo": "Nessuna ricetta trovata nella descrizione o nei sottotitoli del video."
+      "noRecipeVideo": "Nessuna ricetta trovata in questo video.",
+      "videoTooLong": "Questo video non ha il testo della ricetta ed è troppo lungo da ascoltare (oltre 15 minuti). Incolla invece il testo della ricetta."
     },
     "pasteText": "Incolla invece il testo di una ricetta",
     "video": {

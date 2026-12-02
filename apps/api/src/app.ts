@@ -6,7 +6,12 @@ import { type AiConfig, createAiGateway } from "./ai.js";
 import { importJobRunner } from "./ai-import/ai-import.js";
 import type { ImportQueueFactory } from "./ai-import/import-queue.js";
 import { aiImportAccess, trialImportsLeft } from "./ai-import/trial-imports.js";
-import { noVideoFetcher, type VideoFetcher } from "./ai-import/video.js";
+import {
+  type AudioFetcher,
+  noAudioFetcher,
+  noVideoFetcher,
+  type VideoFetcher,
+} from "./ai-import/video.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { catalogLinkRoutes, catalogRoutes } from "./catalog.js";
@@ -51,6 +56,8 @@ export interface AppDeps {
   importQueue?: ImportQueueFactory | null;
   /** Reads video links for jobs run in this process; the API has no yt-dlp, so by default none. */
   fetchVideo?: VideoFetcher;
+  /** Downloads video audio for jobs run in this process; the API has no yt-dlp or ffmpeg. */
+  fetchAudio?: AudioFetcher;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -68,12 +75,15 @@ export function createApp({
   fetchPage = createPageFetcher(),
   importQueue = null,
   fetchVideo = noVideoFetcher,
+  fetchAudio = noAudioFetcher,
 }: AppDeps) {
   const authed = requireCaller(auth, db);
   const requirePro = proGuard(db, pro);
   const aiGateway = db && ai ? createAiGateway(db, ai) : null;
   // Without a database no job can be stored, so the runner is never reached.
-  const runJob = db ? importJobRunner(db, { ai: aiGateway, fetchVideo }) : async () => {};
+  const runJob = db
+    ? importJobRunner(db, { ai: aiGateway, fetchVideo, fetchAudio })
+    : async () => {};
   const queue = importQueue ? importQueue(runJob) : null;
 
   return new Hono()

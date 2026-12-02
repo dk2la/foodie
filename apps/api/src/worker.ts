@@ -4,5 +4,13 @@
 export { createAiGateway, readAiConfig } from "./ai.js";
 export { importJobRunner } from "./ai-import/ai-import.js";
 export type { ImportJobRunner } from "./ai-import/import-queue.js";
-export { VideoFetchError, type VideoFetcher, type VideoInfo } from "./ai-import/video.js";
+export {
+  type AudioFetcher,
+  MAX_VIDEO_AUDIO_SECONDS,
+  type VideoAudio,
+  VideoFetchError,
+  type VideoFetcher,
+  type VideoInfo,
+  VideoTooLongError,
+} from "./ai-import/video.js";
 export { initSentry, reportError } from "./observability.js";

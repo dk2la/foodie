@@ -236,7 +236,8 @@
       "trialsLeft": "Kostenlose KI-Importe übrig: {{count}}",
       "trialsOver": "Alle kostenlosen KI-Importe sind aufgebraucht. Mit Pro geht der KI-Import weiter.",
       "videoUnavailable": "Das Video konnte nicht gelesen werden: Es ist vielleicht privat, gelöscht oder gesperrt. Füge stattdessen den Rezepttext ein.",
-      "noRecipeVideo": "In Beschreibung und Untertiteln des Videos wurde kein Rezept gefunden."
+      "noRecipeVideo": "In diesem Video wurde kein Rezept gefunden.",
+      "videoTooLong": "Dieses Video hat keinen Rezepttext und ist zum Anhören zu lang (über 15 Minuten). Füge stattdessen den Rezepttext ein."
     },
     "pasteText": "Stattdessen Rezepttext einfügen",
     "video": {
