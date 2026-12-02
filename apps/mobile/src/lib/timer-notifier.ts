@@ -1,6 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { Alert, Platform } from "react-native";
 import i18n from "@/i18n";
+import { getNotificationSettings, subscribeNotificationSettings } from "./notification-settings";
 import { registerForPush } from "./push-notifier";
 import { NO_TIMERS, type StepTimers } from "./step-timers";
 import { storage } from "./storage";
@@ -31,9 +32,13 @@ async function schedule(n: TimerNotification) {
   });
 }
 
-/** Brings scheduled notifications in line with the timers; failures never touch the timers. */
+/**
+ * Brings scheduled notifications in line with the timers; failures never touch the timers. With
+ * Step Timer notifications turned off in the settings, nothing is scheduled.
+ */
 async function apply(before: StepTimers, after: StepTimers) {
-  const changes = notificationChanges(before, after, Date.now());
+  const on = getNotificationSettings().stepTimer;
+  const changes = notificationChanges(before, on ? after : NO_TIMERS, Date.now());
   await Promise.allSettled([
     ...changes.cancel.map((id) => Notifications.cancelScheduledNotificationAsync(id)),
     ...changes.schedule.map(schedule),
@@ -62,7 +67,28 @@ export function followTimersWithNotifications() {
   }
   // Timers restored from storage: make sure their notifications exist.
   void apply(NO_TIMERS, timerStore.getState().timers);
-  return timerStore.subscribe((state, previous) => void apply(previous.timers, state.timers));
+  const unsubscribeTimers = timerStore.subscribe(
+    (state, previous) => void apply(previous.timers, state.timers),
+  );
+  // Turned off: cancel the running timers' notifications; turned on: schedule them.
+  let on = getNotificationSettings().stepTimer;
+  const unsubscribeSettings = subscribeNotificationSettings(() => {
+    const now = getNotificationSettings().stepTimer;
+    if (now === on) return;
+    on = now;
+    const { timers } = timerStore.getState();
+    void (now ? apply(NO_TIMERS, timers) : cancelAll(timers));
+  });
+  return () => {
+    unsubscribeTimers();
+    unsubscribeSettings();
+  };
+}
+
+async function cancelAll(timers: StepTimers) {
+  await Promise.allSettled(
+    Object.keys(timers).map((id) => Notifications.cancelScheduledNotificationAsync(id)),
+  );
 }
 
 /**
@@ -71,6 +97,7 @@ export function followTimersWithNotifications() {
  * keep working in the app.
  */
 export async function askForTimerNotifications() {
+  if (!getNotificationSettings().stepTimer) return;
   const explained = storage.getBoolean(EXPLAINED_KEY) === true;
   if (explained) return;
   const permission = await Notifications.getPermissionsAsync();

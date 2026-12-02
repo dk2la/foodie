@@ -8,5 +8,5 @@ The row keeps its Product id (or the unmatched Ingredient's name) next to the ch
 
 ## Consequences
 
-- A checkmark queued offline for an item whose list was rebuilt before it was sent is lost. Since ADR 0063 a rebuild keeps matched items' ids, so this happens only when the item itself is gone or the list was built for other dates.
+- A checkmark queued offline for an item whose list was rebuilt before it was sent is lost. Since ADR 0064 a rebuild keeps matched items' ids, so this happens only when the item itself is gone or the list was built for other dates.
 - One timestamp per item: two Members checking the same item at once resolve to the later tap.

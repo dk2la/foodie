@@ -273,7 +273,7 @@ export async function saveCheckmark(
 /**
  * Builds the Shopping List for the Household's Planned Meals from `range.from` to `range.to` and
  * stores it in place of the previous one. Built again for the same range, items that are still
- * there keep their ids and checkmarks (ADR 0063); for another range they start unchecked.
+ * there keep their ids and checkmarks (ADR 0064); for another range they start unchecked.
  */
 export async function rebuildShoppingList(
   db: Db,
@@ -299,7 +299,7 @@ export async function rebuildShoppingList(
 
 /**
  * Builds the Household's stored Shopping List again when a Meal Plan change on one of `dates`
- * (ISO, YYYY-MM-DD) falls in its range, keeping manual items and checkmarks (ADR 0063). Call it
+ * (ISO, YYYY-MM-DD) falls in its range, keeping manual items and checkmarks (ADR 0064). Call it
  * after every change to Planned Meals, with the dates they had before and after, in the same
  * transaction as the change when there is one.
  */

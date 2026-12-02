@@ -42,6 +42,12 @@ export default function ProfileScreen() {
       >
         {t("health.profileLink")}
       </Link>
+      <Link
+        href="/notifications"
+        className="text-base font-medium text-black underline dark:text-white"
+      >
+        {t("notificationSettings.title")}
+      </Link>
       <DailyTargetsCard />
       <LanguagePicker />
       <DeleteAccountButton />

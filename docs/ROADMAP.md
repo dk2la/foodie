@@ -96,7 +96,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 ## Stage 9 — Notifications and release
 
-- [ ] Remaining notifications: "Meal Plan starts tomorrow", meal reminders, "No Meal Plan for the week yet", settings.
+- [x] Remaining notifications: "Meal Plan starts tomorrow", meal reminders, "No Meal Plan for the week yet", settings.
 - [ ] Final name, bundle ID, icon, App Store Connect / Google Play Console.
 - [ ] Maestro E2E for key flows, TestFlight and Google Play internal testing.
 - [ ] Store listings in 10 languages, screenshots.

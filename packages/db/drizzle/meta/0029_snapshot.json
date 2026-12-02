@@ -1,5 +1,5 @@
 {
-  "id": "a9a3afd1-1b43-4613-adc4-14653db3b940",
+  "id": "ae093289-3018-4ba7-b423-6b2efc63a260",
   "prevId": "42c268f7-65d1-4392-b2c7-2804a1ccb0c0",
   "version": "7",
   "dialect": "postgresql",
@@ -1742,6 +1742,94 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.notification_settings": {
+      "name": "notification_settings",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "step_timer": {
+          "name": "step_timer",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_starts_tomorrow": {
+          "name": "plan_starts_tomorrow",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_starts_tomorrow_at": {
+          "name": "plan_starts_tomorrow_at",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "import_ready": {
+          "name": "import_ready",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meal_reminder": {
+          "name": "meal_reminder",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meal_times": {
+          "name": "meal_times",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "next_week_plan": {
+          "name": "next_week_plan",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "next_week_plan_at": {
+          "name": "next_week_plan_at",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "notification_settings_user_id_users_id_fk": {
+          "name": "notification_settings_user_id_users_id_fk",
+          "tableFrom": "notification_settings",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.pantry_staples": {
       "name": "pantry_staples",
       "schema": "",
@@ -3061,13 +3149,6 @@
           "type": "date",
           "primaryKey": false,
           "notNull": true
-        },
-        "language": {
-          "name": "language",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'en'"
         },
         "built_at": {
           "name": "built_at",

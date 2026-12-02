@@ -80,6 +80,7 @@ export function importReadyPush(language: Language, draftId: string, title: stri
     body: texts.readyBody.replace("{title}", title),
     url: `/imports/drafts/${draftId}`,
     channelId: IMPORTS_CHANNEL,
+    type: "importReady",
   };
 }
 
@@ -91,5 +92,6 @@ export function importFailedPush(language: Language): PushMessage {
     body: texts.failedBody,
     url: "/recipes",
     channelId: IMPORTS_CHANNEL,
+    type: "importReady",
   };
 }

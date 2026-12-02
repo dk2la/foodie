@@ -91,6 +91,18 @@ export {
   removeMealSlotSchema,
 } from "./meal-slots.js";
 export {
+  DEFAULT_NOTIFICATION_SETTINGS,
+  formatReminderTime,
+  mealReminderTime,
+  type NotificationSettings,
+  type NotificationType,
+  notificationSettingsSchema,
+  REMINDER_HOURS,
+  REMINDER_STEP_MINUTES,
+  reminderTimeSchema,
+  shiftedReminderTime,
+} from "./notification-settings.js";
+export {
   dailyNutrition,
   type Nutrition,
   type NutritionExclusionReason,

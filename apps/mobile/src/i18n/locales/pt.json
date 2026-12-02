@@ -556,5 +556,30 @@
     "askMessage": "O Foodie pode avisar quando a receita estiver pronta para revisar, mesmo que você saia do app. Você pode mudar isso depois em Ajustes.",
     "notNow": "Agora não",
     "allow": "Continuar"
+  },
+  "notificationSettings": {
+    "title": "Notificações",
+    "stepTimer": "Timer da etapa terminou",
+    "planStartsTomorrow": "O plano de refeições começa amanhã",
+    "planStartsTomorrowHint": "Na noite anterior aos dias planejados, para você conferir a lista de compras.",
+    "importReady": "Importação com IA pronta",
+    "mealReminder": "Lembretes de refeições",
+    "mealReminderHint": "Para cada refeição que tiver algo planejado.",
+    "nextWeekPlan": "Sem plano para a próxima semana",
+    "nextWeekPlanHint": "No domingo, se nada estiver planejado para a semana seguinte.",
+    "at": "Às",
+    "sundayAt": "Domingo às",
+    "earlier": "{{label}}: mais cedo",
+    "later": "{{label}}: mais tarde",
+    "quietHours": "Os lembretes são enviados apenas entre {{from}} e {{to}}, no seu horário local.",
+    "systemOff": "As notificações do Foodie estão desativadas nos ajustes do aparelho.",
+    "openSystemSettings": "Abrir ajustes"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "Seu plano de refeições começa amanhã",
+    "startsTomorrowBody": "Sua lista de compras está pronta?",
+    "nextWeekTitle": "O plano da próxima semana ainda não foi feito",
+    "nextWeekBody": "Planeje algumas refeições agora e as compras ficam fáceis.",
+    "channel": "Lembretes do plano de refeições"
   }
 }

@@ -33,7 +33,7 @@ function useMealSlotMutation<T, R>(
       );
     },
     onSettled: () => {
-      // Removing a Meal Slot may remove Planned Meals, which rebuilds the Shopping List (ADR 0063).
+      // Removing a Meal Slot may remove Planned Meals, which rebuilds the Shopping List (ADR 0064).
       refreshShoppingList();
       return queryClient.invalidateQueries({ queryKey: MEAL_PLAN });
     },

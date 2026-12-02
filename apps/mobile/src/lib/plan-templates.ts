@@ -74,7 +74,7 @@ export function useDeletePlanTemplate() {
 /**
  * Applies a template from a start date. Every cached Meal Plan week is refetched, since the dates
  * can span several, and so is the Shopping List, which the server rebuilds when the dates fall in
- * its range (ADR 0063).
+ * its range (ADR 0064).
  */
 export function useApplyPlanTemplate() {
   return useMutation({
