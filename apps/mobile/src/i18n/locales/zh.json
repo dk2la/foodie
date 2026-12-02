@@ -1,0 +1,15 @@
+{
+  "tabs": {
+    "catalog": "菜谱库",
+    "recipes": "我的菜谱",
+    "plan": "计划",
+    "shopping": "购物",
+    "profile": "我的"
+  },
+  "profile": {
+    "language": "语言",
+    "apiStatus": "API：{{status}}",
+    "apiChecking": "检查中…",
+    "apiUnreachable": "无法连接"
+  }
+}
