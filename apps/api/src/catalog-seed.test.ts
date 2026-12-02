@@ -2,6 +2,7 @@ import { readProductSeed } from "@foodie/db";
 import { recipeInputSchema } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
 import { readCatalogReview, readCatalogSeed } from "./catalog-seed.js";
+import { translationProblems } from "./catalog-translation.js";
 import { productsByFdcId, verifyCatalogRecipe } from "./catalog-verification.js";
 
 const catalog = await readCatalogSeed();
@@ -17,15 +18,11 @@ describe.each(catalog.map((s) => [s.recipe.title, s] as const))("Catalog seed: %
     expect(verifyCatalogRecipe(seed, products).problems).toEqual([]);
   });
 
-  it("translates only parts the Recipe has", () => {
-    const keys = seed.recipe.ingredientGroups.flatMap((g) => g.ingredients.map((i) => i.key));
-    for (const [language, t] of Object.entries(seed.translations)) {
-      expect(Object.keys(t.ingredients ?? {}), language).toEqual(keys);
-      expect(t.steps?.length ?? 0, language).toBe(seed.recipe.steps.length);
-      expect(t.groupNames?.length ?? 0, language).toBeLessThanOrEqual(
-        seed.recipe.ingredientGroups.length,
-      );
-    }
+  // Missing or outdated translations are allowed (they show in English until
+  // `catalog:translate` runs), but a translation that is there must line up with the Recipe
+  // and keep its numbers.
+  it.each(Object.entries(seed.translations))("has a sound %s translation", (_, t) => {
+    expect(translationProblems(seed, t)).toEqual([]);
   });
 });
 

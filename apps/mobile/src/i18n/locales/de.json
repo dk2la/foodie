@@ -469,6 +469,8 @@
     "deleteTitle": "Dieses Gespräch löschen?",
     "deleteMessage": "Seine Nachrichten werden endgültig gelöscht.",
     "actionFailed": "Das hat nicht geklappt. Bitte versuch es erneut.",
-    "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut."
+    "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut.",
+    "disclaimer": "Der Ernährungsberater ersetzt keine ärztliche Beratung. Sprich über deine Gesundheit mit einem Arzt oder einer Ernährungsfachkraft.",
+    "redFlags": "Bei {{list}} erstellt der Ernährungsberater keinen Plan und legt keine Kalorienziele fest. Bitte sprich mit einem Arzt oder einer Ernährungsfachkraft."
   }
 }

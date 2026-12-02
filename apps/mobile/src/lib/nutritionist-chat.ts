@@ -20,6 +20,7 @@ export async function sendNutritionistMessage({
   apiUrl,
   conversationId,
   text,
+  today,
   onDelta,
   signal,
 }: {
@@ -28,13 +29,15 @@ export async function sendNutritionistMessage({
   apiUrl: string;
   conversationId: string;
   text: string;
+  /** The device's calendar date, YYYY-MM-DD: the Nutritionist sees the Meal Plan from it. */
+  today: string;
   onDelta: (replySoFar: string) => void;
   signal?: AbortSignal;
 }): Promise<ConversationMessage> {
   const res = await fetch(`${apiUrl}/conversations/${conversationId}/messages`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify({ text, today }),
     signal,
   });
   if (res.status !== 200 || !res.body) {
