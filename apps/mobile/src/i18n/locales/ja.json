@@ -213,7 +213,10 @@
   },
   "recipeCard": {
     "startTimer": "タイマー開始 {{duration}}",
-    "stopTimer": "停止",
+    "pauseTimer": "一時停止",
+    "resumeTimer": "再開",
+    "cancelTimer": "キャンセル",
+    "dismissTimer": "閉じる",
     "timerDone": "時間です",
     "sourceBy": "作者: {{author}}",
     "openSource": "元のレシピを開く",

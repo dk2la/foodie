@@ -213,7 +213,10 @@
   },
   "recipeCard": {
     "startTimer": "Timer starten {{duration}}",
-    "stopTimer": "Stopp",
+    "pauseTimer": "Pause",
+    "resumeTimer": "Weiter",
+    "cancelTimer": "Abbrechen",
+    "dismissTimer": "Schließen",
     "timerDone": "Zeit ist um",
     "sourceBy": "Von {{author}}",
     "openSource": "Original öffnen",
