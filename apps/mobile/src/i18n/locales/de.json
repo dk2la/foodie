@@ -243,7 +243,8 @@
     "notCounted": "Nicht in den Nährwerten: {{names}}",
     "noProduct": "kein Produkt zugeordnet",
     "noQuantity": "ohne Menge",
-    "noConversion": "nicht in Gramm umrechenbar"
+    "noConversion": "nicht in Gramm umrechenbar",
+    "shareLink": "Link teilen"
   },
   "timerNotification": {
     "body": "Schritt {{number}}: Zeit ist um",

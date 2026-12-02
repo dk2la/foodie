@@ -243,7 +243,8 @@
     "notCounted": "Não incluído na nutrição: {{names}}",
     "noProduct": "sem produto associado",
     "noQuantity": "sem quantidade",
-    "noConversion": "não dá para converter em gramas"
+    "noConversion": "não dá para converter em gramas",
+    "shareLink": "Compartilhar link"
   },
   "timerNotification": {
     "body": "Passo {{number}}: o tempo acabou",

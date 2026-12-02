@@ -243,7 +243,8 @@
     "notCounted": "Non inclusi nei valori: {{names}}",
     "noProduct": "nessun prodotto associato",
     "noQuantity": "senza quantità",
-    "noConversion": "impossibile convertire in grammi"
+    "noConversion": "impossibile convertire in grammi",
+    "shareLink": "Condividi link"
   },
   "timerNotification": {
     "body": "Passaggio {{number}}: tempo scaduto",

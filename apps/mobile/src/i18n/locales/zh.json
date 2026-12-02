@@ -243,7 +243,8 @@
     "notCounted": "未计入营养：{{names}}",
     "noProduct": "未匹配食材",
     "noQuantity": "无用量",
-    "noConversion": "无法换算为克"
+    "noConversion": "无法换算为克",
+    "shareLink": "分享链接"
   },
   "timerNotification": {
     "body": "第 {{number}} 步：时间到",
