@@ -291,5 +291,8 @@
     "next": "Weiter",
     "finish": "Fertig",
     "ingredients": "Zutaten für diesen Schritt"
+  },
+  "ai": {
+    "quotaReached": "Du hast diese Funktion heute schon oft genutzt. Bitte versuche es später erneut."
   }
 }
