@@ -153,6 +153,24 @@ export const plannedMealInputSchema = z.object({
 export type PlannedMealInput = z.input<typeof plannedMealInputSchema>;
 export type ValidPlannedMealInput = z.output<typeof plannedMealInputSchema>;
 
+/**
+ * An edit of a Planned Meal: new Servings, or a move to another date or Meal Slot (it goes to the
+ * end of that Meal Slot). `changedAt` is when the user made it on the device; the server keeps the
+ * latest edit of the row (ADR 0015, ADR 0044).
+ */
+export const plannedMealChangeSchema = z
+  .object({
+    servings: z.number().int().positive().max(RECIPE_LIMITS.servings).optional(),
+    date: isoDateSchema.optional(),
+    mealSlotId: z.uuid().optional(),
+    changedAt: z.iso.datetime({ offset: true }),
+  })
+  .refine((c) => c.servings !== undefined || c.date !== undefined || c.mealSlotId !== undefined, {
+    message: "must change servings, date or mealSlotId",
+  });
+export type PlannedMealChange = z.input<typeof plannedMealChangeSchema>;
+export type ValidPlannedMealChange = z.output<typeof plannedMealChangeSchema>;
+
 /** An inclusive date range of at most MEAL_PLAN_MAX_DAYS days. */
 export const mealPlanRangeSchema = z
   .object({ from: isoDateSchema, to: isoDateSchema })

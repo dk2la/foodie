@@ -78,10 +78,7 @@ export default function PlanScreen() {
                 meals.map((meal) => (
                   <Link
                     key={meal.id}
-                    href={{
-                      pathname: meal.recipe.isCatalog ? "/catalog/[id]" : "/recipes/[id]",
-                      params: { id: meal.recipe.id },
-                    }}
+                    href={{ pathname: "/plan/meal", params: { id: meal.id, date: meal.date } }}
                     asChild
                   >
                     <Pressable className="gap-1 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
