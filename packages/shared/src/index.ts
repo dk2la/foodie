@@ -26,6 +26,13 @@ export {
 } from "./recipe.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
+  LANGUAGES,
+  type Language,
+  STORE_SECTIONS,
+  type StoreSection,
+  storeSectionName,
+} from "./store-sections.js";
+export {
   type ConversionFacts,
   type ConversionFailure,
   type ConversionResult,

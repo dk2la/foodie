@@ -5,6 +5,18 @@ export interface UsdaFood {
   dataType: string;
   foodCategory?: { description: string } | null;
   foodNutrients: { nutrient: { id: number }; amount?: number | null }[];
+  foodPortions?: UsdaPortion[] | null;
+}
+
+/**
+ * A household measure with its weight, e.g. SR Legacy `1 × "medium (2-1/2" dia)" = 110 g`
+ * (unit "undetermined", the measure is in the modifier) or Foundation `1 × Onion = 143 g`.
+ */
+export interface UsdaPortion {
+  amount?: number | null;
+  modifier?: string | null;
+  measureUnit?: { name: string } | null;
+  gramWeight?: number | null;
 }
 
 export type ProductSource = "foundation" | "sr_legacy";
