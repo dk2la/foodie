@@ -6,6 +6,10 @@
     "shopping": "買い物",
     "profile": "プロフィール"
   },
+  "catalog": {
+    "empty": "カタログはまだ空です。",
+    "loadFailed": "カタログを読み込めませんでした。"
+  },
   "profile": {
     "language": "言語",
     "apiStatus": "API：{{status}}",
@@ -218,7 +222,10 @@
   },
   "recipeCard": {
     "startTimer": "タイマー開始 {{duration}}",
-    "stopTimer": "停止",
+    "pauseTimer": "一時停止",
+    "resumeTimer": "再開",
+    "cancelTimer": "キャンセル",
+    "dismissTimer": "閉じる",
     "timerDone": "時間です",
     "sourceBy": "作者: {{author}}",
     "openSource": "元のレシピを開く",
@@ -284,6 +291,9 @@
     "next": "次へ",
     "finish": "完了",
     "ingredients": "このステップの材料"
+  },
+  "ai": {
+    "quotaReached": "本日はこの機能を多くご利用いただきました。しばらくしてからもう一度お試しください。"
   },
   "import": {
     "open": "インポート",

@@ -6,6 +6,10 @@
     "shopping": "Покупки",
     "profile": "Профиль"
   },
+  "catalog": {
+    "empty": "Каталог пока пуст.",
+    "loadFailed": "Не удалось загрузить каталог."
+  },
   "profile": {
     "language": "Язык",
     "apiStatus": "API: {{status}}",
@@ -218,7 +222,10 @@
   },
   "recipeCard": {
     "startTimer": "Запустить таймер {{duration}}",
-    "stopTimer": "Стоп",
+    "pauseTimer": "Пауза",
+    "resumeTimer": "Продолжить",
+    "cancelTimer": "Отменить",
+    "dismissTimer": "Закрыть",
     "timerDone": "Время вышло",
     "sourceBy": "Автор: {{author}}",
     "openSource": "Открыть оригинал",
@@ -284,6 +291,9 @@
     "next": "Далее",
     "finish": "Готово",
     "ingredients": "Ингредиенты для этого шага"
+  },
+  "ai": {
+    "quotaReached": "Сегодня вы уже много пользовались этой функцией. Попробуйте позже."
   },
   "import": {
     "open": "Импорт",

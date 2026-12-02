@@ -2,7 +2,7 @@ import { importProducts, readProductSeed, schema, searchProducts } from "@foodie
 import type { Language, Recipe, RecipeInput } from "@foodie/shared";
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { AiFailedError, type AiGateway, type AiObjectRequest } from "./ai.js";
+import { AiFailedError, type AiGateway, type AiObjectRequest, DEFAULT_QUOTAS } from "./ai.js";
 import { translateRecipe } from "./recipe-translation.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 import { COST_PER_CALL, prefixStrings } from "./test/mock-ai.js";
@@ -71,6 +71,8 @@ function fakeAi(answer: (texts: unknown) => unknown = prefixStrings) {
       requests.push(request as AiObjectRequest<unknown>);
       return request.schema.parse(answer(JSON.parse(request.prompt)));
     },
+    checkLimits: async () => {},
+    logRequest: async () => {},
   };
   return { ai, requests };
 }
@@ -333,6 +335,33 @@ describe.skipIf(!testDatabaseUrl)(
       expect(res.status).toBe(502);
       expect(await res.json()).toEqual({ error: "translation failed" });
       expect((await (await client.recipes.$get()).json()).recipes).toHaveLength(1);
+    });
+
+    it("answers 429 quota_exceeded once the User reached the Quota, without calling the model", async () => {
+      const { client, userId } = await guest({ pro: true });
+      const recipe = await savedRecipe(client);
+      const [quota] = DEFAULT_QUOTAS["recipe-translation"];
+      if (!quota) throw new Error("recipe-translation has no Quota");
+      await api.db.insert(schema.aiRequests).values(
+        Array.from({ length: quota.limit }, () => ({
+          userId,
+          task: "recipe-translation",
+          model: "test/model",
+          inputTokens: 1,
+          outputTokens: 1,
+          costUsd: 0,
+        })),
+      );
+
+      const res = await translate(client, recipe.id);
+
+      expect(res.status).toBe(429);
+      expect(await res.json()).toEqual({
+        error: "quota_exceeded",
+        retryAfterSeconds: expect.any(Number),
+      });
+      expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
+      expect(api.ai.calls).toEqual([]);
     });
   },
 );

@@ -6,6 +6,10 @@
     "shopping": "Compras",
     "profile": "Perfil"
   },
+  "catalog": {
+    "empty": "O catálogo está vazio por enquanto.",
+    "loadFailed": "Não foi possível carregar o catálogo."
+  },
   "profile": {
     "language": "Idioma",
     "apiStatus": "API: {{status}}",
@@ -218,7 +222,10 @@
   },
   "recipeCard": {
     "startTimer": "Iniciar temporizador {{duration}}",
-    "stopTimer": "Parar",
+    "pauseTimer": "Pausar",
+    "resumeTimer": "Retomar",
+    "cancelTimer": "Cancelar",
+    "dismissTimer": "Fechar",
     "timerDone": "Acabou o tempo",
     "sourceBy": "Por {{author}}",
     "openSource": "Abrir o original",
@@ -284,6 +291,9 @@
     "next": "Próximo",
     "finish": "Pronto",
     "ingredients": "Ingredientes deste passo"
+  },
+  "ai": {
+    "quotaReached": "Você já usou muito este recurso hoje. Tente novamente mais tarde."
   },
   "import": {
     "open": "Importar",

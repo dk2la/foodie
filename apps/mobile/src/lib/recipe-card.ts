@@ -42,6 +42,15 @@ export function clampServings(servings: number): number {
   return Math.min(Math.max(Math.round(servings), 1), RECIPE_LIMITS.servings);
 }
 
+/** How long a Recipe takes: its total time, else prep plus cook time, else null. */
+export function minutesOf(
+  recipe: Pick<Recipe, "prepMinutes" | "cookMinutes" | "totalMinutes">,
+): number | null {
+  if (recipe.totalMinutes !== null) return recipe.totalMinutes;
+  if (recipe.prepMinutes === null && recipe.cookMinutes === null) return null;
+  return (recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0);
+}
+
 export type Ingredient = Recipe["ingredientGroups"][number]["ingredients"][number];
 
 /** What the user sees for an Ingredient: its Product in the UI language, else the typed name. */

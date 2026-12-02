@@ -6,6 +6,10 @@
     "shopping": "Courses",
     "profile": "Profil"
   },
+  "catalog": {
+    "empty": "Le catalogue est vide pour l'instant.",
+    "loadFailed": "Impossible de charger le catalogue."
+  },
   "profile": {
     "language": "Langue",
     "apiStatus": "API : {{status}}",
@@ -218,7 +222,10 @@
   },
   "recipeCard": {
     "startTimer": "Lancer le minuteur {{duration}}",
-    "stopTimer": "Arrêter",
+    "pauseTimer": "Pause",
+    "resumeTimer": "Reprendre",
+    "cancelTimer": "Annuler",
+    "dismissTimer": "Fermer",
     "timerDone": "C'est l'heure",
     "sourceBy": "Par {{author}}",
     "openSource": "Ouvrir l'original",
@@ -284,6 +291,9 @@
     "next": "Suivant",
     "finish": "Terminé",
     "ingredients": "Ingrédients de cette étape"
+  },
+  "ai": {
+    "quotaReached": "Vous avez beaucoup utilisé cette fonction aujourd'hui. Réessayez plus tard."
   },
   "import": {
     "open": "Importer",

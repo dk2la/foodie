@@ -5,8 +5,24 @@ import {
   formatAmount,
   ingredientName,
   ingredientsFor,
+  minutesOf,
   nutritionOf,
 } from "./recipe-card";
+
+describe("minutesOf", () => {
+  it("prefers the total time", () => {
+    expect(minutesOf({ prepMinutes: 5, cookMinutes: 10, totalMinutes: 60 })).toBe(60);
+  });
+
+  it("adds prep and cook time when there is no total", () => {
+    expect(minutesOf({ prepMinutes: 5, cookMinutes: null, totalMinutes: null })).toBe(5);
+    expect(minutesOf({ prepMinutes: 5, cookMinutes: 10, totalMinutes: null })).toBe(15);
+  });
+
+  it("is null when no time is known", () => {
+    expect(minutesOf({ prepMinutes: null, cookMinutes: null, totalMinutes: null })).toBeNull();
+  });
+});
 
 const onion: RecipeProduct = {
   id: "p-onion",
