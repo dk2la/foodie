@@ -1,10 +1,28 @@
-import type { Proposal, RecipeProposal } from "@foodie/shared";
+import {
+  type Nutrition,
+  type Proposal,
+  type RecipeProposal,
+  type ReplacementProposal,
+  targetProgress,
+} from "@foodie/shared";
 import { useRouter } from "expo-router";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Alert, Text, View } from "react-native";
 import { Button } from "@/components/form-fields";
+import { formatDate } from "@/components/week-strip";
+import { mealSlotName } from "@/lib/meal-plan";
 import { ProposalError, useDecideProposal } from "@/lib/nutritionist";
 import { formatAmount } from "@/lib/recipe-card";
+
+/** The confirm button and what the card says once confirmed, per kind of Proposal. */
+const LABELS = {
+  create_recipe: { confirm: "nutritionist.proposal.save", done: "nutritionist.proposal.saved" },
+  replace_planned_meal: {
+    confirm: "nutritionist.proposal.replace",
+    done: "nutritionist.proposal.replaced",
+  },
+} as const satisfies Record<Proposal["kind"], { confirm: string; done: string }>;
 
 /**
  * A Proposal in a Conversation (ADR 0061): what the Nutritionist suggests, with confirm and
@@ -39,15 +57,20 @@ export function ProposalCard({
       },
     );
 
-  const recipeId = proposal.result?.recipeId;
+  const recipeId = proposal.kind === "create_recipe" ? proposal.result?.recipeId : undefined;
+  const labels = LABELS[proposal.kind];
   return (
     <View className="gap-3 self-stretch rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
-      <RecipeProposalBody proposal={proposal} />
+      {proposal.kind === "create_recipe" ? (
+        <RecipeProposalBody proposal={proposal} />
+      ) : (
+        <ReplacementProposalBody proposal={proposal} />
+      )}
       {proposal.status === "pending" ? (
         <View className="flex-row gap-2">
           <View className="flex-1">
             <Button
-              title={t("nutritionist.proposal.save")}
+              title={t(labels.confirm)}
               disabled={!decidable || decide.isPending}
               onPress={() => run("confirm")}
             />
@@ -63,9 +86,7 @@ export function ProposalCard({
         </View>
       ) : proposal.status === "confirmed" ? (
         <View className="flex-row items-center justify-between gap-2">
-          <Text className="flex-1 text-sm text-neutral-500">
-            {t("nutritionist.proposal.saved")}
-          </Text>
+          <Text className="flex-1 text-sm text-neutral-500">{t(labels.done)}</Text>
           {recipeId ? (
             <Button
               variant="secondary"
@@ -86,7 +107,6 @@ function RecipeProposalBody({ proposal }: { proposal: RecipeProposal }) {
   const { t, i18n } = useTranslation();
   const { recipe, nutrition } = proposal.content;
   const { perServing, uncounted } = nutrition;
-  const grams = (value: number) => t("recipeCard.grams", { value: Math.round(value) });
   return (
     <>
       <Text className="text-xs uppercase text-neutral-500">
@@ -113,11 +133,7 @@ function RecipeProposalBody({ proposal }: { proposal: RecipeProposal }) {
           ))}
       </View>
       <Text className="text-sm text-black dark:text-white">
-        {`${t("recipeCard.nutrition")}: ${t("recipeCard.kcal", {
-          value: Math.round(perServing.calories),
-        })} · ${t("recipeCard.protein")} ${grams(perServing.protein)} · ${t("recipeCard.fat")} ${grams(
-          perServing.fat,
-        )} · ${t("recipeCard.carbs")} ${grams(perServing.carbs)}`}
+        {`${t("recipeCard.nutrition")}: ${nutritionText(perServing, t)}`}
       </Text>
       {uncounted.length ? (
         <Text className="text-sm text-amber-600 dark:text-amber-500">
@@ -126,4 +142,56 @@ function RecipeProposalBody({ proposal }: { proposal: RecipeProposal }) {
       ) : null}
     </>
   );
+}
+
+/**
+ * A proposed swap of a Planned Meal's Recipe: the day and Meal Slot, the Recipe before and after,
+ * and the day's Daily Nutrition before and after, all computed by code.
+ */
+function ReplacementProposalBody({ proposal }: { proposal: ReplacementProposal }) {
+  const { t, i18n } = useTranslation();
+  const { plannedMeal, replacement, newRecipe, day, dailyTargets } = proposal.content;
+  const status = dailyTargets ? targetProgress(day.after.total, dailyTargets).day : null;
+  const kcal = (n: Nutrition) => t("recipeCard.kcal", { value: Math.round(n.calories) });
+  return (
+    <>
+      <Text className="text-xs uppercase text-neutral-500">
+        {t("nutritionist.proposal.replaceMeal")}
+      </Text>
+      <Text className="text-sm text-neutral-500">
+        {`${formatDate(plannedMeal.date, i18n.language, {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+        })} · ${mealSlotName(plannedMeal.mealSlot, t)} · ${t("recipeCard.servings")}: ${plannedMeal.servings}`}
+      </Text>
+      <Text className="text-sm text-neutral-500 line-through">{plannedMeal.recipe.title}</Text>
+      <Text className="text-lg font-semibold text-black dark:text-white">{replacement.title}</Text>
+      {newRecipe ? (
+        <Text className="text-sm text-neutral-500">
+          {t("nutritionist.proposal.savedAsNewRecipe")}
+        </Text>
+      ) : null}
+      <Text className="text-sm text-black dark:text-white">
+        {`${t("recipeCard.nutrition")}: ${nutritionText(replacement.perServing, t)}`}
+      </Text>
+      <Text className="text-sm text-black dark:text-white">
+        {`${t("dailyNutrition.title")}: ${kcal(day.before.total)} → ${kcal(day.after.total)}${
+          dailyTargets ? ` ${t("dailyNutrition.ofTarget", { target: kcal(dailyTargets) })}` : ""
+        }${status ? ` · ${t(`dailyNutrition.status.${status}`)}` : ""}`}
+      </Text>
+      {day.after.uncounted ? (
+        <Text className="text-sm text-amber-600 dark:text-amber-500">
+          {`* ${t("nutritionist.proposal.uncounted", { count: day.after.uncounted })}`}
+        </Text>
+      ) : null}
+    </>
+  );
+}
+
+function nutritionText(n: Nutrition, t: TFunction): string {
+  const grams = (value: number) => t("recipeCard.grams", { value: Math.round(value) });
+  return `${t("recipeCard.kcal", { value: Math.round(n.calories) })} · ${t("recipeCard.protein")} ${grams(
+    n.protein,
+  )} · ${t("recipeCard.fat")} ${grams(n.fat)} · ${t("recipeCard.carbs")} ${grams(n.carbs)}`;
 }

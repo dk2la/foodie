@@ -26,6 +26,7 @@ import {
   proposalOf,
   rejectProposal,
 } from "./proposals.js";
+import { safetyOf } from "./safety.js";
 import { nutritionistTools } from "./tools.js";
 
 const { conversations, conversationMessages, proposals } = schema;
@@ -150,6 +151,13 @@ export function conversationsRoutes(
             ],
             tools: nutritionistTools({
               db: conn,
+              householdId: c.var.caller.householdId,
+              language: context.language ?? "en",
+              safety: safetyOf(context.health),
+              dailyTargets:
+                context.health?.dailyTargets.status === "ok"
+                  ? context.health.dailyTargets.targets
+                  : null,
               propose: (draft) => {
                 const proposal = newProposal(draft);
                 proposed.push(proposal);
@@ -258,8 +266,11 @@ function decided(c: Context, result: DecideResult) {
   }
 }
 
-/** Model calls in one reply: enough to call a tool, then comment on its Proposal. */
-const MAX_STEPS = 3;
+/**
+ * Model calls in one reply: enough to look up Recipes, call a tool (again, if its input was
+ * invalid), then comment on its Proposal.
+ */
+const MAX_STEPS = 5;
 
 const validId = zValidator("param", z.object({ id: z.uuid() }), (result, c) => {
   if (!result.success) return c.json({ error: "not found" as const }, 404);

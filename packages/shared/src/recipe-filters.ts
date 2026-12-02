@@ -127,6 +127,41 @@ export function withHealthProfile(
   };
 }
 
+/** A Product's diet and allergen facts (ADR 0040); null where the import hasn't derived them. */
+export type ProductDietFacts = { diet: DietType | null; allergens: readonly Allergy[] | null };
+
+/** Why an Ingredient breaks a diet or allergen filter. */
+export type DietaryConflict =
+  /** No Product, or its facts are not derived: the app can't vouch for it (ADR 0040). */
+  | { kind: "unknown" }
+  /** The Product doesn't fit the filter's diet. */
+  | { kind: "diet"; diet: DietType }
+  /** The Product contains these of the filter's allergens. */
+  | { kind: "allergens"; allergens: Allergy[] };
+
+/**
+ * How an Ingredient's Product breaks the diet and allergen filters, by the same rule as
+ * `recipeFiltersWhere` in the API; null when it passes them (or none is set).
+ */
+export function dietaryConflict(
+  product: ProductDietFacts | null,
+  filters: Pick<RecipeFilters, "diet" | "allergens">,
+): DietaryConflict | null {
+  const diet = filters.diet && filters.diet !== "omnivore" ? filters.diet : null;
+  if (!diet && !filters.allergens.length) return null;
+  if (!product) return { kind: "unknown" };
+  if (diet) {
+    if (product.diet === null) return { kind: "unknown" };
+    if (!dietsWithin(diet).includes(product.diet)) return { kind: "diet", diet };
+  }
+  if (filters.allergens.length) {
+    if (product.allergens === null) return { kind: "unknown" };
+    const contained = filters.allergens.filter((a) => product.allergens?.includes(a));
+    if (contained.length) return { kind: "allergens", allergens: contained };
+  }
+  return null;
+}
+
 /** Case-insensitive de-duplication that keeps the first spelling. */
 function unique(values: string[]): string[] {
   const seen = new Set<string>();

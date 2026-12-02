@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeFilterCount,
+  dietaryConflict,
   dietsWithin,
   healthProfileFilters,
   NO_RECIPE_FILTERS,
@@ -134,5 +135,44 @@ describe("withHealthProfile", () => {
   it("changes nothing without a Health Profile", () => {
     const filters = { ...NO_RECIPE_FILTERS, diet: "vegan" as const, allergens: ["soy" as const] };
     expect(withHealthProfile(filters, null)).toEqual(filters);
+  });
+});
+
+describe("dietaryConflict", () => {
+  const vegetarianNoPeanuts = healthProfileFilters({
+    dietType: "vegetarian",
+    allergies: ["peanuts"],
+  });
+
+  it("passes a Product within the diet and without the allergens", () => {
+    expect(dietaryConflict({ diet: "vegan", allergens: [] }, vegetarianNoPeanuts)).toBeNull();
+    expect(
+      dietaryConflict({ diet: "vegetarian", allergens: ["milk"] }, vegetarianNoPeanuts),
+    ).toBeNull();
+  });
+
+  it("names the diet or the allergens a Product breaks", () => {
+    expect(dietaryConflict({ diet: "omnivore", allergens: [] }, vegetarianNoPeanuts)).toEqual({
+      kind: "diet",
+      diet: "vegetarian",
+    });
+    expect(
+      dietaryConflict({ diet: "vegan", allergens: ["peanuts", "tree_nuts"] }, vegetarianNoPeanuts),
+    ).toEqual({ kind: "allergens", allergens: ["peanuts"] });
+  });
+
+  it("fails an Ingredient with no Product or no derived facts (ADR 0040)", () => {
+    expect(dietaryConflict(null, vegetarianNoPeanuts)).toEqual({ kind: "unknown" });
+    expect(dietaryConflict({ diet: null, allergens: [] }, vegetarianNoPeanuts)).toEqual({
+      kind: "unknown",
+    });
+    const noSoy = healthProfileFilters({ dietType: null, allergies: ["soy"] });
+    expect(dietaryConflict({ diet: "vegan", allergens: null }, noSoy)).toEqual({ kind: "unknown" });
+  });
+
+  it("checks nothing without restrictions", () => {
+    expect(dietaryConflict(null, healthProfileFilters(null))).toBeNull();
+    const omnivore = healthProfileFilters({ dietType: "omnivore", allergies: [] });
+    expect(dietaryConflict({ diet: null, allergens: null }, omnivore)).toBeNull();
   });
 });

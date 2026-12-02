@@ -181,8 +181,11 @@ export function useDecideProposal(id: string) {
             }
           : c,
       );
-      if (proposal.kind === "create_recipe" && proposal.result) {
-        void queryClient.invalidateQueries({ queryKey: ["recipes"] });
+      if (!proposal.result) return;
+      // A replacement may save a new Recipe too.
+      void queryClient.invalidateQueries({ queryKey: ["recipes"] });
+      if (proposal.kind === "replace_planned_meal") {
+        void queryClient.invalidateQueries({ queryKey: ["meal-plan"] });
       }
     },
   });
