@@ -523,6 +523,11 @@
     "buildFailed": "Impossible de créer la liste. Vérifiez la connexion et réessayez.",
     "loadFailed": "Impossible de charger la liste de courses.",
     "noList": "Choisissez les jours pour lesquels faire les courses et créez la liste.",
-    "empty": "Rien à acheter : aucun repas prévu ces jours-là."
+    "empty": "Rien à acheter : aucun repas prévu ces jours-là.",
+    "pantryStaples": "Vérifiez si vous avez déjà ceci ({{count}})",
+    "pantryStapleHint": "Appuyez longuement sur un article pour le déplacer vers ce que vous avez à la maison, ou l'en retirer.",
+    "haveAtHome": "J'en ai d'habitude à la maison",
+    "needToBuy": "Ajouter à la liste",
+    "cancel": "Annuler"
   }
 }

@@ -1,11 +1,20 @@
-import { type DateRange, type Quantity, type ShoppingList, toIsoDate } from "@foodie/shared";
+import {
+  type DateRange,
+  groupShoppingList,
+  type Quantity,
+  type ShoppingList,
+  type ShoppingListItem,
+  storeSectionName,
+  toIsoDate,
+} from "@foodie/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Chips, Label } from "@/components/form-fields";
 import { ShoppingItemRow } from "@/components/shopping-item-row";
 import { formatDate, WeekStrip } from "@/components/week-strip";
+import { DEFAULT_LANGUAGE, isLanguage } from "@/i18n/languages";
 import { formatAmount } from "@/lib/recipe-card";
 import {
   customRange,
@@ -14,7 +23,7 @@ import {
   rangeOfDays,
   toBuyFirst,
 } from "@/lib/shopping-items";
-import { useBuildShoppingList, useShoppingList } from "@/lib/shopping-list";
+import { useBuildShoppingList, useSetPantryStaple, useShoppingList } from "@/lib/shopping-list";
 
 type Choice = `${(typeof RANGE_DAYS)[number]}` | "custom";
 
@@ -91,10 +100,35 @@ export default function ShoppingScreen() {
 
 function Items({ list }: { list: ShoppingList }) {
   const { t, i18n } = useTranslation();
+  const language = isLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;
+  const [staplesOpen, setStaplesOpen] = useState(false);
+  const setPantryStaple = useSetPantryStaple();
   const day = (date: string) =>
     formatDate(date, i18n.language, { weekday: "short", day: "numeric", month: "short" });
   const format = ({ amount, unit }: Quantity) =>
     `${formatAmount(amount, i18n.language)} ${t(`units.${unit}`)}`;
+  const { sections, pantryStaples } = groupShoppingList(list.items);
+
+  // A long press moves a Product between the list and the Pantry Staples.
+  const askPantryStaple = (item: ShoppingListItem) => {
+    const { productId } = item;
+    if (!productId) return;
+    Alert.alert(item.name, undefined, [
+      { text: t("shopping.cancel"), style: "cancel" },
+      item.pantryStaple
+        ? { text: t("shopping.needToBuy"), onPress: () => setPantryStaple(productId, false) }
+        : { text: t("shopping.haveAtHome"), onPress: () => setPantryStaple(productId, true) },
+    ]);
+  };
+  const rows = (items: ShoppingListItem[]) =>
+    toBuyFirst(items).map((item) => (
+      <ShoppingItemRow
+        key={item.id}
+        item={item}
+        quantity={quantityText(item, format)}
+        onLongPress={item.productId ? () => askPantryStaple(item) : undefined}
+      />
+    ));
 
   return (
     <View className="gap-3">
@@ -104,9 +138,33 @@ function Items({ list }: { list: ShoppingList }) {
       {list.items.length === 0 ? (
         <Text className="text-base text-neutral-500">{t("shopping.empty")}</Text>
       ) : (
-        toBuyFirst(list.items).map((item) => (
-          <ShoppingItemRow key={item.id} item={item} quantity={quantityText(item, format)} />
-        ))
+        <>
+          {sections.map(({ section, items }) => (
+            <View key={section}>
+              <Text className="pt-3 text-sm font-semibold uppercase text-neutral-500">
+                {storeSectionName(section, language)}
+              </Text>
+              {rows(items)}
+            </View>
+          ))}
+          {pantryStaples.length > 0 ? (
+            <View className="mt-3 rounded-xl bg-neutral-100 px-3 dark:bg-neutral-900">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: staplesOpen }}
+                onPress={() => setStaplesOpen((open) => !open)}
+                className="flex-row items-center justify-between py-3"
+              >
+                <Text className="flex-1 text-base font-medium text-black dark:text-white">
+                  {t("shopping.pantryStaples", { count: pantryStaples.length })}
+                </Text>
+                <Text className="text-base text-neutral-500">{staplesOpen ? "▾" : "▸"}</Text>
+              </Pressable>
+              {staplesOpen ? rows(pantryStaples) : null}
+            </View>
+          ) : null}
+          <Text className="text-sm text-neutral-500">{t("shopping.pantryStapleHint")}</Text>
+        </>
       )}
     </View>
   );

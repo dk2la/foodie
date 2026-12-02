@@ -523,6 +523,11 @@
     "buildFailed": "Couldn't make the list. Check the connection and try again.",
     "loadFailed": "Couldn't load the shopping list.",
     "noList": "Pick the days to shop for and make the list.",
-    "empty": "Nothing to buy: no meals are planned for these days."
+    "empty": "Nothing to buy: no meals are planned for these days.",
+    "pantryStaples": "Check if you have these at home ({{count}})",
+    "pantryStapleHint": "Long-press an item to move it to or from the things you have at home.",
+    "haveAtHome": "I usually have it at home",
+    "needToBuy": "Add to the list",
+    "cancel": "Cancel"
   }
 }
