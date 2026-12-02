@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Supprimer",
     "cancel": "Annuler",
     "deletingAccount": "Suppression…",
-    "deleteAccountFailed": "Impossible de supprimer le compte. Veuillez réessayer."
+    "deleteAccountFailed": "Impossible de supprimer le compte. Veuillez réessayer.",
+    "privacyPolicy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation",
+    "support": "Assistance"
   },
   "health": {
     "profileLink": "Profil santé",
@@ -196,6 +199,13 @@
       "cancel": "Annuler",
       "switch": "Basculer"
     }
+  },
+  "recipeCard": {
+    "startTimer": "Lancer le minuteur {{duration}}",
+    "stopTimer": "Arrêter",
+    "timerDone": "C'est l'heure",
+    "sourceBy": "Par {{author}}",
+    "openSource": "Ouvrir l'original"
   },
   "onboarding": {
     "step": "Étape {{current}} sur {{total}}",

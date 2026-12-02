@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "削除",
     "cancel": "キャンセル",
     "deletingAccount": "削除中…",
-    "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。"
+    "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。",
+    "privacyPolicy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "support": "サポート"
   },
   "health": {
     "profileLink": "ヘルスプロフィール",
@@ -196,6 +199,13 @@
       "cancel": "キャンセル",
       "switch": "切り替える"
     }
+  },
+  "recipeCard": {
+    "startTimer": "タイマー開始 {{duration}}",
+    "stopTimer": "停止",
+    "timerDone": "時間です",
+    "sourceBy": "作者: {{author}}",
+    "openSource": "元のレシピを開く"
   },
   "onboarding": {
     "step": "ステップ {{current}}/{{total}}",

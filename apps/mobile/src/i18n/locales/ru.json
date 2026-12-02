@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Удалить",
     "cancel": "Отмена",
     "deletingAccount": "Удаление…",
-    "deleteAccountFailed": "Не удалось удалить аккаунт. Попробуйте ещё раз."
+    "deleteAccountFailed": "Не удалось удалить аккаунт. Попробуйте ещё раз.",
+    "privacyPolicy": "Политика конфиденциальности",
+    "terms": "Условия использования",
+    "support": "Поддержка"
   },
   "health": {
     "profileLink": "Профиль здоровья",
@@ -196,6 +199,13 @@
       "cancel": "Отмена",
       "switch": "Перейти"
     }
+  },
+  "recipeCard": {
+    "startTimer": "Запустить таймер {{duration}}",
+    "stopTimer": "Стоп",
+    "timerDone": "Время вышло",
+    "sourceBy": "Автор: {{author}}",
+    "openSource": "Открыть оригинал"
   },
   "onboarding": {
     "step": "Шаг {{current}} из {{total}}",

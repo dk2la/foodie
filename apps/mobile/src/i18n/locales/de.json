@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Löschen",
     "cancel": "Abbrechen",
     "deletingAccount": "Wird gelöscht…",
-    "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut."
+    "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut.",
+    "privacyPolicy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen",
+    "support": "Support"
   },
   "health": {
     "profileLink": "Gesundheitsprofil",
@@ -196,6 +199,13 @@
       "cancel": "Abbrechen",
       "switch": "Wechseln"
     }
+  },
+  "recipeCard": {
+    "startTimer": "Timer starten {{duration}}",
+    "stopTimer": "Stopp",
+    "timerDone": "Zeit ist um",
+    "sourceBy": "Von {{author}}",
+    "openSource": "Original öffnen"
   },
   "onboarding": {
     "step": "Schritt {{current}} von {{total}}",
