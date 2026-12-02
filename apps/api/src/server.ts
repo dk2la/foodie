@@ -1,5 +1,6 @@
 import { createDb } from "@foodie/db";
 import { serve } from "@hono/node-server";
+import { readAiConfig } from "./ai.js";
 import { createApp } from "./app.js";
 import { type Auth, createAuth } from "./auth.js";
 import { emailCodeSender } from "./email.js";
@@ -32,7 +33,10 @@ if (db && !pro.webhookAuth) {
   console.warn("REVENUECAT_WEBHOOK_AUTH is not set: Pro purchases will not reach the API");
 }
 
-const app = createApp({ db, auth, pro });
+const ai = readAiConfig(process.env);
+if (db && !ai) console.warn("OPENROUTER_API_KEY is not set: AI features will answer 503");
+
+const app = createApp({ db, auth, pro, ai });
 
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`API listening on :${info.port}`);

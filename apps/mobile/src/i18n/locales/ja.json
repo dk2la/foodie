@@ -121,6 +121,11 @@
     "steps": "手順",
     "source": "出典",
     "notFound": "レシピが見つかりません。",
+    "translate": "翻訳",
+    "translateTo": "翻訳先",
+    "translating": "翻訳中…",
+    "translateOffline": "翻訳にはインターネット接続が必要です。",
+    "translateFailed": "レシピを翻訳できませんでした。もう一度お試しください。",
     "difficulty": {
       "easy": "かんたん",
       "medium": "ふつう",

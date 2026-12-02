@@ -5,6 +5,7 @@ import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/form-fields";
 import { RecipeSource } from "@/components/recipe/source";
 import { RecipeSteps } from "@/components/recipe/steps";
+import { TranslateRecipe } from "@/components/recipe/translate";
 import { useRecipe } from "@/lib/recipes";
 
 /** Basic Recipe view; the full Recipe screen comes with the recipe card. */
@@ -103,6 +104,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
 
       <RecipeSteps recipe={recipe} servings={recipe.servings} />
       <RecipeSource source={recipe.source} />
+      <TranslateRecipe recipeId={recipe.id} />
     </ScrollView>
   );
 }
