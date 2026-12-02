@@ -14,6 +14,13 @@
     "signingIn": "Entrando…",
     "guest": "Convidado",
     "signedIn": "Conectado",
-    "notSignedIn": "Não conectado"
+    "notSignedIn": "Não conectado",
+    "deleteAccount": "Excluir conta",
+    "deleteAccountTitle": "Excluir a conta?",
+    "deleteAccountMessage": "Suas receitas, plano de refeições, lista de compras, perfil de saúde e todos os outros dados serão excluídos permanentemente. Isso não pode ser desfeito.",
+    "deleteAccountConfirm": "Excluir",
+    "cancel": "Cancelar",
+    "deletingAccount": "Excluindo…",
+    "deleteAccountFailed": "Não foi possível excluir a conta. Tente novamente."
   }
 }

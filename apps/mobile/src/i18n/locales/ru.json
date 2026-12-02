@@ -14,6 +14,13 @@
     "signingIn": "Вход…",
     "guest": "Гость",
     "signedIn": "Вход выполнен",
-    "notSignedIn": "Вход не выполнен"
+    "notSignedIn": "Вход не выполнен",
+    "deleteAccount": "Удалить аккаунт",
+    "deleteAccountTitle": "Удалить аккаунт?",
+    "deleteAccountMessage": "Ваши рецепты, план питания, список покупок, профиль здоровья и все остальные данные будут удалены навсегда. Это нельзя отменить.",
+    "deleteAccountConfirm": "Удалить",
+    "cancel": "Отмена",
+    "deletingAccount": "Удаление…",
+    "deleteAccountFailed": "Не удалось удалить аккаунт. Попробуйте ещё раз."
   }
 }
