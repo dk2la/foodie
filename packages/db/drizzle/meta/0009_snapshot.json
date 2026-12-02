@@ -1,5 +1,5 @@
 {
-  "id": "d9e37682-eb71-4a4a-9119-772a5711aea3",
+  "id": "029fa863-f888-40f3-b43a-ad453901a136",
   "prevId": "af42ee05-578d-42c8-917b-c3b9a9315156",
   "version": "7",
   "dialect": "postgresql",
@@ -860,6 +860,75 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.import_drafts": {
+      "name": "import_drafts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "household_id": {
+          "name": "household_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "import_drafts_household_id_idx": {
+          "name": "import_drafts_household_id_idx",
+          "columns": [
+            {
+              "expression": "household_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "import_drafts_household_id_households_id_fk": {
+          "name": "import_drafts_household_id_households_id_fk",
+          "tableFrom": "import_drafts",
+          "tableTo": "households",
+          "columnsFrom": [
+            "household_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.product_names": {
       "name": "product_names",
       "schema": "",
@@ -1474,12 +1543,6 @@
         },
         "source_author": {
           "name": "source_author",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "photo_key": {
-          "name": "photo_key",
           "type": "text",
           "primaryKey": false,
           "notNull": false

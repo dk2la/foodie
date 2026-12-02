@@ -32,8 +32,10 @@
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
+    "node-html-parser": "^9.0.7",
     "posthog-node": "^6.2.3",
     "sharp": "^0.35.6",
+    "undici": "^8.14.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

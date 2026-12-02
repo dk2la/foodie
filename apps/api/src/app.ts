@@ -18,6 +18,8 @@ import {
 } from "./pro.js";
 import { productsRoutes } from "./products.js";
 import { recipesRoutes } from "./recipes.js";
+import { createPageFetcher, type PageFetcher } from "./site-import/fetch-page.js";
+import { importsRoutes } from "./site-import/site-import.js";
 
 export interface AppDeps {
   /** Null when DATABASE_URL is not set: the API still starts, database routes answer 503. */
@@ -30,6 +32,8 @@ export interface AppDeps {
   photos?: PhotoStore | null;
   /** Models per AI task; null (the default) without OPENROUTER_API_KEY: AI routes answer 503. */
   ai?: AiConfig | null;
+  /** Fetches pages for Site Import; tests serve saved HTML instead of the network. */
+  fetchPage?: PageFetcher;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -38,7 +42,14 @@ const PRO_DEFAULTS: ProConfig = {
   subscriberLookup: null,
 };
 
-export function createApp({ db, auth, pro = PRO_DEFAULTS, ai = null, photos = null }: AppDeps) {
+export function createApp({
+  db,
+  auth,
+  pro = PRO_DEFAULTS,
+  ai = null,
+  photos = null,
+  fetchPage = createPageFetcher(),
+}: AppDeps) {
   const authed = requireCaller(auth, db);
   const requirePro = proGuard(db, pro);
   const aiGateway = db && ai ? createAiGateway(db, ai) : null;
@@ -101,6 +112,7 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS, ai = null, photos = nu
         photos,
       ),
     )
+    .route("/imports", importsRoutes(db, authed, fetchPage))
     .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
 }
