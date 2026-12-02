@@ -168,6 +168,17 @@
     "tbsp": "tbsp",
     "pcs": "pcs"
   },
+  "pro": {
+    "active": "Pro is active",
+    "inactive": "No Pro subscription",
+    "getPro": "Get Pro",
+    "restore": "Restore purchases",
+    "restoring": "Restoring…",
+    "restored": "Pro restored",
+    "nothingToRestore": "No purchases to restore",
+    "restoreFailed": "Could not restore purchases. Try again later.",
+    "unavailable": "Purchases are not available in this build"
+  },
   "targets": {
     "title": "Daily Targets",
     "calories": "{{calories}} kcal a day",

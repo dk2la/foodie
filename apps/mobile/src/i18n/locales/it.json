@@ -168,6 +168,17 @@
     "tbsp": "cucchiaio",
     "pcs": "pz"
   },
+  "pro": {
+    "active": "Pro è attivo",
+    "inactive": "Nessun abbonamento Pro",
+    "getPro": "Passa a Pro",
+    "restore": "Ripristina acquisti",
+    "restoring": "Ripristino…",
+    "restored": "Pro ripristinato",
+    "nothingToRestore": "Nessun acquisto da ripristinare",
+    "restoreFailed": "Impossibile ripristinare gli acquisti. Riprova più tardi.",
+    "unavailable": "Gli acquisti non sono disponibili in questa build"
+  },
   "targets": {
     "title": "Obiettivi giornalieri",
     "calories": "{{calories}} kcal al giorno",
