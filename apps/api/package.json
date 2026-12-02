@@ -21,6 +21,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@foodie/db": "workspace:^",
     "@hono/node-server": "^2.1.11",
     "@sentry/node": "^10.75.2",
     "hono": "^4.13.23",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@foodie/shared": "workspace:^",
+    "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "^24.0.0",
     "tsx": "^4.20.0"
   }

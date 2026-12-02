@@ -40,19 +40,38 @@ jobs:
           docker build -f apps/api/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t "$IMAGE" .
           docker push "$IMAGE"
 
+      # Migrations and the Products import are idempotent, so they run on every deploy.
+      # Skipped until the DATABASE_URL secret exists.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Migrate the database and import Products
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL secret not set, skipping"; exit 0; fi
+          pnpm install --frozen-lockfile
+          pnpm --filter @foodie/db products:import
+
       - name: Deploy to Cloud Run
         env:
           IMAGE: ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.REPOSITORY }}/api:${{ github.sha }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           # Optional: when empty, the API runs without Sentry or PostHog. See docs/observability.md.
           SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
         run: |
+          # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
+          ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@POSTHOG_KEY=$POSTHOG_KEY@@POSTHOG_HOST=$POSTHOG_HOST"
+          if [ -n "$DATABASE_URL" ]; then ENV_VARS="$ENV_VARS@@DATABASE_URL=$DATABASE_URL"; fi
           gcloud run deploy "$SERVICE" \
+            --update-env-vars "^@@^$ENV_VARS" \
             --project "${{ secrets.GCP_PROJECT_ID }}" \
             --region "${{ secrets.GCP_REGION }}" \
             --image "$IMAGE" \
-            --update-env-vars "SENTRY_DSN=$SENTRY_DSN,POSTHOG_KEY=$POSTHOG_KEY,POSTHOG_HOST=$POSTHOG_HOST" \
             --allow-unauthenticated \
             --min-instances 0 \
             --max-instances 2 \

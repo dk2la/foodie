@@ -36,7 +36,7 @@ export function scaleIngredients<T extends { quantity: Quantity | null }>(
   );
 }
 
-function assertServings(servings: number): void {
+export function assertServings(servings: number): void {
   if (!Number.isFinite(servings) || servings <= 0) {
     throw new RangeError(`Servings must be a positive number, got ${servings}`);
   }

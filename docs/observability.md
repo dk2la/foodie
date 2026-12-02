@@ -45,7 +45,7 @@ All of them are optional: without them deploys and builds still pass, with repor
 
 ## EAS builds
 
-The workflow that starts an EAS build must hand these to the EAS build server (the GitHub runner's shell env does not reach it; e.g. `eas env:create --environment production --name X --value "$X" --visibility sensitive --force` from the GitHub secret before `eas build`):
+Before each build, `eas-build.yml` copies these from GitHub secrets into the EAS environment of the profile (`eas env:set`), skipping any that are not set (see `docs/mobile-builds.md`):
 
 | Build variable | From secret |
 | --- | --- |

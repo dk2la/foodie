@@ -3,6 +3,10 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 // Local API from `pnpm --filter @foodie/api dev`. Builds set EXPO_PUBLIC_API_URL.
 const DEFAULT_API_URL = "http://localhost:8080";
 
+// EAS project ID from `eas init` (expo.dev). Not a secret. Empty until the owner creates
+// the project: EAS builds need it, local `expo start` does not. See docs/mobile-builds.md.
+const EAS_PROJECT_ID = "";
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Foodie",
@@ -51,5 +55,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
     posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY,
     posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST,
+    ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
   },
 });
