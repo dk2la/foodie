@@ -105,6 +105,7 @@ jobs:
             --min-instances 0 \
             --max-instances 2 \
             --cpu 1 \
+            --no-cpu-throttling \
             --memory 512Mi \
             --quiet
 
