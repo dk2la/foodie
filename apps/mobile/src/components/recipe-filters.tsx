@@ -54,7 +54,7 @@ export function FilterButton({
 }
 
 /**
- * The Health Profile's diet and allergies, applied on their own (ADR 0047): `filters` is what
+ * The Health Profile's diet and allergies, applied on their own (ADR 0048): `filters` is what
  * the profile asks for, `on` whether it applies now. The user can switch it off for a while.
  */
 export type HealthFilters = {
