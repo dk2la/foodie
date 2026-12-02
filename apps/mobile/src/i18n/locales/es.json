@@ -284,5 +284,8 @@
     "next": "Siguiente",
     "finish": "Listo",
     "ingredients": "Ingredientes de este paso"
+  },
+  "ai": {
+    "quotaReached": "Hoy ya has usado mucho esta función. Inténtalo más tarde."
   }
 }

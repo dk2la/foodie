@@ -16,7 +16,7 @@ import * as Sentry from "@sentry/node";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
-import { AiFailedError, type AiGateway } from "./ai.js";
+import { AiFailedError, type AiGateway, AiQuotaError } from "./ai.js";
 import type { CallerEnv } from "./caller.js";
 import { getLanguage } from "./language.js";
 import { translateRecipe } from "./recipe-translation.js";
@@ -109,6 +109,12 @@ export function recipesRoutes(
         const shown = await productLanguage(need(db), userId, c.req.header("accept-language"));
         return c.json(await createRecipe(need(db), householdId, input, shown), 201);
       } catch (error) {
+        if (error instanceof AiQuotaError) {
+          const retryAfterSeconds = error.retryAfterSeconds;
+          return c.json({ error: "quota_exceeded" as const, retryAfterSeconds }, 429, {
+            "Retry-After": String(retryAfterSeconds),
+          });
+        }
         if (!(error instanceof AiFailedError)) throw error;
         Sentry.captureException(error);
         return c.json({ error: "translation failed" as const }, 502);
