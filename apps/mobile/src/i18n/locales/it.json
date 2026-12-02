@@ -22,5 +22,86 @@
     "cancel": "Annulla",
     "deletingAccount": "Eliminazione…",
     "deleteAccountFailed": "Impossibile eliminare l'account. Riprova."
+  },
+  "health": {
+    "profileLink": "Profilo salute",
+    "title": "Profilo salute",
+    "disclaimer": "Foodie non fornisce consigli medici. Parla della tua salute con un medico o un dietista.",
+    "consentText": "Per calcolare i tuoi obiettivi giornalieri, Foodie salva le tue misure corporee, il tuo obiettivo, la dieta, le allergie e le condizioni di salute. Sono dati sanitari. Vengono usati solo per personalizzare la tua alimentazione e mai per pubblicità o analisi. Puoi revocare il consenso in qualsiasi momento e i dati verranno eliminati.",
+    "consentAgree": "Acconsento al trattamento dei miei dati sanitari",
+    "consentNewVersion": "Il testo del consenso è cambiato. Leggilo e acconsenti di nuovo.",
+    "loadFailed": "Impossibile caricare il tuo profilo salute.",
+    "retry": "Riprova",
+    "sexLabel": "Sesso",
+    "age": "Età",
+    "heightCm": "Altezza, cm",
+    "weightKg": "Peso, kg",
+    "bodyFatPercent": "Grasso corporeo %, facoltativo",
+    "activityLabel": "Livello di attività",
+    "goalLabel": "Obiettivo",
+    "paceLabel": "Ritmo",
+    "dietLabel": "Tipo di dieta",
+    "allergiesLabel": "Allergie e intolleranze",
+    "redFlagsLabel": "Condizioni di salute",
+    "redFlagsHint": "In questi casi il Nutrizionista non crea un piano e ti consiglia di rivolgerti a un medico.",
+    "dislikedLabel": "Prodotti che non ti piacciono",
+    "dislikedSearch": "Cerca prodotti",
+    "dislikedNone": "Nessun risultato",
+    "remove": "Rimuovi {{name}}",
+    "save": "Salva",
+    "saved": "Salvato",
+    "saveFailed": "Salvataggio non riuscito. Controlla i valori e riprova.",
+    "invalidNumbers": "Inserisci solo numeri",
+    "withdraw": "Revoca il consenso ed elimina i dati sanitari",
+    "withdrawConfirmTitle": "Eliminare i dati sanitari?",
+    "withdrawConfirmText": "Il tuo profilo salute verrà eliminato. Potrai compilarlo di nuovo in seguito.",
+    "withdrawConfirm": "Elimina",
+    "cancel": "Annulla",
+    "sex": {
+      "female": "Donna",
+      "male": "Uomo"
+    },
+    "activity": {
+      "sedentary": "Sedentario",
+      "light": "Leggero",
+      "moderate": "Moderato",
+      "active": "Attivo",
+      "very_active": "Molto attivo"
+    },
+    "goal": {
+      "lose_weight": "Perdere peso",
+      "maintain": "Mantenere",
+      "gain_mass": "Aumentare la massa",
+      "just_cook": "Solo cucinare"
+    },
+    "pace": {
+      "slow": "Lento",
+      "moderate": "Moderato",
+      "fast": "Veloce"
+    },
+    "diet": {
+      "omnivore": "Di tutto",
+      "pescatarian": "Pescetariana",
+      "vegetarian": "Vegetariana",
+      "vegan": "Vegana"
+    },
+    "allergy": {
+      "gluten": "Glutine",
+      "lactose": "Lattosio",
+      "milk": "Proteine del latte",
+      "eggs": "Uova",
+      "peanuts": "Arachidi",
+      "tree_nuts": "Frutta a guscio",
+      "soy": "Soia",
+      "fish": "Pesce",
+      "shellfish": "Crostacei e molluschi",
+      "sesame": "Sesamo"
+    },
+    "redFlag": {
+      "pregnancy": "Gravidanza o allattamento",
+      "diabetes": "Diabete",
+      "kidney_disease": "Malattia renale",
+      "eating_disorder": "Disturbo alimentare"
+    }
   }
 }

@@ -22,5 +22,86 @@
     "cancel": "取消",
     "deletingAccount": "正在删除…",
     "deleteAccountFailed": "无法删除账户，请重试。"
+  },
+  "health": {
+    "profileLink": "健康档案",
+    "title": "健康档案",
+    "disclaimer": "Foodie 不提供医疗建议。有关健康问题，请咨询医生或营养师。",
+    "consentText": "为计算每日目标，Foodie 会保存你的身体数据、目标、饮食类型、过敏情况和健康状况。这些属于健康数据，仅用于个性化你的饮食，绝不会用于广告或分析。你可以随时撤回同意，届时数据将被删除。",
+    "consentAgree": "我同意处理我的健康数据",
+    "consentNewVersion": "同意书内容已更新。请阅读后再次同意。",
+    "loadFailed": "无法加载你的健康档案。",
+    "retry": "重试",
+    "sexLabel": "性别",
+    "age": "年龄",
+    "heightCm": "身高，厘米",
+    "weightKg": "体重，千克",
+    "bodyFatPercent": "体脂率 %，可选",
+    "activityLabel": "活动水平",
+    "goalLabel": "目标",
+    "paceLabel": "速度",
+    "dietLabel": "饮食类型",
+    "allergiesLabel": "过敏和不耐受",
+    "redFlagsLabel": "健康状况",
+    "redFlagsHint": "如有以下任一情况，营养师不会制定计划，并会建议你就医。",
+    "dislikedLabel": "不喜欢的食材",
+    "dislikedSearch": "搜索食材",
+    "dislikedNone": "未找到结果",
+    "remove": "移除 {{name}}",
+    "save": "保存",
+    "saved": "已保存",
+    "saveFailed": "保存失败。请检查数值后重试。",
+    "invalidNumbers": "请只输入数字",
+    "withdraw": "撤回同意并删除健康数据",
+    "withdrawConfirmTitle": "删除健康数据？",
+    "withdrawConfirmText": "你的健康档案将被删除。之后可以重新填写。",
+    "withdrawConfirm": "删除",
+    "cancel": "取消",
+    "sex": {
+      "female": "女",
+      "male": "男"
+    },
+    "activity": {
+      "sedentary": "久坐",
+      "light": "轻度",
+      "moderate": "中度",
+      "active": "活跃",
+      "very_active": "非常活跃"
+    },
+    "goal": {
+      "lose_weight": "减重",
+      "maintain": "保持",
+      "gain_mass": "增肌",
+      "just_cook": "只是做饭"
+    },
+    "pace": {
+      "slow": "慢",
+      "moderate": "适中",
+      "fast": "快"
+    },
+    "diet": {
+      "omnivore": "不忌口",
+      "pescatarian": "鱼素",
+      "vegetarian": "素食",
+      "vegan": "纯素"
+    },
+    "allergy": {
+      "gluten": "麸质",
+      "lactose": "乳糖",
+      "milk": "牛奶蛋白",
+      "eggs": "鸡蛋",
+      "peanuts": "花生",
+      "tree_nuts": "坚果",
+      "soy": "大豆",
+      "fish": "鱼",
+      "shellfish": "贝类和甲壳类",
+      "sesame": "芝麻"
+    },
+    "redFlag": {
+      "pregnancy": "怀孕或哺乳期",
+      "diabetes": "糖尿病",
+      "kidney_disease": "肾病",
+      "eating_disorder": "进食障碍"
+    }
   }
 }

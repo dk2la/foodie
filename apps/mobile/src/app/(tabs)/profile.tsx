@@ -1,3 +1,4 @@
+import { Link } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 import { DeleteAccountButton } from "@/components/delete-account-button";
@@ -29,6 +30,12 @@ export default function ProfileScreen() {
       <Text className="text-base text-neutral-600 dark:text-neutral-400">
         {t("profile.apiStatus", { status })}
       </Text>
+      <Link
+        href="/health-profile"
+        className="text-base font-medium text-black underline dark:text-white"
+      >
+        {t("health.profileLink")}
+      </Link>
       <LanguagePicker />
       <DeleteAccountButton />
     </PlaceholderScreen>
