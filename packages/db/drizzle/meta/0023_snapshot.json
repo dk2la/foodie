@@ -1,5 +1,5 @@
 {
-  "id": "ef6c2c63-834c-4aa5-a437-04826663661b",
+  "id": "c925393f-5bb1-4f8a-97ff-80ac1c4c241d",
   "prevId": "07b0fd38-d677-4a1f-a56e-29ceae653120",
   "version": "7",
   "dialect": "postgresql",
@@ -1630,78 +1630,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.pantry_staples": {
-      "name": "pantry_staples",
-      "schema": "",
-      "columns": {
-        "household_id": {
-          "name": "household_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "product_id": {
-          "name": "product_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pantry_staple": {
-          "name": "pantry_staple",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "changed_at": {
-          "name": "changed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "pantry_staples_household_id_households_id_fk": {
-          "name": "pantry_staples_household_id_households_id_fk",
-          "tableFrom": "pantry_staples",
-          "tableTo": "households",
-          "columnsFrom": [
-            "household_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "pantry_staples_product_id_products_id_fk": {
-          "name": "pantry_staples_product_id_products_id_fk",
-          "tableFrom": "pantry_staples",
-          "tableTo": "products",
-          "columnsFrom": [
-            "product_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "pantry_staples_household_id_product_id_pk": {
-          "name": "pantry_staples_household_id_product_id_pk",
-          "columns": [
-            "household_id",
-            "product_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.product_names": {
       "name": "product_names",
       "schema": "",
@@ -2568,6 +2496,19 @@
         "pieces": {
           "name": "pieces",
           "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bought": {
+          "name": "bought",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "changed_at": {
+          "name": "changed_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }

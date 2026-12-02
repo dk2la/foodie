@@ -10,13 +10,19 @@ import {
   type Unit,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
+import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
 import { getMealPlan } from "./meal-plan.js";
-import { need, requestLanguage } from "./recipes.js";
+import { isUuid, need, requestLanguage } from "./recipes.js";
 
 const { pantryStaples, productNames, products, shoppingItems, shoppingLists } = schema;
+
+const checkmarkEdit = z.object({
+  bought: z.boolean(),
+  changedAt: z.iso.datetime({ offset: true }),
+});
 
 /**
  * The caller's Household's Shopping List (ADR 0051). Product names come in the UI language from
@@ -57,7 +63,45 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
           200,
         );
       },
+    )
+    .put(
+      "/items/:id/bought",
+      zValidator("json", checkmarkEdit, (result, c) => {
+        if (!result.success) return c.json({ error: "invalid checkmark" as const }, 400);
+      }),
+      async (c) => {
+        const id = c.req.param("id");
+        const { bought, changedAt } = c.req.valid("json");
+        const saved = isUuid(id)
+          ? await saveCheckmark(need(db), c.var.caller.householdId, id, bought, new Date(changedAt))
+          : null;
+        if (saved === null) return c.json({ error: "not found" as const }, 404);
+        return c.json({ bought: saved }, 200);
+      },
     );
+}
+
+/**
+ * Checks a Shopping Item off as bought, or unchecks it, as of `changedAt` on the device (ADR 0053):
+ * an edit older than the stored one changes nothing, and a future `changedAt` counts as now.
+ * Returns whether the item is bought afterwards, or null when the Household has no such item
+ * (e.g. the list was built again meanwhile).
+ */
+export async function saveCheckmark(
+  db: Db,
+  householdId: string,
+  itemId: string,
+  bought: boolean,
+  changedAt: Date,
+): Promise<boolean | null> {
+  const at = new Date(Math.min(changedAt.getTime(), Date.now()));
+  const mine = and(eq(shoppingItems.id, itemId), eq(shoppingItems.householdId, householdId));
+  await db
+    .update(shoppingItems)
+    .set({ bought, changedAt: at })
+    .where(and(mine, or(isNull(shoppingItems.changedAt), lt(shoppingItems.changedAt, at))));
+  const [row] = await db.select({ bought: shoppingItems.bought }).from(shoppingItems).where(mine);
+  return row?.bought ?? null;
 }
 
 /**
@@ -143,8 +187,9 @@ export async function getShoppingList(
       approximate: shoppingItems.approximate,
       pieces: shoppingItems.pieces,
       storeSection: sql<StoreSection>`coalesce(${products.storeSection}, 'other')`,
-      // The Household's own mark first, then the Product's default (ADR 0053).
+      // The Household's own mark first, then the Product's default (ADR 0054).
       pantryStaple: sql<boolean>`coalesce(${pantryStaples.pantryStaple}, ${products.pantryStaple}, false)`,
+      bought: shoppingItems.bought,
     })
     .from(shoppingItems)
     .leftJoin(products, eq(products.id, shoppingItems.productId))

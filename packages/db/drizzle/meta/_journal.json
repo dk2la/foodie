@@ -166,8 +166,15 @@
     {
       "idx": 23,
       "version": "7",
-      "when": 1796211301978,
-      "tag": "0023_pantry_staples",
+      "when": 1796211134606,
+      "tag": "0023_shopping_checkmarks",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796211569178,
+      "tag": "0024_pantry_staples",
       "breakpoints": true
     }
   ]

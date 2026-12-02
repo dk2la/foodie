@@ -234,6 +234,7 @@ describe("groupShoppingList", () => {
     pieces: null,
     storeSection,
     pantryStaple,
+    bought: false,
   });
 
   it("groups items by Store Section in store order, keeping the list order inside a section", () => {

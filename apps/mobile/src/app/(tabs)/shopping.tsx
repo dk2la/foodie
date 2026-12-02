@@ -12,10 +12,17 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Chips, Label } from "@/components/form-fields";
+import { ShoppingItemRow } from "@/components/shopping-item-row";
 import { formatDate, WeekStrip } from "@/components/week-strip";
 import { DEFAULT_LANGUAGE, isLanguage } from "@/i18n/languages";
 import { formatAmount } from "@/lib/recipe-card";
-import { customRange, quantityText, type RANGE_DAYS, rangeOfDays } from "@/lib/shopping-items";
+import {
+  customRange,
+  quantityText,
+  type RANGE_DAYS,
+  rangeOfDays,
+  toBuyFirst,
+} from "@/lib/shopping-items";
 import { useBuildShoppingList, useSetPantryStaple, useShoppingList } from "@/lib/shopping-list";
 
 type Choice = `${(typeof RANGE_DAYS)[number]}` | "custom";
@@ -98,6 +105,8 @@ function Items({ list }: { list: ShoppingList }) {
   const setPantryStaple = useSetPantryStaple();
   const day = (date: string) =>
     formatDate(date, i18n.language, { weekday: "short", day: "numeric", month: "short" });
+  const format = ({ amount, unit }: Quantity) =>
+    `${formatAmount(amount, i18n.language)} ${t(`units.${unit}`)}`;
   const { sections, pantryStaples } = groupShoppingList(list.items);
 
   // A long press moves a Product between the list and the Pantry Staples.
@@ -111,6 +120,15 @@ function Items({ list }: { list: ShoppingList }) {
         : { text: t("shopping.haveAtHome"), onPress: () => setPantryStaple(productId, true) },
     ]);
   };
+  const rows = (items: ShoppingListItem[]) =>
+    toBuyFirst(items).map((item) => (
+      <ShoppingItemRow
+        key={item.id}
+        item={item}
+        quantity={quantityText(item, format)}
+        onLongPress={item.productId ? () => askPantryStaple(item) : undefined}
+      />
+    ));
 
   return (
     <View className="gap-3">
@@ -126,9 +144,7 @@ function Items({ list }: { list: ShoppingList }) {
               <Text className="pt-3 text-sm font-semibold uppercase text-neutral-500">
                 {storeSectionName(section, language)}
               </Text>
-              {items.map((item) => (
-                <ItemRow key={item.id} item={item} onLongPress={askPantryStaple} />
-              ))}
+              {rows(items)}
             </View>
           ))}
           {pantryStaples.length > 0 ? (
@@ -144,37 +160,12 @@ function Items({ list }: { list: ShoppingList }) {
                 </Text>
                 <Text className="text-base text-neutral-500">{staplesOpen ? "▾" : "▸"}</Text>
               </Pressable>
-              {staplesOpen
-                ? pantryStaples.map((item) => (
-                    <ItemRow key={item.id} item={item} onLongPress={askPantryStaple} />
-                  ))
-                : null}
+              {staplesOpen ? rows(pantryStaples) : null}
             </View>
           ) : null}
           <Text className="text-sm text-neutral-500">{t("shopping.pantryStapleHint")}</Text>
         </>
       )}
     </View>
-  );
-}
-
-function ItemRow({
-  item,
-  onLongPress,
-}: {
-  item: ShoppingListItem;
-  onLongPress: (item: ShoppingListItem) => void;
-}) {
-  const { t, i18n } = useTranslation();
-  const format = ({ amount, unit }: Quantity) =>
-    `${formatAmount(amount, i18n.language)} ${t(`units.${unit}`)}`;
-  return (
-    <Pressable
-      onLongPress={item.productId ? () => onLongPress(item) : undefined}
-      className="flex-row items-baseline justify-between gap-3 border-b border-neutral-200 py-3 dark:border-neutral-800"
-    >
-      <Text className="flex-1 text-base text-black dark:text-white">{item.name}</Text>
-      <Text className="text-base text-neutral-500">{quantityText(item, format)}</Text>
-    </Pressable>
   );
 }

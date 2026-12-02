@@ -25,6 +25,8 @@ export type ShoppingListItem = {
   storeSection: StoreSection;
   /** True when the Household counts the Product as a Pantry Staple (its own mark or the default). */
   pantryStaple: boolean;
+  /** Checked off as bought; set item by item, also offline (ADR 0053). */
+  bought: boolean;
 };
 
 /** A Shopping List as shown: Store Sections in store order, Pantry Staples apart. */
