@@ -537,10 +537,18 @@
     "noList": "Choisissez les jours pour lesquels faire les courses et créez la liste.",
     "empty": "Rien à acheter : aucun repas prévu ces jours-là.",
     "pantryStaples": "Vérifiez si vous avez déjà ceci ({{count}})",
-    "pantryStapleHint": "Appuyez longuement sur un article pour le déplacer vers ce que vous avez à la maison, ou l'en retirer.",
+    "pantryStapleHint": "Appuyez longuement sur un article pour le déplacer vers ce que vous avez à la maison, ou l'en retirer, ou pour modifier un article ajouté.",
     "haveAtHome": "J'en ai d'habitude à la maison",
     "needToBuy": "Ajouter à la liste",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "addPlaceholder": "Ajoutez un article, p. ex. essuie-tout",
+    "add": "Ajouter",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "remove": "Supprimer",
+    "share": "Partager",
+    "shareTitle": "Liste de courses, {{dates}}",
+    "pantryStaplesShare": "Vérifiez si vous avez déjà ceci :"
   },
   "importNotification": {
     "channel": "Notifications d'import",

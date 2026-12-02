@@ -537,10 +537,18 @@
     "noList": "选择要采购的天数，然后生成清单。",
     "empty": "无需购买：这些天没有计划的餐食。",
     "pantryStaples": "看看家里是否已有（{{count}}）",
-    "pantryStapleHint": "长按一项，可将其移入或移出家中常备。",
+    "pantryStapleHint": "长按一项，可将其移入或移出家中常备，或修改你添加的项。",
     "haveAtHome": "家里通常有",
     "needToBuy": "加入清单",
-    "cancel": "取消"
+    "cancel": "取消",
+    "addPlaceholder": "添加一项，例如厨房纸巾",
+    "add": "添加",
+    "save": "保存",
+    "edit": "编辑",
+    "remove": "删除",
+    "share": "分享",
+    "shareTitle": "购物清单，{{dates}}",
+    "pantryStaplesShare": "看看家里是否已有："
   },
   "importNotification": {
     "channel": "导入通知",
