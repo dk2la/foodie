@@ -5,6 +5,7 @@ import { DeleteAccountButton } from "@/components/delete-account-button";
 import { LanguagePicker } from "@/components/language-picker";
 import { LinkAccount } from "@/components/link-account";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { ProSection } from "@/components/pro-section";
 import { useApiHealth } from "@/lib/use-api-health";
 import { useMe } from "@/lib/use-me";
 
@@ -32,6 +33,7 @@ export default function ProfileScreen() {
         {t("profile.apiStatus", { status })}
       </Text>
       {me.data?.user.isGuest && <LinkAccount />}
+      <ProSection />
       <Link
         href="/health-profile"
         className="text-base font-medium text-black underline dark:text-white"

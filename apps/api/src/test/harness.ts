@@ -35,7 +35,16 @@ export function createTestApi() {
       sentCodes.set(email, code);
     },
   });
-  const pro: ProConfig = { webhookAuth: TEST_WEBHOOK_AUTH, freeFeatures: new Set() };
+  /** What the fake RevenueCat REST API knows: User id → when `pro` ends (null: never). */
+  const revenueCatSubscribers = new Map<string, Date | null>();
+  const pro: ProConfig = {
+    webhookAuth: TEST_WEBHOOK_AUTH,
+    freeFeatures: new Set(),
+    subscriberLookup: async (userId) =>
+      revenueCatSubscribers.has(userId)
+        ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
+        : null,
+  };
   const app = createApp({ db, auth, pro });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
@@ -109,5 +118,6 @@ export function createTestApi() {
     emailCodeSent: (email: string) => sentCodes.has(email),
     userExists,
     householdExists,
+    revenueCatSubscribers,
   };
 }

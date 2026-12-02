@@ -19,8 +19,8 @@ function RootLayout() {
 }
 
 /**
- * First launch: creates the Guest right away and ties crash reports and analytics to them.
- * Then keeps the UI language in step with the one saved on the User.
+ * First launch: creates the Guest right away and ties crash reports, analytics and purchases
+ * to them. Then keeps the UI language in step with the one saved on the User.
  */
 function GuestSession() {
   useGuestSession();

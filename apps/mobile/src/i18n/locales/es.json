@@ -168,6 +168,17 @@
     "tbsp": "cda",
     "pcs": "ud"
   },
+  "pro": {
+    "active": "Pro está activo",
+    "inactive": "Sin suscripción Pro",
+    "getPro": "Obtener Pro",
+    "restore": "Restaurar compras",
+    "restoring": "Restaurando…",
+    "restored": "Pro restaurado",
+    "nothingToRestore": "No hay compras para restaurar",
+    "restoreFailed": "No se pudieron restaurar las compras. Inténtalo más tarde.",
+    "unavailable": "Las compras no están disponibles en esta versión"
+  },
   "link": {
     "title": "Guarda tus recetas",
     "why": "Inicia sesión para conservar tus datos y recuperarlos en otro dispositivo.",

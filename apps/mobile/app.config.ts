@@ -78,6 +78,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Public OAuth client IDs, not secrets.
     googleWebClientId: GOOGLE_WEB_CLIENT_ID,
     googleIosClientId: GOOGLE_IOS_CLIENT_ID,
+    // RevenueCat public SDK keys; absent locally, so the paywall stays off (docs/pro.md).
+    revenueCatAppleKey: process.env.EXPO_PUBLIC_REVENUECAT_APPLE_KEY,
+    revenueCatGoogleKey: process.env.EXPO_PUBLIC_REVENUECAT_GOOGLE_KEY,
     ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
   },
 });

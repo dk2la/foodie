@@ -73,6 +73,8 @@ jobs:
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           # Optional until Pro launches: without it the RevenueCat webhook answers 503. See docs/pro.md.
           REVENUECAT_WEBHOOK_AUTH: ${{ secrets.REVENUECAT_WEBHOOK_AUTH }}
+          # Optional: without it `POST /me/pro/refresh` answers 503 and Pro waits for the webhook.
+          REVENUECAT_SECRET_API_KEY: ${{ secrets.REVENUECAT_SECRET_API_KEY }}
         run: |
           # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
           ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@POSTHOG_KEY=$POSTHOG_KEY@@POSTHOG_HOST=$POSTHOG_HOST"
@@ -85,6 +87,9 @@ jobs:
           fi
           if [ -n "$REVENUECAT_WEBHOOK_AUTH" ]; then
             ENV_VARS="$ENV_VARS@@REVENUECAT_WEBHOOK_AUTH=$REVENUECAT_WEBHOOK_AUTH"
+          fi
+          if [ -n "$REVENUECAT_SECRET_API_KEY" ]; then
+            ENV_VARS="$ENV_VARS@@REVENUECAT_SECRET_API_KEY=$REVENUECAT_SECRET_API_KEY"
           fi
           gcloud run deploy "$SERVICE" \
             --update-env-vars "^@@^$ENV_VARS" \
