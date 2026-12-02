@@ -5,7 +5,7 @@ import { products } from "./products.js";
 
 // A Recipe is a row in `recipes` plus its Ingredient Groups, Ingredients and Steps, each
 // ordered by `position`. Ingredients are rows (not JSON) so Nutrition, the Shopping List and
-// search can join them to Products (ADR 0005, ADR 0013).
+// search can join them to Products (ADR 0005, ADR 0015).
 
 /** Recipe. A Personal Recipe belongs to a Household (ADR 0007). */
 export const recipes = pgTable(
