@@ -115,7 +115,7 @@ export function createApp({
       ),
     )
     .route("/imports", importsRoutes(db, authed, fetchPage))
-    .route("/catalog", catalogRoutes(db, authed))
+    .route("/catalog", catalogRoutes(db, authed, photos))
     .route("/links/catalog", catalogLinkRoutes(db))
     .route("/health-profile", healthProfileRoutes(db, authed))
     .route("/meal-plan", mealPlanRoutes(db, authed))

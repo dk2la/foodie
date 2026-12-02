@@ -1,0 +1,106 @@
+name: Catalog Photos
+
+# Adds photos to Catalog Recipes: generated with an image model through OpenRouter, or licensed
+# stock files from a zip archive. Stores them in R2 and opens a PR into develop with the updated
+# photo manifest (ADR 0039, docs/catalog-photos.md). Started by hand only, so the secrets never
+# reach PRs or forks.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "generate (image model) or stock (licensed files from an archive)"
+        required: true
+        type: choice
+        options: [generate, stock]
+        default: generate
+      limit:
+        description: "Most photos to add in this run (empty = every Catalog Recipe without one)"
+        required: false
+        default: "20"
+      only:
+        description: "Comma-separated Catalog Recipe ids to redo (empty = only those without a photo)"
+        required: false
+        default: ""
+      model:
+        description: "OpenRouter image model id for generate (empty = the script's default)"
+        required: false
+        default: ""
+      stock_archive_url:
+        description: "For stock: an expiring download link to a .zip with the files and licenses.json"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: catalog-photos
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@foodie/api^...
+      - name: Download the stock archive
+        if: inputs.source == 'stock'
+        env:
+          ARCHIVE_URL: ${{ inputs.stock_archive_url }}
+        run: |
+          if [ -z "$ARCHIVE_URL" ]; then echo "stock_archive_url is required for stock"; exit 1; fi
+          curl -fsSL "$ARCHIVE_URL" -o "$RUNNER_TEMP/stock.zip"
+          mkdir "$RUNNER_TEMP/stock"
+          unzip -j -q "$RUNNER_TEMP/stock.zip" -d "$RUNNER_TEMP/stock"
+      - name: Add Catalog photos
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SOURCE: ${{ inputs.source }}
+          LIMIT: ${{ inputs.limit }}
+          ONLY: ${{ inputs.only }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          if [ -z "$R2_SECRET_ACCESS_KEY" ]; then echo "R2_* secrets not set (docs/photos.md)"; exit 1; fi
+          args=(--source "$SOURCE" --summary "$RUNNER_TEMP/summary.md")
+          if [ "$SOURCE" = "stock" ]; then args+=(--dir "$RUNNER_TEMP/stock"); fi
+          if [ -n "$LIMIT" ]; then args+=(--limit "$LIMIT"); fi
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
+          pnpm --filter @foodie/api catalog:photos "${args[@]}"
+      - name: Open a PR with the photo manifest
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add apps/api/seed/catalog-photos.json
+          if git diff --cached --quiet; then echo "No new photos"; exit 0; fi
+          branch="feat/catalog-photos-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "Add Catalog Recipe photos"
+          git push origin "$branch"
+          {
+            echo "Added by the Catalog Photos workflow (run ${{ github.run_id }}, source: ${{ inputs.source }})."
+            echo
+            echo "The photos are already in R2; merging links them to their Catalog Recipes on the next deploy. Look at them through the R2 public URL before merging; redo a bad one with the \`only\` input."
+            echo
+            cat "$RUNNER_TEMP/summary.md" 2>/dev/null || true
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base develop --head "$branch" \
+            --title "Add Catalog Recipe photos" --body-file "$RUNNER_TEMP/body.md"
