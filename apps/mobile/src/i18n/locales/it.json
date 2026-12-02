@@ -321,5 +321,18 @@
     "lunch": "Pranzo",
     "dinner": "Cena",
     "snack": "Spuntino"
+  },
+  "mealSlotsEdit": {
+    "title": "Pasti",
+    "name": "Nome del pasto",
+    "newPlaceholder": "Nuovo pasto",
+    "add": "Aggiungi",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "remove": "Rimuovi {{slot}}",
+    "hasPlannedMeals": "Piatti pianificati in questo pasto: {{count}}. Cosa farne?",
+    "moveTo": "Sposta in {{slot}}",
+    "deleteThem": "Eliminali",
+    "failed": "Salvataggio non riuscito. Controlla la connessione e riprova."
   }
 }

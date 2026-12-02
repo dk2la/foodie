@@ -321,5 +321,18 @@
     "lunch": "점심",
     "dinner": "저녁",
     "snack": "간식"
+  },
+  "mealSlotsEdit": {
+    "title": "식사 시간",
+    "name": "식사 시간 이름",
+    "newPlaceholder": "새 식사 시간",
+    "add": "추가",
+    "moveUp": "위로",
+    "moveDown": "아래로",
+    "remove": "{{slot}} 삭제",
+    "hasPlannedMeals": "이 식사 시간의 계획된 식사: {{count}}개. 어떻게 할까요?",
+    "moveTo": "{{slot}}(으)로 이동",
+    "deleteThem": "삭제하기",
+    "failed": "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
   }
 }

@@ -105,7 +105,7 @@ The Household's calendar: what will be cooked and when.
 _Avoid_: Menu, diet, schedule
 
 **Meal Slot**:
-A named meal of the day, e.g. "breakfast". A Household can rename, add, and remove them.
+A named meal of the day, e.g. "breakfast". A Household can rename, add, reorder, and remove them.
 _Avoid_: Meal, meal type
 
 **Planned Meal**:

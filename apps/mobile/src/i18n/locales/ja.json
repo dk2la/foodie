@@ -321,5 +321,18 @@
     "lunch": "昼食",
     "dinner": "夕食",
     "snack": "間食"
+  },
+  "mealSlotsEdit": {
+    "title": "食事枠",
+    "name": "食事枠の名前",
+    "newPlaceholder": "新しい食事枠",
+    "add": "追加",
+    "moveUp": "上へ",
+    "moveDown": "下へ",
+    "remove": "{{slot}}を削除",
+    "hasPlannedMeals": "この食事枠の献立：{{count}}件。どうしますか？",
+    "moveTo": "{{slot}}に移動",
+    "deleteThem": "削除する",
+    "failed": "保存できませんでした。接続を確認して、もう一度お試しください。"
   }
 }

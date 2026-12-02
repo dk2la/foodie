@@ -321,5 +321,18 @@
     "lunch": "Almuerzo",
     "dinner": "Cena",
     "snack": "Tentempié"
+  },
+  "mealSlotsEdit": {
+    "title": "Comidas del día",
+    "name": "Nombre de la comida",
+    "newPlaceholder": "Nueva comida",
+    "add": "Añadir",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "remove": "Quitar {{slot}}",
+    "hasPlannedMeals": "Platos planificados en esta comida: {{count}}. ¿Qué hacemos con ellos?",
+    "moveTo": "Mover a {{slot}}",
+    "deleteThem": "Eliminarlos",
+    "failed": "No se pudo guardar. Comprueba la conexión e inténtalo de nuevo."
   }
 }

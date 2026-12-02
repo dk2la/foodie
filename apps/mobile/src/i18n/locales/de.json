@@ -321,5 +321,18 @@
     "lunch": "Mittagessen",
     "dinner": "Abendessen",
     "snack": "Snack"
+  },
+  "mealSlotsEdit": {
+    "title": "Mahlzeiten",
+    "name": "Name der Mahlzeit",
+    "newPlaceholder": "Neue Mahlzeit",
+    "add": "Hinzufügen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "remove": "{{slot}} entfernen",
+    "hasPlannedMeals": "Geplante Gerichte in dieser Mahlzeit: {{count}}. Was soll mit ihnen passieren?",
+    "moveTo": "Nach „{{slot}}“ verschieben",
+    "deleteThem": "Löschen",
+    "failed": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
   }
 }

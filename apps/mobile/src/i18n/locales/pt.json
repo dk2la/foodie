@@ -321,5 +321,18 @@
     "lunch": "Almoço",
     "dinner": "Jantar",
     "snack": "Lanche"
+  },
+  "mealSlotsEdit": {
+    "title": "Refeições",
+    "name": "Nome da refeição",
+    "newPlaceholder": "Nova refeição",
+    "add": "Adicionar",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "remove": "Remover {{slot}}",
+    "hasPlannedMeals": "Pratos planejados nesta refeição: {{count}}. O que fazer com eles?",
+    "moveTo": "Mover para {{slot}}",
+    "deleteThem": "Excluí-los",
+    "failed": "Não foi possível salvar. Verifique a conexão e tente novamente."
   }
 }
