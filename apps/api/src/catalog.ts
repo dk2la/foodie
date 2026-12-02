@@ -202,7 +202,7 @@ export type CatalogRecipeSeed = {
 export type CatalogTranslationSeed = {
   /**
    * Hash of the English it was translated from (`textsHash`); when the English changes, the
-   * translation is outdated and `catalog:translate` makes it again (ADR 0045).
+   * translation is outdated and `catalog:translate` makes it again (ADR 0046).
    */
   source?: string;
   title: string;
@@ -217,7 +217,7 @@ export type CatalogTranslationSeed = {
 
 /**
  * Adds the Catalog Recipes that are not there yet and writes the translations of all of them,
- * so translations added to the seed later reach Recipes seeded before (ADR 0045). An existing
+ * so translations added to the seed later reach Recipes seeded before (ADR 0046). An existing
  * Recipe's own rows are never changed; when its English differs from the seed, its translations
  * are left alone too, because they are keyed by its rows. Returns how many Recipes were added.
  */

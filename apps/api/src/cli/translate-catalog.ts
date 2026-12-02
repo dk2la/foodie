@@ -1,6 +1,6 @@
 /**
  * Translates the committed Catalog Recipes into every UI language with a model through
- * OpenRouter (ADR 0045). Only missing or outdated translations are made (the English changed
+ * OpenRouter (ADR 0046). Only missing or outdated translations are made (the English changed
  * since); quantities, units, Products and timers are never sent to the model. A translation that
  * does not line up with its Recipe or changes a number is left out and reported. Progress is
  * saved after every Recipe. The owner reviews the result in a PR before it is merged and seeded.
