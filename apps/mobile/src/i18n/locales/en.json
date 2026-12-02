@@ -271,5 +271,22 @@
       "activityLevel": "activity level",
       "goal": "Goal"
     }
+  },
+  "plan": {
+    "today": "Today",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "loadFailed": "Couldn't load the Meal Plan.",
+    "addTo": "Add to {{slot}}",
+    "nothingPlanned": "Nothing planned",
+    "addTitle": "Add to Meal Plan",
+    "noRecipes": "No recipes yet. Create one in Recipes first.",
+    "addToPlan": "Add to Meal Plan"
+  },
+  "mealSlots": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "dinner": "Dinner",
+    "snack": "Snack"
   }
 }

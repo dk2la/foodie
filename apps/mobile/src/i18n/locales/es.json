@@ -271,5 +271,22 @@
       "activityLevel": "nivel de actividad",
       "goal": "objetivo"
     }
+  },
+  "plan": {
+    "today": "Hoy",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "loadFailed": "No se pudo cargar el plan de comidas.",
+    "addTo": "Añadir a {{slot}}",
+    "nothingPlanned": "Nada planificado",
+    "addTitle": "Añadir al plan de comidas",
+    "noRecipes": "Aún no hay recetas. Crea una primero en Recetas.",
+    "addToPlan": "Añadir al plan de comidas"
+  },
+  "mealSlots": {
+    "breakfast": "Desayuno",
+    "lunch": "Almuerzo",
+    "dinner": "Cena",
+    "snack": "Tentempié"
   }
 }

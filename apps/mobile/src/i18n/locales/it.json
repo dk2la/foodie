@@ -271,5 +271,22 @@
       "activityLevel": "livello di attività",
       "goal": "obiettivo"
     }
+  },
+  "plan": {
+    "today": "Oggi",
+    "previousWeek": "Settimana precedente",
+    "nextWeek": "Settimana successiva",
+    "loadFailed": "Impossibile caricare il piano pasti.",
+    "addTo": "Aggiungi a {{slot}}",
+    "nothingPlanned": "Niente in programma",
+    "addTitle": "Aggiungi al piano pasti",
+    "noRecipes": "Ancora nessuna ricetta. Creane una in Ricette.",
+    "addToPlan": "Aggiungi al piano pasti"
+  },
+  "mealSlots": {
+    "breakfast": "Colazione",
+    "lunch": "Pranzo",
+    "dinner": "Cena",
+    "snack": "Spuntino"
   }
 }

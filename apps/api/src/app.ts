@@ -6,6 +6,7 @@ import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
+import { mealPlanRoutes } from "./meal-plan.js";
 import { reportError } from "./observability.js";
 import { hasEntitlement, type ProConfig, refreshEntitlement, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
@@ -80,6 +81,7 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
     .route("/products", productsRoutes(db))
     .route("/recipes", recipesRoutes(db, authed))
     .route("/health-profile", healthProfileRoutes(db, authed))
+    .route("/meal-plan", mealPlanRoutes(db, authed))
     .onError(reportError);
 }
 

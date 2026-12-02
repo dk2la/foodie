@@ -1,5 +1,5 @@
 import type { Recipe } from "@foodie/shared";
-import { Link, Stack, useLocalSearchParams } from "expo-router";
+import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
@@ -49,6 +49,8 @@ export default function RecipeScreen() {
 }
 
 function RecipeCard({ recipe }: { recipe: Recipe }) {
+  const { t } = useTranslation();
+  const router = useRouter();
   // Servings shown on the card; starts at the Recipe's own and is not saved.
   const [servings, setServings] = useState(recipe.servings);
   const nutrition = useMemo(() => nutritionOf(recipe), [recipe]);
@@ -59,6 +61,11 @@ function RecipeCard({ recipe }: { recipe: Recipe }) {
       contentContainerClassName="gap-8 p-4 pb-16"
     >
       <RecipeHeader recipe={recipe} />
+      <Button
+        variant="secondary"
+        title={t("plan.addToPlan")}
+        onPress={() => router.push({ pathname: "/plan/add", params: { recipeId: recipe.id } })}
+      />
       <RecipeIngredients
         recipe={recipe}
         servings={servings}

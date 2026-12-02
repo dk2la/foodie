@@ -1,7 +1,8 @@
 import { type Db, schema } from "@foodie/db";
+import { DEFAULT_MEAL_SLOTS } from "@foodie/shared";
 import { eq } from "drizzle-orm";
 
-const { households, members } = schema;
+const { households, mealSlots, members } = schema;
 
 /**
  * Returns the Household the User is a Member of, creating Household and Member if the User has none.
@@ -18,6 +19,14 @@ export async function ensureHousehold(db: Db, userId: string): Promise<{ househo
     const [household] = await tx.insert(households).values({}).returning({ id: households.id });
     if (!household) throw new Error("Household insert returned no row");
     await tx.insert(members).values({ householdId: household.id, userId });
+    // The default Meal Slots; the app names them in the UI language (ADR 0025).
+    await tx.insert(mealSlots).values(
+      DEFAULT_MEAL_SLOTS.map((defaultName, position) => ({
+        householdId: household.id,
+        position,
+        defaultName,
+      })),
+    );
     return { householdId: household.id };
   });
 }

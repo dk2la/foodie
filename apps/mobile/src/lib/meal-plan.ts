@@ -1,0 +1,66 @@
+import { addDays, type MealPlan, type MealSlot, type PlannedMeal, weekStart } from "@foodie/shared";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
+import type { TFunction } from "i18next";
+import { api } from "./api";
+import { withPlannedMeal } from "./meal-plan-cache";
+import { queryClient, registerOfflineMutation } from "./offline";
+
+// The Household's Meal Plan, cached by week so the weeks the user opened stay viewable offline
+// (ADR 0004). Adding a Planned Meal shows at once and is sent now or once the device is online.
+
+const ADD_PLANNED_MEAL = ["meal-plan", "add"];
+
+const weekKey = (start: string) => ["meal-plan", start];
+
+type AddVariables = {
+  input: { id: string; date: string; mealSlotId: string; recipeId: string };
+  recipe: PlannedMeal["recipe"];
+};
+
+registerOfflineMutation<AddVariables, PlannedMeal>(queryClient, ADD_PLANNED_MEAL, {
+  mutationFn: async ({ input }) => {
+    const res = await api["meal-plan"]["planned-meals"].$post({ json: input });
+    if (res.status !== 200 && res.status !== 201) {
+      throw new Error(`Adding to the Meal Plan failed with HTTP ${res.status}`);
+    }
+    return res.json();
+  },
+  onSuccess: (meal) => queryClient.invalidateQueries({ queryKey: weekKey(weekStart(meal.date)) }),
+});
+
+/** The Meal Slots and Planned Meals of the week starting on Monday `start`. */
+export function useMealPlanWeek(start: string) {
+  return useQuery({
+    queryKey: weekKey(start),
+    queryFn: async (): Promise<MealPlan> => {
+      const res = await api["meal-plan"].$get({ query: { from: start, to: addDays(start, 6) } });
+      if (res.status !== 200)
+        throw new Error(`Loading the Meal Plan failed with HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+}
+
+/** Adds a Recipe to a Meal Slot on a date with the Recipe's Servings, also while offline. */
+export function useAddPlannedMeal() {
+  const { mutate } = useMutation<PlannedMeal, Error, AddVariables>({
+    mutationKey: ADD_PLANNED_MEAL,
+  });
+  return (date: string, mealSlotId: string, recipe: PlannedMeal["recipe"]) => {
+    const input = { id: Crypto.randomUUID(), date, mealSlotId, recipeId: recipe.id };
+    queryClient.setQueryData<MealPlan>(weekKey(weekStart(date)), (plan) =>
+      withPlannedMeal(plan, { ...input, position: 0, servings: recipe.servings, recipe }),
+    );
+    mutate(
+      { input, recipe },
+      // Rejected for good (e.g. the Recipe was deleted): show what the server has.
+      { onError: () => queryClient.invalidateQueries({ queryKey: weekKey(weekStart(date)) }) },
+    );
+  };
+}
+
+/** A Meal Slot's name: the user's, or the default one in the UI language. */
+export function mealSlotName(slot: MealSlot, t: TFunction): string {
+  return slot.name ?? (slot.defaultName ? t(`mealSlots.${slot.defaultName}`) : "");
+}

@@ -271,5 +271,22 @@
       "activityLevel": "활동 수준",
       "goal": "목표"
     }
+  },
+  "plan": {
+    "today": "오늘",
+    "previousWeek": "이전 주",
+    "nextWeek": "다음 주",
+    "loadFailed": "식단을 불러오지 못했습니다.",
+    "addTo": "{{slot}}에 추가",
+    "nothingPlanned": "계획 없음",
+    "addTitle": "식단에 추가",
+    "noRecipes": "아직 레시피가 없습니다. 먼저 레시피에서 만들어 주세요.",
+    "addToPlan": "식단에 추가"
+  },
+  "mealSlots": {
+    "breakfast": "아침",
+    "lunch": "점심",
+    "dinner": "저녁",
+    "snack": "간식"
   }
 }
