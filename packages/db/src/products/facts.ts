@@ -1,4 +1,5 @@
-import type { StoreSection } from "@foodie/shared";
+import type { Allergy, DietType, StoreSection } from "@foodie/shared";
+import { dietFacts } from "./diet.js";
 import type { UsdaFood, UsdaPortion } from "./usda.js";
 
 /** What a Product tells shopping and unit conversion, derived from its USDA record. */
@@ -10,11 +11,15 @@ export interface ProductFacts {
   storeSection: StoreSection;
   /** Whether the Product is a Pantry Staple by default. */
   pantryStaple: boolean;
+  /** The strictest diet the Product fits (ADR 0035); null when not derived yet. */
+  diet: DietType | null;
+  /** Allergens the Product contains or may contain (ADR 0035); null when not derived yet. */
+  allergens: Allergy[] | null;
 }
 
 /**
  * Derives a Product's per-piece weight and density from USDA household measures, and its
- * Store Section and Pantry Staple default from the USDA category and name. `sameName` are
+ * Store Section, Pantry Staple default, diet and allergens from the USDA category and name. `sameName` are
  * the USDA foods the curation dropped in favour of `food` (e.g. the SR Legacy "Garlic, raw"
  * behind the Foundation one): their measures fill in what `food` lacks.
  */
@@ -27,6 +32,7 @@ export function productFacts(food: UsdaFood, sameName: readonly UsdaFood[] = [])
     densityGPerMl: density(measures),
     storeSection: storeSection(name, category),
     pantryStaple: isPantryStaple(name, category),
+    ...dietFacts(name, category),
   };
 }
 

@@ -5,7 +5,7 @@ import type { ProductSeed } from "./usda.js";
 /** The curated USDA Products, committed to the repo. Same path from src/ and dist/. */
 export const SEED_FILE = new URL("../../seed/usda-products.json", import.meta.url);
 
-/** Per-piece weight, density, Store Section and Pantry Staple default, keyed by FDC id. */
+/** Per-piece weight, density, Store Section, Pantry Staple default, diet and allergens, by FDC id. */
 export const FACTS_FILE = new URL("../../seed/product-facts.json", import.meta.url);
 
 export type ProductFactsSeed = { fdcId: number } & ProductFacts;
@@ -18,6 +18,8 @@ const NO_FACTS: ProductFacts = {
   densityGPerMl: null,
   storeSection: "other",
   pantryStaple: false,
+  diet: null,
+  allergens: null,
 };
 
 /** Reads the committed seed files and joins each Product with its facts by FDC id. */

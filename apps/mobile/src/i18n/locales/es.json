@@ -10,6 +10,22 @@
     "empty": "El catálogo está vacío por ahora.",
     "loadFailed": "No se pudo cargar el catálogo."
   },
+  "filters": {
+    "open": "Filtros",
+    "title": "Filtros",
+    "done": "Listo",
+    "clearAll": "Borrar todo",
+    "remove": "Quita este filtro",
+    "time": "Tiempo total",
+    "upTo": "Hasta {{count}} min",
+    "diet": "Dieta",
+    "without": "Sin",
+    "withoutItem": "Sin {{name}}",
+    "dietNote": "Los filtros de dieta y alérgenos se basan en el producto de cada ingrediente y ocultan las recetas con ingredientes no reconocidos. Revisa siempre las etiquetas.",
+    "cuisine": "Cocina",
+    "tags": "Etiquetas",
+    "noMatch": "Ninguna receta coincide con estos filtros."
+  },
   "favorites": {
     "title": "Favoritos",
     "add": "Añadir a favoritos",
@@ -308,6 +324,12 @@
     "allow": "Continuar",
     "running": "Paso {{number}}",
     "runningChannel": "Temporizadores de pasos en marcha"
+  },
+  "timerActivity": {
+    "step": "Paso {{number}}",
+    "more": "+{{count}} más",
+    "paused": "En pausa",
+    "timeUp": "Se acabó el tiempo"
   },
   "onboarding": {
     "step": "Paso {{current}} de {{total}}",

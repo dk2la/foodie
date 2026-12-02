@@ -4,7 +4,9 @@ import {
   isLanguage,
   LANGUAGES,
   type Language,
+  NO_RECIPE_FILTERS,
   type Recipe,
+  type RecipeFilters,
   type RecipeProduct,
   type RecipeSummary,
   recipeInputSchema,
@@ -28,6 +30,7 @@ import {
   photoUrls,
   storePhoto,
 } from "./photos.js";
+import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
 import { recipeSearch } from "./recipe-search.js";
 import { translateRecipe } from "./recipe-translation.js";
 
@@ -73,14 +76,23 @@ export function recipesRoutes(
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
+      // Plain text keeps the typed client's list response type unchanged.
+      const filters = parseRecipeFilters(c.req.queries());
+      if (!filters) return c.text("invalid filters", 400);
       const q = c.req.query("q");
       const list = await listRecipes(need(db), c.var.caller.householdId, photos, {
         q,
+        filters,
         language: q
           ? await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language"))
           : "en",
       });
       return c.json({ recipes: list }, 200);
+    })
+    .get("/facets", async (c) => {
+      // Tags and cuisines to offer in the filter sheet.
+      const own = eq(recipes.householdId, c.var.caller.householdId);
+      return c.json(await recipeFacets(need(db), own), 200);
     })
     .post("/", validRecipe, async (c) => {
       try {
@@ -244,13 +256,18 @@ export function need(db: Db | null): Db {
 
 /**
  * The Household's Personal Recipes, newest first. With a search query `q`, only matching
- * Recipes, title matches first; Products are matched by their names in `language`.
+ * Recipes, title matches first; Products are matched by their names in `language`. With
+ * `filters`, only Recipes passing them (`recipeFiltersWhere`).
  */
 export async function listRecipes(
   db: Db,
   householdId: string,
   photos: PhotoStore | null,
-  { q, language = "en" }: { q?: string; language?: Language } = {},
+  {
+    q,
+    language = "en",
+    filters = NO_RECIPE_FILTERS,
+  }: { q?: string; language?: Language; filters?: RecipeFilters } = {},
 ): Promise<RecipeSummary[]> {
   const search = q ? recipeSearch(q, language) : null;
   const rows = await withTypoTolerance(db, (tx) =>
@@ -266,7 +283,7 @@ export async function listRecipes(
         createdAt: recipes.createdAt,
       })
       .from(recipes)
-      .where(and(eq(recipes.householdId, householdId), search?.where))
+      .where(and(eq(recipes.householdId, householdId), search?.where, recipeFiltersWhere(filters)))
       .orderBy(
         ...(search ? [sql`${search.rank} desc`] : []),
         desc(recipes.createdAt),
