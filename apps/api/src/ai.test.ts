@@ -3,10 +3,13 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  AiBudgetError,
+  type AiConfig,
   AiFailedError,
   AiQuotaError,
   createAiGateway,
   DEFAULT_MODELS,
+  DEFAULT_MONTHLY_BUDGET_USD,
   DEFAULT_QUOTAS,
   readAiConfig,
 } from "./ai.js";
@@ -59,6 +62,19 @@ describe("readAiConfig", () => {
     ]) {
       expect(() => readAiConfig({ AI_QUOTAS }), AI_QUOTAS).toThrow(/AI_QUOTAS/);
     }
+  });
+
+  it("takes the AI Budget from AI_MONTHLY_BUDGET_USD, or the default", () => {
+    expect(readAiConfig({ OPENROUTER_API_KEY: "k" })?.monthlyBudgetUsd).toBe(
+      DEFAULT_MONTHLY_BUDGET_USD,
+    );
+    const config = readAiConfig({ OPENROUTER_API_KEY: "k", AI_MONTHLY_BUDGET_USD: " 250.5 " });
+    expect(config?.monthlyBudgetUsd).toBe(250.5);
+  });
+
+  it("refuses a malformed AI Budget", () => {
+    expect(() => readAiConfig({ AI_MONTHLY_BUDGET_USD: "$100" })).toThrow(/AI_MONTHLY_BUDGET/);
+    expect(() => readAiConfig({ AI_MONTHLY_BUDGET_USD: "-1" })).toThrow(/AI_MONTHLY_BUDGET/);
   });
 
   it("builds OpenRouter models without calling the network", () => {
@@ -216,6 +232,91 @@ describe.skipIf(!testDatabaseUrl)("AI gateway (real Postgres, mock model)", () =
         });
       }
       expect(await loggedRequests()).toHaveLength(3);
+    });
+  });
+
+  describe("AI Budget", () => {
+    // Each test spends in a month of its own, far from the months other tests spend in.
+    const BUDGET = 2 * COST_PER_CALL;
+    let now: Date;
+    let alerts: Parameters<NonNullable<AiConfig["onBudgetReached"]>>[0][];
+    const budgeted = createAiGateway(api.db, {
+      ...mock.config,
+      quotas: { "recipe-translation": [] },
+      monthlyBudgetUsd: BUDGET,
+      now: () => now,
+      onBudgetReached: (spend) => alerts.push(spend),
+    });
+
+    beforeEach(() => {
+      alerts = [];
+    });
+
+    function askBudgeted(forUser = userId) {
+      return budgeted.generateObject({
+        userId: forUser,
+        task: "recipe-translation",
+        schema: answerSchema,
+        system: "",
+        prompt: '{"greeting":"hi"}',
+      });
+    }
+
+    async function newUser() {
+      const token = await api.signInAsGuest();
+      const id = (await (await api.clientFor(token).me.$get()).json()).user.id;
+      return { token, id };
+    }
+
+    it("refuses every User once the month's spending reaches it, without calling the model", async () => {
+      now = new Date("2031-01-15T10:00:00Z");
+      await askBudgeted();
+      await askBudgeted();
+      mock.reset();
+
+      await expect(askBudgeted()).rejects.toBeInstanceOf(AiBudgetError);
+      await expect(askBudgeted((await newUser()).id)).rejects.toBeInstanceOf(AiBudgetError);
+      expect(mock.calls).toEqual([]);
+    });
+
+    it("resets in a new month", async () => {
+      now = new Date("2031-02-28T23:59:59Z");
+      await askBudgeted();
+      await askBudgeted();
+      await expect(askBudgeted()).rejects.toBeInstanceOf(AiBudgetError);
+
+      now = new Date("2031-03-01T00:00:00Z");
+      await expect(askBudgeted()).resolves.toEqual({ greeting: "[translated] hi" });
+    });
+
+    it("alerts once, when a request takes the spending to the budget", async () => {
+      now = new Date("2031-04-10T08:00:00Z");
+      await askBudgeted();
+      expect(alerts).toEqual([]);
+
+      await askBudgeted();
+      await askBudgeted().catch(() => {});
+
+      expect(alerts).toEqual([{ month: "2031-04", spentUsd: BUDGET, budgetUsd: BUDGET }]);
+    });
+
+    it("keeps the month's spending when the account that spent it is deleted", async () => {
+      now = new Date("2031-05-20T12:00:00Z");
+      const spender = await newUser();
+      await askBudgeted(spender.id);
+      await askBudgeted(spender.id);
+
+      const deleted = await api.clientFor(spender.token).me.$delete();
+      expect(deleted.status).toBe(200);
+
+      const rows = await api.db
+        .select()
+        .from(schema.aiSpendDays)
+        .where(eq(schema.aiSpendDays.day, "2031-05-20"));
+      expect(rows).toEqual([
+        { day: "2031-05-20", task: "recipe-translation", requests: 2, costUsd: BUDGET },
+      ]);
+      await expect(askBudgeted()).rejects.toBeInstanceOf(AiBudgetError);
     });
   });
 });

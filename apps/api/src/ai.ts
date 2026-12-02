@@ -1,11 +1,12 @@
 import { type Db, schema } from "@foodie/db";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import * as Sentry from "@sentry/node";
 import { generateText, type LanguageModel, Output } from "ai";
-import { and, count, eq, gt, min } from "drizzle-orm";
+import { and, count, eq, gt, gte, lt, min, sql } from "drizzle-orm";
 import type { z } from "zod";
 
-// The AI gateway (ADR 0008, ADR 0025): every request to a language model goes through
-// `generateObject` here. It checks the User's Quotas, picks the model for the task from server
+// The AI gateway (ADR 0008, ADR 0025, ADR 0029): every request to a language model goes through
+// `generateObject` here. It checks the AI Budget and the User's Quotas, picks the model for the task from server
 // config, calls it through the Vercel AI SDK and OpenRouter, and logs tokens and cost of every
 // request in `ai_requests`.
 
@@ -33,23 +34,30 @@ export const DEFAULT_QUOTAS: Readonly<Record<AiTask, readonly Quota[]>> = {
   "recipe-translation": [{ limit: 30, period: "day" }],
 };
 
+/** The AI Budget in US dollars per UTC calendar month, unless `AI_MONTHLY_BUDGET_USD` sets another. */
+export const DEFAULT_MONTHLY_BUDGET_USD = 100;
+
 export type AiConfig = {
   /** OpenRouter model id per task. */
   models: Readonly<Record<AiTask, string>>;
   /** Quotas per task; an empty list means none. */
   quotas: Readonly<Record<AiTask, readonly Quota[]>>;
+  /** The AI Budget: once a month's spending reaches it, every AI request is refused. */
+  monthlyBudgetUsd: number;
   /** Turns a model id into a model: OpenRouter in production, a mock in tests. */
   languageModel: (modelId: string) => LanguageModel;
-  /** The current time; tests move it to see Quotas reset. */
+  /** The current time; tests move it to see Quotas and the AI Budget reset. */
   now?: () => Date;
+  /** Called once when a request takes the month's spending to the AI Budget; tests listen. */
+  onBudgetReached?: (spend: { month: string; spentUsd: number; budgetUsd: number }) => void;
 };
 
 /**
  * Reads the AI config from the environment, or null without OPENROUTER_API_KEY (AI routes then
  * answer 503). `AI_MODELS` overrides models per task, e.g.
  * `recipe-translation=openai/gpt-5-mini`. `AI_QUOTAS` replaces the Quotas of the tasks it
- * names, e.g. `recipe-translation=10/hour,recipe-translation=30/day`. A malformed entry or an
- * unknown task stops the API from starting.
+ * names, e.g. `recipe-translation=10/hour,recipe-translation=30/day`. `AI_MONTHLY_BUDGET_USD`
+ * sets the AI Budget. A malformed entry or an unknown task stops the API from starting.
  */
 export function readAiConfig(env: Record<string, string | undefined>): AiConfig | null {
   const models = { ...DEFAULT_MODELS };
@@ -69,11 +77,22 @@ export function readAiConfig(env: Record<string, string | undefined>): AiConfig 
     replaced.add(task);
   }
 
+  const budget = env.AI_MONTHLY_BUDGET_USD?.trim();
+  const monthlyBudgetUsd = budget ? Number(budget) : DEFAULT_MONTHLY_BUDGET_USD;
+  if (!Number.isFinite(monthlyBudgetUsd) || monthlyBudgetUsd < 0) {
+    throw new Error(`AI_MONTHLY_BUDGET_USD: expected dollars like "100", got "${budget}"`);
+  }
+
   if (!env.OPENROUTER_API_KEY) return null;
 
   const openrouter = createOpenRouter({ apiKey: env.OPENROUTER_API_KEY, appName: "Foodie" });
-  // `usage.include` makes OpenRouter report what each request cost.
-  return { models, quotas, languageModel: (id) => openrouter(id, { usage: { include: true } }) };
+  return {
+    models,
+    quotas,
+    monthlyBudgetUsd,
+    // `usage.include` makes OpenRouter report what each request cost.
+    languageModel: (id) => openrouter(id, { usage: { include: true } }),
+  };
 }
 
 /** The `task=value` pairs of a comma-separated variable; throws on an unknown task or no value. */
@@ -114,6 +133,13 @@ export class AiQuotaError extends Error {
   }
 }
 
+/** The month's AI spending reached the AI Budget: AI is off for everyone until the next month. */
+export class AiBudgetError extends Error {
+  constructor() {
+    super("The monthly AI Budget is spent");
+  }
+}
+
 export type AiObjectRequest<T> = {
   /** The User the request is made for: the cost is logged against them. */
   userId: string;
@@ -129,24 +155,30 @@ export type AiUsage = { inputTokens: number; outputTokens: number; costUsd: numb
 
 export type AiGateway = {
   /**
-   * Asks the task's model for an object matching `schema`. Throws `AiQuotaError` without
-   * calling the model when a Quota is reached, and `AiFailedError` when the model fails.
+   * Asks the task's model for an object matching `schema`. Throws `AiBudgetError` or
+   * `AiQuotaError` without calling the model when the AI Budget is spent or a Quota is
+   * reached, and `AiFailedError` when the model fails.
    */
   generateObject<T>(request: AiObjectRequest<T>): Promise<T>;
   /**
-   * Throws `AiQuotaError` when the User may not make another request of the task now.
-   * `generateObject` does this itself; a task that calls the model another way (streaming)
-   * calls it before the model, then `logRequest` once the model has answered.
+   * Throws `AiBudgetError` or `AiQuotaError` when the User may not make another request of the
+   * task now. `generateObject` does this itself; a task that calls the model another way
+   * (streaming) calls it before the model, then `logRequest` once the model has answered.
    */
   checkLimits(request: { userId: string; task: AiTask }): Promise<void>;
-  /** Records a paid model call in `ai_requests`. */
+  /** Records a paid model call in `ai_requests` and in the month's spending. */
   logRequest(request: { userId: string; task: AiTask; model: string } & AiUsage): Promise<void>;
 };
 
 export function createAiGateway(db: Db, config: AiConfig): AiGateway {
   const now = config.now ?? (() => new Date());
+  const onBudgetReached = config.onBudgetReached ?? alertBudgetReached;
 
   async function checkLimits({ userId, task }: { userId: string; task: AiTask }) {
+    // Concurrent requests may each pass before any is logged, so spending and Quotas can be
+    // overshot by the few requests in flight.
+    if ((await monthSpend(db, now())) >= config.monthlyBudgetUsd) throw new AiBudgetError();
+
     const at = now().getTime();
     for (const { limit, period } of config.quotas[task]) {
       const window = QUOTA_PERIODS[period];
@@ -175,17 +207,35 @@ export function createAiGateway(db: Db, config: AiConfig): AiGateway {
     outputTokens,
     costUsd,
   }: { userId: string; task: AiTask; model: string } & AiUsage) {
-    await db
-      .insert(schema.aiRequests)
-      .values({ userId, task, model, inputTokens, outputTokens, costUsd, createdAt: now() });
+    const at = now();
+    const spentUsd = await db.transaction(async (tx) => {
+      await tx
+        .insert(schema.aiRequests)
+        .values({ userId, task, model, inputTokens, outputTokens, costUsd, createdAt: at });
+      // The AI Budget counts this table, which keeps no User, so account deletion can't lower it.
+      const { aiSpendDays } = schema;
+      await tx
+        .insert(aiSpendDays)
+        .values({ day: at.toISOString().slice(0, 10), task, requests: 1, costUsd })
+        .onConflictDoUpdate({
+          target: [aiSpendDays.day, aiSpendDays.task],
+          set: {
+            requests: sql`${aiSpendDays.requests} + 1`,
+            costUsd: sql`${aiSpendDays.costUsd} + excluded.cost_usd`,
+          },
+        });
+      return monthSpend(tx, at);
+    });
+    const budgetUsd = config.monthlyBudgetUsd;
+    if (spentUsd >= budgetUsd && spentUsd - costUsd < budgetUsd) {
+      onBudgetReached({ month: at.toISOString().slice(0, 7), spentUsd, budgetUsd });
+    }
   }
 
   return {
     checkLimits,
     logRequest,
     async generateObject({ userId, task, schema: answerSchema, system, prompt }) {
-      // Concurrent requests may each pass the check before any is logged; for fair-use
-      // limits a few extra requests are acceptable.
       await checkLimits({ userId, task });
       const model = config.models[task];
       const used = { inputTokens: 0, outputTokens: 0, costUsd: 0, steps: 0 };
@@ -214,6 +264,33 @@ export function createAiGateway(db: Db, config: AiConfig): AiGateway {
       }
     },
   };
+}
+
+/** Dollars spent on AI in the UTC calendar month of `at`. */
+async function monthSpend(db: Pick<Db, "select">, at: Date): Promise<number> {
+  const { aiSpendDays } = schema;
+  const start = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 1));
+  const end = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 1));
+  const [row] = await db
+    .select({ usd: sql<string | null>`sum(${aiSpendDays.costUsd})` })
+    .from(aiSpendDays)
+    .where(
+      and(
+        gte(aiSpendDays.day, start.toISOString().slice(0, 10)),
+        lt(aiSpendDays.day, end.toISOString().slice(0, 10)),
+      ),
+    );
+  return Number(row?.usd ?? 0);
+}
+
+/**
+ * The owner's alert when the AI Budget is spent: an error in the Cloud Run logs and in Sentry
+ * (which notifies by email). AI stays off until the next month or a higher budget.
+ */
+function alertBudgetReached(spend: { month: string; spentUsd: number; budgetUsd: number }) {
+  const message = `AI Budget reached for ${spend.month}: $${spend.spentUsd.toFixed(2)} of $${spend.budgetUsd}. AI features are off until next month.`;
+  console.error(message);
+  Sentry.captureMessage(message, { level: "error", tags: { alert: "ai-budget" } });
 }
 
 /** The dollar cost OpenRouter reported for a model call, or 0 if it reported none. */

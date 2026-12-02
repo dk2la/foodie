@@ -245,6 +245,14 @@
     "noQuantity": "senza quantità",
     "noConversion": "impossibile convertire in grammi"
   },
+  "timerNotification": {
+    "body": "Passaggio {{number}}: tempo scaduto",
+    "channel": "Timer dei passaggi",
+    "askTitle": "Ricevere un avviso quando finisce un timer?",
+    "askMessage": "Foodie può avvisarti quando finisce il timer di un passaggio, anche se l'app è in background. Puoi cambiarlo in seguito nelle Impostazioni.",
+    "notNow": "Non ora",
+    "allow": "Continua"
+  },
   "onboarding": {
     "step": "Passo {{current}} di {{total}}",
     "languageTitle": "Scegli la lingua",
@@ -293,14 +301,7 @@
     "ingredients": "Ingredienti per questo passo"
   },
   "ai": {
-    "quotaReached": "Oggi hai già usato molto questa funzione. Riprova più tardi."
-  },
-  "timerNotification": {
-    "body": "Passaggio {{number}}: tempo scaduto",
-    "channel": "Timer dei passaggi",
-    "askTitle": "Ricevere un avviso quando finisce un timer?",
-    "askMessage": "Foodie può avvisarti quando finisce il timer di un passaggio, anche se l'app è in background. Puoi cambiarlo in seguito nelle Impostazioni.",
-    "notNow": "Non ora",
-    "allow": "Continua"
+    "quotaReached": "Oggi hai già usato molto questa funzione. Riprova più tardi.",
+    "unavailable": "Le funzioni di IA sono temporaneamente non disponibili. Riprova più tardi."
   }
 }
