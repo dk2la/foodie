@@ -1,0 +1,15 @@
+{
+  "tabs": {
+    "catalog": "카탈로그",
+    "recipes": "레시피",
+    "plan": "식단",
+    "shopping": "장보기",
+    "profile": "프로필"
+  },
+  "profile": {
+    "language": "언어",
+    "apiStatus": "API: {{status}}",
+    "apiChecking": "확인 중…",
+    "apiUnreachable": "연결할 수 없음"
+  }
+}

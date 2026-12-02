@@ -1,0 +1,15 @@
+{
+  "tabs": {
+    "catalog": "Каталог",
+    "recipes": "Рецепты",
+    "plan": "План",
+    "shopping": "Покупки",
+    "profile": "Профиль"
+  },
+  "profile": {
+    "language": "Язык",
+    "apiStatus": "API: {{status}}",
+    "apiChecking": "проверка…",
+    "apiUnreachable": "недоступен"
+  }
+}
