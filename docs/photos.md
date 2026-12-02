@@ -1,6 +1,6 @@
 # Recipe photos: Cloudflare R2 setup
 
-Recipe photos are uploaded to the API, resized with `sharp` and stored in a Cloudflare R2 bucket (ADR 0028). Until the secrets below exist, photo uploads answer 503 and everything else works.
+Recipe photos are uploaded to the API, resized with `sharp` and stored in a Cloudflare R2 bucket (ADR 0029). Until the secrets below exist, photo uploads answer 503 and everything else works.
 
 ## How the API uses it
 

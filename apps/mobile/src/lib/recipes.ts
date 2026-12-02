@@ -1,6 +1,7 @@
 import type { Language, Recipe, RecipeInput, RecipeSummary } from "@foodie/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { aiRefusal } from "./ai-errors";
 import { api } from "./api";
 import { type PhotoChange, photoPart } from "./recipe-photo";
 import { apiUrl, session } from "./session";
@@ -132,8 +133,12 @@ export function useTranslateRecipe(id: string) {
     networkMode: "always",
     mutationFn: async (language: Language) => {
       const res = await api.recipes[":id"].translation.$post({ param: { id }, json: { language } });
-      if (res.status !== 201)
-        throw new Error(`Translating the recipe failed with HTTP ${res.status}`);
+      if (res.status !== 201) {
+        throw (
+          aiRefusal(res.status) ??
+          new Error(`Translating the recipe failed with HTTP ${res.status}`)
+        );
+      }
       return res.json();
     },
     onSuccess: (recipe) => {

@@ -292,6 +292,9 @@
     "finish": "Fatto",
     "ingredients": "Ingredienti per questo passo"
   },
+  "ai": {
+    "quotaReached": "Oggi hai già usato molto questa funzione. Riprova più tardi."
+  },
   "recipePhoto": {
     "label": "Foto della ricetta",
     "takePhoto": "Scatta una foto",
