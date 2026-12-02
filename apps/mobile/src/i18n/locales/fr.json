@@ -539,5 +539,30 @@
     "askMessage": "Foodie peut vous prévenir quand la recette est prête à être vérifiée, même si vous quittez l'app. Vous pourrez changer cela dans Réglages.",
     "notNow": "Pas maintenant",
     "allow": "Continuer"
+  },
+  "notificationSettings": {
+    "title": "Notifications",
+    "stepTimer": "Minuteur d'étape terminé",
+    "planStartsTomorrow": "Le planning commence demain",
+    "planStartsTomorrowHint": "La veille au soir des jours planifiés, pour vérifier votre liste de courses.",
+    "importReady": "Import IA prêt",
+    "mealReminder": "Rappels de repas",
+    "mealReminderHint": "Pour chaque repas où quelque chose est prévu.",
+    "nextWeekPlan": "Pas de planning pour la semaine prochaine",
+    "nextWeekPlanHint": "Le dimanche, si rien n'est prévu pour la semaine à venir.",
+    "at": "À",
+    "sundayAt": "Dimanche à",
+    "earlier": "{{label}} : plus tôt",
+    "later": "{{label}} : plus tard",
+    "quietHours": "Les rappels ne sont envoyés qu'entre {{from}} et {{to}}, à votre heure locale.",
+    "systemOff": "Les notifications de Foodie sont désactivées dans les réglages de l'appareil.",
+    "openSystemSettings": "Ouvrir les réglages"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "Votre planning de repas commence demain",
+    "startsTomorrowBody": "Votre liste de courses est-elle prête ?",
+    "nextWeekTitle": "Le planning de la semaine prochaine n'est pas encore prêt",
+    "nextWeekBody": "Prévoyez quelques repas maintenant, les courses seront plus simples.",
+    "channel": "Rappels du planning de repas"
   }
 }

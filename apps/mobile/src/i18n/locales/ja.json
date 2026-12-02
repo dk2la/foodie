@@ -539,5 +539,30 @@
     "askMessage": "アプリを離れていても、レシピを確認できるようになったら Foodie がお知らせします。あとで「設定」から変更できます。",
     "notNow": "今はしない",
     "allow": "続ける"
+  },
+  "notificationSettings": {
+    "title": "通知",
+    "stepTimer": "ステップタイマー終了",
+    "planStartsTomorrow": "献立プランが明日から始まる",
+    "planStartsTomorrowHint": "予定した日の前日の夜にお知らせ。買い物リストを確認できます。",
+    "importReady": "AIインポート完了",
+    "mealReminder": "食事のリマインダー",
+    "mealReminderHint": "予定がある食事ごとにお知らせします。",
+    "nextWeekPlan": "来週の献立プランがない",
+    "nextWeekPlanHint": "翌週に何も予定がないとき、日曜日にお知らせします。",
+    "at": "時刻",
+    "sundayAt": "日曜日",
+    "earlier": "{{label}}：早める",
+    "later": "{{label}}：遅らせる",
+    "quietHours": "リマインダーは現地時間の {{from}}〜{{to}} の間だけ届きます。",
+    "systemOff": "Foodieの通知が端末の設定でオフになっています。",
+    "openSystemSettings": "設定を開く"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "明日から献立プランが始まります",
+    "startsTomorrowBody": "買い物リストの準備はできていますか？",
+    "nextWeekTitle": "来週の献立プランがまだありません",
+    "nextWeekBody": "今いくつか献立を決めておけば、買い物が楽になります。",
+    "channel": "献立プランのリマインダー"
   }
 }

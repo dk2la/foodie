@@ -11,6 +11,11 @@ describe("routeFromNotification", () => {
     expect(routeFromNotification({ url: "/recipes" })).toBe("/recipes");
   });
 
+  it("opens the Meal Plan or the Shopping List for a Meal Plan reminder", () => {
+    expect(routeFromNotification({ url: "/plan" })).toBe("/plan");
+    expect(routeFromNotification({ url: "/shopping" })).toBe("/shopping");
+  });
+
   it("opens nothing for other payloads", () => {
     expect(routeFromNotification({})).toBeNull();
     expect(routeFromNotification(null)).toBeNull();

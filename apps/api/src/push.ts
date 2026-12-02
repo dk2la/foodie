@@ -1,10 +1,12 @@
 import { type Db, schema } from "@foodie/db";
+import type { NotificationType } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import * as Sentry from "@sentry/node";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
+import { wantsNotification } from "./notification-settings.js";
 import { need } from "./recipes.js";
 
 // Remote push notifications (ADR 0057): devices register their Expo push token for the User,
@@ -21,6 +23,8 @@ export type PushMessage = {
   url: string;
   /** The Android notification channel the app created for it. */
   channelId: string;
+  /** Its type in the User's notification settings: not sent when they turned it off. */
+  type: NotificationType;
 };
 
 /** The service's answer for one token: delivered to it, or the device is gone for good. */
@@ -95,12 +99,14 @@ export function readPushSender(env: Record<string, string | undefined>): PushSen
 
 /**
  * `notify(userId, message)` over the User's registered devices. Tokens the service reports as
- * no longer registered (app removed, push turned off) are deleted. Errors are logged and
+ * no longer registered (app removed, push turned off) are deleted. Nothing is sent when the User
+ * turned the message's type off in their notification settings (ADR 0060). Errors are logged and
  * reported, never thrown, so whatever triggered the push carries on.
  */
 export function pushNotifier(db: Db, send: PushSender): Notify {
   return async (userId, message) => {
     try {
+      if (!(await wantsNotification(db, userId, message.type))) return;
       const rows = await db
         .select({ token: pushTokens.token })
         .from(pushTokens)
