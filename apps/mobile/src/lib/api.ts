@@ -22,7 +22,7 @@ export const session = createGuestSession({
 /** Typed API client; every call carries the device's session. */
 export const api = hc<AppType>(apiUrl, { fetch: session.fetch });
 
-/** Links Apple, Google or email to the current User (ADR 0017). */
+/** Links Apple, Google or email to the current User (ADR 0019). */
 export const accountLinking = createAccountLinking({
   apiUrl,
   session,

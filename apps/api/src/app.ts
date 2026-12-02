@@ -1,8 +1,10 @@
 import type { Db } from "@foodie/db";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
+import { deleteAccount } from "./account.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
+import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
 import { hasEntitlement, type ProConfig, revenueCatWebhook } from "./pro.js";
@@ -40,6 +42,12 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
         200,
       );
     })
+    .delete("/me", authed, async (c) => {
+      // Account deletion: the User, their Household and all their data. The app confirms first.
+      // `authed` answers 503 without a database, so `db` is set here.
+      if (db) await deleteAccount(db, c.var.caller.userId);
+      return c.json({ deleted: true as const }, 200);
+    })
     .put(
       "/me/language",
       authed,
@@ -57,7 +65,9 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
     )
     .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
+    .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
 }
 
 export type AppType = ReturnType<typeof createApp>;
+export type { HealthProfile } from "./health-profile.js";

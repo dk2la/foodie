@@ -10,7 +10,7 @@ export type Identity = {
 export type LinkResult = "linked" | "belongs-to-another-user";
 
 /**
- * Links a sign-in method to the current User (ADR 0017), keeping their User and Household.
+ * Links a sign-in method to the current User (ADR 0019), keeping their User and Household.
  * When the identity or email already belongs to another User, the caller asks the person and may
  * then switch to that User, which leaves this device's Guest behind.
  *

@@ -14,7 +14,95 @@
     "signingIn": "サインイン中…",
     "guest": "ゲスト",
     "signedIn": "サインイン済み",
-    "notSignedIn": "未サインイン"
+    "notSignedIn": "未サインイン",
+    "deleteAccount": "アカウントを削除",
+    "deleteAccountTitle": "アカウントを削除しますか？",
+    "deleteAccountMessage": "レシピ、献立、買い物リスト、健康プロフィールなどすべてのデータが完全に削除されます。この操作は取り消せません。",
+    "deleteAccountConfirm": "削除",
+    "cancel": "キャンセル",
+    "deletingAccount": "削除中…",
+    "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。"
+  },
+  "health": {
+    "profileLink": "ヘルスプロフィール",
+    "title": "ヘルスプロフィール",
+    "disclaimer": "Foodie は医療アドバイスではありません。健康については医師または管理栄養士にご相談ください。",
+    "consentText": "1日の目標を計算するため、Foodie は体のデータ、目標、食事タイプ、アレルギー、健康状態を保存します。これらは健康データです。食事のパーソナライズにのみ使用し、広告や分析には一切使用しません。同意はいつでも撤回でき、その場合データは削除されます。",
+    "consentAgree": "健康データの処理に同意します",
+    "consentNewVersion": "同意文が変更されました。内容を確認して、もう一度同意してください。",
+    "loadFailed": "ヘルスプロフィールを読み込めませんでした。",
+    "retry": "再試行",
+    "sexLabel": "性別",
+    "age": "年齢",
+    "heightCm": "身長（cm）",
+    "weightKg": "体重（kg）",
+    "bodyFatPercent": "体脂肪率（%）、任意",
+    "activityLabel": "活動レベル",
+    "goalLabel": "目標",
+    "paceLabel": "ペース",
+    "dietLabel": "食事タイプ",
+    "allergiesLabel": "アレルギーと不耐症",
+    "redFlagsLabel": "健康状態",
+    "redFlagsHint": "いずれかに該当する場合、栄養士はプランを作成せず、医師への相談をおすすめします。",
+    "dislikedLabel": "苦手な食材",
+    "dislikedSearch": "食材を検索",
+    "dislikedNone": "見つかりません",
+    "remove": "{{name}} を削除",
+    "save": "保存",
+    "saved": "保存しました",
+    "saveFailed": "保存できませんでした。値を確認して、もう一度お試しください。",
+    "invalidNumbers": "数字のみ入力してください",
+    "withdraw": "同意を撤回して健康データを削除",
+    "withdrawConfirmTitle": "健康データを削除しますか？",
+    "withdrawConfirmText": "ヘルスプロフィールが削除されます。後でもう一度入力できます。",
+    "withdrawConfirm": "削除",
+    "cancel": "キャンセル",
+    "sex": {
+      "female": "女性",
+      "male": "男性"
+    },
+    "activity": {
+      "sedentary": "座りがち",
+      "light": "低い",
+      "moderate": "普通",
+      "active": "高い",
+      "very_active": "非常に高い"
+    },
+    "goal": {
+      "lose_weight": "減量",
+      "maintain": "維持",
+      "gain_mass": "増量",
+      "just_cook": "料理だけ"
+    },
+    "pace": {
+      "slow": "ゆっくり",
+      "moderate": "普通",
+      "fast": "速め"
+    },
+    "diet": {
+      "omnivore": "制限なし",
+      "pescatarian": "ペスカタリアン",
+      "vegetarian": "ベジタリアン",
+      "vegan": "ヴィーガン"
+    },
+    "allergy": {
+      "gluten": "グルテン",
+      "lactose": "乳糖",
+      "milk": "乳たんぱく",
+      "eggs": "卵",
+      "peanuts": "落花生",
+      "tree_nuts": "ナッツ類",
+      "soy": "大豆",
+      "fish": "魚",
+      "shellfish": "甲殻類・貝類",
+      "sesame": "ごま"
+    },
+    "redFlag": {
+      "pregnancy": "妊娠中または授乳中",
+      "diabetes": "糖尿病",
+      "kidney_disease": "腎臓病",
+      "eating_disorder": "摂食障害"
+    }
   },
   "link": {
     "title": "レシピを残す",
