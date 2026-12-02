@@ -1,10 +1,10 @@
-import { LANGUAGE_CODES } from "@foodie/shared";
+import { LANGUAGES as API_LANGUAGES } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
 import { LANGUAGES, resolveLanguage, syncLanguage } from "./languages";
 
 describe("LANGUAGES", () => {
   it("are exactly the languages the API accepts", () => {
-    expect(LANGUAGES.map((l) => l.code)).toEqual([...LANGUAGE_CODES]);
+    expect(LANGUAGES.map((l) => l.code)).toEqual([...API_LANGUAGES]);
   });
 
   it("lists the 10 UI languages with English first", () => {

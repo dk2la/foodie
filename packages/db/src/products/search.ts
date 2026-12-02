@@ -1,14 +1,16 @@
+import type { ProductNutrition, StoreSection } from "@foodie/shared";
 import { sql } from "drizzle-orm";
 import type { Db } from "../client.js";
 import { products } from "../schema/products.js";
 
-export interface ProductSearchResult {
+/** A found Product: what Nutrition, unit conversion and the Shopping List need from it. */
+export interface ProductSearchResult extends ProductNutrition {
   id: string;
   name: string;
-  caloriesPer100g: number;
-  proteinPer100g: number;
-  fatPer100g: number;
-  carbsPer100g: number;
+  pieceWeightG: number | null;
+  densityGPerMl: number | null;
+  storeSection: StoreSection;
+  pantryStaple: boolean;
 }
 
 /** pg_trgm word similarity a name needs to match a query with typos ("chiken" ~ "Chicken": 0.5). */
@@ -48,6 +50,10 @@ export async function searchProducts(
         proteinPer100g: products.proteinPer100g,
         fatPer100g: products.fatPer100g,
         carbsPer100g: products.carbsPer100g,
+        pieceWeightG: products.pieceWeightG,
+        densityGPerMl: products.densityGPerMl,
+        storeSection: products.storeSection,
+        pantryStaple: products.pantryStaple,
       })
       .from(products)
       .where(

@@ -3,7 +3,7 @@ import type { Language } from "@foodie/shared";
 export type { Language };
 
 // UI languages, each named in itself so a user can find their own in any UI language.
-// The codes must be exactly the API's `LANGUAGE_CODES` (checked by a test).
+// The codes must be exactly the shared `LANGUAGES` (checked by a test).
 export const LANGUAGES = [
   { code: "en", name: "English" },
   { code: "ru", name: "Русский" },

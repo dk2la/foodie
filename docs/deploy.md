@@ -93,7 +93,7 @@ When `DATABASE_URL` is set, every deploy first runs `pnpm --filter @foodie/db pr
 
 The same command works locally against any database: `DATABASE_URL=... pnpm --filter @foodie/db products:import`. To refresh the seed from a newer USDA FoodData Central release, update the dataset URLs in `packages/db/src/cli/curate-usda.ts` and run `pnpm --filter @foodie/db usda:curate`.
 
-Optional: `SENTRY_DSN_API`, `POSTHOG_KEY`, `POSTHOG_HOST` turn on error reporting and analytics in the deployed API (see `docs/observability.md`).
+Optional: `SENTRY_DSN_API`, `POSTHOG_KEY`, `POSTHOG_HOST` turn on error reporting and analytics in the deployed API (see `docs/observability.md`). `REVENUECAT_WEBHOOK_AUTH` turns on the RevenueCat webhook that keeps Pro in sync (see `docs/pro.md`).
 
 ## Check a deploy
 

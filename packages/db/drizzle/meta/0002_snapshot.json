@@ -1,5 +1,5 @@
 {
-  "id": "4143801c-5cdb-471d-98de-ac57101ab619",
+  "id": "b2e9ffae-c878-4de9-b966-45b96995ed9b",
   "prevId": "8c405adf-fa6c-43cd-bdd1-bd8f786231b6",
   "version": "7",
   "dialect": "postgresql",
@@ -270,18 +270,6 @@
           "notNull": true,
           "default": false
         },
-        "language": {
-          "name": "language",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "language_changed_at": {
-          "name": "language_changed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -541,6 +529,32 @@
           "primaryKey": false,
           "notNull": true
         },
+        "piece_weight_g": {
+          "name": "piece_weight_g",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "density_g_per_ml": {
+          "name": "density_g_per_ml",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "store_section": {
+          "name": "store_section",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'other'"
+        },
+        "pantry_staple": {
+          "name": "pantry_staple",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "search_vector": {
           "name": "search_vector",
           "type": "tsvector",
@@ -604,7 +618,12 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "products_store_section_check": {
+          "name": "products_store_section_check",
+          "value": "\"products\".\"store_section\" in ('produce', 'bakery', 'meat', 'fish', 'dairy', 'frozen', 'grains', 'baking', 'canned', 'condiments', 'spices', 'nuts', 'sweets', 'drinks', 'other')"
+        }
+      },
       "isRLSEnabled": false
     }
   },

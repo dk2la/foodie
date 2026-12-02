@@ -5,6 +5,7 @@ import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
+import { hasEntitlement, type ProConfig, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
 
 export interface AppDeps {
@@ -12,9 +13,13 @@ export interface AppDeps {
   db: Db | null;
   /** Null exactly when `db` is. */
   auth: Auth | null;
+  /** Webhook secret and free features; by default the webhook is off and every feature is Pro only. */
+  pro?: ProConfig;
 }
 
-export function createApp({ db, auth }: AppDeps) {
+const PRO_DEFAULTS: ProConfig = { webhookAuth: null, freeFeatures: new Set() };
+
+export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
   const authed = requireCaller(auth, db);
 
   return new Hono()
@@ -26,10 +31,12 @@ export function createApp({ db, auth }: AppDeps) {
     )
     .get("/me", authed, async (c) => {
       const { userId, householdId, isGuest } = c.var.caller;
-      // `authed` answers 503 without a database, so `db` is set here.
-      const language = db ? await getLanguage(db, userId) : null;
+      // authed guarantees db; the guard keeps the type narrow.
+      const [isPro, language] = db
+        ? await Promise.all([hasEntitlement(db, userId), getLanguage(db, userId)])
+        : [false, null];
       return c.json(
-        { user: { id: userId, isGuest, language }, household: { id: householdId } },
+        { user: { id: userId, isGuest, isPro, language }, household: { id: householdId } },
         200,
       );
     })
@@ -48,6 +55,7 @@ export function createApp({ db, auth }: AppDeps) {
         return c.json({ language }, 200);
       },
     )
+    .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
     .onError(reportError);
 }
