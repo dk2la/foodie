@@ -148,6 +148,13 @@
       "when": 1796210413309,
       "tag": "0020_recipe_forks",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796210583168,
+      "tag": "0021_shopping_list",
+      "breakpoints": true
     }
   ]
 }

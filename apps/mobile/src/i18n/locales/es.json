@@ -478,5 +478,20 @@
     "replyFailed": "El nutricionista no pudo responder. Inténtalo de nuevo.",
     "disclaimer": "El Nutricionista no ofrece consejo médico. Habla de tu salud con un médico o dietista.",
     "redFlags": "Con {{list}}, el Nutricionista no crea un plan ni fija objetivos de calorías. Consulta a un médico o dietista."
+  },
+  "shopping": {
+    "oneDay": "1 día",
+    "twoDays": "2 días",
+    "threeDays": "3 días",
+    "week": "Semana",
+    "custom": "Personalizado",
+    "from": "Desde",
+    "to": "Hasta",
+    "build": "Hacer la lista de la compra",
+    "building": "Haciendo la lista…",
+    "buildFailed": "No se pudo hacer la lista. Comprueba la conexión e inténtalo de nuevo.",
+    "loadFailed": "No se pudo cargar la lista de la compra.",
+    "noList": "Elige los días para los que comprar y haz la lista.",
+    "empty": "Nada que comprar: no hay comidas planificadas para estos días."
   }
 }
