@@ -361,4 +361,195 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     expect(await res.json()).toEqual({ error: "ai_unavailable" });
     expect(api.ai.calls).toEqual([]);
   });
+
+  describe("from a video link", () => {
+    const VIDEO_URL = "https://youtu.be/syrniki01";
+    const VIDEO = {
+      url: "https://www.youtube.com/watch?v=syrniki01",
+      title: "Syrniki in 10 minutes",
+      description: "Cottage cheese 400 g, 1 egg, 2 tbsp sugar, a pinch of salt.",
+      author: "Babushka's Kitchen",
+      subtitles: "mix everything then fry three minutes on each side",
+    };
+
+    function startVideo(client: Client, url = VIDEO_URL) {
+      return client.imports.ai.video.$post(
+        { json: { url } },
+        { headers: { "Accept-Language": "ru" } },
+      );
+    }
+
+    async function startedVideo(client: Client, url = VIDEO_URL) {
+      const res = await startVideo(client, url);
+      expect(res.status).toBe(202);
+      if (res.status !== 202) throw new Error("unreachable");
+      return res.json();
+    }
+
+    beforeEach(() => {
+      api.videos.clear();
+      api.videos.set(VIDEO_URL, VIDEO);
+    });
+
+    it("reads the description and subtitles into an Import Draft with the video as Source", async () => {
+      const { client } = await guest({ pro: true });
+
+      const created = await startedVideo(client);
+      expect(created).toMatchObject({
+        kind: "video",
+        sourceUrl: VIDEO_URL,
+        status: "processing",
+        draftId: null,
+      });
+      expect(api.ai.calls).toEqual([]);
+
+      await api.importQueue.runAll();
+
+      const ready = await job(client, created.id);
+      expect(ready).toMatchObject({ status: "ready", error: null, draftId: expect.any(String) });
+      const [call] = api.ai.calls;
+      expect(call?.prompt).toContain("Title: Syrniki in 10 minutes");
+      expect(call?.prompt).toContain(VIDEO.description);
+      expect(call?.prompt).toContain(`Subtitles:\n${VIDEO.subtitles}`);
+      expect(call?.system).toMatch(/video/);
+      expect(call?.system).toMatch(/Russian/);
+
+      const res = await client.imports.drafts[":id"].$get({ param: { id: ready.draftId ?? "" } });
+      if (res.status !== 200) throw new Error(`Reading the draft failed: ${res.status}`);
+      const draft = await res.json();
+      // The channel wins over an author the model read; only text is kept, no thumbnail.
+      expect(draft.source).toEqual({ url: VIDEO.url, author: "Babushka's Kitchen" });
+      expect(draft.title).toBe("Сырники");
+
+      const confirm = await client.imports.drafts[":id"].confirm.$post({
+        param: { id: draft.id },
+        json: importDraftToRecipeInput(draft),
+      });
+      expect(confirm.status).toBe(201);
+      if (confirm.status !== 201) throw new Error("unreachable");
+      expect((await confirm.json()).source).toEqual({
+        url: VIDEO.url,
+        author: "Babushka's Kitchen",
+      });
+    });
+
+    it("fails with video_unavailable when the video cannot be read, without a model call", async () => {
+      const { client } = await guest({ pro: true });
+
+      const created = await startedVideo(client, "https://www.tiktok.com/@someone/video/1");
+      await api.importQueue.runAll();
+
+      expect(await job(client, created.id)).toMatchObject({
+        status: "failed",
+        error: "video_unavailable",
+      });
+      expect(api.ai.calls).toEqual([]);
+    });
+
+    it("fails with no_recipe when the video has neither description nor subtitles", async () => {
+      const { client } = await guest({ pro: true });
+      api.videos.set(VIDEO_URL, { ...VIDEO, description: " ", subtitles: null });
+
+      const created = await startedVideo(client);
+      await api.importQueue.runAll();
+
+      expect(await job(client, created.id)).toMatchObject({ status: "failed", error: "no_recipe" });
+      expect(api.ai.calls).toEqual([]);
+    });
+
+    it("answers 400 for a link that is not a video", async () => {
+      const { client } = await guest({ pro: true });
+      expect((await startVideo(client, "https://www.allrecipes.com/recipe/1/")).status).toBe(400);
+      expect((await startVideo(client, "youtube.com/watch?v=1")).status).toBe(400);
+    });
+
+    it("takes a Trial Import without Pro and gives it back when the video cannot be read", async () => {
+      const { client, userId } = await guest({ pro: false });
+      const trialsLeft = async () => (await (await client.me.$get()).json()).user.trialImportsLeft;
+
+      const created = await startedVideo(client, "https://www.instagram.com/reel/gone/");
+      expect(await trialsLeft()).toBe(TRIAL_IMPORTS - 1);
+      await api.importQueue.runAll();
+
+      expect(await job(client, created.id)).toMatchObject({ error: "video_unavailable" });
+      expect(await trialsLeft()).toBe(TRIAL_IMPORTS);
+
+      await api.db
+        .update(schema.users)
+        .set({ trialImportsUsed: TRIAL_IMPORTS })
+        .where(eq(schema.users.id, userId));
+      expect((await startVideo(client)).status).toBe(403);
+    });
+  });
+
+  it("lists the Household's pending, ready and failed imports, and dismisses one", async () => {
+    const { client } = await guest({ pro: true });
+    const { client: stranger } = await guest({ pro: true });
+    api.videos.set("https://www.instagram.com/reel/abc/", {
+      url: "https://www.instagram.com/reel/abc/",
+      title: null,
+      description: null,
+      author: null,
+      subtitles: null,
+    });
+
+    const failed = await started(client);
+    api.ai.fail();
+    await api.importQueue.runAll();
+    api.ai.reset();
+    api.ai.answerWith(() => SYRNIKI);
+    const ready = await started(client);
+    const confirmed = await started(client);
+    await api.importQueue.runAll();
+    const confirmedDraft = (await job(client, confirmed.id)).draftId ?? "";
+    const draftRes = await client.imports.drafts[":id"].$get({ param: { id: confirmedDraft } });
+    if (draftRes.status !== 200) throw new Error("unreachable");
+    await client.imports.drafts[":id"].confirm.$post({
+      param: { id: confirmedDraft },
+      json: importDraftToRecipeInput(await draftRes.json()),
+    });
+    const pending = await (
+      await client.imports.ai.video.$post({ json: { url: "https://www.instagram.com/reel/abc/" } })
+    ).json();
+
+    const list = async (c: Client) => (await (await c.imports.ai.jobs.$get()).json()).jobs;
+    const jobs = await list(client);
+    // Newest first; the confirmed one is gone, its Recipe exists.
+    expect(jobs.map((j) => [j.id, j.status])).toEqual([
+      ["id" in pending ? pending.id : "", "processing"],
+      [ready.id, "ready"],
+      [failed.id, "failed"],
+    ]);
+    expect(jobs[0]).toMatchObject({
+      kind: "video",
+      sourceUrl: "https://www.instagram.com/reel/abc/",
+    });
+    expect(await list(stranger)).toEqual([]);
+
+    expect(
+      (await stranger.imports.ai.jobs[":id"].$delete({ param: { id: failed.id } })).status,
+    ).toBe(404);
+    expect((await client.imports.ai.jobs[":id"].$delete({ param: { id: failed.id } })).status).toBe(
+      204,
+    );
+    expect((await list(client)).map((j) => j.id)).not.toContain(failed.id);
+  });
+
+  it("fails a job whose run comes too late instead of running it", async () => {
+    const { client } = await guest({ pro: true });
+    const created = await started(client);
+    await api.db
+      .update(schema.importJobs)
+      .set({ createdAt: new Date(Date.now() - 10 * 60_000) })
+      .where(eq(schema.importJobs.id, created.id));
+
+    await api.importQueue.runAll();
+
+    const [row] = await api.db
+      .select()
+      .from(schema.importJobs)
+      .where(eq(schema.importJobs.id, created.id));
+    expect(row).toMatchObject({ status: "failed", error: "failed", input: null });
+    expect(api.ai.calls).toEqual([]);
+  });
 });

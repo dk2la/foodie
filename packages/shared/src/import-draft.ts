@@ -20,7 +20,7 @@ export type ImportDraftIngredient = {
 };
 
 export type ImportDraftContent = {
-  /** `url` is the page of a Site Import; null for an AI Import from pasted text. */
+  /** `url` is the page of a Site Import or the video of a video AI Import; null for pasted text. */
   source: { url: string | null; author: string | null };
   title: string;
   description: string;
@@ -118,14 +118,20 @@ export const aiImportAnswerSchema = z.object({
 export type AiImportAnswer = z.infer<typeof aiImportAnswerSchema>;
 
 export const IMPORT_JOB_STATUSES = ["processing", "ready", "failed"] as const;
+
+/** What an AI Import reads: pasted text, or a video link (its description and subtitles). */
+export const IMPORT_JOB_KINDS = ["text", "video"] as const;
+export type ImportJobKind = (typeof IMPORT_JOB_KINDS)[number];
 export type ImportJobStatus = (typeof IMPORT_JOB_STATUSES)[number];
 
 /**
- * Why an import job failed: no Recipe in the text, a Quota or the AI Budget stopped it, or the
+ * Why an import job failed: no Recipe in the text, the video could not be read (private,
+ * removed, or the platform blocked the download), a Quota or the AI Budget stopped it, or the
  * model failed (or the job never finished).
  */
 export const IMPORT_JOB_ERRORS = [
   "no_recipe",
+  "video_unavailable",
   "quota_exceeded",
   "ai_unavailable",
   "failed",
@@ -135,9 +141,36 @@ export type ImportJobError = (typeof IMPORT_JOB_ERRORS)[number];
 /** An AI Import running in the background; when `ready`, `draftId` is its Import Draft. */
 export type ImportJob = {
   id: string;
+  kind: ImportJobKind;
+  /** The video link of a video import; null for pasted text. */
+  sourceUrl: string | null;
   status: ImportJobStatus;
   /** Set when ready; null again once the draft is confirmed or discarded. */
   draftId: string | null;
   error: ImportJobError | null;
   createdAt: string;
 };
+
+/** Platforms a video AI Import reads, by the hosts their links use (subdomains included). */
+const VIDEO_HOSTS = {
+  youtube: ["youtube.com", "youtu.be"],
+  tiktok: ["tiktok.com"],
+  instagram: ["instagram.com"],
+} as const;
+export type VideoPlatform = keyof typeof VIDEO_HOSTS;
+
+/** The video platform an http(s) link points to, or null for any other link (Site Import). */
+export function videoPlatformOf(link: string): VideoPlatform | null {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  const host = url.hostname.toLowerCase();
+  for (const [platform, hosts] of Object.entries(VIDEO_HOSTS)) {
+    if (hosts.some((h) => host === h || host.endsWith(`.${h}`))) return platform as VideoPlatform;
+  }
+  return null;
+}

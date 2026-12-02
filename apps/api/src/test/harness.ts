@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { testClient } from "hono/testing";
 import { afterAll, inject } from "vitest";
 import { createMemoryQueue } from "../ai-import/import-queue.js";
+import { VideoFetchError, type VideoInfo } from "../ai-import/video.js";
 import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
@@ -59,6 +60,8 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
   };
   const ai = createMockAi();
   const importQueue = createMemoryQueue();
+  /** Videos AI Import can "read": link → what yt-dlp would have found. Any other link fails. */
+  const videos = new Map<string, VideoInfo>();
   const app = createApp({
     db,
     auth,
@@ -67,6 +70,11 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     fetchPage,
     photos: withPhotos ? photos : null,
     importQueue: importQueue.factory,
+    fetchVideo: async (url) => {
+      const video = videos.get(url);
+      if (!video) throw new VideoFetchError("unavailable");
+      return video;
+    },
   });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
@@ -148,5 +156,6 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     ai,
     /** Queued AI Import jobs; `importQueue.runAll()` runs them. */
     importQueue,
+    videos,
   };
 }
