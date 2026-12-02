@@ -1,3 +1,4 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   type DateRange,
   groupShoppingList,
@@ -9,9 +10,9 @@ import {
 } from "@foodie/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, Share, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, Chips, Label } from "@/components/form-fields";
+import { Button, Chips, Label, TextField } from "@/components/form-fields";
 import { ShoppingItemRow } from "@/components/shopping-item-row";
 import { formatDate, WeekStrip } from "@/components/week-strip";
 import { DEFAULT_LANGUAGE, isLanguage } from "@/i18n/languages";
@@ -21,9 +22,15 @@ import {
   quantityText,
   type RANGE_DAYS,
   rangeOfDays,
+  shoppingListText,
   toBuyFirst,
 } from "@/lib/shopping-items";
-import { useBuildShoppingList, useSetPantryStaple, useShoppingList } from "@/lib/shopping-list";
+import {
+  useBuildShoppingList,
+  useManualItems,
+  useSetPantryStaple,
+  useShoppingList,
+} from "@/lib/shopping-list";
 
 type Choice = `${(typeof RANGE_DAYS)[number]}` | "custom";
 
@@ -103,22 +110,58 @@ function Items({ list }: { list: ShoppingList }) {
   const language = isLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;
   const [staplesOpen, setStaplesOpen] = useState(false);
   const setPantryStaple = useSetPantryStaple();
+  const manual = useManualItems();
   const day = (date: string) =>
     formatDate(date, i18n.language, { weekday: "short", day: "numeric", month: "short" });
+  const dates = list.from === list.to ? day(list.from) : `${day(list.from)} – ${day(list.to)}`;
   const format = ({ amount, unit }: Quantity) =>
     `${formatAmount(amount, i18n.language)} ${t(`units.${unit}`)}`;
   const { sections, pantryStaples } = groupShoppingList(list.items);
+  const [draft, setDraft] = useState("");
+  /** The manual item being renamed; null while adding a new one. */
+  const [editing, setEditing] = useState<string | null>(null);
 
-  // A long press moves a Product between the list and the Pantry Staples.
-  const askPantryStaple = (item: ShoppingListItem) => {
+  const save = () => {
+    if (!draft.trim()) return;
+    if (editing) manual.rename(editing, draft);
+    else manual.add(draft);
+    setDraft("");
+    setEditing(null);
+  };
+
+  const share = () =>
+    void Share.share({
+      message: shoppingListText(list, {
+        title: t("shopping.shareTitle", { dates }),
+        sectionName: (section) => storeSectionName(section, language),
+        pantryStaples: t("shopping.pantryStaplesShare"),
+        format,
+      }),
+    });
+
+  // A long press edits a manual item, or moves a Product between the list and the Pantry Staples.
+  const onLongPress = (item: ShoppingListItem) => {
     const { productId } = item;
-    if (!productId) return;
-    Alert.alert(item.name, undefined, [
-      { text: t("shopping.cancel"), style: "cancel" },
-      item.pantryStaple
-        ? { text: t("shopping.needToBuy"), onPress: () => setPantryStaple(productId, false) }
-        : { text: t("shopping.haveAtHome"), onPress: () => setPantryStaple(productId, true) },
-    ]);
+    if (item.kind === "manual") {
+      Alert.alert(item.name, undefined, [
+        { text: t("shopping.cancel"), style: "cancel" },
+        {
+          text: t("shopping.edit"),
+          onPress: () => {
+            setEditing(item.id);
+            setDraft(item.name);
+          },
+        },
+        { text: t("shopping.remove"), style: "destructive", onPress: () => manual.remove(item.id) },
+      ]);
+    } else if (productId) {
+      Alert.alert(item.name, undefined, [
+        { text: t("shopping.cancel"), style: "cancel" },
+        item.pantryStaple
+          ? { text: t("shopping.needToBuy"), onPress: () => setPantryStaple(productId, false) }
+          : { text: t("shopping.haveAtHome"), onPress: () => setPantryStaple(productId, true) },
+      ]);
+    }
   };
   const rows = (items: ShoppingListItem[]) =>
     toBuyFirst(items).map((item) => (
@@ -126,15 +169,53 @@ function Items({ list }: { list: ShoppingList }) {
         key={item.id}
         item={item}
         quantity={quantityText(item, format)}
-        onLongPress={item.productId ? () => askPantryStaple(item) : undefined}
+        onLongPress={item.productId || item.kind === "manual" ? () => onLongPress(item) : undefined}
       />
     ));
 
   return (
     <View className="gap-3">
-      <Text className="text-lg font-medium text-black dark:text-white">
-        {list.from === list.to ? day(list.from) : `${day(list.from)} – ${day(list.to)}`}
-      </Text>
+      <View className="flex-row items-center justify-between gap-3">
+        <Text className="flex-1 text-lg font-medium text-black dark:text-white">{dates}</Text>
+        {list.items.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("shopping.share")}
+            onPress={share}
+            hitSlop={8}
+            className="flex-row items-center gap-1"
+          >
+            <Ionicons name="share-outline" size={20} color="#737373" />
+            <Text className="text-base text-neutral-500">{t("shopping.share")}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      <View className="flex-row items-center gap-2">
+        <View className="flex-1">
+          <TextField
+            value={draft}
+            onChange={(value) => setDraft(value ?? "")}
+            placeholder={t("shopping.addPlaceholder")}
+            accessibilityLabel={editing ? t("shopping.edit") : t("shopping.addPlaceholder")}
+            returnKeyType="done"
+            onSubmitEditing={save}
+            maxLength={200}
+          />
+        </View>
+        <Button title={editing ? t("shopping.save") : t("shopping.add")} onPress={save} />
+        {editing ? (
+          <Button
+            variant="secondary"
+            title={t("shopping.cancel")}
+            onPress={() => {
+              setEditing(null);
+              setDraft("");
+            }}
+          />
+        ) : null}
+      </View>
+
       {list.items.length === 0 ? (
         <Text className="text-base text-neutral-500">{t("shopping.empty")}</Text>
       ) : (

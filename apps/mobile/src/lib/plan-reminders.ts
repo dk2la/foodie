@@ -7,7 +7,7 @@ import {
   weekDates,
 } from "@foodie/shared";
 
-// Meal Plan reminders (ADR 0060) are local notifications the device schedules from the Meal Plan
+// Meal Plan reminders (ADR 0063) are local notifications the device schedules from the Meal Plan
 // weeks it has cached, at local times. Plain functions, so they run in tests.
 
 /** A local notification about the Meal Plan, at `minute` after local midnight on `date`. */

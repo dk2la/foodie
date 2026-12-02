@@ -15,7 +15,7 @@ import {
 } from "./plan-reminders";
 import { PLAN_ROUTE, SHOPPING_ROUTE } from "./push-notifications";
 
-// Meal Plan reminders (ADR 0060) are local notifications: the device schedules them from the Meal
+// Meal Plan reminders (ADR 0063) are local notifications: the device schedules them from the Meal
 // Plan weeks it has cached (this week and the next two), so they work offline, need no server
 // schedule, and fire at the device's local time. They are scheduled again whenever those weeks,
 // the settings or the UI language change, and each time the app comes to the foreground.

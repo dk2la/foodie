@@ -9,7 +9,7 @@ import { api } from "./api";
 import { queryClient, registerOfflineMutation } from "./offline";
 import { storage } from "./storage";
 
-// Notification settings (ADR 0060): the device keeps its copy in MMKV, so reminders and Step Timer
+// Notification settings (ADR 0063): the device keeps its copy in MMKV, so reminders and Step Timer
 // notifications follow it offline and from launch. A change is saved on the device at once and
 // sent to the server now or once online; the server's copy is taken on launch unless a change is
 // still waiting to be sent.

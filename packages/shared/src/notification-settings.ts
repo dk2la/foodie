@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { MealSlot } from "./meal-plan.js";
 
-// Notification settings (ADR 0060): one switch per notification type, plus the local times of the
+// Notification settings (ADR 0063): one switch per notification type, plus the local times of the
 // reminders. Kept on the server for the User and cached on the device.
 
 /** Reminder times are minutes after local midnight, in steps of this many minutes. */

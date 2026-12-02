@@ -100,7 +100,7 @@ export function readPushSender(env: Record<string, string | undefined>): PushSen
 /**
  * `notify(userId, message)` over the User's registered devices. Tokens the service reports as
  * no longer registered (app removed, push turned off) are deleted. Nothing is sent when the User
- * turned the message's type off in their notification settings (ADR 0060). Errors are logged and
+ * turned the message's type off in their notification settings (ADR 0063). Errors are logged and
  * reported, never thrown, so whatever triggered the push carries on.
  */
 export function pushNotifier(db: Db, send: PushSender): Notify {

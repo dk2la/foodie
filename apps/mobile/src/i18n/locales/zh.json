@@ -511,7 +511,16 @@
     "actionFailed": "操作失败，请重试。",
     "replyFailed": "营养师无法回复，请重试。",
     "disclaimer": "营养师不提供医疗建议。有关健康问题，请咨询医生或营养师。",
-    "redFlags": "由于{{list}}，营养师不会制定计划或设定热量目标。请咨询医生或营养师。"
+    "redFlags": "由于{{list}}，营养师不会制定计划或设定热量目标。请咨询医生或营养师。",
+    "proposal": {
+      "newRecipe": "推荐食谱",
+      "save": "保存食谱",
+      "dismiss": "忽略",
+      "saved": "已保存到你的食谱。",
+      "dismissed": "已忽略。",
+      "open": "打开",
+      "outdated": "此建议已过期，无法保存。请再问一次营养师。"
+    }
   },
   "shopping": {
     "oneDay": "1天",
@@ -528,10 +537,18 @@
     "noList": "选择要采购的天数，然后生成清单。",
     "empty": "无需购买：这些天没有计划的餐食。",
     "pantryStaples": "看看家里是否已有（{{count}}）",
-    "pantryStapleHint": "长按一项，可将其移入或移出家中常备。",
+    "pantryStapleHint": "长按一项，可将其移入或移出家中常备，或修改你添加的项。",
     "haveAtHome": "家里通常有",
     "needToBuy": "加入清单",
-    "cancel": "取消"
+    "cancel": "取消",
+    "addPlaceholder": "添加一项，例如厨房纸巾",
+    "add": "添加",
+    "save": "保存",
+    "edit": "编辑",
+    "remove": "删除",
+    "share": "分享",
+    "shareTitle": "购物清单，{{dates}}",
+    "pantryStaplesShare": "看看家里是否已有："
   },
   "importNotification": {
     "channel": "导入通知",

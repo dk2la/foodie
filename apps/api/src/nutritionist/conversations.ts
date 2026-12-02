@@ -7,19 +7,28 @@ import {
   type NutritionistEvent,
   nutritionistEventLine,
   nutritionistMessageInput,
+  type Proposal,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import * as Sentry from "@sentry/node";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { stream } from "hono/streaming";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
 import type { CallerEnv } from "../caller.js";
 import { loadNutritionistContext, nutritionistSystemPrompt } from "./prompt.js";
+import {
+  confirmProposal,
+  type DecideResult,
+  newProposal,
+  proposalNote,
+  proposalOf,
+  rejectProposal,
+} from "./proposals.js";
 import { nutritionistTools } from "./tools.js";
 
-const { conversations, conversationMessages } = schema;
+const { conversations, conversationMessages, proposals } = schema;
 
 /** How many of a Conversation's latest messages the model sees: bounds the cost of long ones. */
 export const HISTORY_LIMIT = 40;
@@ -62,7 +71,17 @@ export function conversationsRoutes(
         .from(conversationMessages)
         .where(eq(conversationMessages.conversationId, id))
         .orderBy(asc(conversationMessages.createdAt));
-      return c.json({ ...summaryOf(conversation), messages: messages.map(messageOf) }, 200);
+      const proposed = await proposalsByMessage(
+        conn,
+        messages.map((m) => m.id),
+      );
+      return c.json(
+        {
+          ...summaryOf(conversation),
+          messages: messages.map((m) => messageOf(m, proposed.get(m.id) ?? [])),
+        },
+        200,
+      );
     })
     .patch("/:id", validId, zValidator("json", conversationTitleInput, invalidInput), async (c) => {
       const { id } = c.req.valid("param");
@@ -117,6 +136,8 @@ export function conversationsRoutes(
           today,
         });
 
+        // Proposals the reply makes, in order; streamed as they come and saved with the reply.
+        const proposed: Proposal[] = [];
         let reply: AsyncIterable<string>;
         try {
           reply = await ai.streamText({
@@ -127,7 +148,15 @@ export function conversationsRoutes(
               ...history.map((m) => ({ role: m.role, content: m.text })),
               { role: "user" as const, content: text },
             ],
-            tools: nutritionistTools(),
+            tools: nutritionistTools({
+              db: conn,
+              propose: (draft) => {
+                const proposal = newProposal(draft);
+                proposed.push(proposal);
+                return proposal;
+              },
+            }),
+            maxSteps: MAX_STEPS,
             abortSignal: c.req.raw.signal,
           });
         } catch (error) {
@@ -151,18 +180,31 @@ export function conversationsRoutes(
         return stream(c, async (out) => {
           const send = (event: NutritionistEvent) => out.write(nutritionistEventLine(event));
           let replyText = "";
+          let sentProposals = 0;
+          // A tool runs between deltas: its Proposal goes out before the text that follows it.
+          const sendProposals = async () => {
+            for (const proposal of proposed.slice(sentProposals)) {
+              sentProposals += 1;
+              await send({ type: "proposal", proposal });
+            }
+          };
           try {
             for await (const delta of reply) {
+              await sendProposals();
               replyText += delta;
               await send({ type: "delta", text: delta });
             }
-            if (!replyText.trim()) throw new AiFailedError("The Nutritionist replied nothing");
+            await sendProposals();
+            if (!replyText.trim() && !proposed.length) {
+              throw new AiFailedError("The Nutritionist replied nothing");
+            }
             // A reply the app stopped is saved as far as it got: that is what the User saw.
             const message = await saveMessage(conn, {
               userId,
               conversationId: id,
               role: "assistant",
               text: replyText,
+              proposals: proposed,
             });
             await send({ type: "done", message });
           } catch (error) {
@@ -171,12 +213,65 @@ export function conversationsRoutes(
           }
         });
       },
-    );
+    )
+    .post("/:id/proposals/:proposalId/confirm", validProposalId, async (c) => {
+      // Applies the Proposal: the only way one changes anything (ADR 0061). Needs no Pro: the
+      // model is not called, and a Proposal exists only because the User had Pro.
+      const { id, proposalId } = c.req.valid("param");
+      const { userId, householdId } = c.var.caller;
+      return decided(
+        c,
+        await confirmProposal(requireDb(db), {
+          userId,
+          householdId,
+          conversationId: id,
+          proposalId,
+        }),
+      );
+    })
+    .post("/:id/proposals/:proposalId/reject", validProposalId, async (c) => {
+      const { id, proposalId } = c.req.valid("param");
+      const { userId, householdId } = c.var.caller;
+      return decided(
+        c,
+        await rejectProposal(requireDb(db), {
+          userId,
+          householdId,
+          conversationId: id,
+          proposalId,
+        }),
+      );
+    });
 }
+
+/** The answer to confirming or rejecting a Proposal. */
+function decided(c: Context, result: DecideResult) {
+  switch (result.status) {
+    case "ok":
+      return c.json({ proposal: result.proposal }, 200);
+    case "already_decided":
+      return c.json({ error: "already_decided" as const, proposal: result.proposal }, 409);
+    case "outdated":
+      return c.json({ error: "outdated" as const }, 409);
+    case "not_found":
+      return c.json({ error: "not found" as const }, 404);
+  }
+}
+
+/** Model calls in one reply: enough to call a tool, then comment on its Proposal. */
+const MAX_STEPS = 3;
 
 const validId = zValidator("param", z.object({ id: z.uuid() }), (result, c) => {
   if (!result.success) return c.json({ error: "not found" as const }, 404);
 });
+
+const validProposalId = zValidator(
+  "param",
+  z.object({ id: z.uuid(), proposalId: z.uuid() }),
+  (result, c) => {
+    if (!result.success) return c.json({ error: "not found" as const }, 404);
+  },
+);
 
 /** Answers 400 without echoing the submitted text, so Conversations stay out of logs. */
 function invalidInput(result: { success: boolean }, c: Context) {
@@ -197,15 +292,44 @@ async function ownConversation(db: Db, userId: string, id: string) {
   return row ?? null;
 }
 
-/** The Conversation's latest `HISTORY_LIMIT` messages, oldest first. */
+/**
+ * The Conversation's latest `HISTORY_LIMIT` messages, oldest first, each followed by a note on
+ * the Proposals it made, so the model knows which were confirmed.
+ */
 async function recentMessages(db: Db, conversationId: string) {
   const rows = await db
-    .select({ role: conversationMessages.role, text: conversationMessages.text })
+    .select({
+      id: conversationMessages.id,
+      role: conversationMessages.role,
+      text: conversationMessages.text,
+    })
     .from(conversationMessages)
     .where(eq(conversationMessages.conversationId, conversationId))
     .orderBy(desc(conversationMessages.createdAt))
     .limit(HISTORY_LIMIT);
-  return rows.reverse();
+  const proposed = await proposalsByMessage(
+    db,
+    rows.map((r) => r.id),
+  );
+  return rows.reverse().map(({ role, text, id }) => ({
+    role,
+    text: [text, ...(proposed.get(id) ?? []).map(proposalNote)].filter(Boolean).join("\n"),
+  }));
+}
+
+/** The Proposals of these messages, by message id, in the order they were made. */
+async function proposalsByMessage(db: Db, messageIds: string[]): Promise<Map<string, Proposal[]>> {
+  const byMessage = new Map<string, Proposal[]>();
+  if (!messageIds.length) return byMessage;
+  const rows = await db
+    .select()
+    .from(proposals)
+    .where(inArray(proposals.messageId, messageIds))
+    .orderBy(asc(proposals.createdAt));
+  for (const row of rows) {
+    byMessage.set(row.messageId, [...(byMessage.get(row.messageId) ?? []), proposalOf(row)]);
+  }
+  return byMessage;
 }
 
 /**
@@ -219,7 +343,14 @@ async function saveMessage(
     conversationId,
     role,
     text,
-  }: { userId: string; conversationId: string; role: "user" | "assistant"; text: string },
+    proposals: proposed = [],
+  }: {
+    userId: string;
+    conversationId: string;
+    role: "user" | "assistant";
+    text: string;
+    proposals?: Proposal[];
+  },
 ): Promise<ConversationMessage> {
   const at = new Date();
   return db.transaction(async (tx) => {
@@ -244,7 +375,21 @@ async function saveMessage(
       .values({ conversationId, role, text, createdAt: at })
       .returning();
     if (!message) throw new Error("The message was not saved");
-    return messageOf(message);
+    if (proposed.length) {
+      await tx.insert(proposals).values(
+        proposed.map((p) => ({
+          id: p.id,
+          conversationId,
+          messageId: message.id,
+          kind: p.kind,
+          status: p.status,
+          content: p.content,
+          result: p.result,
+          createdAt: new Date(p.createdAt),
+        })),
+      );
+    }
+    return messageOf(message, proposed);
   });
 }
 
@@ -257,6 +402,15 @@ function summaryOf(row: typeof conversations.$inferSelect): ConversationSummary 
   };
 }
 
-function messageOf(row: typeof conversationMessages.$inferSelect): ConversationMessage {
-  return { id: row.id, role: row.role, text: row.text, createdAt: row.createdAt.toISOString() };
+function messageOf(
+  row: typeof conversationMessages.$inferSelect,
+  proposed: Proposal[],
+): ConversationMessage {
+  return {
+    id: row.id,
+    role: row.role,
+    text: row.text,
+    proposals: proposed,
+    createdAt: row.createdAt.toISOString(),
+  };
 }

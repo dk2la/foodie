@@ -1,18 +1,29 @@
 import type { DateRange, ShoppingList } from "@foodie/shared";
 import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 import { queryClient, registerOfflineMutation } from "./offline";
-import { type Checkmark, withCheckmarks, withPantryStaple } from "./shopping-items";
+import {
+  type Checkmark,
+  type ManualEdit,
+  withCheckmarks,
+  withManualEdits,
+  withPantryStaple,
+} from "./shopping-items";
 
 // The Household's Shopping List (ADR 0051). The last one loaded stays in the persisted query cache,
 // so it can be viewed offline; building it needs a connection. Bought checkmarks work offline:
 // queued, shown at once, kept across restarts and sent when the connection returns (ADR 0053).
-// Pantry Staple marks work offline too (ADR 0056).
+// Pantry Staple marks (ADR 0056) and manual items (ADR 0062) work offline too.
 
 const CHECK_ITEM = ["shopping-list", "check"];
 
+/** Checkmarks and manual item edits go in one queue, so a manual item is added before it's checked. */
+const SHOPPING_ITEMS_SCOPE = "shopping-items";
+
 registerOfflineMutation<Checkmark, { bought: boolean } | null>(queryClient, CHECK_ITEM, {
+  scope: SHOPPING_ITEMS_SCOPE,
   mutationFn: async ({ id, bought, changedAt }) => {
     const res = await api["shopping-list"].items[":id"].bought.$put({
       param: { id },
@@ -62,7 +73,59 @@ export function useShoppingList() {
     filters: { mutationKey: CHECK_ITEM, status: "pending" },
     select: (mutation) => mutation.state.variables as Checkmark,
   });
-  return { ...saved, data: saved.data && withCheckmarks(saved.data, checkmarks) };
+  const manualEdits = useMutationState({
+    filters: { mutationKey: EDIT_MANUAL_ITEM, status: "pending" },
+    select: (mutation) => mutation.state.variables as ManualEdit,
+  });
+  return {
+    ...saved,
+    data: saved.data && withCheckmarks(withManualEdits(saved.data, manualEdits), checkmarks),
+  };
+}
+
+const EDIT_MANUAL_ITEM = ["shopping-list", "manual"];
+
+registerOfflineMutation<ManualEdit>(queryClient, EDIT_MANUAL_ITEM, {
+  scope: SHOPPING_ITEMS_SCOPE,
+  mutationFn: async (edit) => {
+    const res =
+      edit.type === "add"
+        ? await api["shopping-list"].items.$post({ json: edit })
+        : edit.type === "rename"
+          ? await api["shopping-list"].items[":id"].$patch({
+              param: { id: edit.id },
+              json: { name: edit.name, changedAt: edit.changedAt },
+            })
+          : await api["shopping-list"].items[":id"].$delete({ param: { id: edit.id } });
+    // No list, or the item was removed meanwhile (e.g. on another device): nothing to do.
+    if (res.status === 404) return;
+    if (!res.ok) throw new Error(`Saving a manual item failed with HTTP ${res.status}`);
+  },
+  onSuccess: (_, edit) => {
+    // Keep showing the edit until the reload, after the queued one goes away.
+    queryClient.setQueriesData<ShoppingList | null>({ queryKey: listKey() }, (list) =>
+      list ? withManualEdits(list, [edit]) : list,
+    );
+    if (queryClient.isMutating({ mutationKey: EDIT_MANUAL_ITEM }) <= 1) {
+      void queryClient.invalidateQueries({ queryKey: listKey() });
+    }
+  },
+});
+
+/**
+ * Adds, renames and removes the user's own Shopping Items (ADR 0062), also offline: each shows at
+ * once and is sent in order once the device is online. Building the list again keeps them.
+ */
+export function useManualItems() {
+  const { mutate } = useMutation<unknown, Error, ManualEdit>({ mutationKey: EDIT_MANUAL_ITEM });
+  const changedAt = () => new Date().toISOString();
+  return {
+    add: (name: string) =>
+      mutate({ type: "add", id: Crypto.randomUUID(), name: name.trim(), changedAt: changedAt() }),
+    rename: (id: string, name: string) =>
+      mutate({ type: "rename", id, name: name.trim(), changedAt: changedAt() }),
+    remove: (id: string) => mutate({ type: "remove", id }),
+  };
 }
 
 /** Checks a Shopping Item off as bought or unchecks it, also offline; the latest tap wins. */

@@ -463,7 +463,7 @@ export async function insertRecipe(
   return { id: recipe.id, ...(await insertContents(tx, recipe.id, input)) };
 }
 
-async function checkProducts(tx: Tx, input: ValidRecipeInput): Promise<void> {
+export async function checkProducts(tx: Tx, input: ValidRecipeInput): Promise<void> {
   const productIds = [
     ...new Set(
       input.ingredientGroups.flatMap((g) =>

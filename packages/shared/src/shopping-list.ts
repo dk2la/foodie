@@ -2,13 +2,17 @@ import { assertServings, scaleQuantity } from "./servings.js";
 import { STORE_SECTIONS, type StoreSection } from "./store-sections.js";
 import { type ConversionFacts, convertQuantity, type Quantity, type Unit } from "./units.js";
 
-/** The kinds of stored Shopping Items; manual entries will join them. */
-export const SHOPPING_ITEM_KINDS = ["product", "unmatched"] as const;
+/**
+ * The kinds of stored Shopping Items: built from the Meal Plan ("product", "unmatched"), or added
+ * by the user ("manual"), which building the list again keeps.
+ */
+export const SHOPPING_ITEM_KINDS = ["product", "unmatched", "manual"] as const;
 export type ShoppingItemKind = (typeof SHOPPING_ITEM_KINDS)[number];
 
 /**
  * A Shopping Item as the Household's stored Shopping List holds it (ADR 0051).
- * `name` is the Product's name in the UI language, or the unmatched Ingredient as it was written.
+ * `name` is the Product's name in the UI language, the unmatched Ingredient as it was written, or
+ * what the user typed for a manual item (which has no Product and no quantity).
  * `quantity` and `pieces` are not rounded: show them with `roundForCooking`.
  */
 export type ShoppingListItem = {

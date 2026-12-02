@@ -2,7 +2,7 @@ import { boolean, jsonb, pgTable, smallint, text, timestamp } from "drizzle-orm/
 import { users } from "./auth.js";
 
 /**
- * A User's notification settings (ADR 0060); no row means the defaults
+ * A User's notification settings (ADR 0063); no row means the defaults
  * (DEFAULT_NOTIFICATION_SETTINGS in @foodie/shared). Times are minutes after local midnight.
  * Deleted with the User (ADR 0017).
  */

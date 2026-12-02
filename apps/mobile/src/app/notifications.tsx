@@ -19,7 +19,7 @@ import { rescheduleReminders } from "@/lib/plan-notifier";
 import { reminderDate } from "@/lib/plan-reminders";
 import { registerForPush } from "@/lib/push-notifier";
 
-/** Notification settings (ADR 0060): a switch per type and the times of the reminders. */
+/** Notification settings (ADR 0063): a switch per type and the times of the reminders. */
 export default function NotificationsScreen() {
   const { t } = useTranslation();
   const [settings, change] = useNotificationSettings();

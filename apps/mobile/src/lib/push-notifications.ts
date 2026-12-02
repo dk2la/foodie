@@ -3,7 +3,7 @@
 
 const DRAFT_ROUTE =
   /^\/imports\/drafts\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Meal Plan reminders open the Meal Plan or the Shopping List (ADR 0060). */
+/** Meal Plan reminders open the Meal Plan or the Shopping List (ADR 0063). */
 export const PLAN_ROUTE = "/plan";
 export const SHOPPING_ROUTE = "/shopping";
 const PLAIN_ROUTES = new Set(["/recipes", PLAN_ROUTE, SHOPPING_ROUTE]);

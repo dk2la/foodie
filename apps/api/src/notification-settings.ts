@@ -11,7 +11,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
 import { need } from "./recipes.js";
 
-// The User's notification settings (ADR 0060). The app schedules the Meal Plan reminders on the
+// The User's notification settings (ADR 0063). The app schedules the Meal Plan reminders on the
 // device from them; the API reads them before a remote push.
 
 const { notificationSettings } = schema;

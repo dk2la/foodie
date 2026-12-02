@@ -1,5 +1,5 @@
 {
-  "id": "58550697-25fc-4da0-b6cf-dd16550b349f",
+  "id": "c07112c7-4263-4d41-85d9-77670c1599f4",
   "prevId": "895befa6-2336-40c0-b000-1b0c956c03ce",
   "version": "7",
   "dialect": "postgresql",
@@ -700,6 +700,118 @@
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.proposals": {
+      "name": "proposals",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "conversation_id": {
+          "name": "conversation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "message_id": {
+          "name": "message_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "content": {
+          "name": "content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "result": {
+          "name": "result",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "proposals_message_id_idx": {
+          "name": "proposals_message_id_idx",
+          "columns": [
+            {
+              "expression": "message_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "proposals_conversation_id_conversations_id_fk": {
+          "name": "proposals_conversation_id_conversations_id_fk",
+          "tableFrom": "proposals",
+          "tableTo": "conversations",
+          "columnsFrom": [
+            "conversation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "proposals_message_id_conversation_messages_id_fk": {
+          "name": "proposals_message_id_conversation_messages_id_fk",
+          "tableFrom": "proposals",
+          "tableTo": "conversation_messages",
+          "columnsFrom": [
+            "message_id"
           ],
           "columnsTo": [
             "id"
@@ -1616,94 +1728,6 @@
           "tableTo": "recipes",
           "columnsFrom": [
             "recipe_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.notification_settings": {
-      "name": "notification_settings",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "step_timer": {
-          "name": "step_timer",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "plan_starts_tomorrow": {
-          "name": "plan_starts_tomorrow",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "plan_starts_tomorrow_at": {
-          "name": "plan_starts_tomorrow_at",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "import_ready": {
-          "name": "import_ready",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "meal_reminder": {
-          "name": "meal_reminder",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "meal_times": {
-          "name": "meal_times",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "next_week_plan": {
-          "name": "next_week_plan",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "next_week_plan_at": {
-          "name": "next_week_plan_at",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "notification_settings_user_id_users_id_fk": {
-          "name": "notification_settings_user_id_users_id_fk",
-          "tableFrom": "notification_settings",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
           ],
           "columnsTo": [
             "id"
