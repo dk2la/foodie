@@ -253,6 +253,12 @@
     "notNow": "Не сейчас",
     "allow": "Продолжить"
   },
+  "timerActivity": {
+    "step": "Шаг {{number}}",
+    "more": "Ещё {{count}}",
+    "paused": "На паузе",
+    "timeUp": "Время вышло"
+  },
   "onboarding": {
     "step": "Шаг {{current}} из {{total}}",
     "languageTitle": "Выберите язык",

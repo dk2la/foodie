@@ -3,6 +3,10 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 // Local API from `pnpm --filter @foodie/api dev`. Builds set EXPO_PUBLIC_API_URL.
 const DEFAULT_API_URL = "http://localhost:8080";
 
+// iOS app ID (placeholder until #78, docs/mobile-builds.md). The Live Activity extension and its
+// App Group are named after it.
+const IOS_BUNDLE_ID = "com.foodie.app";
+
 // Privacy policy, terms and support pages (`apps/site` on Cloudflare Pages, docs/site.md).
 // Builds override it with EXPO_PUBLIC_SITE_URL, e.g. once the site has its own domain.
 const DEFAULT_SITE_URL = "https://foodie-site.pages.dev";
@@ -30,7 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
   ios: {
-    bundleIdentifier: "com.foodie.app",
+    bundleIdentifier: IOS_BUNDLE_ID,
     supportsTablet: true,
     usesAppleSignIn: true,
   },
@@ -52,6 +56,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-localization",
     "expo-apple-authentication",
     "expo-notifications",
+    // Widget extension for the Step Timers Live Activity (iOS, ADR 0035). No home screen widgets;
+    // Android stays off here.
+    [
+      "expo-widgets",
+      {
+        bundleIdentifier: `${IOS_BUNDLE_ID}.ExpoWidgetsTarget`,
+        groupIdentifier: `group.${IOS_BUNDLE_ID}`,
+        enableAndroid: false,
+        widgets: [],
+      },
+    ],
     [
       "expo-image-picker",
       {

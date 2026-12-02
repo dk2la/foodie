@@ -253,6 +253,12 @@
     "notNow": "Agora não",
     "allow": "Continuar"
   },
+  "timerActivity": {
+    "step": "Passo {{number}}",
+    "more": "+{{count}} mais",
+    "paused": "Pausado",
+    "timeUp": "O tempo acabou"
+  },
   "onboarding": {
     "step": "Passo {{current}} de {{total}}",
     "languageTitle": "Escolha o seu idioma",

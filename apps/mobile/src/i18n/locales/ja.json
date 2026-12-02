@@ -253,6 +253,12 @@
     "notNow": "今はしない",
     "allow": "続ける"
   },
+  "timerActivity": {
+    "step": "ステップ {{number}}",
+    "more": "他 {{count}} 件",
+    "paused": "一時停止中",
+    "timeUp": "時間です"
+  },
   "onboarding": {
     "step": "ステップ {{current}}/{{total}}",
     "languageTitle": "言語を選択",

@@ -52,3 +52,18 @@ Nothing above goes into the repository except the project ID.
 ## Check a build
 
 Install a `preview` build on a device (expo.dev build page → QR code), open the app: the home screen shows the API health check from the deployed API.
+
+## Live Activity (iOS, ADR 0035)
+
+The iOS build has a second target, the WidgetKit extension `ExpoWidgetsTarget` (bundle ID `com.foodie.app.ExpoWidgetsTarget`), and both targets use the App Group `group.com.foodie.app`. `expo-widgets` adds them at prebuild and lists the extension in `extra.eas.build.experimental.ios.appExtensions`, so EAS creates the extension's App ID, App Group and provisioning profile along with the app's. If a non-interactive CI build fails on credentials, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or `npx eas-cli build -p ios` interactively) so EAS can set up the new target.
+
+Check on the first iOS EAS build (it cannot be checked locally; there are no native builds on the owner's Mac):
+
+1. The build passes: the extension target compiles and is signed, and the build log shows no `ExpoWidgetsTarget` or App Group errors.
+2. On an iPhone with a Dynamic Island (iOS 16.2+), start a Step Timer: a Live Activity appears on the lock screen with the Recipe title, "Step N" and a countdown; the compact Dynamic Island shows a timer icon and the countdown; long-press shows the expanded view.
+3. Lock the phone (or kill the app): the countdown keeps ticking.
+4. Start two or more timers: they are listed soonest first; with four or more, "+N more" shows. Pause one: it shows frozen with "Paused".
+5. Cancel all timers in the app: the Live Activity goes away at once.
+6. Let the last timer run out with the app in the background: the activity says "Time's up". Open the app: it ends and leaves the lock screen after a while.
+7. Settings → Foodie → Live Activities off: timers and notifications still work, no Live Activity, no error.
+8. The Android build is unchanged (no Live Activity, no crash at launch).

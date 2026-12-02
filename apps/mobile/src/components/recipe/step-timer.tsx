@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, Vibration, View } from "react-native";
 import { formatClock } from "@/lib/recipe-steps";
 import { msLeft, type StepTimerLabel, type StepTimer as Timer, timerList } from "@/lib/step-timers";
+import { followTimersWithLiveActivity } from "@/lib/timer-live-activity-follower";
 import { askForTimerNotifications, followTimersWithNotifications } from "@/lib/timer-notifier";
 import { timerStore, useTimers } from "@/lib/timers";
 
@@ -199,6 +200,7 @@ export function RunningTimers({
 export function TimerAlarm() {
   const timers = useTimers((s) => s.timers);
   useEffect(() => followTimersWithNotifications(), []);
+  useEffect(() => followTimersWithLiveActivity(), []);
   useEffect(() => {
     const now = Date.now();
     const alarms = Object.values(timers).flatMap((t) =>
