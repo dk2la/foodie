@@ -51,7 +51,7 @@ export function useCatalogRecipe(id: string) {
 
 /**
  * Forks the Catalog Recipe: the API copies it, in the UI language, into a new Personal Recipe
- * of the Household (ADR 0034). Needs a connection: the copy's id comes from the server.
+ * of the Household (ADR 0037). Needs a connection: the copy's id comes from the server.
  */
 export function useForkRecipe(catalogRecipeId: string) {
   const queryClient = useQueryClient();
