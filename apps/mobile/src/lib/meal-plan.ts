@@ -2,6 +2,7 @@ import { addDays, type MealPlan, type MealSlot, type PlannedMeal, weekStart } fr
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { api } from "./api";
 import { withPlannedMeal } from "./meal-plan-cache";
 import { queryClient, registerOfflineMutation } from "./offline";
@@ -11,15 +12,14 @@ import { queryClient, registerOfflineMutation } from "./offline";
 
 const ADD_PLANNED_MEAL = ["meal-plan", "add"];
 
-const weekKey = (start: string) => ["meal-plan", start];
+/** A week's cache key; titles are in the UI language, so each language has its own copy. */
+const weekKey = (start: string, language?: string) =>
+  language ? ["meal-plan", start, language] : ["meal-plan", start];
 
-type AddVariables = {
-  input: { id: string; date: string; mealSlotId: string; recipeId: string };
-  recipe: PlannedMeal["recipe"];
-};
+type AddInput = { id: string; date: string; mealSlotId: string; recipeId: string };
 
-registerOfflineMutation<AddVariables, PlannedMeal>(queryClient, ADD_PLANNED_MEAL, {
-  mutationFn: async ({ input }) => {
+registerOfflineMutation<AddInput, PlannedMeal>(queryClient, ADD_PLANNED_MEAL, {
+  mutationFn: async (input) => {
     const res = await api["meal-plan"]["planned-meals"].$post({ json: input });
     if (res.status !== 200 && res.status !== 201) {
       throw new Error(`Adding to the Meal Plan failed with HTTP ${res.status}`);
@@ -31,12 +31,18 @@ registerOfflineMutation<AddVariables, PlannedMeal>(queryClient, ADD_PLANNED_MEAL
 
 /** The Meal Slots and Planned Meals of the week starting on Monday `start`. */
 export function useMealPlanWeek(start: string) {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
   return useQuery({
-    queryKey: weekKey(start),
+    queryKey: weekKey(start, language),
     queryFn: async (): Promise<MealPlan> => {
-      const res = await api["meal-plan"].$get({ query: { from: start, to: addDays(start, 6) } });
-      if (res.status !== 200)
+      const res = await api["meal-plan"].$get(
+        { query: { from: start, to: addDays(start, 6) } },
+        { headers: { "Accept-Language": language } },
+      );
+      if (res.status !== 200) {
         throw new Error(`Loading the Meal Plan failed with HTTP ${res.status}`);
+      }
       return res.json();
     },
   });
@@ -44,19 +50,32 @@ export function useMealPlanWeek(start: string) {
 
 /** Adds a Recipe to a Meal Slot on a date with the Recipe's Servings, also while offline. */
 export function useAddPlannedMeal() {
-  const { mutate } = useMutation<PlannedMeal, Error, AddVariables>({
-    mutationKey: ADD_PLANNED_MEAL,
-  });
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+  const { mutate } = useMutation<PlannedMeal, Error, AddInput>({ mutationKey: ADD_PLANNED_MEAL });
   return (date: string, mealSlotId: string, recipe: PlannedMeal["recipe"]) => {
     const input = { id: Crypto.randomUUID(), date, mealSlotId, recipeId: recipe.id };
-    queryClient.setQueryData<MealPlan>(weekKey(weekStart(date)), (plan) =>
+    queryClient.setQueryData<MealPlan>(weekKey(weekStart(date), language), (plan) =>
       withPlannedMeal(plan, { ...input, position: 0, servings: recipe.servings, recipe }),
     );
-    mutate(
-      { input, recipe },
+    mutate(input, {
       // Rejected for good (e.g. the Recipe was deleted): show what the server has.
-      { onError: () => queryClient.invalidateQueries({ queryKey: weekKey(weekStart(date)) }) },
-    );
+      onError: () => queryClient.invalidateQueries({ queryKey: weekKey(weekStart(date)) }),
+    });
+  };
+}
+
+/** Where "Add to Meal Plan" on a recipe card goes: pick a date and a Meal Slot for `recipe`. */
+export function addToPlanHref(recipe: PlannedMeal["recipe"]) {
+  return {
+    pathname: "/plan/add" as const,
+    params: {
+      recipeId: recipe.id,
+      title: recipe.title,
+      servings: String(recipe.servings),
+      totalMinutes: recipe.totalMinutes === null ? "" : String(recipe.totalMinutes),
+      isCatalog: recipe.isCatalog ? "1" : "",
+    },
   };
 }
 

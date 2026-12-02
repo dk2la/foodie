@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { RECIPE_LIMITS } from "./recipe.js";
 
-// The Meal Plan: the Household's calendar of Planned Meals in Meal Slots (ADR 0027).
+// The Meal Plan: the Household's calendar of Planned Meals in Meal Slots (ADR 0028).
 // Dates are calendar dates without a time zone, as ISO strings (YYYY-MM-DD), so a Planned Meal
 // stays on its day wherever the device is.
 
@@ -32,7 +32,14 @@ export type PlannedMeal = {
   /** Order among the Planned Meals of the same Meal Slot and date. */
   position: number;
   servings: number;
-  recipe: { id: string; title: string; servings: number; totalMinutes: number | null };
+  /** The Recipe, titled in the UI language; `isCatalog` for a Catalog Recipe. */
+  recipe: {
+    id: string;
+    title: string;
+    servings: number;
+    totalMinutes: number | null;
+    isCatalog: boolean;
+  };
 };
 
 /** The Meal Plan for a date range. */

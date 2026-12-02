@@ -75,8 +75,15 @@
     {
       "idx": 10,
       "version": "7",
-      "when": 1796182282675,
-      "tag": "0010_meal_plan",
+      "when": 1796182301785,
+      "tag": "0010_catalog_recipes",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796182640852,
+      "tag": "0011_meal_plan",
       "breakpoints": true
     }
   ]

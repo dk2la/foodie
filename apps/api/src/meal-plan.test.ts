@@ -1,6 +1,8 @@
 import { schema } from "@foodie/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { addCatalogRecipes } from "./catalog.js";
+import { CATALOG_SEED } from "./catalog-seed.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
@@ -89,7 +91,13 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
       mealSlotId: breakfast.id,
       position: 0,
       servings: 3,
-      recipe: { id: recipeId, title: "Porridge", servings: 3, totalMinutes: null },
+      recipe: {
+        id: recipeId,
+        title: "Porridge",
+        servings: 3,
+        totalMinutes: null,
+        isCatalog: false,
+      },
     });
     expect((await mealPlan(client, "2026-11-30", "2026-12-06")).plannedMeals).toEqual([created]);
     expect((await mealPlan(client, "2026-12-03", "2026-12-09")).plannedMeals).toEqual([]);
@@ -203,6 +211,34 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
       (await api.client["meal-plan"].$get({ query: { from: "2026-12-01", to: "2026-12-07" } }))
         .status,
     ).toBe(401);
+  });
+
+  it("plans a Catalog Recipe, titled in the UI language", async () => {
+    const [shakshuka] = CATALOG_SEED;
+    if (!shakshuka) throw new Error("the catalog seed is empty");
+    await addCatalogRecipes(api.db, CATALOG_SEED);
+    const { client } = await newHousehold();
+    const mealSlots = await slots(client);
+
+    const res = await addPlannedMeal(client, {
+      date: "2026-12-02",
+      mealSlotId: mealSlots[0].id,
+      recipeId: shakshuka.id,
+    });
+
+    if (res.status !== 201) throw new Error(`Adding failed: ${res.status}`);
+    expect((await res.json()).recipe).toMatchObject({
+      id: shakshuka.id,
+      title: "Shakshuka",
+      servings: shakshuka.recipe.servings,
+      isCatalog: true,
+    });
+    const inRussian = await client["meal-plan"].$get(
+      { query: { from: "2026-12-02", to: "2026-12-02" } },
+      { headers: { "Accept-Language": "ru" } },
+    );
+    if (inRussian.status !== 200) throw new Error(`Listing failed: ${inRussian.status}`);
+    expect((await inRussian.json()).plannedMeals.map((m) => m.recipe.title)).toEqual(["Шакшука"]);
   });
 
   it("drops a Planned Meal when its Recipe is deleted", async () => {

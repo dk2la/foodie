@@ -6,6 +6,10 @@
     "shopping": "Einkauf",
     "profile": "Profil"
   },
+  "catalog": {
+    "empty": "Der Katalog ist noch leer.",
+    "loadFailed": "Der Katalog konnte nicht geladen werden."
+  },
   "profile": {
     "language": "Sprache",
     "apiStatus": "API: {{status}}",
@@ -297,7 +301,8 @@
     "nothingPlanned": "Nichts geplant",
     "addTitle": "Zum Essensplan hinzufügen",
     "noRecipes": "Noch keine Rezepte. Erstelle zuerst eines unter Rezepte.",
-    "addToPlan": "Zum Essensplan hinzufügen"
+    "addToPlan": "Zum Essensplan hinzufügen",
+    "noCatalogRecipes": "Der Katalog ist leer."
   },
   "mealSlots": {
     "breakfast": "Frühstück",

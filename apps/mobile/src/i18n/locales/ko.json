@@ -6,6 +6,10 @@
     "shopping": "장보기",
     "profile": "프로필"
   },
+  "catalog": {
+    "empty": "카탈로그가 아직 비어 있습니다.",
+    "loadFailed": "카탈로그를 불러오지 못했습니다."
+  },
   "profile": {
     "language": "언어",
     "apiStatus": "API: {{status}}",
@@ -297,7 +301,8 @@
     "nothingPlanned": "계획 없음",
     "addTitle": "식단에 추가",
     "noRecipes": "아직 레시피가 없습니다. 먼저 레시피에서 만들어 주세요.",
-    "addToPlan": "식단에 추가"
+    "addToPlan": "식단에 추가",
+    "noCatalogRecipes": "카탈로그가 비어 있습니다."
   },
   "mealSlots": {
     "breakfast": "아침",

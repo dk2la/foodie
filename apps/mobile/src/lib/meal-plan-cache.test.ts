@@ -13,7 +13,13 @@ function meal(id: string, date: string, mealSlotId: string, position = 0): Plann
     mealSlotId,
     position,
     servings: 2,
-    recipe: { id: `r-${id}`, title: `Recipe ${id}`, servings: 2, totalMinutes: null },
+    recipe: {
+      id: `r-${id}`,
+      title: `Recipe ${id}`,
+      servings: 2,
+      totalMinutes: null,
+      isCatalog: false,
+    },
   };
 }
 

@@ -6,6 +6,10 @@
     "shopping": "買い物",
     "profile": "プロフィール"
   },
+  "catalog": {
+    "empty": "カタログはまだ空です。",
+    "loadFailed": "カタログを読み込めませんでした。"
+  },
   "profile": {
     "language": "言語",
     "apiStatus": "API：{{status}}",
@@ -297,7 +301,8 @@
     "nothingPlanned": "予定なし",
     "addTitle": "献立に追加",
     "noRecipes": "レシピがまだありません。まず「レシピ」で作成してください。",
-    "addToPlan": "献立に追加"
+    "addToPlan": "献立に追加",
+    "noCatalogRecipes": "カタログは空です。"
   },
   "mealSlots": {
     "breakfast": "朝食",

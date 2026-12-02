@@ -6,6 +6,10 @@
     "shopping": "Покупки",
     "profile": "Профиль"
   },
+  "catalog": {
+    "empty": "Каталог пока пуст.",
+    "loadFailed": "Не удалось загрузить каталог."
+  },
   "profile": {
     "language": "Язык",
     "apiStatus": "API: {{status}}",
@@ -297,7 +301,8 @@
     "nothingPlanned": "Ничего не запланировано",
     "addTitle": "Добавить в план",
     "noRecipes": "Рецептов пока нет. Сначала создайте рецепт в разделе «Рецепты».",
-    "addToPlan": "Добавить в план"
+    "addToPlan": "Добавить в план",
+    "noCatalogRecipes": "Каталог пуст."
   },
   "mealSlots": {
     "breakfast": "Завтрак",

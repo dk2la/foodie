@@ -6,6 +6,10 @@
     "shopping": "Compras",
     "profile": "Perfil"
   },
+  "catalog": {
+    "empty": "O catálogo está vazio por enquanto.",
+    "loadFailed": "Não foi possível carregar o catálogo."
+  },
   "profile": {
     "language": "Idioma",
     "apiStatus": "API: {{status}}",
@@ -297,7 +301,8 @@
     "nothingPlanned": "Nada planejado",
     "addTitle": "Adicionar ao plano de refeições",
     "noRecipes": "Ainda não há receitas. Crie uma em Receitas.",
-    "addToPlan": "Adicionar ao plano de refeições"
+    "addToPlan": "Adicionar ao plano de refeições",
+    "noCatalogRecipes": "O catálogo está vazio."
   },
   "mealSlots": {
     "breakfast": "Café da manhã",

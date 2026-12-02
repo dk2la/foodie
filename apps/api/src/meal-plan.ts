@@ -1,6 +1,7 @@
 import { type Db, schema } from "@foodie/db";
 import {
   type DefaultMealSlot,
+  type Language,
   type MealPlan,
   type MealSlot,
   mealPlanRangeSchema,
@@ -9,13 +10,17 @@ import {
   type ValidPlannedMealInput,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { and, asc, eq, gte, isNull, lte, max, or, type SQL } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lte, max, or, type SQL, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
+import { need, requestLanguage } from "./recipes.js";
 
-const { mealSlots, plannedMeals, recipes } = schema;
+const { mealSlots, plannedMeals, recipeTranslations, recipes } = schema;
 
-/** The caller's Household's Meal Plan. Every query is scoped by `householdId` (ADR 0007). */
+/**
+ * The caller's Household's Meal Plan. Every query is scoped by `householdId` (ADR 0007).
+ * Recipe titles come in the UI language from `Accept-Language` (Catalog Recipes are translated).
+ */
 export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
   return new Hono<CallerEnv>()
     .use(authed)
@@ -26,7 +31,15 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
       }),
       async (c) => {
         const { from, to } = c.req.valid("query");
-        return c.json(await getMealPlan(need(db), c.var.caller.householdId, from, to), 200);
+        const language = await requestLanguage(
+          need(db),
+          c.var.caller.userId,
+          c.req.header("accept-language"),
+        );
+        return c.json(
+          await getMealPlan(need(db), c.var.caller.householdId, { from, to }, language),
+          200,
+        );
       },
     )
     .post(
@@ -44,6 +57,7 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
           need(db),
           c.var.caller.householdId,
           c.req.valid("json"),
+          await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
         );
         switch (result.status) {
           case "created":
@@ -59,18 +73,12 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
     );
 }
 
-/** `authed` answers 503 before any handler runs when there is no database. */
-function need(db: Db | null): Db {
-  if (!db) throw new Error("database is not configured");
-  return db;
-}
-
 /** The Household's Meal Slots and its Planned Meals from `from` to `to`, both inclusive. */
 export async function getMealPlan(
   db: Db,
   householdId: string,
-  from: string,
-  to: string,
+  { from, to }: { from: string; to: string },
+  language: Language = "en",
 ): Promise<MealPlan> {
   const [slots, meals] = await Promise.all([
     db
@@ -90,6 +98,7 @@ export async function getMealPlan(
         gte(plannedMeals.date, from),
         lte(plannedMeals.date, to),
       ),
+      language,
     ),
   ]);
   return {
@@ -112,8 +121,9 @@ export async function addPlannedMeal(
   db: Db,
   householdId: string,
   input: ValidPlannedMealInput,
+  language: Language = "en",
 ): Promise<AddResult> {
-  const existing = await findPlannedMeal(db, householdId, input.id);
+  const existing = await findPlannedMeal(db, householdId, input.id, language);
   if (existing) return existing;
 
   const [[slot], [recipe]] = await Promise.all([
@@ -154,35 +164,45 @@ export async function addPlannedMeal(
     .returning({ id: plannedMeals.id });
   // Lost a race with the same add: answer as a replay.
   if (!inserted.length)
-    return (await findPlannedMeal(db, householdId, input.id)) ?? { status: "id taken" };
+    return (await findPlannedMeal(db, householdId, input.id, language)) ?? { status: "id taken" };
 
-  const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, input.id));
+  const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, input.id), language);
   if (!plannedMeal) throw new Error("A just added Planned Meal was not found");
   return { status: "created", plannedMeal };
 }
 
 /** The Planned Meal with this id: the Household's ("exists"), another's ("id taken"), or null. */
-async function findPlannedMeal(db: Db, householdId: string, id: string): Promise<AddResult | null> {
+async function findPlannedMeal(
+  db: Db,
+  householdId: string,
+  id: string,
+  language: Language,
+): Promise<AddResult | null> {
   const [found] = await db
     .select({ householdId: plannedMeals.householdId })
     .from(plannedMeals)
     .where(eq(plannedMeals.id, id));
   if (!found) return null;
   if (found.householdId !== householdId) return { status: "id taken" };
-  const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, id));
+  const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, id), language);
   if (!plannedMeal) throw new Error("A Planned Meal vanished while being read");
   return { status: "exists", plannedMeal };
 }
 
 /**
  * Recipes a Household may plan: its Personal Recipes and Catalog Recipes, which belong to no
- * Household (ADR 0019).
+ * Household (ADR 0027).
  */
 function recipeVisibleTo(householdId: string): SQL | undefined {
   return or(eq(recipes.householdId, householdId), isNull(recipes.householdId));
 }
 
-async function selectPlannedMeals(db: Db, where: SQL | undefined): Promise<PlannedMeal[]> {
+/** Planned Meals with their Recipe, titled in `language` (English when untranslated). */
+async function selectPlannedMeals(
+  db: Db,
+  where: SQL | undefined,
+  language: Language,
+): Promise<PlannedMeal[]> {
   const rows = await db
     .select({
       id: plannedMeals.id,
@@ -191,12 +211,17 @@ async function selectPlannedMeals(db: Db, where: SQL | undefined): Promise<Plann
       position: plannedMeals.position,
       servings: plannedMeals.servings,
       recipeId: recipes.id,
-      recipeTitle: recipes.title,
+      recipeTitle: sql<string>`coalesce(${recipeTranslations.title}, ${recipes.title})`,
       recipeServings: recipes.servings,
       recipeTotalMinutes: recipes.totalMinutes,
+      recipeIsCatalog: sql<boolean>`${recipes.householdId} is null`,
     })
     .from(plannedMeals)
     .innerJoin(recipes, eq(recipes.id, plannedMeals.recipeId))
+    .leftJoin(
+      recipeTranslations,
+      and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
+    )
     .where(where)
     .orderBy(
       asc(plannedMeals.date),
@@ -204,13 +229,16 @@ async function selectPlannedMeals(db: Db, where: SQL | undefined): Promise<Plann
       asc(plannedMeals.createdAt),
       asc(plannedMeals.id),
     );
-  return rows.map(({ recipeId, recipeTitle, recipeServings, recipeTotalMinutes, ...meal }) => ({
-    ...meal,
-    recipe: {
-      id: recipeId,
-      title: recipeTitle,
-      servings: recipeServings,
-      totalMinutes: recipeTotalMinutes,
-    },
-  }));
+  return rows.map(
+    ({ recipeId, recipeTitle, recipeServings, recipeTotalMinutes, recipeIsCatalog, ...meal }) => ({
+      ...meal,
+      recipe: {
+        id: recipeId,
+        title: recipeTitle,
+        servings: recipeServings,
+        totalMinutes: recipeTotalMinutes,
+        isCatalog: recipeIsCatalog,
+      },
+    }),
+  );
 }

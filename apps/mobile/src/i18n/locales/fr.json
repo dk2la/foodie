@@ -6,6 +6,10 @@
     "shopping": "Courses",
     "profile": "Profil"
   },
+  "catalog": {
+    "empty": "Le catalogue est vide pour l'instant.",
+    "loadFailed": "Impossible de charger le catalogue."
+  },
   "profile": {
     "language": "Langue",
     "apiStatus": "API : {{status}}",
@@ -297,7 +301,8 @@
     "nothingPlanned": "Rien de prévu",
     "addTitle": "Ajouter au planning",
     "noRecipes": "Aucune recette pour l'instant. Créez-en une dans Recettes.",
-    "addToPlan": "Ajouter au planning"
+    "addToPlan": "Ajouter au planning",
+    "noCatalogRecipes": "Le catalogue est vide."
   },
   "mealSlots": {
     "breakfast": "Petit-déjeuner",

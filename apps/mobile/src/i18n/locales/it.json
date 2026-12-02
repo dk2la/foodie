@@ -6,6 +6,10 @@
     "shopping": "Spesa",
     "profile": "Profilo"
   },
+  "catalog": {
+    "empty": "Il catalogo per ora è vuoto.",
+    "loadFailed": "Impossibile caricare il catalogo."
+  },
   "profile": {
     "language": "Lingua",
     "apiStatus": "API: {{status}}",
@@ -297,7 +301,8 @@
     "nothingPlanned": "Niente in programma",
     "addTitle": "Aggiungi al piano pasti",
     "noRecipes": "Ancora nessuna ricetta. Creane una in Ricette.",
-    "addToPlan": "Aggiungi al piano pasti"
+    "addToPlan": "Aggiungi al piano pasti",
+    "noCatalogRecipes": "Il catalogo è vuoto."
   },
   "mealSlots": {
     "breakfast": "Colazione",

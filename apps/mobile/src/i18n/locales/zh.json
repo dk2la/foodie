@@ -6,6 +6,10 @@
     "shopping": "购物",
     "profile": "我的"
   },
+  "catalog": {
+    "empty": "目录暂时为空。",
+    "loadFailed": "无法加载目录。"
+  },
   "profile": {
     "language": "语言",
     "apiStatus": "API：{{status}}",
@@ -297,7 +301,8 @@
     "nothingPlanned": "暂无安排",
     "addTitle": "添加到膳食计划",
     "noRecipes": "还没有食谱。请先在“食谱”中创建。",
-    "addToPlan": "添加到膳食计划"
+    "addToPlan": "添加到膳食计划",
+    "noCatalogRecipes": "目录为空。"
   },
   "mealSlots": {
     "breakfast": "早餐",
