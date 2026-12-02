@@ -23,7 +23,7 @@ export const AI_TASKS = [
   "nutritionist",
   "recipe-translation",
   "ai-import",
-  // AI Import of a video without text: the model listens to its audio (ADR 0057).
+  // AI Import of a video without text: the model listens to its audio (ADR 0058).
   "ai-import-audio",
 ] as const;
 export type AiTask = (typeof AI_TASKS)[number];

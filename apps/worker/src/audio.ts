@@ -10,7 +10,7 @@ import {
 } from "@foodie/api/worker";
 import { BASE_ARGS, execYtDlp, type YtDlpExec } from "./yt-dlp.js";
 
-// The audio of a video with neither description nor subtitles (ADR 0057): yt-dlp downloads
+// The audio of a video with neither description nor subtitles (ADR 0058): yt-dlp downloads
 // only an audio stream, ffmpeg turns it into small mono mp3 for the multimodal model. Both live
 // in a temporary directory that is removed before the fetcher returns; nothing is stored.
 

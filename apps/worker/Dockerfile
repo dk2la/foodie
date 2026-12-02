@@ -40,7 +40,7 @@ RUN set -eu; \
   chmod 755 /yt-dlp
 
 FROM node:24-slim
-# ffmpeg: subtitle conversion, and the audio of videos without text as mono mp3 (ADR 0057).
+# ffmpeg: subtitle conversion, and the audio of videos without text as mono mp3 (ADR 0058).
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
   && rm -rf /var/lib/apt/lists/*
