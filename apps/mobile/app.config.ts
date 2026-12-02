@@ -66,6 +66,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-localization",
     "expo-apple-authentication",
     "expo-notifications",
+    // Widget extension for the Step Timers Live Activity (iOS, ADR 0035). No home screen widgets;
+    // Android stays off here. Keep these IDs in step with ios.bundleIdentifier.
+    [
+      "expo-widgets",
+      {
+        bundleIdentifier: "com.foodie.app.ExpoWidgetsTarget",
+        groupIdentifier: "group.com.foodie.app",
+        enableAndroid: false,
+        widgets: [],
+      },
+    ],
     [
       "expo-image-picker",
       {
