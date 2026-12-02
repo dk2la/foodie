@@ -1,7 +1,10 @@
 import { type Db, schema } from "@foodie/db";
 import {
   type Difficulty,
+  isLanguage,
+  type Language,
   type Recipe,
+  type RecipeProduct,
   type RecipeSummary,
   recipeInputSchema,
   type Unit,
@@ -9,10 +12,11 @@ import {
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
-import { Hono, type MiddlewareHandler } from "hono";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
+import { getLanguage } from "./language.js";
 import {
   InvalidPhotoError,
   MAX_PHOTO_BYTES,
@@ -22,9 +26,13 @@ import {
   storePhoto,
 } from "./photos.js";
 
-const { products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } = schema;
+const { productNames, products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } =
+  schema;
 
 class UnknownProductError extends Error {}
+
+/** How a Recipe is shown: Product names in `language`, photo URLs from `photos`. */
+export type Shown = { language: Language; photos: PhotoStore | null };
 
 /**
  * Personal Recipes of the caller's Household. Every query is scoped by `householdId`.
@@ -35,6 +43,11 @@ export function recipesRoutes(
   authed: MiddlewareHandler<CallerEnv>,
   photos: PhotoStore | null,
 ) {
+  const shownAs = async (c: Context<CallerEnv>): Promise<Shown> => ({
+    language: await productLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+    photos,
+  });
+
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
@@ -47,7 +60,7 @@ export function recipesRoutes(
           need(db),
           c.var.caller.householdId,
           c.req.valid("json"),
-          photos,
+          await shownAs(c),
         );
         return c.json(recipe, 201);
       } catch (error) {
@@ -60,7 +73,7 @@ export function recipesRoutes(
     .get("/:id", async (c) => {
       const id = c.req.param("id");
       const recipe = isUuid(id)
-        ? await getRecipe(need(db), c.var.caller.householdId, id, photos)
+        ? await getRecipe(need(db), c.var.caller.householdId, id, await shownAs(c))
         : null;
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
@@ -69,7 +82,13 @@ export function recipesRoutes(
       const id = c.req.param("id");
       try {
         const recipe = isUuid(id)
-          ? await updateRecipe(need(db), c.var.caller.householdId, id, c.req.valid("json"), photos)
+          ? await updateRecipe(
+              need(db),
+              c.var.caller.householdId,
+              id,
+              c.req.valid("json"),
+              await shownAs(c),
+            )
           : null;
         if (!recipe) return c.json({ error: "not found" as const }, 404);
         return c.json(recipe, 200);
@@ -106,7 +125,7 @@ export function recipesRoutes(
                 c.var.caller.householdId,
                 id,
                 new Uint8Array(await file.arrayBuffer()),
-                photos,
+                { ...(await shownAs(c)), photos },
               )
             : null;
           if (!recipe) return c.json({ error: "not found" as const }, 404);
@@ -123,7 +142,10 @@ export function recipesRoutes(
       if (!photos) return c.json({ error: "photos are not configured" as const }, 503);
       const id = c.req.param("id");
       const recipe = isUuid(id)
-        ? await removeRecipePhoto(need(db), c.var.caller.householdId, id, photos)
+        ? await removeRecipePhoto(need(db), c.var.caller.householdId, id, {
+            ...(await shownAs(c)),
+            photos,
+          })
         : null;
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
@@ -138,6 +160,20 @@ const validRecipe = zValidator("json", recipeInputSchema, (result, c) => {
 
 function isUuid(id: string): boolean {
   return z.uuid().safeParse(id).success;
+}
+
+/**
+ * The language to name Products in: the app's UI language from `Accept-Language` when it is
+ * supported ("ru", "pt-BR"; only the first tag counts), else the User's saved language, else English.
+ */
+async function productLanguage(
+  db: Db,
+  userId: string,
+  acceptLanguage: string | undefined,
+): Promise<Language> {
+  const requested = acceptLanguage?.split(/[,;-]/)[0]?.trim().toLowerCase();
+  if (isLanguage(requested)) return requested;
+  return (await getLanguage(db, userId)) ?? "en";
 }
 
 /** `authed` answers 503 before any handler runs when there is no database. */
@@ -177,7 +213,7 @@ export async function createRecipe(
   db: Db,
   householdId: string,
   input: ValidRecipeInput,
-  photos: PhotoStore | null,
+  shown: Shown,
 ): Promise<Recipe> {
   const recipeId = await db.transaction(async (tx) => {
     await checkProducts(tx, input);
@@ -190,7 +226,7 @@ export async function createRecipe(
     return recipe.id;
   });
 
-  const recipe = await getRecipe(db, householdId, recipeId, photos);
+  const recipe = await getRecipe(db, householdId, recipeId, shown);
   if (!recipe) throw new Error("A just created Recipe was not found");
   return recipe;
 }
@@ -204,7 +240,7 @@ export async function updateRecipe(
   householdId: string,
   id: string,
   input: ValidRecipeInput,
-  photos: PhotoStore | null,
+  shown: Shown,
 ): Promise<Recipe | null> {
   const updated = await db.transaction(async (tx) => {
     await checkProducts(tx, input);
@@ -220,7 +256,7 @@ export async function updateRecipe(
     await insertContents(tx, id, input);
     return true;
   });
-  return updated ? getRecipe(db, householdId, id, photos) : null;
+  return updated ? getRecipe(db, householdId, id, shown) : null;
 }
 
 /**
@@ -251,8 +287,9 @@ export async function setRecipePhoto(
   householdId: string,
   id: string,
   bytes: Uint8Array,
-  photos: PhotoStore,
+  shown: Shown & { photos: PhotoStore },
 ): Promise<Recipe | null> {
+  const { photos } = shown;
   const old = await currentPhotoKey(db, householdId, id);
   if (old === undefined) return null;
   const photoKey = await storePhoto(photos, id, bytes);
@@ -267,7 +304,7 @@ export async function setRecipePhoto(
     return null;
   }
   if (old) await photos.delete(photoObjectKeys(old));
-  return getRecipe(db, householdId, id, photos);
+  return getRecipe(db, householdId, id, shown);
 }
 
 /** Removes the Recipe's photo and its files. Null if the Household has no such Recipe. */
@@ -275,7 +312,7 @@ export async function removeRecipePhoto(
   db: Db,
   householdId: string,
   id: string,
-  photos: PhotoStore,
+  shown: Shown & { photos: PhotoStore },
 ): Promise<Recipe | null> {
   const old = await currentPhotoKey(db, householdId, id);
   if (old === undefined) return null;
@@ -284,9 +321,9 @@ export async function removeRecipePhoto(
       .update(recipes)
       .set({ photoKey: null, updatedAt: sql`now()` })
       .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)));
-    await photos.delete(photoObjectKeys(old));
+    await shown.photos.delete(photoObjectKeys(old));
   }
-  return getRecipe(db, householdId, id, photos);
+  return getRecipe(db, householdId, id, shown);
 }
 
 /** The Recipe's photo key: null without a photo, undefined without such a Recipe. */
@@ -383,12 +420,16 @@ async function insertContents(tx: Tx, recipeId: string, input: ValidRecipeInput)
   );
 }
 
-/** The Household's Recipe with everything in it, or null if it has no such Recipe. */
+/**
+ * The Household's Recipe with everything in it, or null if it has no such Recipe.
+ * Matched Products come with their facts and their name in `shown.language`; the photo's
+ * URLs come from `shown.photos`.
+ */
 export async function getRecipe(
   db: Db,
   householdId: string,
   id: string,
-  photos: PhotoStore | null,
+  shown: Shown,
 ): Promise<Recipe | null> {
   const [recipe] = await db
     .select()
@@ -403,8 +444,25 @@ export async function getRecipe(
       .where(eq(recipeIngredientGroups.recipeId, id))
       .orderBy(asc(recipeIngredientGroups.position)),
     db
-      .select()
+      .select({
+        ingredient: recipeIngredients,
+        product: {
+          id: products.id,
+          name: sql<string>`coalesce(${productNames.name}, ${products.name})`,
+          caloriesPer100g: products.caloriesPer100g,
+          proteinPer100g: products.proteinPer100g,
+          fatPer100g: products.fatPer100g,
+          carbsPer100g: products.carbsPer100g,
+          pieceWeightG: products.pieceWeightG,
+          densityGPerMl: products.densityGPerMl,
+        },
+      })
       .from(recipeIngredients)
+      .leftJoin(products, eq(products.id, recipeIngredients.productId))
+      .leftJoin(
+        productNames,
+        and(eq(productNames.productId, products.id), eq(productNames.language, shown.language)),
+      )
       .where(eq(recipeIngredients.recipeId, id))
       .orderBy(asc(recipeIngredients.position)),
     db
@@ -433,11 +491,12 @@ export async function getRecipe(
       id: g.id,
       name: g.name,
       ingredients: ingredients
-        .filter((i) => i.groupId === g.id)
-        .map((i) => ({
+        .filter(({ ingredient: i }) => i.groupId === g.id)
+        .map(({ ingredient: i, product }) => ({
           id: i.id,
           name: i.name,
           productId: i.productId,
+          product: productOf(product),
           quantity:
             i.amount !== null && i.unit !== null
               ? { amount: i.amount, unit: i.unit as Unit }
@@ -451,8 +510,15 @@ export async function getRecipe(
       timerSeconds: s.timerSeconds,
       ingredientIds: s.ingredientIds,
     })),
-    photo: photoUrls(photos, recipe.photoKey),
+    photo: photoUrls(shown.photos, recipe.photoKey),
     createdAt: recipe.createdAt.toISOString(),
     updatedAt: recipe.updatedAt.toISOString(),
   };
+}
+
+type JoinedProduct = { [K in keyof RecipeProduct]: RecipeProduct[K] | null } | null;
+
+/** A left-joined Product row, or null when the Ingredient has none. */
+function productOf(row: JoinedProduct): RecipeProduct | null {
+  return row?.id ? (row as RecipeProduct) : null;
 }

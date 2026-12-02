@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ProductNutrition } from "./nutrition.js";
 import { type Quantity, UNITS } from "./units.js";
 
 // The Recipe a user writes: the one schema the form and the API both validate with.
@@ -141,6 +142,17 @@ export type RecipeInput = z.input<typeof recipeInputSchema>;
 /** A validated RecipeInput: text trimmed, blanks null, defaults filled in. */
 export type ValidRecipeInput = z.output<typeof recipeInputSchema>;
 
+/**
+ * The matched Product of a saved Ingredient: its name in the UI language (English when not
+ * translated) and the facts the device needs to compute Nutrition and convert units.
+ */
+export type RecipeProduct = ProductNutrition & {
+  id: string;
+  name: string;
+  pieceWeightG: number | null;
+  densityGPerMl: number | null;
+};
+
 /** A saved Recipe as the API returns it. Ids replace the input's Ingredient keys. */
 export type Recipe = {
   id: string;
@@ -161,6 +173,8 @@ export type Recipe = {
       id: string;
       name: string;
       productId: string | null;
+      /** Null for an unmatched Ingredient (or a Product since deleted). */
+      product: RecipeProduct | null;
       quantity: Quantity | null;
       note: string | null;
     }[];

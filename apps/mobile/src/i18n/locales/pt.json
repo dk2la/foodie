@@ -216,7 +216,22 @@
     "stopTimer": "Parar",
     "timerDone": "Acabou o tempo",
     "sourceBy": "Por {{author}}",
-    "openSource": "Abrir o original"
+    "openSource": "Abrir o original",
+    "noPhoto": "Sem foto",
+    "servings": "Porções",
+    "fewerServings": "Menos porções",
+    "moreServings": "Mais porções",
+    "nutrition": "Nutrição por porção",
+    "calories": "Calorias",
+    "protein": "Proteínas",
+    "fat": "Gorduras",
+    "carbs": "Carboidratos",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "Não incluído na nutrição: {{names}}",
+    "noProduct": "sem produto associado",
+    "noQuantity": "sem quantidade",
+    "noConversion": "não dá para converter em gramas"
   },
   "onboarding": {
     "step": "Passo {{current}} de {{total}}",
@@ -232,6 +247,30 @@
     "finish": "Concluir",
     "notNow": "Agora não",
     "continueWithoutSaving": "Continuar sem salvar"
+  },
+  "targets": {
+    "title": "Metas diárias",
+    "calories": "{{calories}} kcal por dia",
+    "macros": "Proteínas {{protein}} g · Gorduras {{fat}} g · Carboidratos {{carbs}} g",
+    "maxPace": "Por segurança, seu ritmo é limitado a 1% do peso corporal por semana: {{kg}} kg.",
+    "minCalories": "Por segurança, as calorias ficam no mínimo de {{calories}} kcal.",
+    "redFlags": "O Foodie não calcula metas diárias com: {{list}}. Converse com um médico ou nutricionista.",
+    "incomplete": "Preencha seu perfil de saúde para ver as metas diárias: {{list}}.",
+    "redFlag": {
+      "pregnancy": "gravidez ou amamentação",
+      "diabetes": "diabetes",
+      "kidney_disease": "doença renal",
+      "eating_disorder": "um transtorno alimentar",
+      "under_18": "idade abaixo de 18"
+    },
+    "field": {
+      "sex": "sexo",
+      "age": "idade",
+      "heightCm": "altura",
+      "weightKg": "peso",
+      "activityLevel": "nível de atividade",
+      "goal": "objetivo"
+    }
   },
   "recipePhoto": {
     "label": "Foto da receita",

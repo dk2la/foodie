@@ -216,7 +216,22 @@
     "stopTimer": "Stop",
     "timerDone": "Time's up",
     "sourceBy": "By {{author}}",
-    "openSource": "Open the original"
+    "openSource": "Open the original",
+    "noPhoto": "No photo",
+    "servings": "Servings",
+    "fewerServings": "Fewer servings",
+    "moreServings": "More servings",
+    "nutrition": "Nutrition per serving",
+    "calories": "Calories",
+    "protein": "Protein",
+    "fat": "Fat",
+    "carbs": "Carbs",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "Not counted in Nutrition: {{names}}",
+    "noProduct": "no product match",
+    "noQuantity": "no quantity",
+    "noConversion": "can't convert to grams"
   },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
@@ -232,6 +247,30 @@
     "finish": "Finish",
     "notNow": "Not now",
     "continueWithoutSaving": "Continue without saving"
+  },
+  "targets": {
+    "title": "Daily Targets",
+    "calories": "{{calories}} kcal a day",
+    "macros": "Protein {{protein}} g · Fat {{fat}} g · Carbs {{carbs}} g",
+    "maxPace": "For safety, your pace is limited to 1% of body weight a week: {{kg}} kg.",
+    "minCalories": "For safety, calories are kept at the minimum of {{calories}} kcal.",
+    "redFlags": "Foodie does not calculate Daily Targets with: {{list}}. Please talk to a doctor or dietitian.",
+    "incomplete": "Fill in your Health Profile to see Daily Targets: {{list}}.",
+    "redFlag": {
+      "pregnancy": "pregnancy or breastfeeding",
+      "diabetes": "diabetes",
+      "kidney_disease": "kidney disease",
+      "eating_disorder": "an eating disorder",
+      "under_18": "age under 18"
+    },
+    "field": {
+      "sex": "sex",
+      "age": "age",
+      "heightCm": "height",
+      "weightKg": "weight",
+      "activityLevel": "activity level",
+      "goal": "Goal"
+    }
   },
   "recipePhoto": {
     "label": "Recipe photo",

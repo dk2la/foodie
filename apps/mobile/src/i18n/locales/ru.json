@@ -216,7 +216,22 @@
     "stopTimer": "Стоп",
     "timerDone": "Время вышло",
     "sourceBy": "Автор: {{author}}",
-    "openSource": "Открыть оригинал"
+    "openSource": "Открыть оригинал",
+    "noPhoto": "Нет фото",
+    "servings": "Порции",
+    "fewerServings": "Меньше порций",
+    "moreServings": "Больше порций",
+    "nutrition": "Пищевая ценность на порцию",
+    "calories": "Калории",
+    "protein": "Белки",
+    "fat": "Жиры",
+    "carbs": "Углеводы",
+    "kcal": "{{value}} ккал",
+    "grams": "{{value}} г",
+    "notCounted": "Не учтено в пищевой ценности: {{names}}",
+    "noProduct": "продукт не найден",
+    "noQuantity": "без количества",
+    "noConversion": "не перевести в граммы"
   },
   "onboarding": {
     "step": "Шаг {{current}} из {{total}}",
@@ -232,6 +247,30 @@
     "finish": "Готово",
     "notNow": "Не сейчас",
     "continueWithoutSaving": "Продолжить без сохранения"
+  },
+  "targets": {
+    "title": "Дневные цели",
+    "calories": "{{calories}} ккал в день",
+    "macros": "Белки {{protein}} г · Жиры {{fat}} г · Углеводы {{carbs}} г",
+    "maxPace": "Ради безопасности темп ограничен 1% веса тела в неделю: {{kg}} кг.",
+    "minCalories": "Ради безопасности калорийность не ниже минимума — {{calories}} ккал.",
+    "redFlags": "Foodie не рассчитывает дневные цели, если есть: {{list}}. Пожалуйста, обратитесь к врачу или диетологу.",
+    "incomplete": "Заполните профиль здоровья, чтобы увидеть дневные цели: {{list}}.",
+    "redFlag": {
+      "pregnancy": "беременность или кормление грудью",
+      "diabetes": "диабет",
+      "kidney_disease": "болезнь почек",
+      "eating_disorder": "расстройство пищевого поведения",
+      "under_18": "возраст до 18 лет"
+    },
+    "field": {
+      "sex": "пол",
+      "age": "возраст",
+      "heightCm": "рост",
+      "weightKg": "вес",
+      "activityLevel": "уровень активности",
+      "goal": "цель"
+    }
   },
   "recipePhoto": {
     "label": "Фото рецепта",
