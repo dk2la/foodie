@@ -162,6 +162,17 @@
     "sourceUrl": "原文链接",
     "sourceAuthor": "作者"
   },
+  "recipeEdit": {
+    "edit": "编辑",
+    "title": "编辑食谱",
+    "delete": "删除食谱",
+    "deleteTitle": "删除食谱？",
+    "deleteMessage": "食谱将被永久删除。",
+    "deleteConfirm": "删除",
+    "cancel": "取消",
+    "deleting": "正在删除…",
+    "deleteFailed": "无法删除食谱，请重试。"
+  },
   "units": {
     "g": "克",
     "kg": "千克",

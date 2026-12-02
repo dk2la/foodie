@@ -1,4 +1,4 @@
-import type { RecipeInput } from "@foodie/shared";
+import type { RecipeInput, RecipeSummary } from "@foodie/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 
@@ -35,6 +35,40 @@ export function useCreateRecipe() {
     },
     onSuccess: (recipe) => {
       queryClient.setQueryData(["recipes", recipe.id], recipe);
+      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+    },
+  });
+}
+
+export function useUpdateRecipe(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: RecipeInput) => {
+      const res = await api.recipes[":id"].$put({ param: { id }, json: input });
+      if (res.status !== 200) throw new Error(`Saving the recipe failed with HTTP ${res.status}`);
+      return res.json();
+    },
+    onSuccess: (recipe) => {
+      queryClient.setQueryData(["recipes", recipe.id], recipe);
+      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+    },
+  });
+}
+
+export function useDeleteRecipe(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { status }: { status: number } = await api.recipes[":id"].$delete({ param: { id } });
+      // 404: already gone, which is what the user wanted.
+      if (status !== 204 && status !== 404) {
+        throw new Error(`Deleting the recipe failed with HTTP ${status}`);
+      }
+    },
+    onSuccess: () => {
+      queryClient.setQueryData<RecipeSummary[]>(["recipes"], (list) =>
+        list?.filter((r) => r.id !== id),
+      );
       void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
     },
   });

@@ -162,6 +162,17 @@
     "sourceUrl": "원본 링크",
     "sourceAuthor": "작성자"
   },
+  "recipeEdit": {
+    "edit": "편집",
+    "title": "레시피 편집",
+    "delete": "레시피 삭제",
+    "deleteTitle": "레시피를 삭제할까요?",
+    "deleteMessage": "레시피가 영구적으로 삭제됩니다.",
+    "deleteConfirm": "삭제",
+    "cancel": "취소",
+    "deleting": "삭제 중…",
+    "deleteFailed": "레시피를 삭제하지 못했습니다. 다시 시도하세요."
+  },
   "units": {
     "g": "g",
     "kg": "kg",

@@ -162,6 +162,17 @@
     "sourceUrl": "Enlace al original",
     "sourceAuthor": "Autor"
   },
+  "recipeEdit": {
+    "edit": "Editar",
+    "title": "Editar receta",
+    "delete": "Eliminar receta",
+    "deleteTitle": "¿Eliminar la receta?",
+    "deleteMessage": "La receta se eliminará de forma permanente.",
+    "deleteConfirm": "Eliminar",
+    "cancel": "Cancelar",
+    "deleting": "Eliminando…",
+    "deleteFailed": "No se pudo eliminar la receta. Inténtalo de nuevo."
+  },
   "units": {
     "g": "g",
     "kg": "kg",

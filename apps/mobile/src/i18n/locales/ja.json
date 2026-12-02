@@ -162,6 +162,17 @@
     "sourceUrl": "元のレシピへのリンク",
     "sourceAuthor": "作者"
   },
+  "recipeEdit": {
+    "edit": "編集",
+    "title": "レシピを編集",
+    "delete": "レシピを削除",
+    "deleteTitle": "レシピを削除しますか？",
+    "deleteMessage": "レシピは完全に削除されます。",
+    "deleteConfirm": "削除",
+    "cancel": "キャンセル",
+    "deleting": "削除中…",
+    "deleteFailed": "レシピを削除できませんでした。もう一度お試しください。"
+  },
   "units": {
     "g": "g",
     "kg": "kg",
