@@ -1,9 +1,11 @@
 import { importProductNames, importProducts, readProductNames, readProductSeed } from "@foodie/db";
 import type { Recipe } from "@foodie/shared";
 import { beforeAll, describe, expect, it } from "vitest";
-import { addCatalogRecipes } from "./catalog.js";
+import { addCatalogRecipes, linkCatalogPhotos } from "./catalog.js";
+import type { CatalogPhotos } from "./catalog-photos.js";
 import { readCatalogSeed } from "./catalog-seed.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
+import { MEMORY_PHOTO_URL } from "./test/memory-photo-store.js";
 
 const api = createTestApi();
 
@@ -177,6 +179,40 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     if (created.status !== 201) throw new Error(`create failed: ${created.status}`);
     expect((await link((await created.json()).id)).status).toBe(404);
     expect((await link("not-a-uuid")).status).toBe(404);
+  });
+
+  it("shows the photos linked from the manifest; linking again changes nothing", async () => {
+    const personal = await api.clientFor(token).recipes.$post({
+      json: {
+        title: "Toast",
+        servings: 1,
+        ingredientGroups: [{ name: null, ingredients: [{ key: "bread", name: "Bread" }] }],
+        steps: [{ text: "Toast the bread.", ingredientKeys: ["bread"] }],
+      },
+    });
+    if (personal.status !== 201) throw new Error(`create failed: ${personal.status}`);
+    const personalId = (await personal.json()).id;
+    const origin = { kind: "generated", model: "m", prompt: "p" } as const;
+    const manifest: CatalogPhotos = {
+      [SHAKSHUKA]: { photoKey: `catalog/${SHAKSHUKA}/0123456789abcdef`, addedAt: "", origin },
+      // Never a Personal Recipe, and an id that is not seeded is skipped.
+      [personalId]: { photoKey: "catalog/x/0123456789abcdef", addedAt: "", origin },
+      "c47a1000-0000-4000-8000-0000000000ff": { photoKey: "catalog/y/1", addedAt: "", origin },
+    };
+
+    expect(await linkCatalogPhotos(api.db, manifest)).toBe(1);
+    expect(await linkCatalogPhotos(api.db, manifest)).toBe(0);
+
+    const expected = {
+      small: `${MEMORY_PHOTO_URL}/catalog/${SHAKSHUKA}/0123456789abcdef-small.webp`,
+      large: `${MEMORY_PHOTO_URL}/catalog/${SHAKSHUKA}/0123456789abcdef-large.webp`,
+    };
+    expect((await catalogRecipe(SHAKSHUKA)).photo).toEqual(expected);
+    const listed = (await page({ limit: "50" })).recipes;
+    expect(listed.find((r) => r.id === SHAKSHUKA)?.photo).toEqual(expected);
+    expect(listed.find((r) => r.id === OATS)?.photo).toBeNull();
+    const own = await api.clientFor(token).recipes[":id"].$get({ param: { id: personalId } });
+    expect(own.status === 200 && (await own.json()).photo).toBeNull();
   });
 
   it("requires a session", async () => {

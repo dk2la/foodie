@@ -320,7 +320,9 @@
     "askTitle": "타이머가 끝나면 알려 드릴까요?",
     "askMessage": "앱이 백그라운드에 있어도 단계 타이머가 끝나면 Foodie가 알려 드려요. 나중에 설정에서 바꿀 수 있어요.",
     "notNow": "나중에",
-    "allow": "계속"
+    "allow": "계속",
+    "running": "{{number}}단계",
+    "runningChannel": "진행 중인 단계 타이머"
   },
   "onboarding": {
     "step": "{{total}}단계 중 {{current}}단계",
@@ -385,7 +387,14 @@
     "title": "하루 영양",
     "inRecipe": "{{name}} ({{recipe}})",
     "notCounted": "계산에서 제외됨: {{names}}",
-    "notLoaded": "온라인에서 불러오기 전까지 제외됨: {{titles}}"
+    "notLoaded": "온라인에서 불러오기 전까지 제외됨: {{titles}}",
+    "ofTarget": "목표 {{target}}",
+    "fillInProfile": "건강 프로필을 입력하면 하루 목표와 비교할 수 있어요",
+    "status": {
+      "under": "목표 미만",
+      "on_target": "목표 범위",
+      "over": "목표 초과"
+    }
   },
   "plan": {
     "today": "오늘",

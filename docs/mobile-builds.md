@@ -52,3 +52,5 @@ Nothing above goes into the repository except the project ID.
 ## Check a build
 
 Install a `preview` build on a device (expo.dev build page → QR code), open the app: the home screen shows the API health check from the deployed API.
+
+On Android, also check the ongoing Step Timer notification listed in ADR 0042 (it is native code that is only compiled on EAS).
