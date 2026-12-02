@@ -17,6 +17,8 @@ WORKDIR /repo
 COPY --from=prune /repo/out/json/ ./
 RUN pnpm install --frozen-lockfile
 COPY --from=prune /repo/out/full/ ./
+# turbo prune does not copy shared root files
+COPY tsconfig.base.json ./
 RUN pnpm turbo run build --filter=@foodie/api...
 RUN pnpm deploy --filter=@foodie/api --prod /out
 
