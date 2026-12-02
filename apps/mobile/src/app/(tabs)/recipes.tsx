@@ -1,4 +1,5 @@
 import type { RecipeSummary } from "@foodie/shared";
+import { Image } from "expo-image";
 import { Link, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -96,7 +97,16 @@ function RecipeRow({
   const minutes = minutesOf(recipe);
   return (
     <Link href={{ pathname, params: { id: recipe.id } }} asChild>
-      <Pressable className="flex-row items-center gap-3 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+      <Pressable className="flex-row items-center gap-3 rounded-2xl border border-neutral-200 p-3 dark:border-neutral-800">
+        {recipe.photo ? (
+          <Image
+            source={{ uri: recipe.photo.small }}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            recyclingKey={recipe.id}
+            style={{ width: 64, height: 64, borderRadius: 12 }}
+          />
+        ) : null}
         <View className="flex-1 gap-1">
           <Text className="text-lg font-medium text-black dark:text-white">{recipe.title}</Text>
           <Text className="text-sm text-neutral-500">

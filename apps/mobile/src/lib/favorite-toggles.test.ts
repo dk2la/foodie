@@ -10,6 +10,7 @@ function recipe(id: string): RecipeSummary {
     prepMinutes: null,
     cookMinutes: null,
     totalMinutes: null,
+    photo: null,
     createdAt: "2026-01-01T00:00:00.000Z",
   };
 }

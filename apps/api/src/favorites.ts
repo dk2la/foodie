@@ -79,7 +79,8 @@ export async function listFavorites(
     )
     .where(and(eq(favorites.householdId, householdId), eq(favorites.favorite, true)))
     .orderBy(desc(favorites.changedAt), desc(recipes.id));
-  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+  // Catalog Recipes have no uploaded photos yet.
+  return rows.map((r) => ({ ...r, photo: null, createdAt: r.createdAt.toISOString() }));
 }
 
 /**

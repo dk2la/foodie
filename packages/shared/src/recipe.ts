@@ -180,12 +180,23 @@ export type Recipe = {
     }[];
   }[];
   steps: { id: string; text: string; timerSeconds: number | null; ingredientIds: string[] }[];
+  photo: RecipePhoto | null;
   createdAt: string;
   updatedAt: string;
 };
 
+/** A Recipe's photo as public URLs of its two sizes: `small` for lists, `large` for the card. */
+export type RecipePhoto = { small: string; large: string };
+
 /** A line in a list of recipes. */
 export type RecipeSummary = Pick<
   Recipe,
-  "id" | "title" | "servings" | "prepMinutes" | "cookMinutes" | "totalMinutes" | "createdAt"
+  | "id"
+  | "title"
+  | "servings"
+  | "prepMinutes"
+  | "cookMinutes"
+  | "totalMinutes"
+  | "photo"
+  | "createdAt"
 >;

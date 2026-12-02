@@ -64,6 +64,7 @@ export function useFavorite(recipe: RecipeSummary) {
         prepMinutes: recipe.prepMinutes,
         cookMinutes: recipe.cookMinutes,
         totalMinutes: recipe.totalMinutes,
+        photo: recipe.photo,
         createdAt: recipe.createdAt,
       },
       favorite: !isFavorite,

@@ -10,6 +10,7 @@ import { favoritesRoutes } from "./favorites.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
+import type { PhotoStore } from "./photos.js";
 import {
   hasEntitlement,
   type ProConfig,
@@ -29,6 +30,8 @@ export interface AppDeps {
   auth: Auth | null;
   /** Webhook secret and free features; by default the webhook is off and every feature is Pro only. */
   pro?: ProConfig;
+  /** Where Recipe photos are stored; null or absent turns photo uploads off (503). */
+  photos?: PhotoStore | null;
   /** Models per AI task; null (the default) without OPENROUTER_API_KEY: AI routes answer 503. */
   ai?: AiConfig | null;
   /** Fetches pages for Site Import; tests serve saved HTML instead of the network. */
@@ -46,6 +49,7 @@ export function createApp({
   auth,
   pro = PRO_DEFAULTS,
   ai = null,
+  photos = null,
   fetchPage = createPageFetcher(),
 }: AppDeps) {
   const authed = requireCaller(auth, db);
@@ -73,7 +77,7 @@ export function createApp({
     .delete("/me", authed, async (c) => {
       // Account deletion: the User, their Household and all their data. The app confirms first.
       // `authed` answers 503 without a database, so `db` is set here.
-      if (db) await deleteAccount(db, c.var.caller.userId);
+      if (db) await deleteAccount(db, c.var.caller.userId, photos);
       return c.json({ deleted: true as const }, 200);
     })
     .post("/me/pro/refresh", authed, async (c) => {
@@ -103,10 +107,12 @@ export function createApp({
     .route("/products", productsRoutes(db))
     .route(
       "/recipes",
-      recipesRoutes(db, authed, {
-        requirePro: requirePro("recipe-translation"),
-        ai: aiGateway,
-      }),
+      recipesRoutes(
+        db,
+        authed,
+        { requirePro: requirePro("recipe-translation"), ai: aiGateway },
+        photos,
+      ),
     )
     .route("/imports", importsRoutes(db, authed, fetchPage))
     .route("/catalog", catalogRoutes(db, authed))
