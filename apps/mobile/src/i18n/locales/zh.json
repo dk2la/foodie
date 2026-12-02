@@ -524,6 +524,11 @@
     "buildFailed": "无法生成清单。请检查网络连接后重试。",
     "loadFailed": "无法加载购物清单。",
     "noList": "选择要采购的天数，然后生成清单。",
-    "empty": "无需购买：这些天没有计划的餐食。"
+    "empty": "无需购买：这些天没有计划的餐食。",
+    "pantryStaples": "看看家里是否已有（{{count}}）",
+    "pantryStapleHint": "长按一项，可将其移入或移出家中常备。",
+    "haveAtHome": "家里通常有",
+    "needToBuy": "加入清单",
+    "cancel": "取消"
   }
 }

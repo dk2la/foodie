@@ -10,16 +10,19 @@ import { useCheckShoppingItem } from "@/lib/shopping-list";
 export function ShoppingItemRow({
   item,
   quantity,
+  onLongPress,
 }: {
   item: ShoppingListItem;
   /** The quantity as shown, e.g. "~350 g, ≈2 pcs". */
   quantity: string;
+  onLongPress?: () => void;
 }) {
   const check = useCheckShoppingItem();
   const done = item.bought ? "text-neutral-400 line-through dark:text-neutral-600" : "";
   return (
     <Pressable
       onPress={() => check(item.id, !item.bought)}
+      onLongPress={onLongPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: item.bought }}
       accessibilityLabel={quantity ? `${item.name}, ${quantity}` : item.name}

@@ -5,6 +5,7 @@ import {
   MEAL_PLAN_MAX_DAYS,
   type Quantity,
   roundForCooking,
+  type ShoppingList,
   type ShoppingListItem,
 } from "@foodie/shared";
 
@@ -40,6 +41,21 @@ export function quantityText(item: ShoppingListItem, format: (quantity: Quantity
       ? ""
       : `, ≈${format(roundForCooking({ amount: item.pieces, unit: "pcs" }))}`;
   return `${item.approximate ? "~" : ""}${total}${pieces}`;
+}
+
+/** The list with every item of Product `productId` marked (or unmarked) as a Pantry Staple. */
+export function withPantryStaple(
+  list: ShoppingList | null | undefined,
+  productId: string,
+  pantryStaple: boolean,
+): ShoppingList | null | undefined {
+  if (!list?.items.some((item) => item.productId === productId)) return list;
+  return {
+    ...list,
+    items: list.items.map((item) =>
+      item.productId === productId ? { ...item, pantryStaple } : item,
+    ),
+  };
 }
 
 function readable(quantity: Quantity): Quantity {

@@ -3,11 +3,12 @@ import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 import { queryClient, registerOfflineMutation } from "./offline";
-import { type Checkmark, withCheckmarks } from "./shopping-items";
+import { type Checkmark, withCheckmarks, withPantryStaple } from "./shopping-items";
 
 // The Household's Shopping List (ADR 0051). The last one loaded stays in the persisted query cache,
 // so it can be viewed offline; building it needs a connection. Bought checkmarks work offline:
 // queued, shown at once, kept across restarts and sent when the connection returns (ADR 0053).
+// Pantry Staple marks work offline too (ADR 0056).
 
 const CHECK_ITEM = ["shopping-list", "check"];
 
@@ -71,6 +72,48 @@ export function useCheckShoppingItem() {
   });
   return (id: string, bought: boolean) =>
     mutate({ id, bought, changedAt: new Date().toISOString() });
+}
+
+const SET_PANTRY_STAPLE = ["shopping-list", "pantry-staple"];
+
+type PantryStapleInput = { productId: string; pantryStaple: boolean; changedAt: string };
+
+registerOfflineMutation<PantryStapleInput>(queryClient, SET_PANTRY_STAPLE, {
+  mutationFn: async ({ productId, ...edit }) => {
+    const res = await api["pantry-staples"][":productId"].$put({
+      param: { productId },
+      json: edit,
+    });
+    // The Product is gone: nothing to mark.
+    if (res.status === 404) return;
+    if (res.status !== 200) {
+      throw new Error(`Marking a Pantry Staple failed with HTTP ${res.status}`);
+    }
+  },
+  onSuccess: () => {
+    // Reload once the last queued mark is sent, so a reload doesn't undo marks not sent yet.
+    if (queryClient.isMutating({ mutationKey: SET_PANTRY_STAPLE }) <= 1) {
+      void queryClient.invalidateQueries({ queryKey: listKey() });
+    }
+  },
+});
+
+/**
+ * Marks or unmarks a Product as the Household's Pantry Staple (ADR 0056). Shows at once, also
+ * while offline, and is sent once the device is online; the latest mark on any device wins.
+ */
+export function useSetPantryStaple() {
+  const { mutate } = useMutation<unknown, Error, PantryStapleInput>({
+    mutationKey: SET_PANTRY_STAPLE,
+  });
+  return (productId: string, pantryStaple: boolean) => {
+    for (const [key, list] of queryClient.getQueriesData<ShoppingList | null>({
+      queryKey: listKey(),
+    })) {
+      queryClient.setQueryData(key, withPantryStaple(list, productId, pantryStaple));
+    }
+    mutate({ productId, pantryStaple, changedAt: new Date().toISOString() });
+  };
 }
 
 /** Builds the Shopping List for the Planned Meals in a date range, replacing the stored one. */
