@@ -5,7 +5,7 @@ import type { CatalogRecipeSeed, CatalogTranslationSeed } from "./catalog.js";
 import type { Ask } from "./catalog-generation.js";
 import { LANGUAGE_NAMES } from "./language.js";
 
-// Translating Catalog Recipes offline (ADR 0043): the model sees only the Recipe's words, never
+// Translating Catalog Recipes offline (ADR 0045): the model sees only the Recipe's words, never
 // its quantities, units, Products or timers, which stay in the English Recipe and are shared by
 // every language. Each translation remembers a hash of the English it was made from, so a re-run
 // only translates what is missing or outdated.
