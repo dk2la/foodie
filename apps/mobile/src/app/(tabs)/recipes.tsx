@@ -1,28 +1,37 @@
 import type { RecipeSummary } from "@foodie/shared";
 import { Image } from "expo-image";
 import { Link, useRouter } from "expo-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, SectionList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FavoriteButton } from "@/components/favorite-button";
 import { Button } from "@/components/form-fields";
+import { SearchField } from "@/components/search-field";
 import { useFavorites } from "@/lib/favorites";
 import { minutesOf } from "@/lib/recipe-card";
 import { useRecipes } from "@/lib/recipes";
+import { useDebounced } from "@/lib/use-debounced";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 type Section = { key: "favorites" | "personal"; data: RecipeSummary[] };
 
-/** The Household's Favorites and Personal Recipes. */
+/** The Household's Favorites and Personal Recipes; search finds Personal Recipes by title and Product. */
 export default function RecipesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const recipes = useRecipes();
+  const [search, setSearch] = useState("");
+  const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
+  const searching = query.trim() !== "";
+  const recipes = useRecipes(query);
   const favorites = useFavorites();
 
-  // Favorites show only when there are some; Personal Recipes always, with a hint when empty.
+  // Favorites show when there are some and no search; Personal Recipes always, with a hint when empty.
   const sections: Section[] = [
-    ...(favorites.data?.length ? [{ key: "favorites" as const, data: favorites.data }] : []),
+    ...(!searching && favorites.data?.length
+      ? [{ key: "favorites" as const, data: favorites.data }]
+      : []),
     { key: "personal", data: recipes.data ?? [] },
   ];
 
@@ -34,6 +43,7 @@ export default function RecipesScreen() {
         </Text>
         <Button title={t("recipes.new")} onPress={() => router.push("/recipes/new")} />
       </View>
+      <SearchField value={search} onChange={setSearch} />
       {recipes.isPending ? (
         <ActivityIndicator className="mt-8" />
       ) : recipes.isError ? (
@@ -64,7 +74,7 @@ export default function RecipesScreen() {
           renderSectionFooter={({ section }) =>
             section.key === "personal" && !section.data.length ? (
               <Text className="mt-4 text-center text-base text-neutral-500">
-                {t("recipes.empty")}
+                {searching ? t("search.noResults") : t("recipes.empty")}
               </Text>
             ) : null
           }

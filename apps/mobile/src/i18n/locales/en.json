@@ -15,6 +15,11 @@
     "add": "Add to favorites",
     "remove": "Remove from favorites"
   },
+  "search": {
+    "placeholder": "Search by title or product",
+    "noResults": "Nothing found",
+    "clear": "Clear search"
+  },
   "profile": {
     "language": "Language",
     "apiStatus": "API: {{status}}",

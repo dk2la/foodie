@@ -15,6 +15,11 @@
     "add": "お気に入りに追加",
     "remove": "お気に入りから削除"
   },
+  "search": {
+    "placeholder": "料理名や食材で検索",
+    "noResults": "見つかりませんでした",
+    "clear": "検索をクリア"
+  },
   "profile": {
     "language": "言語",
     "apiStatus": "API：{{status}}",

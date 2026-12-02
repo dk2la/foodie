@@ -15,6 +15,11 @@
     "add": "즐겨찾기에 추가",
     "remove": "즐겨찾기에서 삭제"
   },
+  "search": {
+    "placeholder": "제목 또는 재료로 검색",
+    "noResults": "검색 결과가 없습니다",
+    "clear": "검색 지우기"
+  },
   "profile": {
     "language": "언어",
     "apiStatus": "API: {{status}}",
