@@ -121,6 +121,11 @@
     "steps": "Steps",
     "source": "Source",
     "notFound": "Recipe not found.",
+    "translate": "Translate",
+    "translateTo": "Translate into",
+    "translating": "Translating…",
+    "translateOffline": "Translation needs an internet connection.",
+    "translateFailed": "Couldn't translate the recipe. Please try again.",
     "difficulty": {
       "easy": "Easy",
       "medium": "Medium",
@@ -271,6 +276,14 @@
       "activityLevel": "activity level",
       "goal": "Goal"
     }
+  },
+  "cookingMode": {
+    "start": "Start cooking",
+    "progress": "Step {{current}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Done",
+    "ingredients": "Ingredients for this step"
   },
   "plan": {
     "today": "Today",

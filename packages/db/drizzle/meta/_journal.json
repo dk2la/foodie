@@ -61,8 +61,15 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1796181672696,
-      "tag": "0008_meal_plan",
+      "when": 1796181306885,
+      "tag": "0008_ai_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796182089341,
+      "tag": "0009_meal_plan",
       "breakpoints": true
     }
   ]

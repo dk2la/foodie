@@ -121,6 +121,11 @@
     "steps": "步骤",
     "source": "来源",
     "notFound": "未找到食谱。",
+    "translate": "翻译",
+    "translateTo": "翻译成",
+    "translating": "正在翻译…",
+    "translateOffline": "翻译需要网络连接。",
+    "translateFailed": "无法翻译此食谱，请重试。",
     "difficulty": {
       "easy": "简单",
       "medium": "中等",
@@ -271,6 +276,14 @@
       "activityLevel": "活动水平",
       "goal": "目标"
     }
+  },
+  "cookingMode": {
+    "start": "开始烹饪",
+    "progress": "第 {{current}} 步，共 {{total}} 步",
+    "back": "上一步",
+    "next": "下一步",
+    "finish": "完成",
+    "ingredients": "本步骤所需食材"
   },
   "plan": {
     "today": "今天",

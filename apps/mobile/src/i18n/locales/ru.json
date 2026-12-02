@@ -121,6 +121,11 @@
     "steps": "Шаги",
     "source": "Источник",
     "notFound": "Рецепт не найден.",
+    "translate": "Перевести",
+    "translateTo": "Перевести на",
+    "translating": "Переводим…",
+    "translateOffline": "Для перевода нужно подключение к интернету.",
+    "translateFailed": "Не удалось перевести рецепт. Попробуйте ещё раз.",
     "difficulty": {
       "easy": "Легко",
       "medium": "Средне",
@@ -271,6 +276,14 @@
       "activityLevel": "уровень активности",
       "goal": "цель"
     }
+  },
+  "cookingMode": {
+    "start": "Начать готовить",
+    "progress": "Шаг {{current}} из {{total}}",
+    "back": "Назад",
+    "next": "Далее",
+    "finish": "Готово",
+    "ingredients": "Ингредиенты для этого шага"
   },
   "plan": {
     "today": "Сегодня",
