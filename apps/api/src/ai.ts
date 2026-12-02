@@ -3,7 +3,7 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText, type LanguageModel, Output } from "ai";
 import type { z } from "zod";
 
-// The AI gateway (ADR 0008, ADR 0024): every request to a language model goes through
+// The AI gateway (ADR 0008, ADR 0025): every request to a language model goes through
 // `generateObject` here. It picks the model for the task from server config, calls it through
 // the Vercel AI SDK and OpenRouter, and logs tokens and cost of every request in `ai_requests`.
 

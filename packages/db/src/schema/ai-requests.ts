@@ -1,7 +1,7 @@
 import { index, integer, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 
-// ADR 0008, ADR 0024: every request to a language model is logged with its cost, so the owner
+// ADR 0008, ADR 0025: every request to a language model is logged with its cost, so the owner
 // sees AI cost per User and Quotas and the AI Budget can be checked against it.
 
 /** One request the AI gateway sent to a model. Deleted with its User (ADR 0017). */

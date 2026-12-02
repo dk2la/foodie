@@ -2,7 +2,9 @@ import { type Db, schema } from "@foodie/db";
 import {
   type ActivityLevel,
   type Allergy,
+  type DailyTargetsResult,
   type DietType,
+  dailyTargets,
   type Goal,
   type HealthProfileInput,
   healthConsentInput,
@@ -34,6 +36,11 @@ export type HealthProfile = {
   allergies: Allergy[];
   redFlags: RedFlagCondition[];
   dislikedProducts: { id: string; name: string }[];
+  /**
+   * Computed from the fields above by `@foodie/shared` (ADR 0006). Returned by the API
+   * because the app cannot run shared code yet; the API stays the single place it runs.
+   */
+  dailyTargets: DailyTargetsResult;
 };
 
 /**
@@ -137,8 +144,7 @@ async function loadHealthProfile(db: Db, userId: string): Promise<HealthProfile 
     )
     .where(eq(dislikedProducts.userId, userId))
     .orderBy(name);
-  return {
-    consent: { version: row.consentVersion, givenAt: row.consentedAt.toISOString() },
+  const fields = {
     sex: row.sex as Sex | null,
     age: row.age,
     heightCm: row.heightCm,
@@ -150,6 +156,11 @@ async function loadHealthProfile(db: Db, userId: string): Promise<HealthProfile 
     dietType: row.dietType as DietType | null,
     allergies: row.allergies as Allergy[],
     redFlags: row.redFlags as RedFlagCondition[],
+  };
+  return {
+    consent: { version: row.consentVersion, givenAt: row.consentedAt.toISOString() },
+    ...fields,
     dislikedProducts: disliked,
+    dailyTargets: dailyTargets(fields),
   };
 }

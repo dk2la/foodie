@@ -1,8 +1,11 @@
 import { type Db, schema } from "@foodie/db";
 import {
   type Difficulty,
+  isLanguage,
   LANGUAGES,
+  type Language,
   type Recipe,
+  type RecipeProduct,
   type RecipeSummary,
   recipeInputSchema,
   type Unit,
@@ -15,9 +18,11 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { AiFailedError, type AiGateway } from "./ai.js";
 import type { CallerEnv } from "./caller.js";
+import { getLanguage } from "./language.js";
 import { translateRecipe } from "./recipe-translation.js";
 
-const { products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } = schema;
+const { productNames, products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } =
+  schema;
 
 class UnknownProductError extends Error {}
 
@@ -43,7 +48,12 @@ export function recipesRoutes(
     })
     .post("/", validRecipe, async (c) => {
       try {
-        const recipe = await createRecipe(need(db), c.var.caller.householdId, c.req.valid("json"));
+        const recipe = await createRecipe(
+          need(db),
+          c.var.caller.householdId,
+          c.req.valid("json"),
+          await productLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+        );
         return c.json(recipe, 201);
       } catch (error) {
         if (error instanceof UnknownProductError) {
@@ -54,7 +64,14 @@ export function recipesRoutes(
     })
     .get("/:id", async (c) => {
       const id = c.req.param("id");
-      const recipe = isUuid(id) ? await getRecipe(need(db), c.var.caller.householdId, id) : null;
+      const recipe = isUuid(id)
+        ? await getRecipe(
+            need(db),
+            c.var.caller.householdId,
+            id,
+            await productLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+          )
+        : null;
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
     })
@@ -62,7 +79,13 @@ export function recipesRoutes(
       const id = c.req.param("id");
       try {
         const recipe = isUuid(id)
-          ? await updateRecipe(need(db), c.var.caller.householdId, id, c.req.valid("json"))
+          ? await updateRecipe(
+              need(db),
+              c.var.caller.householdId,
+              id,
+              c.req.valid("json"),
+              await productLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+            )
           : null;
         if (!recipe) return c.json({ error: "not found" as const }, 404);
         return c.json(recipe, 200);
@@ -83,7 +106,8 @@ export function recipesRoutes(
       const { language } = c.req.valid("json");
       try {
         const input = await translateRecipe(translation.ai, userId, recipe, language);
-        return c.json(await createRecipe(need(db), householdId, input), 201);
+        const shown = await productLanguage(need(db), userId, c.req.header("accept-language"));
+        return c.json(await createRecipe(need(db), householdId, input, shown), 201);
       } catch (error) {
         if (!(error instanceof AiFailedError)) throw error;
         Sentry.captureException(error);
@@ -110,6 +134,20 @@ const validLanguage = zValidator("json", z.object({ language: z.enum(LANGUAGES) 
 
 function isUuid(id: string): boolean {
   return z.uuid().safeParse(id).success;
+}
+
+/**
+ * The language to name Products in: the app's UI language from `Accept-Language` when it is
+ * supported ("ru", "pt-BR"; only the first tag counts), else the User's saved language, else English.
+ */
+async function productLanguage(
+  db: Db,
+  userId: string,
+  acceptLanguage: string | undefined,
+): Promise<Language> {
+  const requested = acceptLanguage?.split(/[,;-]/)[0]?.trim().toLowerCase();
+  if (isLanguage(requested)) return requested;
+  return (await getLanguage(db, userId)) ?? "en";
 }
 
 /** `authed` answers 503 before any handler runs when there is no database. */
@@ -140,6 +178,7 @@ export async function createRecipe(
   db: Db,
   householdId: string,
   input: ValidRecipeInput,
+  language: Language = "en",
 ): Promise<Recipe> {
   const recipeId = await db.transaction(async (tx) => {
     await checkProducts(tx, input);
@@ -152,7 +191,7 @@ export async function createRecipe(
     return recipe.id;
   });
 
-  const recipe = await getRecipe(db, householdId, recipeId);
+  const recipe = await getRecipe(db, householdId, recipeId, language);
   if (!recipe) throw new Error("A just created Recipe was not found");
   return recipe;
 }
@@ -166,6 +205,7 @@ export async function updateRecipe(
   householdId: string,
   id: string,
   input: ValidRecipeInput,
+  language: Language = "en",
 ): Promise<Recipe | null> {
   const updated = await db.transaction(async (tx) => {
     await checkProducts(tx, input);
@@ -181,7 +221,7 @@ export async function updateRecipe(
     await insertContents(tx, id, input);
     return true;
   });
-  return updated ? getRecipe(db, householdId, id) : null;
+  return updated ? getRecipe(db, householdId, id, language) : null;
 }
 
 /** Deletes the Household's Recipe with everything in it; false if it has no such Recipe. */
@@ -274,8 +314,16 @@ async function insertContents(tx: Tx, recipeId: string, input: ValidRecipeInput)
   );
 }
 
-/** The Household's Recipe with everything in it, or null if it has no such Recipe. */
-export async function getRecipe(db: Db, householdId: string, id: string): Promise<Recipe | null> {
+/**
+ * The Household's Recipe with everything in it, or null if it has no such Recipe.
+ * Matched Products come with their facts and their name in `language`.
+ */
+export async function getRecipe(
+  db: Db,
+  householdId: string,
+  id: string,
+  language: Language = "en",
+): Promise<Recipe | null> {
   const [recipe] = await db
     .select()
     .from(recipes)
@@ -289,8 +337,25 @@ export async function getRecipe(db: Db, householdId: string, id: string): Promis
       .where(eq(recipeIngredientGroups.recipeId, id))
       .orderBy(asc(recipeIngredientGroups.position)),
     db
-      .select()
+      .select({
+        ingredient: recipeIngredients,
+        product: {
+          id: products.id,
+          name: sql<string>`coalesce(${productNames.name}, ${products.name})`,
+          caloriesPer100g: products.caloriesPer100g,
+          proteinPer100g: products.proteinPer100g,
+          fatPer100g: products.fatPer100g,
+          carbsPer100g: products.carbsPer100g,
+          pieceWeightG: products.pieceWeightG,
+          densityGPerMl: products.densityGPerMl,
+        },
+      })
       .from(recipeIngredients)
+      .leftJoin(products, eq(products.id, recipeIngredients.productId))
+      .leftJoin(
+        productNames,
+        and(eq(productNames.productId, products.id), eq(productNames.language, language)),
+      )
       .where(eq(recipeIngredients.recipeId, id))
       .orderBy(asc(recipeIngredients.position)),
     db
@@ -319,11 +384,12 @@ export async function getRecipe(db: Db, householdId: string, id: string): Promis
       id: g.id,
       name: g.name,
       ingredients: ingredients
-        .filter((i) => i.groupId === g.id)
-        .map((i) => ({
+        .filter(({ ingredient: i }) => i.groupId === g.id)
+        .map(({ ingredient: i, product }) => ({
           id: i.id,
           name: i.name,
           productId: i.productId,
+          product: productOf(product),
           quantity:
             i.amount !== null && i.unit !== null
               ? { amount: i.amount, unit: i.unit as Unit }
@@ -340,4 +406,11 @@ export async function getRecipe(db: Db, householdId: string, id: string): Promis
     createdAt: recipe.createdAt.toISOString(),
     updatedAt: recipe.updatedAt.toISOString(),
   };
+}
+
+type JoinedProduct = { [K in keyof RecipeProduct]: RecipeProduct[K] | null } | null;
+
+/** A left-joined Product row, or null when the Ingredient has none. */
+function productOf(row: JoinedProduct): RecipeProduct | null {
+  return row?.id ? (row as RecipeProduct) : null;
 }

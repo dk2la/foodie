@@ -1,5 +1,16 @@
 export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
 export {
+  type BmrFormula,
+  type DailyTargets,
+  type DailyTargetsField,
+  type DailyTargetsProfile,
+  type DailyTargetsResult,
+  dailyTargets,
+  type RedFlag,
+  redFlags,
+  type SafeLimit,
+} from "./daily-targets.js";
+export {
   ACTIVITY_LEVELS,
   type ActivityLevel,
   ALLERGIES,
@@ -40,6 +51,7 @@ export {
   RECIPE_LIMITS,
   type Recipe,
   type RecipeInput,
+  type RecipeProduct,
   type RecipeSummary,
   recipeInputSchema,
   sourceSchema,

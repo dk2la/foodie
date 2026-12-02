@@ -36,6 +36,7 @@ describe("Health Profile form", () => {
     allergies: ["gluten" as const],
     redFlags: ["diabetes" as const],
     dislikedProducts: [{ id: "p1", name: "Celery, raw" }],
+    dailyTargets: { status: "red_flags" as const, redFlags: ["diabetes" as const] },
   };
 
   it("round-trips a stored Health Profile into the same input", () => {

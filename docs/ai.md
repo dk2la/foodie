@@ -1,6 +1,6 @@
 # AI features: gateway, models and costs
 
-All AI goes through the AI gateway in `apps/api/src/ai.ts` (ADR 0024): Vercel AI SDK + OpenRouter, a model per task, and a row in `ai_requests` for every model call.
+All AI goes through the AI gateway in `apps/api/src/ai.ts` (ADR 0025): Vercel AI SDK + OpenRouter, a model per task, and a row in `ai_requests` for every model call.
 
 ## Features
 

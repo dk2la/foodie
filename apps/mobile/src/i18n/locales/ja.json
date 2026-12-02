@@ -221,7 +221,22 @@
     "stopTimer": "停止",
     "timerDone": "時間です",
     "sourceBy": "作者: {{author}}",
-    "openSource": "元のレシピを開く"
+    "openSource": "元のレシピを開く",
+    "noPhoto": "写真なし",
+    "servings": "人数",
+    "fewerServings": "人数を減らす",
+    "moreServings": "人数を増やす",
+    "nutrition": "1人分の栄養",
+    "calories": "カロリー",
+    "protein": "たんぱく質",
+    "fat": "脂質",
+    "carbs": "炭水化物",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "栄養に含まれていません：{{names}}",
+    "noProduct": "食品が見つかりません",
+    "noQuantity": "分量なし",
+    "noConversion": "グラムに換算できません"
   },
   "onboarding": {
     "step": "ステップ {{current}}/{{total}}",
@@ -237,5 +252,29 @@
     "finish": "完了",
     "notNow": "今はしない",
     "continueWithoutSaving": "保存せずに続ける"
+  },
+  "targets": {
+    "title": "1日の目標",
+    "calories": "1日 {{calories}} kcal",
+    "macros": "たんぱく質 {{protein}} g・脂質 {{fat}} g・炭水化物 {{carbs}} g",
+    "maxPace": "安全のため、ペースは週に体重の1%（{{kg}} kg）までに制限されています。",
+    "minCalories": "安全のため、カロリーは最低 {{calories}} kcal に保たれています。",
+    "redFlags": "次の場合、Foodie は1日の目標を計算しません：{{list}}。医師または管理栄養士にご相談ください。",
+    "incomplete": "1日の目標を見るには、健康プロフィールを入力してください：{{list}}。",
+    "redFlag": {
+      "pregnancy": "妊娠中または授乳中",
+      "diabetes": "糖尿病",
+      "kidney_disease": "腎臓病",
+      "eating_disorder": "摂食障害",
+      "under_18": "18歳未満"
+    },
+    "field": {
+      "sex": "性別",
+      "age": "年齢",
+      "heightCm": "身長",
+      "weightKg": "体重",
+      "activityLevel": "活動レベル",
+      "goal": "目標"
+    }
   }
 }

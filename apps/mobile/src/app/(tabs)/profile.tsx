@@ -1,6 +1,7 @@
 import { Link } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
+import { DailyTargetsCard } from "@/components/daily-targets-card";
 import { DeleteAccountButton } from "@/components/delete-account-button";
 import { LanguagePicker } from "@/components/language-picker";
 import { LinkAccount } from "@/components/link-account";
@@ -41,6 +42,7 @@ export default function ProfileScreen() {
       >
         {t("health.profileLink")}
       </Link>
+      <DailyTargetsCard />
       <LanguagePicker />
       <DeleteAccountButton />
       <SiteLinks />
