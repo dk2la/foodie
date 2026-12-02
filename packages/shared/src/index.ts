@@ -41,6 +41,23 @@ export {
 export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-line.js";
 export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
+  addDays,
+  DEFAULT_MEAL_SLOTS,
+  type DefaultMealSlot,
+  isIsoDate,
+  MEAL_PLAN_MAX_DAYS,
+  type MealPlan,
+  type MealSlot,
+  mealPlanRangeSchema,
+  type PlannedMeal,
+  type PlannedMealInput,
+  plannedMealInputSchema,
+  toIsoDate,
+  type ValidPlannedMealInput,
+  weekDates,
+  weekStart,
+} from "./meal-plan.js";
+export {
   dailyNutrition,
   type Nutrition,
   type NutritionExclusionReason,

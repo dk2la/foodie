@@ -18,6 +18,8 @@ type CardActions = {
   headerRight?: (recipe: Recipe) => ReactNode;
   /** Starts Cooking Mode at the Servings shown; no button without it. */
   onCook?: (servings: number) => void;
+  /** Opens "Add to Meal Plan" for the Recipe; no button without it. */
+  onAddToPlan?: (recipe: Recipe) => void;
   /** Shown at the bottom of the card. */
   footer?: ReactNode;
 };
@@ -63,6 +65,7 @@ export function RecipeCardScreen({
 function RecipeCard({
   recipe,
   onCook,
+  onAddToPlan,
   footer,
 }: Omit<CardActions, "headerRight"> & { recipe: Recipe }) {
   const { t } = useTranslation();
@@ -87,6 +90,13 @@ function RecipeCard({
         />
       ) : null}
       <RecipeHeader recipe={recipe} />
+      {onAddToPlan ? (
+        <Button
+          variant="secondary"
+          title={t("plan.addToPlan")}
+          onPress={() => onAddToPlan(recipe)}
+        />
+      ) : null}
       <RecipeIngredients
         recipe={recipe}
         servings={servings}

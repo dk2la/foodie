@@ -245,6 +245,14 @@
     "noQuantity": "ohne Menge",
     "noConversion": "nicht in Gramm umrechenbar"
   },
+  "timerNotification": {
+    "body": "Schritt {{number}}: Zeit ist um",
+    "channel": "Schritt-Timer",
+    "askTitle": "Benachrichtigen, wenn ein Timer endet?",
+    "askMessage": "Foodie kann dir Bescheid geben, wenn ein Schritt-Timer endet, auch wenn die App im Hintergrund ist. Du kannst das später in den Einstellungen ändern.",
+    "notNow": "Nicht jetzt",
+    "allow": "Weiter"
+  },
   "onboarding": {
     "step": "Schritt {{current}} von {{total}}",
     "languageTitle": "Wähle deine Sprache",
@@ -303,6 +311,24 @@
     "remove": "Foto entfernen",
     "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
     "uploadFailed": "Das Rezept ist gespeichert, aber das Foto konnte nicht hochgeladen werden. Versuche es über Bearbeiten erneut."
+  },
+  "plan": {
+    "today": "Heute",
+    "previousWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "loadFailed": "Der Essensplan konnte nicht geladen werden.",
+    "addTo": "Zu {{slot}} hinzufügen",
+    "nothingPlanned": "Nichts geplant",
+    "addTitle": "Zum Essensplan hinzufügen",
+    "noRecipes": "Noch keine Rezepte. Erstelle zuerst eines unter Rezepte.",
+    "addToPlan": "Zum Essensplan hinzufügen",
+    "noCatalogRecipes": "Der Katalog ist leer."
+  },
+  "mealSlots": {
+    "breakfast": "Frühstück",
+    "lunch": "Mittagessen",
+    "dinner": "Abendessen",
+    "snack": "Snack"
   },
   "import": {
     "open": "Import",

@@ -245,6 +245,14 @@
     "noQuantity": "无用量",
     "noConversion": "无法换算为克"
   },
+  "timerNotification": {
+    "body": "第 {{number}} 步：时间到",
+    "channel": "步骤计时器",
+    "askTitle": "计时结束时通知你？",
+    "askMessage": "即使应用在后台，Foodie 也能在步骤计时结束时提醒你。之后可以在设置中更改。",
+    "notNow": "以后再说",
+    "allow": "继续"
+  },
   "onboarding": {
     "step": "第 {{current}} 步，共 {{total}} 步",
     "languageTitle": "选择语言",
@@ -303,6 +311,24 @@
     "remove": "删除照片",
     "cameraDenied": "请在设置中允许访问相机以拍照。",
     "uploadFailed": "菜谱已保存，但照片上传失败。请在“编辑”中重试。"
+  },
+  "plan": {
+    "today": "今天",
+    "previousWeek": "上一周",
+    "nextWeek": "下一周",
+    "loadFailed": "无法加载膳食计划。",
+    "addTo": "添加到{{slot}}",
+    "nothingPlanned": "暂无安排",
+    "addTitle": "添加到膳食计划",
+    "noRecipes": "还没有食谱。请先在“食谱”中创建。",
+    "addToPlan": "添加到膳食计划",
+    "noCatalogRecipes": "目录为空。"
+  },
+  "mealSlots": {
+    "breakfast": "早餐",
+    "lunch": "午餐",
+    "dinner": "晚餐",
+    "snack": "加餐"
   },
   "import": {
     "open": "导入",
