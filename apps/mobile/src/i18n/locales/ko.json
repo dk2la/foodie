@@ -259,6 +259,7 @@
   },
   "recipeEdit": {
     "edit": "편집",
+    "forkFailed": "레시피 사본을 만들 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     "title": "레시피 편집",
     "delete": "레시피 삭제",
     "deleteTitle": "레시피를 삭제할까요?",

@@ -6,7 +6,7 @@ export const SHOPPING_ITEM_KINDS = ["product", "unmatched"] as const;
 export type ShoppingItemKind = (typeof SHOPPING_ITEM_KINDS)[number];
 
 /**
- * A Shopping Item as the Household's stored Shopping List holds it (ADR 0050).
+ * A Shopping Item as the Household's stored Shopping List holds it (ADR 0051).
  * `name` is the Product's name in the UI language, or the unmatched Ingredient as it was written.
  * `quantity` and `pieces` are not rounded: show them with `roundForCooking`.
  */

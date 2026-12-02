@@ -13,7 +13,7 @@ import {
 import { households } from "./households.js";
 import { products } from "./products.js";
 
-// The Shopping List belongs to a Household (ADR 0007) and goes with it (ADR 0017). ADR 0050.
+// The Shopping List belongs to a Household (ADR 0007) and goes with it (ADR 0017). ADR 0051.
 
 /** The Household's one Shopping List: the date range it was built for. */
 export const shoppingLists = pgTable("shopping_lists", {
