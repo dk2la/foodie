@@ -66,7 +66,14 @@ export default function ImportScreen() {
             <Text className="text-base text-black dark:text-white">{t("import.reading")}</Text>
           </View>
         ) : (
-          <Button title={t("import.start")} disabled={text.trim() === ""} onPress={start} />
+          <>
+            <Button title={t("import.start")} disabled={text.trim() === ""} onPress={start} />
+            <Button
+              variant="secondary"
+              title={t("import.pasteText")}
+              onPress={() => router.push("/imports/ai")}
+            />
+          </>
         )}
         {problem?.kind === "no-recipe" ? (
           <AiImportOffer url={problem.url ?? ""} />

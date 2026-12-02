@@ -32,10 +32,17 @@ export {
   type Sex,
 } from "./health.js";
 export {
+  type AiImportAnswer,
+  aiImportAnswerSchema,
+  IMPORT_JOB_ERRORS,
+  IMPORT_JOB_STATUSES,
   type ImportDraft,
   type ImportDraftContent,
   type ImportDraftIngredient,
   type ImportDraftSummary,
+  type ImportJob,
+  type ImportJobError,
+  type ImportJobStatus,
   importDraftToRecipeInput,
 } from "./import-draft.js";
 export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-line.js";
@@ -51,11 +58,14 @@ export {
   type MealSlot,
   mealPlanRangeSchema,
   type PlannedMeal,
+  type PlannedMealChange,
   type PlannedMealIngredient,
   type PlannedMealInput,
   plannedDayNutrition,
+  plannedMealChangeSchema,
   plannedMealInputSchema,
   toIsoDate,
+  type ValidPlannedMealChange,
   type ValidPlannedMealInput,
   weekDates,
   weekStart,

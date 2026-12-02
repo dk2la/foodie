@@ -334,4 +334,108 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
 
     expect((await mealPlan(client, "2026-12-02", "2026-12-02")).plannedMeals).toEqual([]);
   });
+
+  function changePlannedMeal(
+    client: Client,
+    id: string,
+    change: { servings?: number; date?: string; mealSlotId?: string; changedAt?: string },
+  ) {
+    return client["meal-plan"]["planned-meals"][":id"].$patch({
+      param: { id },
+      json: { changedAt: new Date().toISOString(), ...change },
+    });
+  }
+
+  /** A Household with one Planned Meal of a 2-serving Recipe at breakfast on 2026-12-02. */
+  async function householdWithMeal() {
+    const { client } = await newHousehold();
+    const recipeId = await createRecipe(client, "Porridge", 2);
+    const mealSlots = await slots(client);
+    const id = crypto.randomUUID();
+    await addPlannedMeal(client, { id, date: "2026-12-02", mealSlotId: mealSlots[0].id, recipeId });
+    return { client, recipeId, mealSlots, id };
+  }
+
+  it("sets a Planned Meal's own Servings", async () => {
+    const { client, id } = await householdWithMeal();
+
+    const res = await changePlannedMeal(client, id, { servings: 6 });
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ id, servings: 6, recipe: { servings: 2 } });
+    const { plannedMeals } = await mealPlan(client, "2026-12-02", "2026-12-02");
+    expect(plannedMeals.map((m) => m.servings)).toEqual([6]);
+  });
+
+  it("moves a Planned Meal to the end of another Meal Slot on another date", async () => {
+    const { client, recipeId, mealSlots, id } = await householdWithMeal();
+    const dinner = mealSlots[2];
+    if (!dinner) throw new Error("no dinner Meal Slot");
+    await addPlannedMeal(client, { date: "2026-12-04", mealSlotId: dinner.id, recipeId });
+
+    const res = await changePlannedMeal(client, id, { date: "2026-12-04", mealSlotId: dinner.id });
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      date: "2026-12-04",
+      mealSlotId: dinner.id,
+      position: 1,
+    });
+    expect((await mealPlan(client, "2026-12-02", "2026-12-02")).plannedMeals).toEqual([]);
+    const moved = await mealPlan(client, "2026-12-04", "2026-12-04");
+    expect(moved.plannedMeals.map((m) => [m.id === id, m.position])).toEqual([
+      [false, 0],
+      [true, 1],
+    ]);
+  });
+
+  it("keeps the latest edit made on a device, whatever order they arrive in", async () => {
+    const { client, id } = await householdWithMeal();
+    const earlier = new Date(Date.now() - 60_000).toISOString();
+    const later = new Date().toISOString();
+
+    await changePlannedMeal(client, id, { servings: 4, changedAt: later });
+    const stale = await changePlannedMeal(client, id, {
+      servings: 8,
+      date: "2026-12-05",
+      changedAt: earlier,
+    });
+
+    expect(stale.status).toBe(200);
+    expect(await stale.json()).toMatchObject({ servings: 4, date: "2026-12-02" });
+  });
+
+  it("treats a changedAt in the future as now", async () => {
+    const { client, id } = await householdWithMeal();
+    const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+    await changePlannedMeal(client, id, { servings: 3, changedAt: future });
+    const next = await changePlannedMeal(client, id, { servings: 5 });
+
+    expect(await next.json()).toMatchObject({ servings: 5 });
+  });
+
+  it("removes a Planned Meal, also when the remove is sent twice", async () => {
+    const { client, id } = await householdWithMeal();
+    const remove = () => client["meal-plan"]["planned-meals"][":id"].$delete({ param: { id } });
+
+    expect((await remove()).status).toBe(204);
+    expect((await remove()).status).toBe(204);
+    expect((await mealPlan(client, "2026-12-02", "2026-12-02")).plannedMeals).toEqual([]);
+    expect((await changePlannedMeal(client, id, { servings: 2 })).status).toBe(404);
+  });
+
+  it("doesn't let another Household change, move into or remove a Planned Meal", async () => {
+    const mine = await householdWithMeal();
+    const theirs = await householdWithMeal();
+
+    expect((await changePlannedMeal(theirs.client, mine.id, { servings: 9 })).status).toBe(404);
+    expect(
+      (await changePlannedMeal(mine.client, mine.id, { mealSlotId: theirs.mealSlots[0].id }))
+        .status,
+    ).toBe(400);
+    await theirs.client["meal-plan"]["planned-meals"][":id"].$delete({ param: { id: mine.id } });
+    expect((await changePlannedMeal(mine.client, mine.id, { servings: 1 })).status).toBe(200);
+    expect((await changePlannedMeal(mine.client, "not-a-uuid", { servings: 1 })).status).toBe(404);
+  });
 });

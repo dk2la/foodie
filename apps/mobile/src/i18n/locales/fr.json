@@ -219,8 +219,16 @@
     },
     "ai": {
       "title": "Import par IA",
-      "soon": "L'import par IA arrive bientôt."
-    }
+      "intro": "Collez une recette : un post, une réponse de chatbot ou vos notes. L'IA en fera une recette dans votre langue, à vérifier.",
+      "introFromPage": "Ouvrez la page, copiez le texte de la recette et collez-le ici. L'IA en fera une recette dans votre langue, à vérifier.",
+      "placeholder": "Collez le texte de la recette ici",
+      "textLabel": "Texte de la recette",
+      "start": "Créer la recette",
+      "processing": "Lecture de la recette… Cela peut prendre jusqu'à une minute.",
+      "noRecipe": "Aucune recette trouvée dans ce texte.",
+      "failed": "L'import IA a échoué. Réessayez."
+    },
+    "pasteText": "Coller le texte d'une recette"
   },
   "importDraft": {
     "title": "Vérifiez la recette",
@@ -238,7 +246,8 @@
     "discardTitle": "Abandonner la recette importée ?",
     "discardMessage": "Elle ne sera pas enregistrée dans vos recettes.",
     "discardConfirm": "Abandonner",
-    "discardFailed": "Impossible d'abandonner. Réessayez."
+    "discardFailed": "Impossible d'abandonner. Réessayez.",
+    "fromText": "Depuis un texte collé"
   },
   "recipeEdit": {
     "edit": "Modifier",
@@ -413,7 +422,17 @@
     "addTitle": "Ajouter au planning",
     "noRecipes": "Aucune recette pour l'instant. Créez-en une dans Recettes.",
     "addToPlan": "Ajouter au planning",
-    "noCatalogRecipes": "Le catalogue est vide."
+    "noCatalogRecipes": "Le catalogue est vide.",
+    "editTitle": "Repas prévu",
+    "openRecipe": "Ouvrir la recette",
+    "servings": "Portions",
+    "fewerServings": "Moins de portions",
+    "moreServings": "Plus de portions",
+    "date": "Date",
+    "mealSlot": "Repas",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "removeTitle": "Retirer du planning ?"
   },
   "mealSlots": {
     "breakfast": "Petit-déjeuner",

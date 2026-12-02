@@ -219,8 +219,16 @@
     },
     "ai": {
       "title": "Importazione con IA",
-      "soon": "L'importazione con IA arriverà presto."
-    }
+      "intro": "Incolla una ricetta: un post, una risposta di una chat o i tuoi appunti. L'IA la trasformerà in una ricetta nella tua lingua da controllare.",
+      "introFromPage": "Apri la pagina, copia il testo della ricetta e incollalo qui. L'IA la trasformerà in una ricetta nella tua lingua da controllare.",
+      "placeholder": "Incolla qui il testo della ricetta",
+      "textLabel": "Testo della ricetta",
+      "start": "Crea ricetta",
+      "processing": "Lettura della ricetta… Può richiedere fino a un minuto.",
+      "noRecipe": "Nessuna ricetta trovata in questo testo.",
+      "failed": "Importazione con IA non riuscita. Riprova."
+    },
+    "pasteText": "Incolla invece il testo di una ricetta"
   },
   "importDraft": {
     "title": "Controlla la ricetta",
@@ -238,7 +246,8 @@
     "discardTitle": "Scartare la ricetta importata?",
     "discardMessage": "Non verrà salvata nelle tue ricette.",
     "discardConfirm": "Scarta",
-    "discardFailed": "Impossibile scartare. Riprova."
+    "discardFailed": "Impossibile scartare. Riprova.",
+    "fromText": "Da testo incollato"
   },
   "recipeEdit": {
     "edit": "Modifica",
@@ -413,7 +422,17 @@
     "addTitle": "Aggiungi al piano pasti",
     "noRecipes": "Ancora nessuna ricetta. Creane una in Ricette.",
     "addToPlan": "Aggiungi al piano pasti",
-    "noCatalogRecipes": "Il catalogo è vuoto."
+    "noCatalogRecipes": "Il catalogo è vuoto.",
+    "editTitle": "Pasto pianificato",
+    "openRecipe": "Apri ricetta",
+    "servings": "Porzioni",
+    "fewerServings": "Meno porzioni",
+    "moreServings": "Più porzioni",
+    "date": "Data",
+    "mealSlot": "Pasto",
+    "save": "Salva",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovere dal piano pasti?"
   },
   "mealSlots": {
     "breakfast": "Colazione",

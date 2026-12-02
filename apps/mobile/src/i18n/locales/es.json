@@ -219,8 +219,16 @@
     },
     "ai": {
       "title": "Importación con IA",
-      "soon": "La importación con IA llegará pronto."
-    }
+      "intro": "Pega una receta: una publicación, una respuesta de chat o tus notas. La IA la convertirá en una receta en tu idioma para que la revises.",
+      "introFromPage": "Abre la página, copia el texto de la receta y pégalo aquí. La IA la convertirá en una receta en tu idioma para que la revises.",
+      "placeholder": "Pega aquí el texto de la receta",
+      "textLabel": "Texto de la receta",
+      "start": "Crear receta",
+      "processing": "Leyendo la receta… Puede tardar hasta un minuto.",
+      "noRecipe": "No se encontró ninguna receta en este texto.",
+      "failed": "La importación con IA falló. Inténtalo de nuevo."
+    },
+    "pasteText": "Pegar el texto de una receta"
   },
   "importDraft": {
     "title": "Revisa la receta",
@@ -238,7 +246,8 @@
     "discardTitle": "¿Descartar la receta importada?",
     "discardMessage": "No se guardará en tus recetas.",
     "discardConfirm": "Descartar",
-    "discardFailed": "No se pudo descartar. Inténtalo de nuevo."
+    "discardFailed": "No se pudo descartar. Inténtalo de nuevo.",
+    "fromText": "Desde texto pegado"
   },
   "recipeEdit": {
     "edit": "Editar",
@@ -413,7 +422,17 @@
     "addTitle": "Añadir al plan de comidas",
     "noRecipes": "Aún no hay recetas. Crea una primero en Recetas.",
     "addToPlan": "Añadir al plan de comidas",
-    "noCatalogRecipes": "El catálogo está vacío."
+    "noCatalogRecipes": "El catálogo está vacío.",
+    "editTitle": "Comida planificada",
+    "openRecipe": "Abrir receta",
+    "servings": "Raciones",
+    "fewerServings": "Menos raciones",
+    "moreServings": "Más raciones",
+    "date": "Fecha",
+    "mealSlot": "Comida",
+    "save": "Guardar",
+    "remove": "Quitar",
+    "removeTitle": "¿Quitar del plan de comidas?"
   },
   "mealSlots": {
     "breakfast": "Desayuno",

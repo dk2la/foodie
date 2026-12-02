@@ -219,8 +219,16 @@
     },
     "ai": {
       "title": "KI-Import",
-      "soon": "Der KI-Import kommt bald."
-    }
+      "intro": "Füge ein Rezept ein: einen Post, eine Chat-Antwort oder deine Notizen. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
+      "introFromPage": "Öffne die Seite, kopiere den Rezepttext und füge ihn hier ein. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
+      "placeholder": "Rezepttext hier einfügen",
+      "textLabel": "Rezepttext",
+      "start": "Rezept erstellen",
+      "processing": "Rezept wird gelesen … Das kann bis zu einer Minute dauern.",
+      "noRecipe": "In diesem Text wurde kein Rezept gefunden.",
+      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal."
+    },
+    "pasteText": "Stattdessen Rezepttext einfügen"
   },
   "importDraft": {
     "title": "Rezept prüfen",
@@ -238,7 +246,8 @@
     "discardTitle": "Importiertes Rezept verwerfen?",
     "discardMessage": "Es wird nicht in deinen Rezepten gespeichert.",
     "discardConfirm": "Verwerfen",
-    "discardFailed": "Verwerfen fehlgeschlagen. Versuche es erneut."
+    "discardFailed": "Verwerfen fehlgeschlagen. Versuche es erneut.",
+    "fromText": "Aus eingefügtem Text"
   },
   "recipeEdit": {
     "edit": "Bearbeiten",
@@ -413,7 +422,17 @@
     "addTitle": "Zum Essensplan hinzufügen",
     "noRecipes": "Noch keine Rezepte. Erstelle zuerst eines unter Rezepte.",
     "addToPlan": "Zum Essensplan hinzufügen",
-    "noCatalogRecipes": "Der Katalog ist leer."
+    "noCatalogRecipes": "Der Katalog ist leer.",
+    "editTitle": "Geplante Mahlzeit",
+    "openRecipe": "Rezept öffnen",
+    "servings": "Portionen",
+    "fewerServings": "Weniger Portionen",
+    "moreServings": "Mehr Portionen",
+    "date": "Datum",
+    "mealSlot": "Mahlzeit",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "removeTitle": "Aus dem Essensplan entfernen?"
   },
   "mealSlots": {
     "breakfast": "Frühstück",

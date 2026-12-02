@@ -7,15 +7,24 @@ import {
   mealPlanRangeSchema,
   type PlannedMeal,
   type PlannedMealIngredient,
+  plannedMealChangeSchema,
   plannedMealInputSchema,
   type Unit,
+  type ValidPlannedMealChange,
   type ValidPlannedMealInput,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { and, asc, eq, gte, inArray, isNull, lte, max, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, lte, max, or, type SQL, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
-import { need, productColumns, productNameIn, productOf, requestLanguage } from "./recipes.js";
+import {
+  isUuid,
+  need,
+  productColumns,
+  productNameIn,
+  productOf,
+  requestLanguage,
+} from "./recipes.js";
 
 const {
   mealSlots,
@@ -81,7 +90,43 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
             return c.json({ error: result.status }, 400);
         }
       },
-    );
+    )
+    .patch(
+      "/planned-meals/:id",
+      zValidator("json", plannedMealChangeSchema, (result, c) => {
+        if (!result.success) {
+          return c.json(
+            { error: "invalid planned meal change" as const, issues: result.error.issues },
+            400,
+          );
+        }
+      }),
+      async (c) => {
+        const id = c.req.param("id");
+        if (!isUuid(id)) return c.json({ error: "not found" as const }, 404);
+        const result = await changePlannedMeal(
+          need(db),
+          c.var.caller.householdId,
+          id,
+          c.req.valid("json"),
+          await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+        );
+        switch (result.status) {
+          case "changed":
+            return c.json(result.plannedMeal, 200);
+          case "not found":
+            return c.json({ error: "not found" as const }, 404);
+          default:
+            return c.json({ error: result.status }, 400);
+        }
+      },
+    )
+    .delete("/planned-meals/:id", async (c) => {
+      const id = c.req.param("id");
+      if (isUuid(id)) await removePlannedMeal(need(db), c.var.caller.householdId, id);
+      // Removing again (an offline remove replayed) is fine: it is gone either way.
+      return c.body(null, 204);
+    });
 }
 
 /** The Household's Meal Slots and its Planned Meals from `from` to `to`, both inclusive. */
@@ -180,6 +225,86 @@ export async function addPlannedMeal(
   const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, input.id), language);
   if (!plannedMeal) throw new Error("A just added Planned Meal was not found");
   return { status: "created", plannedMeal };
+}
+
+type ChangeResult =
+  | { status: "changed"; plannedMeal: PlannedMeal }
+  | { status: "not found" | "unknown meal slot" };
+
+/**
+ * Applies an edit made on the device at `changedAt`, unless the Planned Meal already has a later
+ * one (last-write-wins per row, ADR 0015, ADR 0044); either way it answers with the stored Planned
+ * Meal. A move to another date or Meal Slot puts it at the end there. A `changedAt` in the future
+ * (wrong device clock) counts as now.
+ */
+export async function changePlannedMeal(
+  db: Db,
+  householdId: string,
+  id: string,
+  change: ValidPlannedMealChange,
+  language: Language = "en",
+): Promise<ChangeResult> {
+  const [current] = await db
+    .select({ date: plannedMeals.date, mealSlotId: plannedMeals.mealSlotId })
+    .from(plannedMeals)
+    .where(and(eq(plannedMeals.id, id), eq(plannedMeals.householdId, householdId)));
+  if (!current) return { status: "not found" };
+
+  const date = change.date ?? current.date;
+  const mealSlotId = change.mealSlotId ?? current.mealSlotId;
+  if (mealSlotId !== current.mealSlotId) {
+    const [slot] = await db
+      .select({ id: mealSlots.id })
+      .from(mealSlots)
+      .where(and(eq(mealSlots.id, mealSlotId), eq(mealSlots.householdId, householdId)));
+    if (!slot) return { status: "unknown meal slot" };
+  }
+
+  let position: number | undefined;
+  if (date !== current.date || mealSlotId !== current.mealSlotId) {
+    const [last] = await db
+      .select({ position: max(plannedMeals.position) })
+      .from(plannedMeals)
+      .where(
+        and(
+          eq(plannedMeals.householdId, householdId),
+          eq(plannedMeals.mealSlotId, mealSlotId),
+          eq(plannedMeals.date, date),
+        ),
+      );
+    position = (last?.position ?? -1) + 1;
+  }
+
+  const at = new Date(Math.min(new Date(change.changedAt).getTime(), Date.now()));
+  await db
+    .update(plannedMeals)
+    .set({
+      servings: change.servings,
+      date,
+      mealSlotId,
+      position,
+      changedAt: at,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(plannedMeals.id, id),
+        eq(plannedMeals.householdId, householdId),
+        or(isNull(plannedMeals.changedAt), lt(plannedMeals.changedAt, at)),
+      ),
+    );
+
+  const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, id), language);
+  // Removed meanwhile.
+  if (!plannedMeal) return { status: "not found" };
+  return { status: "changed", plannedMeal };
+}
+
+/** Removes the Household's Planned Meal; nothing happens if there is none with this id. */
+export async function removePlannedMeal(db: Db, householdId: string, id: string): Promise<void> {
+  await db
+    .delete(plannedMeals)
+    .where(and(eq(plannedMeals.id, id), eq(plannedMeals.householdId, householdId)));
 }
 
 /** The Planned Meal with this id: the Household's ("exists"), another's ("id taken"), or null. */
