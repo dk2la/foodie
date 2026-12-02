@@ -12,6 +12,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
 import { need } from "./recipes.js";
+import { rebuildShoppingListIfAffected } from "./shopping-list.js";
 
 const { mealSlots, plannedMeals, planTemplateMeals } = schema;
 
@@ -231,7 +232,16 @@ export async function removeMealSlot(
         .where(eq(planTemplateMeals.mealSlotId, id));
     }
     // Planned Meals and template meals still in it (the choice was "delete") go with it (ADR 0031).
+    const removed = await tx
+      .selectDistinct({ date: plannedMeals.date })
+      .from(plannedMeals)
+      .where(and(eq(plannedMeals.householdId, householdId), eq(plannedMeals.mealSlotId, id)));
     await tx.delete(mealSlots).where(ofHousehold(householdId, id));
+    await rebuildShoppingListIfAffected(
+      tx,
+      householdId,
+      removed.map((meal) => meal.date),
+    );
     return { status: "removed" };
   });
 }

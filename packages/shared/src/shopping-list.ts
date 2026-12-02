@@ -238,3 +238,59 @@ function gramItem<P extends ShoppingProduct>(
     ...(pieces.ok ? { pieces: pieces.quantity.amount } : {}),
   };
 }
+
+/** What a rebuild needs of a built Shopping Item to find the stored one it continues. */
+export type MatchableShoppingItem = {
+  kind: "product" | "unmatched";
+  productId: string | null;
+  name: string;
+  quantity: Quantity | null;
+};
+
+/** A bought checkmark and when a device last set it (ADR 0053); `changedAt` is null until set. */
+export type ShoppingCheckmark = { bought: boolean; changedAt: Date | null };
+
+/** A built Shopping Item as stored before a rebuild. */
+export type StoredShoppingItem = MatchableShoppingItem & ShoppingCheckmark & { id: string };
+
+/**
+ * Carries stored Shopping Items over into a rebuilt list (ADR 0063). A built item continues the
+ * stored one with the same Product and unit (a Product has one item per dimension) or, for an
+ * unmatched Ingredient, the same name and unit; repeated keys match in order. A match keeps its
+ * id, so a checkmark queued offline for it still lands, and its checkmark, except that a bought
+ * item whose amount grew is unchecked as of `now`: what was bought is no longer enough. Built
+ * items without a match get id null (new); stored items left over are gone from the list.
+ */
+export function mergeShoppingItems<T extends MatchableShoppingItem>(
+  stored: readonly StoredShoppingItem[],
+  built: readonly T[],
+  now: Date,
+): (T & ShoppingCheckmark & { id: string | null })[] {
+  const byKey = new Map<string, StoredShoppingItem[]>();
+  for (const item of stored) {
+    const key = matchKey(item);
+    if (key === null) continue;
+    const queue = byKey.get(key);
+    if (queue) queue.push(item);
+    else byKey.set(key, [item]);
+  }
+  return built.map((item) => {
+    const key = matchKey(item);
+    const previous = key === null ? undefined : byKey.get(key)?.shift();
+    if (!previous) return { ...item, id: null, bought: false, changedAt: null };
+    const grew =
+      previous.quantity !== null &&
+      item.quantity !== null &&
+      item.quantity.amount > previous.quantity.amount * (1 + 1e-9);
+    return previous.bought && grew
+      ? { ...item, id: previous.id, bought: false, changedAt: now }
+      : { ...item, id: previous.id, bought: previous.bought, changedAt: previous.changedAt };
+  });
+}
+
+/** Null for a Product item whose Product is gone: there is nothing to match it by. */
+function matchKey({ kind, productId, name, quantity }: MatchableShoppingItem): string | null {
+  const unit = quantity?.unit ?? "";
+  if (kind === "unmatched") return JSON.stringify([kind, name, unit]);
+  return productId === null ? null : JSON.stringify([kind, productId, unit]);
+}

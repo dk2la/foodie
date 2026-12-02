@@ -1,6 +1,7 @@
 import type { MealPlan, MealSlot } from "@foodie/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
+import { refreshShoppingList } from "./shopping-list";
 
 // Editing the Household's Meal Slots (ADR 0041). Online only: the edits are rare, and a removal
 // needs the server's answer about the Planned Meals in the Meal Slot. Every cached Meal Plan week
@@ -31,7 +32,11 @@ function useMealSlotMutation<T, R>(
         plan ? optimistic(plan, input) : plan,
       );
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: MEAL_PLAN }),
+    onSettled: () => {
+      // Removing a Meal Slot may remove Planned Meals, which rebuilds the Shopping List (ADR 0063).
+      refreshShoppingList();
+      return queryClient.invalidateQueries({ queryKey: MEAL_PLAN });
+    },
   });
 }
 

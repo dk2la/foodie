@@ -204,6 +204,13 @@
       "when": 1796213009379,
       "tag": "0028_manual_shopping_items",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796213415127,
+      "tag": "0029_shopping_list_language",
+      "breakpoints": true
     }
   ]
 }
