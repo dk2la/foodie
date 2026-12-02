@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { importRouteForShare } from "./share-intent";
+import { importRouteForShare, isShareIntentLink } from "./share-intent";
 
 describe("importRouteForShare", () => {
   it("opens Import with a shared recipe-site link", () => {
@@ -42,5 +42,17 @@ describe("importRouteForShare", () => {
   it("ignores an empty share", () => {
     expect(importRouteForShare({ text: "   " })).toBeNull();
     expect(importRouteForShare({})).toBeNull();
+  });
+});
+
+describe("isShareIntentLink", () => {
+  it("matches the link the iOS share extension opens the app with", () => {
+    expect(isShareIntentLink("foodie://dataUrl=foodieShareKey?nonce=1#weburl")).toBe(true);
+    expect(isShareIntentLink("dataUrl=foodieShareKey#text")).toBe(true);
+  });
+
+  it("leaves other links to the router", () => {
+    expect(isShareIntentLink("/r/abc")).toBe(false);
+    expect(isShareIntentLink("https://foodie-site.pages.dev/r/abc")).toBe(false);
   });
 });

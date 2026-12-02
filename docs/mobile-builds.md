@@ -82,3 +82,16 @@ The API pushes "Recipe imported" / "Import didn't work" through the Expo Push Se
 4. **Optional: enhanced push security.** expo.dev → project → Settings → Push notifications → enable it, create an access token, and `gh secret set EXPO_ACCESS_TOKEN`. The worker deploy passes it to the worker, which sends the pushes. Without the setting, the secret is not needed.
 
 Check on a `preview` build: start a video AI Import, allow notifications when asked, leave the app; a push arrives in the UI language and tapping it opens the Import Draft. A failed import's push opens Recipes.
+
+## Share extension (iOS, ADR 0060)
+
+The iOS build has a third target, the share extension `FoodieShare` (bundle ID `com.foodie.app.ShareExtension`, display name "Foodie Share"), on the same App Group `group.com.foodie.app`. `expo-share-intent` adds it at prebuild and lists it in `extra.eas.build.experimental.ios.appExtensions` next to `ExpoWidgetsTarget`, so EAS creates its App ID and provisioning profile like the widget's. A non-interactive CI build cannot create them: after this target lands, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or one interactive `npx eas-cli build -p ios`) so EAS sets up the new target, then CI builds work again.
+
+Check on the first iOS EAS build with the share extension:
+
+1. The build passes: both extension targets compile and are signed; no `FoodieShare` or App Group errors in the log.
+2. Safari → Share on a recipe page: Foodie is in the share sheet (it may need "More" → enable once). Tapping it opens Foodie on Import saying it was received, the link prefilled, and Site Import starts; the Import Draft opens.
+3. Share a YouTube/TikTok/Instagram video link: Import opens and starts the video AI Import (or the paywall when no Trial Imports are left).
+4. Share plain recipe text (Notes → select → Share): AI Import opens with the text prefilled.
+5. Share while Foodie is closed (cold start) and while it is open in the background: both land on Import once, not twice; going back leads into the app.
+6. Live Activity and Recipe Links (`/r/<id>`) still work.
