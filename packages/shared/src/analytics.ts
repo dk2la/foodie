@@ -12,7 +12,7 @@ export interface AnalyticsEvents {
   /** The app started. */
   app_opened: Record<string, never>;
   /**
-   * An Import finished, sent by the API or the import worker (ADR 0010, ADR 0053): where it read
+   * An Import finished, sent by the API or the import worker (ADR 0010, ADR 0054): where it read
    * from and whether it made an Import Draft, for the success rate per source. No link, no text.
    */
   import_finished: {

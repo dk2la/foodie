@@ -27,7 +27,7 @@ Release: the API reports the git commit (`GIT_COMMIT`, baked into the image). Th
 
 ## Import success rate
 
-Every Import sends `import_finished { source, succeeded, error }` with `source` one of `site`, `youtube`, `tiktok`, `instagram`, `text` (ADR 0053). To watch for a platform that stopped working, create a PostHog Trends insight on `import_finished` broken down by `source`, with formula `A / B` where A counts events with `succeeded = true` and B counts all; optionally add an alert when a source drops.
+Every Import sends `import_finished { source, succeeded, error }` with `source` one of `site`, `youtube`, `tiktok`, `instagram`, `text` (ADR 0054). To watch for a platform that stopped working, create a PostHog Trends insight on `import_finished` broken down by `source`, with formula `A / B` where A counts events with `succeeded = true` and B counts all; optionally add an alert when a source drops.
 
 ## Owner setup
 

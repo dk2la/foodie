@@ -27,7 +27,7 @@ const run = db
   ? importJobRunner(db, {
       ai: ai ? createAiGateway(db, ai) : null,
       fetchVideo: ytDlpFetcher(),
-      // Import outcomes go to PostHog with POSTHOG_KEY, like the API's (ADR 0053).
+      // Import outcomes go to PostHog with POSTHOG_KEY, like the API's (ADR 0054).
       analytics: createAnalytics(process.env),
     })
   : async () => {

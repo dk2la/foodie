@@ -4,7 +4,7 @@ import type { Analytics } from "./analytics.js";
 
 // Every Import records its source and outcome as a PostHog event, so the owner sees the
 // success rate per source and notices when a platform starts blocking imports (ADR 0010,
-// ADR 0053).
+// ADR 0054).
 
 /**
  * Sends `import_finished` for an Import that just finished: `error` null when it made an

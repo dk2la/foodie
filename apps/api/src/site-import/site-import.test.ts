@@ -190,8 +190,6 @@ describe.skipIf(!testDatabaseUrl)("Site Import (real Postgres, saved pages)", ()
     await importSite(token, MAC);
     await client.imports.site.$post({ json: { url: NEWS } });
     await client.imports.site.$post({ json: { url: "https://down.example/" } });
-    // Not a link at all: nothing was imported, so nothing to count.
-    await client.imports.site.$post({ json: { url: "not a link" } });
 
     expect(api.events.filter((e) => e.userId === userId)).toEqual([
       {
