@@ -34,7 +34,7 @@ import {
   videoText,
 } from "./video.js";
 
-// AI Import (ADR 0045, ADR 0052, ADR 0053): the route stores an import job and enqueues it; the job
+// AI Import (ADR 0045, ADR 0052, ADR 0055): the route stores an import job and enqueues it; the job
 // reads its text (pasted, or a video's description and subtitles, else its audio), asks the model for the
 // Recipe in the User's UI language through the AI gateway, matches its Ingredients to
 // Products like Site Import, and saves an Import Draft for review.
@@ -241,7 +241,7 @@ export function importJobRunner(
         text = videoRead;
         read = "video";
       } else {
-        // Neither description nor subtitles (ADR 0053): the model listens to the audio.
+        // Neither description nor subtitles (ADR 0055): the model listens to the audio.
         const seconds = video.durationSeconds;
         if (seconds !== null && seconds > MAX_VIDEO_AUDIO_SECONDS) {
           return fail(db, jobId, "video_too_long");
