@@ -305,7 +305,9 @@
     "askTitle": "¿Avisarte cuando termine un temporizador?",
     "askMessage": "Foodie puede avisarte cuando termine el temporizador de un paso, aunque la app esté en segundo plano. Puedes cambiarlo luego en Ajustes.",
     "notNow": "Ahora no",
-    "allow": "Continuar"
+    "allow": "Continuar",
+    "running": "Paso {{number}}",
+    "runningChannel": "Temporizadores de pasos en marcha"
   },
   "onboarding": {
     "step": "Paso {{current}} de {{total}}",
@@ -370,7 +372,14 @@
     "title": "Nutrición del día",
     "inRecipe": "{{name}} ({{recipe}})",
     "notCounted": "No contado: {{names}}",
-    "notLoaded": "No contado hasta cargarse en línea: {{titles}}"
+    "notLoaded": "No contado hasta cargarse en línea: {{titles}}",
+    "ofTarget": "de {{target}}",
+    "fillInProfile": "Completa tu perfil de salud para comparar con tus objetivos diarios",
+    "status": {
+      "under": "Por debajo del objetivo",
+      "on_target": "En el objetivo",
+      "over": "Por encima del objetivo"
+    }
   },
   "plan": {
     "today": "Hoy",

@@ -305,7 +305,9 @@
     "askTitle": "Ricevere un avviso quando finisce un timer?",
     "askMessage": "Foodie può avvisarti quando finisce il timer di un passaggio, anche se l'app è in background. Puoi cambiarlo in seguito nelle Impostazioni.",
     "notNow": "Non ora",
-    "allow": "Continua"
+    "allow": "Continua",
+    "running": "Passaggio {{number}}",
+    "runningChannel": "Timer dei passaggi in corso"
   },
   "onboarding": {
     "step": "Passo {{current}} di {{total}}",
@@ -370,7 +372,14 @@
     "title": "Nutrizione del giorno",
     "inRecipe": "{{name}} ({{recipe}})",
     "notCounted": "Non conteggiato: {{names}}",
-    "notLoaded": "Non conteggiato finché non viene caricato online: {{titles}}"
+    "notLoaded": "Non conteggiato finché non viene caricato online: {{titles}}",
+    "ofTarget": "di {{target}}",
+    "fillInProfile": "Compila il tuo profilo salute per confrontare con gli obiettivi giornalieri",
+    "status": {
+      "under": "Sotto l'obiettivo",
+      "on_target": "Nell'obiettivo",
+      "over": "Sopra l'obiettivo"
+    }
   },
   "plan": {
     "today": "Oggi",

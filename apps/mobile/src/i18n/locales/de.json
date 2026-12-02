@@ -305,7 +305,9 @@
     "askTitle": "Benachrichtigen, wenn ein Timer endet?",
     "askMessage": "Foodie kann dir Bescheid geben, wenn ein Schritt-Timer endet, auch wenn die App im Hintergrund ist. Du kannst das später in den Einstellungen ändern.",
     "notNow": "Nicht jetzt",
-    "allow": "Weiter"
+    "allow": "Weiter",
+    "running": "Schritt {{number}}",
+    "runningChannel": "Laufende Schritt-Timer"
   },
   "onboarding": {
     "step": "Schritt {{current}} von {{total}}",
@@ -370,7 +372,14 @@
     "title": "Tagesnährwerte",
     "inRecipe": "{{name}} ({{recipe}})",
     "notCounted": "Nicht mitgezählt: {{names}}",
-    "notLoaded": "Nicht mitgezählt, bis online geladen: {{titles}}"
+    "notLoaded": "Nicht mitgezählt, bis online geladen: {{titles}}",
+    "ofTarget": "von {{target}}",
+    "fillInProfile": "Fülle dein Gesundheitsprofil aus, um mit den Tageszielen zu vergleichen",
+    "status": {
+      "under": "Unter dem Ziel",
+      "on_target": "Im Ziel",
+      "over": "Über dem Ziel"
+    }
   },
   "plan": {
     "today": "Heute",
