@@ -208,7 +208,7 @@
   "import": {
     "open": "Importar",
     "title": "Importar uma receita",
-    "intro": "Cole o link de uma página de receita. Você revisará a receita antes de salvá-la.",
+    "intro": "Cole um link para uma página de receita ou para um vídeo do YouTube, TikTok ou Instagram. Você vai conferir a receita antes de salvá-la.",
     "link": "Link",
     "start": "Importar",
     "reading": "Lendo a página…",
@@ -234,9 +234,20 @@
       "noRecipe": "Não encontramos uma receita neste texto.",
       "failed": "A importação com IA falhou. Tente novamente.",
       "trialsLeft": "Importações com IA grátis restantes: {{count}}",
-      "trialsOver": "Você usou todas as importações com IA grátis. Continue com o Pro."
+      "trialsOver": "Você usou todas as importações com IA grátis. Continue com o Pro.",
+      "videoUnavailable": "Não foi possível ler este vídeo: ele pode ser privado, removido ou bloqueado. Cole o texto da receita.",
+      "noRecipeVideo": "Nenhuma receita encontrada na descrição ou nas legendas do vídeo."
     },
-    "pasteText": "Colar o texto de uma receita"
+    "pasteText": "Colar o texto de uma receita",
+    "video": {
+      "processing": "Lendo a descrição e as legendas do vídeo… Isso pode levar um minuto.",
+      "background": "Você pode sair desta tela: a importação continua e aparecerá em Receitas."
+    },
+    "jobs": {
+      "processing": "Importando…",
+      "failed": "A importação falhou",
+      "dismiss": "Dispensar"
+    }
   },
   "importDraft": {
     "title": "Revise a receita",
@@ -259,7 +270,6 @@
   },
   "recipeEdit": {
     "edit": "Editar",
-    "forkFailed": "Não foi possível criar sua cópia da receita. Verifique a conexão e tente novamente.",
     "title": "Editar receita",
     "delete": "Excluir receita",
     "deleteTitle": "Excluir a receita?",

@@ -81,7 +81,7 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
 }
 
 /**
- * Checks a Shopping Item off as bought, or unchecks it, as of `changedAt` on the device (ADR 0052):
+ * Checks a Shopping Item off as bought, or unchecks it, as of `changedAt` on the device (ADR 0053):
  * an edit older than the stored one changes nothing, and a future `changedAt` counts as now.
  * Returns whether the item is bought afterwards, or null when the Household has no such item
  * (e.g. the list was built again meanwhile).

@@ -20,7 +20,7 @@ export type ShoppingListItem = {
   approximate: boolean;
   /** The same gram total in pieces ("≈2 pcs"), when the Product has a per-piece weight. */
   pieces: number | null;
-  /** Checked off as bought; set item by item, also offline (ADR 0052). */
+  /** Checked off as bought; set item by item, also offline (ADR 0053). */
   bought: boolean;
 };
 

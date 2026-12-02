@@ -7,7 +7,7 @@ import { type Checkmark, withCheckmarks } from "./shopping-items";
 
 // The Household's Shopping List (ADR 0051). The last one loaded stays in the persisted query cache,
 // so it can be viewed offline; building it needs a connection. Bought checkmarks work offline:
-// queued, shown at once, kept across restarts and sent when the connection returns (ADR 0052).
+// queued, shown at once, kept across restarts and sent when the connection returns (ADR 0053).
 
 const CHECK_ITEM = ["shopping-list", "check"];
 

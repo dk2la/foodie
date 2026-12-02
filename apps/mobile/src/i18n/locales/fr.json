@@ -208,7 +208,7 @@
   "import": {
     "open": "Importer",
     "title": "Importer une recette",
-    "intro": "Collez le lien d'une page de recette. Vous vérifierez la recette avant de l'enregistrer.",
+    "intro": "Colle un lien vers une page de recette ou vers une vidéo YouTube, TikTok ou Instagram. Tu vérifieras la recette avant qu'elle soit enregistrée.",
     "link": "Lien",
     "start": "Importer",
     "reading": "Lecture de la page…",
@@ -234,9 +234,20 @@
       "noRecipe": "Aucune recette trouvée dans ce texte.",
       "failed": "L'import IA a échoué. Réessayez.",
       "trialsLeft": "Imports IA gratuits restants : {{count}}",
-      "trialsOver": "Vous avez utilisé tous les imports IA gratuits. Continuez avec Pro."
+      "trialsOver": "Vous avez utilisé tous les imports IA gratuits. Continuez avec Pro.",
+      "videoUnavailable": "Impossible de lire cette vidéo : elle est peut-être privée, supprimée ou bloquée. Colle plutôt le texte de la recette.",
+      "noRecipeVideo": "Aucune recette trouvée dans la description ou les sous-titres de la vidéo."
     },
-    "pasteText": "Coller le texte d'une recette"
+    "pasteText": "Coller le texte d'une recette",
+    "video": {
+      "processing": "Lecture de la description et des sous-titres de la vidéo… Cela peut prendre une minute.",
+      "background": "Tu peux quitter cet écran : l'import continue et apparaîtra dans Recettes."
+    },
+    "jobs": {
+      "processing": "Import en cours…",
+      "failed": "Échec de l'import",
+      "dismiss": "Masquer"
+    }
   },
   "importDraft": {
     "title": "Vérifiez la recette",
@@ -259,7 +270,6 @@
   },
   "recipeEdit": {
     "edit": "Modifier",
-    "forkFailed": "Impossible de créer votre copie de la recette. Vérifiez la connexion et réessayez.",
     "title": "Modifier la recette",
     "delete": "Supprimer la recette",
     "deleteTitle": "Supprimer la recette ?",
