@@ -11,6 +11,7 @@
       "**",
       "!**/*.md",
       "!packages/db/seed",
+      "!apps/api/seed",
       "!packages/db/drizzle",
       "!apps/api/src/site-import/fixtures",
       "!.claude"
