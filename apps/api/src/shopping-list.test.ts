@@ -379,11 +379,13 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
     await build(client, "2026-12-02", "2026-12-02");
     const { id } = await addManual(client, "Towels");
 
-    const renamed = await rename(client, id, "Paper towels", "2026-12-02T10:00:00Z");
+    // Added just now; a rename dated in the future counts as now, so it is the latest.
+    const later = new Date(Date.now() + 60_000).toISOString();
+    const renamed = await rename(client, id, "Paper towels", later);
     expect(renamed.status).toBe(200);
     expect(await renamed.json()).toEqual({ name: "Paper towels" });
 
-    const older = await rename(client, id, "Napkins", "2026-12-02T09:00:00Z");
+    const older = await rename(client, id, "Napkins", "2026-01-01T09:00:00Z");
     expect(await older.json()).toEqual({ name: "Paper towels" });
     expect((await stored(client))?.items.map((i) => i.name)).toEqual(["Paper towels"]);
   });
