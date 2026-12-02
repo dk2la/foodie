@@ -38,7 +38,7 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
 
       expect(res.status).toBe(200);
       const after = await me(token);
-      expect(after.user).toEqual({ id: before.user.id, isGuest: false });
+      expect(after.user).toEqual({ ...before.user, isGuest: false });
       expect(after.household).toEqual(before.household);
     });
 
@@ -108,7 +108,7 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
 
       expect(res.status).toBe(200);
       const after = await me(token);
-      expect(after.user).toEqual({ id: before.user.id, isGuest: false });
+      expect(after.user).toEqual({ ...before.user, isGuest: false });
       expect(after.household).toEqual(before.household);
     });
 
