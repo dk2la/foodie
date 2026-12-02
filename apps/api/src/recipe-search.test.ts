@@ -12,7 +12,8 @@ import { readCatalogSeed } from "./catalog-seed.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
-const CATALOG_SEED = await readCatalogSeed();
+/** The four hand-written Recipes the catalog starts with; generated ones follow them. */
+const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
 
 const SHAKSHUKA = "c47a1000-0000-4000-8000-000000000001";
 const OATS = "c47a1000-0000-4000-8000-000000000002";

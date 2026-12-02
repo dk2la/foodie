@@ -7,8 +7,14 @@ import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
 
-/** The same four hand-written Catalog Recipes catalog.test.ts adds to the shared test database. */
-const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
+/**
+ * The first hand-written Catalog Recipe under an id of its own: test files share one database and
+ * run in parallel, and adding the seed's own id here, before catalog.test.ts imports Products,
+ * would leave its Ingredients unmatched there.
+ */
+const [seedShakshuka] = await readCatalogSeed();
+if (!seedShakshuka) throw new Error("the catalog seed is empty");
+const CATALOG_SEED = [{ ...seedShakshuka, id: crypto.randomUUID() }];
 
 describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
   async function newHousehold() {
