@@ -8,6 +8,7 @@ import {
   shouldExplainNotifications,
   type TimerNotification,
 } from "./timer-notifications";
+import { showOngoingTimers } from "./timer-ongoing-notifier";
 import { timerStore } from "./timers";
 
 const CHANNEL_ID = "step-timers";
@@ -80,8 +81,10 @@ export async function askForTimerNotifications() {
       text: i18n.t("timerNotification.allow"),
       onPress: async () => {
         const answer = await Notifications.requestPermissionsAsync();
-        // Timers started before the answer were scheduled without permission: schedule them again.
-        if (answer.granted) await apply(NO_TIMERS, timerStore.getState().timers);
+        // Timers started before the answer were shown and scheduled without permission: again.
+        if (!answer.granted) return;
+        showOngoingTimers();
+        await apply(NO_TIMERS, timerStore.getState().timers);
       },
     },
   ]);

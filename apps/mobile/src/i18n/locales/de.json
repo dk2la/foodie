@@ -251,7 +251,9 @@
     "askTitle": "Benachrichtigen, wenn ein Timer endet?",
     "askMessage": "Foodie kann dir Bescheid geben, wenn ein Schritt-Timer endet, auch wenn die App im Hintergrund ist. Du kannst das später in den Einstellungen ändern.",
     "notNow": "Nicht jetzt",
-    "allow": "Weiter"
+    "allow": "Weiter",
+    "running": "Schritt {{number}}",
+    "runningChannel": "Laufende Schritt-Timer"
   },
   "onboarding": {
     "step": "Schritt {{current}} von {{total}}",
