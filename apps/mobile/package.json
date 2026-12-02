@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "expo start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "predev": "pnpm --filter @foodie/shared build",
+    "eas-build-post-install": "pnpm --filter @foodie/shared build"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
+    "@foodie/shared": "workspace:^",
     "@sentry/react-native": "~8.28.1",
     "@tanstack/query-async-storage-persister": "^5.108.4",
     "@tanstack/react-query": "^5.108.4",
@@ -42,7 +45,6 @@
   },
   "devDependencies": {
     "@foodie/api": "workspace:*",
-    "@foodie/shared": "workspace:^",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "tailwindcss": "^3.4.17"
