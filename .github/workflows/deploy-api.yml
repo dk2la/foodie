@@ -40,20 +40,23 @@ jobs:
           docker build -f apps/api/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t "$IMAGE" .
           docker push "$IMAGE"
 
-      # Migrations and the Products import are idempotent, so they run on every deploy.
+      # Migrations, the Products import and the Catalog seed are idempotent, so they run on
+      # every deploy. The Catalog seed only adds Catalog Recipes that are not there yet.
       # Skipped until the DATABASE_URL secret exists.
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - name: Migrate the database and import Products
+      - name: Migrate the database, import Products and seed the Catalog
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL secret not set, skipping"; exit 0; fi
           pnpm install --frozen-lockfile
           pnpm --filter @foodie/db products:import
+          pnpm turbo run build --filter=@foodie/api^...
+          pnpm --filter @foodie/api catalog:seed
 
       - name: Deploy to Cloud Run
         env:

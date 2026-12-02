@@ -19,7 +19,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "catalog:seed": "tsx src/cli/seed-catalog.ts"
+    "catalog:seed": "tsx src/cli/seed-catalog.ts",
+    "catalog:generate": "tsx src/cli/generate-catalog.ts"
   },
   "dependencies": {
     "@foodie/db": "workspace:^",
