@@ -173,6 +173,7 @@
   },
   "recipeEdit": {
     "edit": "Editar",
+    "forkFailed": "No se pudo crear tu copia de la receta. Revisa la conexión e inténtalo de nuevo.",
     "title": "Editar receta",
     "delete": "Eliminar receta",
     "deleteTitle": "¿Eliminar la receta?",

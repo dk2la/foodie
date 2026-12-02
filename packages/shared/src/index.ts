@@ -61,6 +61,7 @@ export {
   type RecipeProduct,
   type RecipeSummary,
   recipeInputSchema,
+  recipeToInput,
   sourceSchema,
   stepInputSchema,
   type ValidRecipeInput,

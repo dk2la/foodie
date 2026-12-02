@@ -1,9 +1,9 @@
+import { recipeToInput } from "@foodie/shared";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { Button } from "@/components/form-fields";
 import { RecipeForm } from "@/components/recipe-form";
-import { recipeToInput } from "@/lib/recipe-form";
 import { useDeleteRecipe, useRecipe, useUpdateRecipe } from "@/lib/recipes";
 
 /** Edits a Personal Recipe in the creation form, pre-filled; also where it is deleted. */

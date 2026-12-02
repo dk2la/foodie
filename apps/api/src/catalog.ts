@@ -1,14 +1,23 @@
 import { type Db, schema } from "@foodie/db";
 import {
   type Language,
+  type Recipe,
   type RecipeInput,
   type RecipeSummary,
   recipeInputSchema,
+  recipeToInput,
 } from "@foodie/shared";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
-import { getCatalogRecipe, insertRecipe, isUuid, need, requestLanguage } from "./recipes.js";
+import {
+  getCatalogRecipe,
+  getRecipe,
+  insertRecipe,
+  isUuid,
+  need,
+  requestLanguage,
+} from "./recipes.js";
 
 const { products, recipeTranslations, recipes } = schema;
 
@@ -17,7 +26,8 @@ const MAX_PAGE_SIZE = 50;
 
 /**
  * Catalog Recipes: shared, read-only, in the caller's UI language (ADR 0027). There is no
- * route that writes them; the catalog is filled offline (`addCatalogRecipes`).
+ * route that writes them; the catalog is filled offline (`addCatalogRecipes`). A Fork copies
+ * one into the caller's Household (ADR 0029).
  */
 export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
   return new Hono<CallerEnv>()
@@ -46,7 +56,41 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
         : null;
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
+    })
+    .post("/:id/fork", async (c) => {
+      const id = c.req.param("id");
+      const { householdId, userId } = c.var.caller;
+      const fork = isUuid(id)
+        ? await forkCatalogRecipe(
+            need(db),
+            householdId,
+            id,
+            await requestLanguage(need(db), userId, c.req.header("accept-language")),
+          )
+        : null;
+      if (!fork) return c.json({ error: "not found" as const }, 404);
+      return c.json(fork, 201);
     });
+}
+
+/**
+ * Creates a Fork: a Personal Recipe of the Household copied from the Catalog Recipe as it
+ * reads in `language`, remembering where it came from (ADR 0029). Null if there is no such
+ * Catalog Recipe.
+ */
+export async function forkCatalogRecipe(
+  db: Db,
+  householdId: string,
+  catalogRecipeId: string,
+  language: Language,
+): Promise<Recipe | null> {
+  const original = await getCatalogRecipe(db, catalogRecipeId, language);
+  if (!original) return null;
+  const input = recipeInputSchema.parse(recipeToInput(original));
+  const { id } = await db.transaction((tx) =>
+    insertRecipe(tx, householdId, input, { forkedFromId: catalogRecipeId }),
+  );
+  return getRecipe(db, householdId, id, language);
 }
 
 export type CatalogPage = {
@@ -157,7 +201,7 @@ export async function addCatalogRecipes(db: Db, seeds: CatalogRecipeSeed[]): Pro
         .where(eq(recipes.id, seed.id));
       if (existing) return false;
 
-      const ids = await insertRecipe(tx, null, input, seed.id);
+      const ids = await insertRecipe(tx, null, input, { id: seed.id });
       const translations = Object.entries(seed.translations);
       if (translations.length) {
         await tx.insert(recipeTranslations).values(

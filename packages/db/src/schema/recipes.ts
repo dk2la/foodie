@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   index,
   integer,
   jsonb,
@@ -39,6 +40,8 @@ export const recipes = pgTable(
     /** Source: link to the original and its author. */
     sourceUrl: text(),
     sourceAuthor: text(),
+    /** For a Fork: the Catalog Recipe it was copied from; null once that is gone (ADR 0029). */
+    forkedFromId: uuid().references((): AnyPgColumn => recipes.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
