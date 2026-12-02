@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
+import { DeleteAccountButton } from "@/components/delete-account-button";
 import { LanguagePicker } from "@/components/language-picker";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
 import { ProSection } from "@/components/pro-section";
@@ -31,6 +32,7 @@ export default function ProfileScreen() {
       </Text>
       <ProSection />
       <LanguagePicker />
+      <DeleteAccountButton />
     </PlaceholderScreen>
   );
 }

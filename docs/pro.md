@@ -8,7 +8,7 @@ Pro is the RevenueCat entitlement `pro` (ADR 0008). The app buys through Revenue
 - Purchases, renewals, uncancellations, product changes and extensions set access until the event's expiration. A cancellation keeps access to the end of the paid period; a refund (cancellation with reason `CUSTOMER_SUPPORT`) and an expiration end it. Billing issues change nothing: access lasts until the expiration RevenueCat reported (including a grace period, if enabled).
 - Retried and out-of-order events are safe: each event sets state, and an event older than the stored one is ignored.
 - `GET /me` returns `user.isPro`.
-- `POST /me/pro/refresh` reads the caller's `pro` entitlement from the RevenueCat REST API (`REVENUECAT_SECRET_API_KEY`) and stores it, answering `{ isPro }`; 503 while the key is not set. The app calls it after a purchase or restore, so Pro opens at once and follows a restore to a new device (ADR 0017).
+- `POST /me/pro/refresh` reads the caller's `pro` entitlement from the RevenueCat REST API (`REVENUECAT_SECRET_API_KEY`) and stores it, answering `{ isPro }`; 503 while the key is not set. The app calls it after a purchase or restore, so Pro opens at once and follows a restore to a new device (ADR 0018).
 - A Pro feature route uses `proGuard(db, config)("<feature>")` after `requireCaller`. Without Pro it answers **403 `{ "error": "pro_required", "feature": "<feature>" }`**; the app shows the paywall on that error.
 - Features are listed in `FEATURES` in `apps/api/src/pro.ts`. Every one is Pro only unless listed in the `FREE_FEATURES` environment variable (comma separated), so a feature can be opened or closed without an app release:
 

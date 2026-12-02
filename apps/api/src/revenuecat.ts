@@ -82,7 +82,7 @@ type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
 /**
  * Asks RevenueCat whether a User has an entitlement right now: when it ends (null: never),
- * or null when they have never had it. Used when webhooks can't tell yet (ADR 0017).
+ * or null when they have never had it. Used when webhooks can't tell yet (ADR 0018).
  */
 export type SubscriberLookup = (
   appUserId: string,

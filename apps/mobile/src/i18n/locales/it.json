@@ -14,7 +14,14 @@
     "signingIn": "Accesso in corso…",
     "guest": "Ospite",
     "signedIn": "Accesso effettuato",
-    "notSignedIn": "Accesso non effettuato"
+    "notSignedIn": "Accesso non effettuato",
+    "deleteAccount": "Elimina account",
+    "deleteAccountTitle": "Eliminare l'account?",
+    "deleteAccountMessage": "Le tue ricette, il piano dei pasti, la lista della spesa, il profilo salute e tutti gli altri dati verranno eliminati definitivamente. L'operazione non può essere annullata.",
+    "deleteAccountConfirm": "Elimina",
+    "cancel": "Annulla",
+    "deletingAccount": "Eliminazione…",
+    "deleteAccountFailed": "Impossibile eliminare l'account. Riprova."
   },
   "pro": {
     "active": "Pro è attivo",

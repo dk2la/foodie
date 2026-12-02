@@ -60,5 +60,11 @@ export function createGuestSession({
     return send(input, init, await token());
   }
 
-  return { token, fetch: sessionFetch };
+  /** Forgets the current User's token, e.g. after account deletion; the next call starts a new Guest. */
+  async function reset(): Promise<void> {
+    pending = null;
+    await store.clear();
+  }
+
+  return { token, fetch: sessionFetch, reset };
 }

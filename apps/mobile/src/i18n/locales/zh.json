@@ -14,7 +14,14 @@
     "signingIn": "正在登录…",
     "guest": "访客",
     "signedIn": "已登录",
-    "notSignedIn": "未登录"
+    "notSignedIn": "未登录",
+    "deleteAccount": "删除账户",
+    "deleteAccountTitle": "删除账户？",
+    "deleteAccountMessage": "你的食谱、膳食计划、购物清单、健康档案及所有其他数据将被永久删除，且无法恢复。",
+    "deleteAccountConfirm": "删除",
+    "cancel": "取消",
+    "deletingAccount": "正在删除…",
+    "deleteAccountFailed": "无法删除账户，请重试。"
   },
   "pro": {
     "active": "Pro 已激活",

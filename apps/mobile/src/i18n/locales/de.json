@@ -14,7 +14,14 @@
     "signingIn": "Anmeldung…",
     "guest": "Gast",
     "signedIn": "Angemeldet",
-    "notSignedIn": "Nicht angemeldet"
+    "notSignedIn": "Nicht angemeldet",
+    "deleteAccount": "Konto löschen",
+    "deleteAccountTitle": "Konto löschen?",
+    "deleteAccountMessage": "Deine Rezepte, dein Essensplan, deine Einkaufsliste, dein Gesundheitsprofil und alle anderen Daten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "deleteAccountConfirm": "Löschen",
+    "cancel": "Abbrechen",
+    "deletingAccount": "Wird gelöscht…",
+    "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut."
   },
   "pro": {
     "active": "Pro ist aktiv",

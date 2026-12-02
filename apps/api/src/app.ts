@@ -1,6 +1,7 @@
 import type { Db } from "@foodie/db";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
+import { deleteAccount } from "./account.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
@@ -43,6 +44,12 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
         { user: { id: userId, isGuest, isPro, language }, household: { id: householdId } },
         200,
       );
+    })
+    .delete("/me", authed, async (c) => {
+      // Account deletion: the User, their Household and all their data. The app confirms first.
+      // `authed` answers 503 without a database, so `db` is set here.
+      if (db) await deleteAccount(db, c.var.caller.userId);
+      return c.json({ deleted: true as const }, 200);
     })
     .post("/me/pro/refresh", authed, async (c) => {
       // The app calls this after a purchase or restore, so Pro opens without waiting for the webhook.
