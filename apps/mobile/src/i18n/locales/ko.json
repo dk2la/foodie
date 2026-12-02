@@ -251,6 +251,14 @@
     "noQuantity": "분량 없음",
     "noConversion": "그램으로 환산 불가"
   },
+  "timerNotification": {
+    "body": "{{number}}단계: 시간이 다 됐어요",
+    "channel": "단계 타이머",
+    "askTitle": "타이머가 끝나면 알려 드릴까요?",
+    "askMessage": "앱이 백그라운드에 있어도 단계 타이머가 끝나면 Foodie가 알려 드려요. 나중에 설정에서 바꿀 수 있어요.",
+    "notNow": "나중에",
+    "allow": "계속"
+  },
   "onboarding": {
     "step": "{{total}}단계 중 {{current}}단계",
     "languageTitle": "언어 선택",
@@ -309,5 +317,23 @@
     "remove": "사진 삭제",
     "cameraDenied": "사진을 찍으려면 설정에서 카메라 접근을 허용하세요.",
     "uploadFailed": "레시피는 저장되었지만 사진을 업로드하지 못했습니다. 편집에서 다시 시도하세요."
+  },
+  "plan": {
+    "today": "오늘",
+    "previousWeek": "이전 주",
+    "nextWeek": "다음 주",
+    "loadFailed": "식단을 불러오지 못했습니다.",
+    "addTo": "{{slot}}에 추가",
+    "nothingPlanned": "계획 없음",
+    "addTitle": "식단에 추가",
+    "noRecipes": "아직 레시피가 없습니다. 먼저 레시피에서 만들어 주세요.",
+    "addToPlan": "식단에 추가",
+    "noCatalogRecipes": "카탈로그가 비어 있습니다."
+  },
+  "mealSlots": {
+    "breakfast": "아침",
+    "lunch": "점심",
+    "dinner": "저녁",
+    "snack": "간식"
   }
 }

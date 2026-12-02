@@ -9,6 +9,7 @@ import { catalogRoutes } from "./catalog.js";
 import { favoritesRoutes } from "./favorites.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
+import { mealPlanRoutes } from "./meal-plan.js";
 import { reportError } from "./observability.js";
 import type { PhotoStore } from "./photos.js";
 import {
@@ -118,6 +119,7 @@ export function createApp({
     .route("/catalog", catalogRoutes(db, authed))
     .route("/favorites", favoritesRoutes(db, authed))
     .route("/health-profile", healthProfileRoutes(db, authed))
+    .route("/meal-plan", mealPlanRoutes(db, authed))
     .onError(reportError);
 }
 
