@@ -10,8 +10,8 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import type { CallerEnv } from "./caller.js";
-import { recipeSearch } from "./recipe-search.js";
 import { type CatalogTexts, catalogTexts, textsHash } from "./catalog-translation.js";
+import { recipeSearch } from "./recipe-search.js";
 import {
   getCatalogRecipe,
   type InsertedRecipe,

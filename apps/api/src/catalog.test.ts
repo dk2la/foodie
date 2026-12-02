@@ -8,7 +8,12 @@ import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 const api = createTestApi();
 
 /** The four hand-written Recipes the catalog starts with; generated ones follow them. */
-const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
+const FULL_SEED = (await readCatalogSeed()).slice(0, 4);
+/** The same, seeded first without French, Japanese and Korean, to see English as fallback. */
+const CATALOG_SEED = FULL_SEED.map(({ translations: { fr, ja, ko, ...rest }, ...seed }) => ({
+  ...seed,
+  translations: rest,
+}));
 
 const SHAKSHUKA = "c47a1000-0000-4000-8000-000000000001";
 const OATS = "c47a1000-0000-4000-8000-000000000002";
@@ -63,7 +68,7 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
       (await page({ limit: "50" }, language)).recipes.map((r) => r.title);
     expect(await titles("ru")).toContain("Шакшука");
     expect(await titles("ru")).toContain("Ленивая овсянка с бананом");
-    // No French translation in the seed.
+    // No French translation seeded yet.
     expect(await titles("fr")).toContain("Overnight oats with banana");
   });
 
@@ -177,6 +182,35 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     if (created.status !== 201) throw new Error(`create failed: ${created.status}`);
     expect((await link((await created.json()).id)).status).toBe(404);
     expect((await link("not-a-uuid")).status).toBe(404);
+  });
+
+  it("adds translations to Recipes seeded before, keeping their rows", async () => {
+    const before = await catalogRecipe(OATS);
+    const ko = FULL_SEED[1]?.translations.ko;
+
+    expect(await addCatalogRecipes(api.db, FULL_SEED)).toBe(0);
+
+    const recipe = await catalogRecipe(OATS, "ko");
+    expect(recipe.title).toBe(ko?.title);
+    expect(recipe.steps.map((s) => s.text)).toEqual(ko?.steps);
+    expect(recipe.ingredientGroups[1]?.ingredients[0]?.name).toBe(ko?.ingredients?.banana?.name);
+    expect(await catalogRecipe(OATS)).toEqual(before);
+    expect((await catalogRecipe(SHAKSHUKA, "fr")).title).toBe(FULL_SEED[0]?.translations.fr?.title);
+  });
+
+  it("leaves translations alone when the seeded Recipe's English differs", async () => {
+    const [shakshuka] = FULL_SEED;
+    if (!shakshuka) throw new Error("no seed");
+    const changed = {
+      ...shakshuka,
+      recipe: { ...shakshuka.recipe, title: "Baked eggs in tomato sauce" },
+      translations: { ko: { title: "Changed" } },
+    };
+
+    expect(await addCatalogRecipes(api.db, [changed])).toBe(0);
+
+    expect((await catalogRecipe(SHAKSHUKA, "ko")).title).toBe(shakshuka.translations.ko?.title);
+    expect((await catalogRecipe(SHAKSHUKA)).title).toBe("Shakshuka");
   });
 
   it("requires a session", async () => {

@@ -135,7 +135,9 @@ export function translationProblems(seed: CatalogRecipeSeed, t: CatalogTranslati
   for (const [part, source, text] of pairs) {
     if (!text.trim()) problems.push(`${part}: empty`);
     else if (numbersIn(source) !== numbersIn(text)) {
-      problems.push(`${part}: numbers ${numbersIn(text) || "none"} instead of ${numbersIn(source)}`);
+      problems.push(
+        `${part}: numbers ${numbersIn(text) || "none"} instead of ${numbersIn(source)}`,
+      );
     }
   }
   return problems;
@@ -190,7 +192,10 @@ export async function translateCatalogRecipe(
         .flatMap((g) => g.ingredients)
         .map((i) => {
           const found = ingredients.find((a) => a.key === i.key);
-          return [i.key, { name: found?.name ?? "", note: i.note === null ? null : (found?.note ?? null) }];
+          return [
+            i.key,
+            { name: found?.name ?? "", note: i.note === null ? null : (found?.note ?? null) },
+          ];
         }),
     ),
     steps: answer.steps,

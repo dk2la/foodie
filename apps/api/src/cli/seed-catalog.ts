@@ -1,5 +1,6 @@
 // Adds the committed Catalog Recipes (seed/catalog-recipes.json) to the database at
-// DATABASE_URL. Idempotent: Recipes already there are left untouched, so it runs on every deploy.
+// DATABASE_URL. Idempotent: Recipes already there keep their rows and get the seed's current
+// translations (ADR 0040), so it runs on every deploy.
 // Run after migrations and `products:import`, so Ingredients match their Products:
 //   DATABASE_URL=... pnpm --filter @foodie/api catalog:seed
 import { createDb } from "@foodie/db";

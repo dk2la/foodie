@@ -15,10 +15,7 @@
 import { appendFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { createDb, readProductSeed } from "@foodie/db";
-import { createOpenRouter } from "@openrouter/ai-sdk-provider";
-import { generateText, Output } from "ai";
 import {
-  type Ask,
   type GeneratedCatalogRecipe,
   generateCatalogRecipe,
   planDishes,
@@ -32,8 +29,8 @@ import {
   writeJsonFile,
 } from "../catalog-seed.js";
 import { productsByFdcId } from "../catalog-verification.js";
+import { DEFAULT_MODEL, openRouterAsk } from "./openrouter.js";
 
-const DEFAULT_MODEL = "anthropic/claude-sonnet-4.5";
 /** Recipes generated at the same time. */
 const PARALLEL = 4;
 
@@ -47,27 +44,10 @@ const { values } = parseArgs({
 const count = Number(values.count);
 if (!Number.isInteger(count) || count < 1) throw new Error(`--count: expected a number`);
 const modelId = values.model || DEFAULT_MODEL;
-const apiKey = process.env.OPENROUTER_API_KEY;
-if (!apiKey) throw new Error("OPENROUTER_API_KEY is not set");
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
 
-const openrouter = createOpenRouter({ apiKey, appName: "Foodie" });
-let costUsd = 0;
-const ask: Ask = async ({ schema, system, prompt }) => {
-  const { output } = await generateText({
-    model: openrouter(modelId, { usage: { include: true } }),
-    output: Output.object({ schema }),
-    system,
-    prompt,
-    onStepEnd: (step) => {
-      const cost = (step.providerMetadata?.openrouter as { usage?: { cost?: unknown } } | undefined)
-        ?.usage?.cost;
-      if (typeof cost === "number") costUsd += cost;
-    },
-  });
-  return output;
-};
+const { ask, costUsd } = openRouterAsk(modelId);
 
 const db = createDb(url, { max: 4 });
 try {
@@ -107,7 +87,7 @@ try {
   }
 
   const passed = lines.filter((l) => l.startsWith("- OK ")).length;
-  const header = `Generated ${lines.length} of ${dishes.length} planned Catalog Recipes with \`${modelId}\` for $${costUsd.toFixed(2)}: ${passed} passed verification and were added to \`apps/api/seed/catalog-recipes.json\`, ${lines.length - passed} were flagged into \`apps/api/seed/catalog-review.json\`.`;
+  const header = `Generated ${lines.length} of ${dishes.length} planned Catalog Recipes with \`${modelId}\` for $${costUsd().toFixed(2)}: ${passed} passed verification and were added to \`apps/api/seed/catalog-recipes.json\`, ${lines.length - passed} were flagged into \`apps/api/seed/catalog-review.json\`.`;
   console.log(header);
   if (values.summary) await appendFile(values.summary, `${header}\n\n${lines.join("\n")}\n`);
 } finally {
