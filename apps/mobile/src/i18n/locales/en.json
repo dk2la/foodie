@@ -529,5 +529,12 @@
     "haveAtHome": "I usually have it at home",
     "needToBuy": "Add to the list",
     "cancel": "Cancel"
+  },
+  "importNotification": {
+    "channel": "Import notifications",
+    "askTitle": "Get notified when your import is ready?",
+    "askMessage": "Foodie can tell you when the recipe is ready to review, even if you leave the app. You can change this later in Settings.",
+    "notNow": "Not now",
+    "allow": "Continue"
   }
 }

@@ -529,5 +529,12 @@
     "haveAtHome": "いつも家にある",
     "needToBuy": "リストに追加",
     "cancel": "キャンセル"
+  },
+  "importNotification": {
+    "channel": "取り込みの通知",
+    "askTitle": "取り込みが終わったら通知しますか？",
+    "askMessage": "アプリを離れていても、レシピを確認できるようになったら Foodie がお知らせします。あとで「設定」から変更できます。",
+    "notNow": "今はしない",
+    "allow": "続ける"
   }
 }
