@@ -1,19 +1,44 @@
-import type { Language, RecipeInput, RecipeSummary } from "@foodie/shared";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Language, Recipe, RecipeInput, RecipeSummary } from "@foodie/shared";
+import {
+  keepPreviousData,
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { aiRefusal } from "./ai-errors";
 import { api } from "./api";
+import { type PhotoChange, photoPart } from "./recipe-photo";
+import { apiUrl, session } from "./session";
 
-/** The Household's Personal Recipes, newest first. */
-export function useRecipes() {
+/**
+ * The Household's Personal Recipes, newest first; with a search query `q`, those matching it by
+ * title or Product, title matches first.
+ */
+export function useRecipes(query = "") {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+  const q = query.trim();
   return useQuery({
-    queryKey: ["recipes"],
+    // The full list keeps the key that mutations update in place.
+    queryKey: q ? ["recipes", "search", language, q] : ["recipes"],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const res = await api.recipes.$get();
+      const res = await api.recipes.$get(
+        { query: q ? { q } : {} },
+        { headers: { "Accept-Language": language } },
+      );
       if (!res.ok) throw new Error(`Loading recipes failed with HTTP ${res.status}`);
       return (await res.json()).recipes;
     },
   });
+}
+
+/** Marks the list and every search result stale after a Recipe changes. */
+function invalidateLists(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+  void queryClient.invalidateQueries({ queryKey: ["recipes", "search"] });
 }
 
 /** A Recipe with its Products named in the UI language. */
@@ -48,7 +73,7 @@ export function useCreateRecipe() {
     },
     onSuccess: (recipe) => {
       queryClient.setQueryData(["recipes", recipe.id, language], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
@@ -70,7 +95,7 @@ export function useUpdateRecipe(id: string) {
       // Copies cached in other UI languages are stale now.
       queryClient.removeQueries({ queryKey: ["recipes", recipe.id] });
       queryClient.setQueryData(["recipes", recipe.id, language], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
@@ -89,7 +114,34 @@ export function useDeleteRecipe(id: string) {
       queryClient.setQueryData<RecipeSummary[]>(["recipes"], (list) =>
         list?.filter((r) => r.id !== id),
       );
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
+    },
+  });
+}
+
+/**
+ * Applies the form's photo to a saved Recipe: uploads a picked photo (the API resizes it and
+ * deletes the one it replaces) or removes the stored one.
+ */
+export function useSaveRecipePhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, change }: { id: string; change: PhotoChange }) => {
+      if (change.kind === "none") return null;
+      const res =
+        change.kind === "upload"
+          ? await session.fetch(`${apiUrl}/recipes/${id}/photo`, {
+              method: "PUT",
+              body: photoForm(change.uri, change.mimeType),
+            })
+          : await api.recipes[":id"].photo.$delete({ param: { id } });
+      if (res.status !== 200) throw new Error(`Saving the photo failed with HTTP ${res.status}`);
+      return (await res.json()) as Recipe;
+    },
+    onSuccess: (recipe) => {
+      if (!recipe) return;
+      queryClient.setQueryData(["recipes", recipe.id], recipe);
+      invalidateLists(queryClient);
     },
   });
 }
@@ -114,9 +166,16 @@ export function useTranslateRecipe(id: string) {
     },
     onSuccess: (recipe) => {
       queryClient.setQueryData(["recipes", recipe.id], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
+}
+
+function photoForm(uri: string, mimeType: string | null): FormData {
+  const form = new FormData();
+  // React Native uploads a file part given as { uri, name, type }.
+  form.append("photo", photoPart(uri, mimeType) as unknown as Blob);
+  return form;
 }
 
 /** Products matching what the user typed, named in the UI language where the database has it. */

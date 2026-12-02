@@ -5,9 +5,14 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { TimerAlarm } from "@/components/recipe/step-timer";
 import { useLanguageSync } from "@/i18n/user-language";
+// Registers the Meal Plan's offline mutations before the saved queue is restored.
+import "@/lib/meal-plan";
 import { OfflineQueryProvider } from "@/lib/offline";
 import { withErrorReporting } from "../lib/observability";
 import { useGuestSession } from "../lib/use-me";
+
+// A screen opened from a link (a Recipe Link) sits on top of the tabs, so Back leads into the app.
+export const unstable_settings = { anchor: "(tabs)" };
 
 function RootLayout() {
   return (

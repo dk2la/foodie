@@ -1,16 +1,24 @@
+import { Image } from "expo-image";
 import { Link, useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
+import { SearchField } from "@/components/search-field";
 import { minutesOf } from "@/lib/recipe-card";
 import { useRecipes } from "@/lib/recipes";
+import { useDebounced } from "@/lib/use-debounced";
 
-/** The Household's Personal Recipes. */
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** The Household's Personal Recipes, searchable by title and Product. */
 export default function RecipesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const recipes = useRecipes();
+  const [search, setSearch] = useState("");
+  const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
+  const recipes = useRecipes(query);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-black">
@@ -20,6 +28,7 @@ export default function RecipesScreen() {
         </Text>
         <Button title={t("recipes.new")} onPress={() => router.push("/recipes/new")} />
       </View>
+      <SearchField value={search} onChange={setSearch} />
       {recipes.isPending ? (
         <ActivityIndicator className="mt-8" />
       ) : recipes.isError ? (
@@ -40,25 +49,36 @@ export default function RecipesScreen() {
           contentContainerClassName="gap-2 px-4 pb-8"
           ListEmptyComponent={
             <Text className="mt-8 text-center text-base text-neutral-500">
-              {t("recipes.empty")}
+              {query.trim() ? t("search.noResults") : t("recipes.empty")}
             </Text>
           }
           renderItem={({ item }) => {
             const minutes = minutesOf(item);
             return (
               <Link href={{ pathname: "/recipes/[id]", params: { id: item.id } }} asChild>
-                <Pressable className="gap-1 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
-                  <Text className="text-lg font-medium text-black dark:text-white">
-                    {item.title}
-                  </Text>
-                  <Text className="text-sm text-neutral-500">
-                    {[
-                      t("recipes.servings", { count: item.servings }),
-                      minutes !== null ? t("recipes.minutes", { count: minutes }) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Text>
+                <Pressable className="flex-row items-center gap-3 rounded-2xl border border-neutral-200 p-3 dark:border-neutral-800">
+                  {item.photo ? (
+                    <Image
+                      source={{ uri: item.photo.small }}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                      recyclingKey={item.id}
+                      style={{ width: 64, height: 64, borderRadius: 12 }}
+                    />
+                  ) : null}
+                  <View className="flex-1 gap-1">
+                    <Text className="text-lg font-medium text-black dark:text-white">
+                      {item.title}
+                    </Text>
+                    <Text className="text-sm text-neutral-500">
+                      {[
+                        t("recipes.servings", { count: item.servings }),
+                        minutes !== null ? t("recipes.minutes", { count: minutes }) : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Text>
+                  </View>
                 </Pressable>
               </Link>
             );

@@ -12,7 +12,7 @@ import { apiUrl } from "./session";
 const LIST = ["conversations"];
 const one = (id: string) => ["conversations", id];
 
-/** The id of a Conversation that does not exist yet: the first message creates it (ADR 0030). */
+/** The id of a Conversation that does not exist yet: the first message creates it (ADR 0037). */
 export const newConversationId = () => randomUUID();
 
 /** Whether the device is online, as TanStack Query sees it. */

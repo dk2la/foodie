@@ -1,10 +1,13 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { Button } from "@/components/form-fields";
 import { RecipeForm } from "@/components/recipe-form";
+import { RecipePhotoField } from "@/components/recipe-photo-field";
 import { recipeToInput } from "@/lib/recipe-form";
-import { useDeleteRecipe, useRecipe, useUpdateRecipe } from "@/lib/recipes";
+import { type PhotoDraft, photoChange, photoDraftOf } from "@/lib/recipe-photo";
+import { useDeleteRecipe, useRecipe, useSaveRecipePhoto, useUpdateRecipe } from "@/lib/recipes";
 
 /** Edits a Personal Recipe in the creation form, pre-filled; also where it is deleted. */
 export default function EditRecipeScreen() {
@@ -14,6 +17,10 @@ export default function EditRecipeScreen() {
   const recipe = useRecipe(id);
   const update = useUpdateRecipe(id);
   const remove = useDeleteRecipe(id);
+  const savePhoto = useSaveRecipePhoto();
+  // Undefined until the user changes the photo: the saved one is shown.
+  const [draft, setPhoto] = useState<PhotoDraft | undefined>(undefined);
+  const photo = draft === undefined ? photoDraftOf(recipe.data?.photo ?? null) : draft;
 
   const confirmDelete = () =>
     Alert.alert(t("recipeEdit.deleteTitle"), t("recipeEdit.deleteMessage"), [
@@ -45,9 +52,18 @@ export default function EditRecipeScreen() {
       ) : (
         <RecipeForm
           initial={recipeToInput(recipe.data)}
-          saving={update.isPending}
-          saveFailed={update.isError}
-          onSubmit={(input) => update.mutate(input, { onSuccess: () => router.back() })}
+          saving={update.isPending || savePhoto.isPending}
+          saveFailed={update.isError || savePhoto.isError}
+          header={<RecipePhotoField value={photo} onChange={setPhoto} />}
+          onSubmit={(input) =>
+            update.mutate(input, {
+              onSuccess: () =>
+                savePhoto.mutate(
+                  { id, change: photoChange(recipe.data.photo, photo) },
+                  { onSuccess: () => router.back() },
+                ),
+            })
+          }
           footer={
             <Pressable
               accessibilityRole="button"

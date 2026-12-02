@@ -1,7 +1,7 @@
 import { type ConversationMessage, readNutritionistEvents } from "@foodie/shared";
 import { aiRefusal } from "./ai-errors";
 
-// Sending a message to the Nutritionist and reading the streamed reply (ADR 0030). Kept free
+// Sending a message to the Nutritionist and reading the streamed reply (ADR 0037). Kept free
 // of React Native so it can be tested on its own.
 
 type Fetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
