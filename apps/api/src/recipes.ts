@@ -2,6 +2,7 @@ import { type Db, schema } from "@foodie/db";
 import {
   type Difficulty,
   isLanguage,
+  LANGUAGES,
   type Language,
   type Recipe,
   type RecipeProduct,
@@ -11,11 +12,14 @@ import {
   type ValidRecipeInput,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
+import * as Sentry from "@sentry/node";
 import { and, asc, desc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
+import { AiFailedError, type AiGateway } from "./ai.js";
 import type { CallerEnv } from "./caller.js";
 import { getLanguage } from "./language.js";
+import { translateRecipe } from "./recipe-translation.js";
 
 const {
   productNames,
@@ -29,8 +33,20 @@ const {
 
 class UnknownProductError extends Error {}
 
+/** What the Pro route `POST /recipes/:id/translation` needs. */
+export type TranslationDeps = {
+  /** `proGuard(...)("recipe-translation")`. */
+  requirePro: MiddlewareHandler<CallerEnv>;
+  /** Null without OPENROUTER_API_KEY: the route answers 503. */
+  ai: AiGateway | null;
+};
+
 /** Personal Recipes of the caller's Household. Every query is scoped by `householdId`. */
-export function recipesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
+export function recipesRoutes(
+  db: Db | null,
+  authed: MiddlewareHandler<CallerEnv>,
+  translation: TranslationDeps,
+) {
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
@@ -87,6 +103,24 @@ export function recipesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
         throw error;
       }
     })
+    .post("/:id/translation", translation.requirePro, validLanguage, async (c) => {
+      // Translates a Personal Recipe and saves the translation as a new Personal Recipe.
+      const id = c.req.param("id");
+      const { householdId, userId } = c.var.caller;
+      const recipe = isUuid(id) ? await getRecipe(need(db), householdId, id) : null;
+      if (!recipe) return c.json({ error: "not found" as const }, 404);
+      if (!translation.ai) return c.json({ error: "ai is not configured" as const }, 503);
+      const { language } = c.req.valid("json");
+      try {
+        const input = await translateRecipe(translation.ai, userId, recipe, language);
+        const shown = await requestLanguage(need(db), userId, c.req.header("accept-language"));
+        return c.json(await createRecipe(need(db), householdId, input, shown), 201);
+      } catch (error) {
+        if (!(error instanceof AiFailedError)) throw error;
+        Sentry.captureException(error);
+        return c.json({ error: "translation failed" as const }, 502);
+      }
+    })
     .delete("/:id", async (c) => {
       const id = c.req.param("id");
       const deleted = isUuid(id) && (await deleteRecipe(need(db), c.var.caller.householdId, id));
@@ -99,6 +133,10 @@ const validRecipe = zValidator("json", recipeInputSchema, (result, c) => {
   if (!result.success) {
     return c.json({ error: "invalid recipe" as const, issues: result.error.issues }, 400);
   }
+});
+
+const validLanguage = zValidator("json", z.object({ language: z.enum(LANGUAGES) }), (result, c) => {
+  if (!result.success) return c.json({ error: "invalid language" as const }, 400);
 });
 
 export function isUuid(id: string): boolean {
@@ -199,7 +237,7 @@ export async function deleteRecipe(db: Db, householdId: string, id: string): Pro
 
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/** Row ids of a just inserted Recipe's parts, for attaching translations (ADR 0025). */
+/** Row ids of a just inserted Recipe's parts, for attaching translations (ADR 0026). */
 export type InsertedRecipe = {
   id: string;
   /** Ingredient Group ids by position. */

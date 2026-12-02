@@ -40,7 +40,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 ## Stage 2 — Cooking Mode
 
-- [ ] Step-by-step screen, large font, keep-awake, per-step Ingredients.
+- [x] Step-by-step screen, large font, keep-awake, per-step Ingredients.
 - [ ] Parallel Step Timers, local notifications, in-context permission prompt.
 - [ ] Live Activity / Dynamic Island on iOS, ongoing notification on Android.
 

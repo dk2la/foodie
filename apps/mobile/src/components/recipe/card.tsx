@@ -12,17 +12,24 @@ import { RecipeSource } from "@/components/recipe/source";
 import { RecipeSteps } from "@/components/recipe/steps";
 import { nutritionOf } from "@/lib/recipe-card";
 
+type CardActions = {
+  /** Header actions the Recipe allows (Edit for a Personal Recipe). */
+  headerRight?: (recipe: Recipe) => ReactNode;
+  /** Starts Cooking Mode at the Servings shown; no button without it. */
+  onCook?: (servings: number) => void;
+  /** Shown at the bottom of the card. */
+  footer?: ReactNode;
+};
+
 /**
- * A screen showing the recipe card for any Recipe, Personal or Catalog. `headerRight` holds the
- * actions the Recipe allows (Edit for a Personal Recipe; none yet for a Catalog Recipe).
+ * A screen showing the recipe card for any Recipe, Personal or Catalog; each passes the
+ * actions it allows.
  */
 export function RecipeCardScreen({
   recipe,
   headerRight,
-}: {
-  recipe: UseQueryResult<Recipe>;
-  headerRight?: (recipe: Recipe) => ReactNode;
-}) {
+  ...actions
+}: CardActions & { recipe: UseQueryResult<Recipe> }) {
   const { t } = useTranslation();
   const data = recipe.data;
 
@@ -45,14 +52,19 @@ export function RecipeCardScreen({
           <Button variant="secondary" title={t("recipes.retry")} onPress={() => recipe.refetch()} />
         </View>
       ) : (
-        <RecipeCard recipe={data} />
+        <RecipeCard recipe={data} {...actions} />
       )}
     </>
   );
 }
 
 /** The recipe card. Its sections live in components/recipe/. */
-function RecipeCard({ recipe }: { recipe: Recipe }) {
+function RecipeCard({
+  recipe,
+  onCook,
+  footer,
+}: Omit<CardActions, "headerRight"> & { recipe: Recipe }) {
+  const { t } = useTranslation();
   // Servings shown on the card; starts at the Recipe's own and is not saved.
   const [servings, setServings] = useState(recipe.servings);
   const nutrition = useMemo(() => nutritionOf(recipe), [recipe]);
@@ -69,6 +81,9 @@ function RecipeCard({ recipe }: { recipe: Recipe }) {
         onServingsChange={setServings}
         excluded={nutrition.excluded}
       />
+      {onCook && recipe.steps.length ? (
+        <Button title={t("cookingMode.start")} onPress={() => onCook(servings)} />
+      ) : null}
       <RecipeNutrition
         recipe={recipe}
         perServing={nutrition.perServing}
@@ -76,6 +91,7 @@ function RecipeCard({ recipe }: { recipe: Recipe }) {
       />
       <RecipeSteps recipe={recipe} servings={servings} />
       <RecipeSource source={recipe.source} />
+      {footer}
     </ScrollView>
   );
 }

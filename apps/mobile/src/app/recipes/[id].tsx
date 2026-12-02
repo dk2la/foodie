@@ -1,12 +1,14 @@
-import { Link, useLocalSearchParams } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 import { RecipeCardScreen } from "@/components/recipe/card";
+import { TranslateRecipe } from "@/components/recipe/translate";
 import { useRecipe } from "@/lib/recipes";
 
-/** A Personal Recipe's card, with Edit. */
+/** A Personal Recipe's card, with Edit, Cooking Mode and Translate. */
 export default function RecipeScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const recipe = useRecipe(id);
 
@@ -18,6 +20,13 @@ export default function RecipeScreen() {
           <Text className="text-base text-blue-600">{t("recipeEdit.edit")}</Text>
         </Link>
       )}
+      onCook={(servings) =>
+        router.push({
+          pathname: "/recipes/cook/[id]",
+          params: { id, servings: String(servings) },
+        })
+      }
+      footer={<TranslateRecipe recipeId={id} />}
     />
   );
 }
