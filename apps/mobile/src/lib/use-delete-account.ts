@@ -16,7 +16,9 @@ export function useDeleteAccount() {
     onSuccess: async () => {
       forgetUser();
       await session.reset();
-      // Cached data belonged to the deleted User; refetching `me` signs in as a new Guest.
+      // Cached data and queued offline edits belonged to the deleted User: drop them (the
+      // persisted cache follows). Refetching `me` signs in as a new Guest.
+      queryClient.getMutationCache().clear();
       await queryClient.resetQueries();
     },
   });

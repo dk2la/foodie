@@ -10,6 +10,10 @@ export const users = pgTable("users", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   isGuest: boolean("is_guest").notNull().default(false),
+  // Our own columns, unknown to Better Auth. UI language; null until the app first saves it.
+  language: text("language"),
+  // When the device made the edit that set `language`, so an older offline edit never wins (ADR 0004).
+  languageChangedAt: timestamp("language_changed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
