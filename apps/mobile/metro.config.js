@@ -1,6 +1,7 @@
-const { getDefaultConfig } = require("expo/metro-config");
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 const { withNativeWind } = require("nativewind/metro");
 
-const config = getDefaultConfig(__dirname);
+// Expo default config plus Sentry debug IDs, so crash stack traces map to source.
+const config = getSentryExpoConfig(__dirname);
 
 module.exports = withNativeWind(config, { input: "./src/global.css" });

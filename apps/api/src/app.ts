@@ -2,6 +2,7 @@ import type { Db } from "@foodie/db";
 import { Hono } from "hono";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
+import { reportError } from "./observability.js";
 import { productsRoutes } from "./products.js";
 
 export interface AppDeps {
@@ -25,7 +26,8 @@ export function createApp({ db, auth }: AppDeps) {
       const { userId, householdId, isGuest } = c.var.caller;
       return c.json({ user: { id: userId, isGuest }, household: { id: householdId } }, 200);
     })
-    .route("/products", productsRoutes(db));
+    .route("/products", productsRoutes(db))
+    .onError(reportError);
 }
 
 export type AppType = ReturnType<typeof createApp>;

@@ -2,6 +2,9 @@ import { createDb } from "@foodie/db";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
 import { type Auth, createAuth } from "./auth.js";
+import { initSentry } from "./observability.js";
+
+initSentry(process.env);
 
 const port = Number(process.env.PORT ?? 8080);
 const databaseUrl = process.env.DATABASE_URL;

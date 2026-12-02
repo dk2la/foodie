@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { api } from "./api";
+import { identifyUser } from "./observability";
 
-/** The current User and their Household. */
+/** The current User and their Household. The first call on a device creates a Guest. */
 export function useMe() {
   return useQuery({
     queryKey: ["me"],
@@ -11,4 +13,12 @@ export function useMe() {
       return res.json();
     },
   });
+}
+
+/** Starts the session on launch and identifies the User (opaque id only) to Sentry and PostHog. */
+export function useGuestSession() {
+  const userId = useMe().data?.user.id;
+  useEffect(() => {
+    if (userId) identifyUser(userId);
+  }, [userId]);
 }
