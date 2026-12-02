@@ -3,6 +3,7 @@ import "@/i18n";
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { TimerAlarm } from "@/components/recipe/step-timer";
 import { useLanguageSync } from "@/i18n/user-language";
 import { OfflineQueryProvider } from "@/lib/offline";
 import { withErrorReporting } from "../lib/observability";
@@ -12,6 +13,7 @@ function RootLayout() {
   return (
     <OfflineQueryProvider>
       <GuestSession />
+      <TimerAlarm />
       <Stack screenOptions={{ headerShown: false }} />
       <StatusBar style="auto" />
     </OfflineQueryProvider>
