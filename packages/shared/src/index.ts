@@ -1,4 +1,25 @@
 export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
+export {
+  ACTIVITY_LEVELS,
+  type ActivityLevel,
+  ALLERGIES,
+  type Allergy,
+  DIET_TYPES,
+  type DietType,
+  GOALS,
+  type Goal,
+  HEALTH_CONSENT_VERSION,
+  type HealthProfileInput,
+  healthConsentInput,
+  healthProfileInput,
+  MAX_DISLIKED_PRODUCTS,
+  PACES,
+  type Pace,
+  RED_FLAG_CONDITIONS,
+  type RedFlagCondition,
+  SEXES,
+  type Sex,
+} from "./health.js";
 export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
   dailyNutrition,

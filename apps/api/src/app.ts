@@ -4,6 +4,7 @@ import { validator } from "hono/validator";
 import { deleteAccount } from "./account.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
+import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
 import { hasEntitlement, type ProConfig, revenueCatWebhook } from "./pro.js";
@@ -66,7 +67,9 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
     .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
     .route("/recipes", recipesRoutes(db, authed))
+    .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
 }
 
 export type AppType = ReturnType<typeof createApp>;
+export type { HealthProfile } from "./health-profile.js";
