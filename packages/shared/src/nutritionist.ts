@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isIsoDate } from "./meal-plan.js";
 
 // Conversations with the Nutritionist (GLOSSARY): what the API and the app exchange.
 // A reply streams as NDJSON: one `NutritionistEvent` per line.
@@ -10,9 +11,13 @@ export const CONVERSATION_LIMITS = {
   title: 80,
 } as const;
 
-/** What the User sends to the Nutritionist. */
+/**
+ * What the User sends to the Nutritionist. `today` is the device's calendar date (YYYY-MM-DD),
+ * so the Meal Plan in the Nutritionist's context starts on the User's day; UTC when left out.
+ */
 export const nutritionistMessageInput = z.object({
   text: z.string().trim().min(1).max(CONVERSATION_LIMITS.message),
+  today: z.string().refine(isIsoDate, "must be a date as YYYY-MM-DD").optional(),
 });
 
 /** A Conversation's new title. */

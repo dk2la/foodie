@@ -37,6 +37,7 @@ function send(res: Response) {
     apiUrl: API,
     conversationId: ID,
     text: "What about fiber?",
+    today: "2026-12-02",
     onDelta: (soFar) => deltas.push(soFar),
   });
   return { result, requests, deltas };
@@ -57,7 +58,10 @@ describe("sendNutritionistMessage", () => {
     expect(requests).toHaveLength(1);
     expect(requests[0]?.url).toBe(`${API}/conversations/${ID}/messages`);
     expect(requests[0]?.init?.method).toBe("POST");
-    expect(JSON.parse(String(requests[0]?.init?.body))).toEqual({ text: "What about fiber?" });
+    expect(JSON.parse(String(requests[0]?.init?.body))).toEqual({
+      text: "What about fiber?",
+      today: "2026-12-02",
+    });
   });
 
   it("fails when the reply breaks off", async () => {

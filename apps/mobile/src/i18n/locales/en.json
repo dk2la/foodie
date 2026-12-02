@@ -25,7 +25,13 @@
     "dietNote": "Diet and allergen filters go by each ingredient's product and hide recipes with ingredients we couldn't recognize. Always check the labels.",
     "cuisine": "Cuisine",
     "tags": "Tags",
-    "noMatch": "No recipes match these filters."
+    "noMatch": "No recipes match these filters.",
+    "healthChip": "Health Profile: {{list}}",
+    "healthOff": "Health Profile filter off",
+    "healthTurnOff": "Shows recipes your Health Profile rules out",
+    "healthTurnOn": "Hides recipes your Health Profile rules out again",
+    "healthTitle": "My Health Profile",
+    "healthNote": "Hide recipes that don't fit my diet and allergies. Switching this off lasts until the app restarts."
   },
   "favorites": {
     "title": "Favorites",
@@ -468,6 +474,8 @@
     "deleteTitle": "Delete this conversation?",
     "deleteMessage": "Its messages will be deleted for good.",
     "actionFailed": "That didn't work. Please try again.",
-    "replyFailed": "The Nutritionist couldn't reply. Please try again."
+    "replyFailed": "The Nutritionist couldn't reply. Please try again.",
+    "disclaimer": "The Nutritionist is not medical advice. Talk to a doctor or dietitian about your health.",
+    "redFlags": "With {{list}}, the Nutritionist won't build a plan or set calorie targets. Please talk to a doctor or dietitian."
   }
 }

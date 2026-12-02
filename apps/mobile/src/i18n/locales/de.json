@@ -25,7 +25,13 @@
     "dietNote": "Ernährungs- und Allergenfilter richten sich nach dem Produkt jeder Zutat und blenden Rezepte mit nicht erkannten Zutaten aus. Prüfe immer die Etiketten.",
     "cuisine": "Küche",
     "tags": "Tags",
-    "noMatch": "Keine Rezepte passen zu diesen Filtern."
+    "noMatch": "Keine Rezepte passen zu diesen Filtern.",
+    "healthChip": "Gesundheitsprofil: {{list}}",
+    "healthOff": "Gesundheitsprofil-Filter aus",
+    "healthTurnOff": "Zeigt Rezepte, die dein Gesundheitsprofil ausschließt",
+    "healthTurnOn": "Blendet Rezepte, die dein Gesundheitsprofil ausschließt, wieder aus",
+    "healthTitle": "Mein Gesundheitsprofil",
+    "healthNote": "Rezepte ausblenden, die nicht zu meiner Ernährung und meinen Allergien passen. Ausgeschaltet bleibt es bis zum Neustart der App."
   },
   "favorites": {
     "title": "Favoriten",
@@ -468,6 +474,8 @@
     "deleteTitle": "Dieses Gespräch löschen?",
     "deleteMessage": "Seine Nachrichten werden endgültig gelöscht.",
     "actionFailed": "Das hat nicht geklappt. Bitte versuch es erneut.",
-    "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut."
+    "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut.",
+    "disclaimer": "Der Ernährungsberater ersetzt keine ärztliche Beratung. Sprich über deine Gesundheit mit einem Arzt oder einer Ernährungsfachkraft.",
+    "redFlags": "Bei {{list}} erstellt der Ernährungsberater keinen Plan und legt keine Kalorienziele fest. Bitte sprich mit einem Arzt oder einer Ernährungsfachkraft."
   }
 }

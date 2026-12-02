@@ -1,22 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { schema } from "@foodie/db";
-import { type NutritionistEvent, readNutritionistEvents } from "@foodie/shared";
+import {
+  HEALTH_CONSENT_VERSION,
+  type HealthProfileInput,
+  type NutritionistEvent,
+  readNutritionistEvents,
+} from "@foodie/shared";
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_QUOTAS } from "../ai.js";
 import { createTestApi, testDatabaseUrl } from "../test/harness.js";
 import { COST_PER_CALL } from "../test/mock-ai.js";
 import { HISTORY_LIMIT } from "./conversations.js";
-import { nutritionistSystemPrompt } from "./prompt.js";
 
 const api = createTestApi();
-
-describe("nutritionistSystemPrompt", () => {
-  it("defaults replies to the UI language", () => {
-    expect(nutritionistSystemPrompt({ language: "ru" })).toContain("in Russian");
-    expect(nutritionistSystemPrompt({ language: null })).not.toContain("if unclear");
-  });
-});
 
 describe.skipIf(!testDatabaseUrl)("Conversations (real Postgres, mock model)", () => {
   beforeEach(() => api.ai.reset());
@@ -127,6 +124,162 @@ describe.skipIf(!testDatabaseUrl)("Conversations (real Postgres, mock model)", (
     expect(list.conversations.map((c) => c.id)).toEqual([first, second]);
     // The title stays the first message's.
     expect(list.conversations[0]?.title).toBe("Hi");
+  });
+
+  describe("context", () => {
+    const TODAY = "2026-12-02";
+    let lentilsId: string;
+
+    beforeAll(async () => {
+      const [row] = await api.db
+        .insert(schema.products)
+        .values({
+          name: "Nutritionist test lentils",
+          source: "test",
+          caloriesPer100g: 116,
+          proteinPer100g: 9,
+          fatPer100g: 0.4,
+          carbsPer100g: 20,
+        })
+        .returning({ id: schema.products.id });
+      if (!row) throw new Error("no product");
+      lentilsId = row.id;
+    });
+
+    const profile = (overrides: Partial<HealthProfileInput> = {}): HealthProfileInput => ({
+      sex: "female",
+      age: 34,
+      heightCm: 168,
+      weightKg: 70,
+      activityLevel: "moderate",
+      goal: "lose_weight",
+      pace: "moderate",
+      bodyFatPercent: null,
+      dietType: "vegetarian",
+      allergies: ["peanuts"],
+      redFlags: [],
+      dislikedProductIds: [lentilsId],
+      ...overrides,
+    });
+
+    async function withHealthProfile(input: HealthProfileInput) {
+      const user = await guest({ pro: true });
+      const hp = user.client["health-profile"];
+      expect((await hp.consent.$put({ json: { version: HEALTH_CONSENT_VERSION } })).status).toBe(
+        200,
+      );
+      expect((await hp.$put({ json: input })).status).toBe(200);
+      return user;
+    }
+
+    /** Sends a message with the device's date and returns the system prompt the model got. */
+    async function systemPromptFor(token: string) {
+      api.ai.reset();
+      const res = await api.app.request(`/conversations/${randomUUID()}/messages`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: "What should I eat?", today: TODAY }),
+      });
+      await eventsOf(res);
+      expect(api.ai.streamCalls).toHaveLength(1);
+      return api.ai.streamCalls[0]?.system ?? "";
+    }
+
+    it("gives the model the Health Profile, Daily Targets, recipes and Meal Plan, computed by code", async () => {
+      const { token, client } = await withHealthProfile(profile());
+      const created = await client.recipes.$post({
+        json: {
+          title: "Lentil soup",
+          servings: 4,
+          totalMinutes: 40,
+          ingredientGroups: [
+            {
+              name: null,
+              ingredients: [
+                {
+                  key: "lentils",
+                  name: "Lentils",
+                  productId: lentilsId,
+                  quantity: { amount: 400, unit: "g" },
+                },
+                { key: "salt", name: "Salt" },
+              ],
+            },
+          ],
+          steps: [{ text: "Simmer the lentils." }],
+        },
+      });
+      expect(created.status).toBe(201);
+      if (created.status !== 201) throw new Error("unreachable");
+      const recipeId = (await created.json()).id;
+      const plan = await client["meal-plan"].$get({ query: { from: TODAY, to: TODAY } });
+      if (plan.status !== 200) throw new Error("no Meal Plan");
+      const dinner = (await plan.json()).mealSlots.find((s) => s.defaultName === "dinner");
+      if (!dinner) throw new Error("no dinner Meal Slot");
+      const planned = await client["meal-plan"]["planned-meals"].$post({
+        json: { id: randomUUID(), date: TODAY, mealSlotId: dinner.id, recipeId, servings: 2 },
+      });
+      expect(planned.status).toBe(201);
+
+      const system = await systemPromptFor(token);
+
+      expect(system).toContain("Sex: female");
+      expect(system).toContain("Goal: lose weight (pace: moderate)");
+      // Mifflin–St Jeor for this profile, by dailyTargets() in @foodie/shared.
+      expect(system).toContain("Daily Targets: 1649 kcal, protein 126 g, fat 46 g, carbs 183 g");
+      expect(system).toContain("Diet: vegetarian");
+      expect(system).toContain("Allergies and intolerances: peanuts");
+      expect(system).toContain("Disliked Products: Nutritionist test lentils");
+      // 400 g of lentils for 4 servings: 100 g each; salt has no quantity.
+      expect(system).toContain(
+        "- Lentil soup: 4 servings, 40 min; per serving 116 kcal, protein 9 g, fat 0 g, carbs 20 g (1 ingredient not counted)",
+      );
+      expect(system).toContain(`${TODAY} (today):`);
+      expect(system).toContain("dinner: Lentil soup × 2 servings");
+      expect(system).toContain(
+        "Daily Nutrition: total 232 kcal, protein 18 g, fat 1 g, carbs 40 g (1 ingredient not counted); under the Daily Targets",
+      );
+      expect(system).toMatch(/never calculate, estimate or invent/i);
+    });
+
+    it("sends no health data without consent", async () => {
+      const { token } = await guest({ pro: true });
+
+      const system = await systemPromptFor(token);
+
+      expect(system).toContain("has not shared a Health Profile");
+      expect(system).not.toContain("Daily Targets:");
+      expect(system).toContain("no Personal Recipes yet");
+      expect(system).toContain("nothing planned");
+    });
+
+    it("with a Red Flag, gives no Daily Targets and has the model refer to a doctor", async () => {
+      const { token } = await withHealthProfile(profile({ redFlags: ["diabetes"] }));
+
+      const system = await systemPromptFor(token);
+
+      expect(system).toContain("Red Flags: diabetes");
+      expect(system).not.toContain("Daily Targets:");
+      expect(system).not.toContain("on the Daily Targets");
+      expect(system).toMatch(/do not build a meal plan or diet/i);
+      expect(system).toContain("doctor or a registered dietitian");
+    });
+
+    it("treats age under 18 as a Red Flag", async () => {
+      const { token } = await withHealthProfile(profile({ age: 16 }));
+
+      expect(await systemPromptFor(token)).toContain("Red Flags: age under 18");
+    });
+
+    it("answers 400 for a date that is not YYYY-MM-DD", async () => {
+      const { token } = await guest({ pro: true });
+      const res = await api.app.request(`/conversations/${randomUUID()}/messages`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: "Hi", today: "2026-13-40" }),
+      });
+      expect(res.status).toBe(400);
+    });
   });
 
   it(`sends the model only the latest ${HISTORY_LIMIT} messages`, async () => {

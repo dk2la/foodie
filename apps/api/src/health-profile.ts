@@ -128,7 +128,7 @@ async function saveHealthProfile(
   });
 }
 
-async function loadHealthProfile(db: Db, userId: string): Promise<HealthProfile | null> {
+export async function loadHealthProfile(db: Db, userId: string): Promise<HealthProfile | null> {
   const [row] = await db.select().from(healthProfiles).where(eq(healthProfiles.userId, userId));
   if (!row) return null;
   // Named in the User's UI language, falling back to English, as in Product search.

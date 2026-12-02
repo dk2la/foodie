@@ -368,7 +368,11 @@ async function selectPlannedMeals(
       asc(plannedMeals.createdAt),
       asc(plannedMeals.id),
     );
-  const ingredients = await ingredientsOf(db, [...new Set(rows.map((r) => r.recipeId))], language);
+  const ingredients = await recipeIngredientsOf(
+    db,
+    [...new Set(rows.map((r) => r.recipeId))],
+    language,
+  );
   return rows.map(
     ({ recipeId, recipeTitle, recipeServings, recipeTotalMinutes, recipeIsCatalog, ...meal }) => ({
       ...meal,
@@ -385,7 +389,7 @@ async function selectPlannedMeals(
 }
 
 /** Each Recipe's Ingredients in order, named and with Products named in `language`. */
-async function ingredientsOf(
+export async function recipeIngredientsOf(
   db: Db,
   recipeIds: string[],
   language: Language,
