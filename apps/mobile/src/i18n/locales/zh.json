@@ -182,6 +182,47 @@
     "sourceUrl": "原文链接",
     "sourceAuthor": "作者"
   },
+  "import": {
+    "open": "导入",
+    "title": "导入食谱",
+    "intro": "粘贴食谱页面的链接。保存前你可以检查食谱。",
+    "link": "链接",
+    "start": "导入",
+    "reading": "正在读取页面…",
+    "problem": {
+      "offline": "导入需要网络连接。",
+      "invalid-link": "这看起来不是链接。",
+      "unavailable": "无法打开此页面。请检查链接后重试。",
+      "failed": "导入失败,请重试。",
+      "no-recipe": "此页面上未找到食谱"
+    },
+    "noRecipe": {
+      "offer": "此页面没有食谱标记。AI 导入可以改为读取其中的食谱。",
+      "tryAi": "试试 AI 导入"
+    },
+    "ai": {
+      "title": "AI 导入",
+      "soon": "AI 导入即将推出。"
+    }
+  },
+  "importDraft": {
+    "title": "检查食谱",
+    "from": "来源:{{url}}",
+    "confirm": "保存到我的食谱",
+    "list": "已导入,等待检查",
+    "untitled": "未命名食谱",
+    "review": "检查",
+    "notFound": "无法加载导入的食谱。",
+    "unmatched": "未匹配食材的配料:{{count}} 个。请为每个选择食材,或保留为自由文本。",
+    "unmatchedHint": "没有匹配的食材:从列表中选择,或保留为自由文本",
+    "sourceLine": "页面原文:{{line}}",
+    "discard": "放弃",
+    "discarding": "正在放弃…",
+    "discardTitle": "放弃导入的食谱?",
+    "discardMessage": "它不会保存到你的食谱中。",
+    "discardConfirm": "放弃",
+    "discardFailed": "无法放弃,请重试。"
+  },
   "recipeEdit": {
     "edit": "编辑",
     "title": "编辑食谱",
