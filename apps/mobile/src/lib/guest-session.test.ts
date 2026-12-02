@@ -109,4 +109,18 @@ describe("createGuestSession", () => {
     expect(store.value).toBe("token-1");
     expect(server.seenAuth).toEqual(["Bearer token-gone", "Bearer token-1"]);
   });
+
+  it("after switching to another User, sends that User's token from then on", async () => {
+    const server = fakeApi();
+    const store = memoryStore();
+    const session = createGuestSession({ apiUrl: API, store, fetch: server.fetch });
+    await session.fetch(`${API}/me`);
+    server.valid.add("token-linked");
+
+    await session.adopt("token-linked");
+    await session.fetch(`${API}/me`);
+
+    expect(store.value).toBe("token-linked");
+    expect(server.seenAuth).toEqual(["Bearer token-1", "Bearer token-linked"]);
+  });
 });

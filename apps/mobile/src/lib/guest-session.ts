@@ -60,5 +60,11 @@ export function createGuestSession({
     return send(input, init, await token());
   }
 
-  return { token, fetch: sessionFetch };
+  /** Continues as another User, e.g. after the person chose to switch to their linked account. */
+  async function adopt(newToken: string): Promise<void> {
+    await store.set(newToken);
+    pending = Promise.resolve(newToken);
+  }
+
+  return { token, adopt, fetch: sessionFetch };
 }

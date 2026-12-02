@@ -2,6 +2,7 @@ import type { AppType } from "@foodie/api";
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import { hc } from "hono/client";
+import { createAccountLinking } from "./account-linking";
 import { apiUrlFrom } from "./api-url";
 import { createGuestSession } from "./guest-session";
 
@@ -20,3 +21,10 @@ export const session = createGuestSession({
 
 /** Typed API client; every call carries the device's session. */
 export const api = hc<AppType>(apiUrl, { fetch: session.fetch });
+
+/** Links Apple, Google or email to the current User (ADR 0013). */
+export const accountLinking = createAccountLinking({
+  apiUrl,
+  session,
+  fetch: (input, init) => fetch(input, init),
+});

@@ -2,6 +2,7 @@ import { createDb } from "@foodie/db";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
 import { type Auth, createAuth } from "./auth.js";
+import { emailCodeSender } from "./email.js";
 import { initSentry } from "./observability.js";
 
 initSentry(process.env);
@@ -15,7 +16,14 @@ let auth: Auth | null = null;
 if (db) {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret) throw new Error("BETTER_AUTH_SECRET must be set together with DATABASE_URL");
-  auth = createAuth({ db, secret, baseURL: process.env.BETTER_AUTH_URL });
+  auth = createAuth({
+    db,
+    secret,
+    baseURL: process.env.BETTER_AUTH_URL,
+    appleClientIds: listEnv(process.env.APPLE_BUNDLE_ID),
+    googleClientIds: listEnv(process.env.GOOGLE_WEB_CLIENT_ID, process.env.GOOGLE_IOS_CLIENT_ID),
+    sendEmailCode: emailCodeSender(process.env),
+  });
 }
 
 const app = createApp({ db, auth });
@@ -23,3 +31,8 @@ const app = createApp({ db, auth });
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`API listening on :${info.port}`);
 });
+
+/** The non-empty values among the given env vars. */
+function listEnv(...values: (string | undefined)[]): string[] {
+  return values.filter((value): value is string => Boolean(value));
+}

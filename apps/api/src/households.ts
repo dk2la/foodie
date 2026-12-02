@@ -21,3 +21,15 @@ export async function ensureHousehold(db: Db, userId: string): Promise<{ househo
     return { householdId: household.id };
   });
 }
+
+/**
+ * Deletes the Household the User is a Member of, with everything it owns.
+ * Used when a Guest switches to another User and is discarded (ADR 0013).
+ */
+export async function deleteHouseholdOf(db: Db, userId: string): Promise<void> {
+  const [member] = await db
+    .select({ householdId: members.householdId })
+    .from(members)
+    .where(eq(members.userId, userId));
+  if (member) await db.delete(households).where(eq(households.id, member.householdId));
+}
