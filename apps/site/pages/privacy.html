@@ -1,0 +1,138 @@
+<h1>Privacy Policy</h1>
+<p class="muted">Last updated: {{lastUpdated}}</p>
+
+<p>
+  This policy explains what data the {{appName}} app collects, why, who processes it on our behalf,
+  and how you can delete it. The controller of your data is {{operator}}. Questions:
+  <a href="mailto:{{contactEmail}}">{{contactEmail}}</a>.
+</p>
+
+<h2>Your account</h2>
+<p>
+  You can use {{appName}} without registering. On first launch the app creates a Guest account
+  identified only by a random id; nothing about you is asked. You can later link Sign in with
+  Apple, Google or an email address so your data survives a new phone. When you link one, we store
+  the email address and name that provider gives us.
+</p>
+
+<h2>What we store</h2>
+<ul>
+  <li>
+    <strong>Your recipes and plans:</strong> Personal Recipes (including photos and the links you
+    import from), Favorites, the Meal Plan, Plan Templates and the Shopping List.
+  </li>
+  <li><strong>Settings:</strong> app language, Meal Slots, notification preferences.</li>
+  <li>
+    <strong>Health Profile</strong> (only if you fill it in): sex, age, height, weight, activity
+    level, Goal and pace, and optionally body fat %, allergies and intolerances, diet type and
+    disliked Products. From these the app calculates your Daily Targets.
+  </li>
+  <li><strong>Nutritionist conversations</strong> (Pro), so you can return to them.</li>
+  <li>
+    <strong>Subscription status:</strong> whether you have Pro and until when, as reported by
+    RevenueCat. We never see your card or payment details; the App Store or Google Play handles
+    payment.
+  </li>
+</ul>
+
+<h2>Health data</h2>
+<p>
+  Your Health Profile is data concerning health, a <strong>special category</strong> of personal
+  data under Article 9 of the GDPR. We process it only with your <strong>explicit consent</strong>,
+  which the app asks for before you enter it, and only to calculate your Daily Targets and to let
+  the Nutritionist tailor advice and plans to you. It is never used for advertising, never sold and
+  never sent to analytics or crash reporting. You can withdraw consent at any time by deleting your
+  Health Profile or your account; the app then stops using it. The Health Profile is optional: every
+  feature except Daily Targets and the Nutritionist works without it.
+</p>
+<p>
+  {{appName}} is not a medical service and its advice is not medical advice.
+</p>
+
+<h2>AI features</h2>
+<p>
+  Some features use large language models: AI Import (turning a video, social media post or text
+  into a Recipe), the Nutritionist, and other Pro features. When you use them, the material needed
+  for that request is sent to <strong>OpenRouter</strong>, which routes it to the model provider
+  that answers it. That material is:
+</p>
+<ul>
+  <li>for AI Import, the link or text you provide and the content retrieved from it;</li>
+  <li>
+    for the Nutritionist, your message plus your Health Profile, Goal, Daily Targets and a summary of
+    your recipes and Meal Plan, so the answer fits you.
+  </li>
+</ul>
+<p>
+  We send no name, email or account id with these requests. We choose providers whose terms do not
+  allow them to train models on API requests. AI answers can be wrong; check them, especially
+  anything about health. Site Import (from pages with recipe markup) does not use AI.
+</p>
+
+<h2>Crash reports and usage analytics</h2>
+<p>
+  To find bugs and understand which features are used, the app and our servers send crash reports to
+  <strong>Sentry</strong> and product events (for example "the app was opened") to
+  <strong>PostHog</strong>. Both are linked to your random account id only. They never include your
+  name, email, recipes, free text, health data or precise location; IP-based location lookup is
+  turned off.
+</p>
+
+<h2>Who processes data for us</h2>
+<table>
+  <thead>
+    <tr><th>Service</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Google Cloud (Cloud Run)</td><td>Runs our server</td></tr>
+    <tr><td>Neon</td><td>Database</td></tr>
+    <tr><td>Cloudflare (R2, Pages)</td><td>Recipe photos; this website</td></tr>
+    <tr><td>OpenRouter and the model providers it routes to</td><td>AI features</td></tr>
+    <tr><td>RevenueCat</td><td>Subscription status</td></tr>
+    <tr><td>Apple, Google</td><td>Sign-in, purchases, app distribution, push notifications</td></tr>
+    <tr><td>Sentry</td><td>Crash reports</td></tr>
+    <tr><td>PostHog</td><td>Product analytics</td></tr>
+  </tbody>
+</table>
+<p>
+  Some of these process data outside the European Economic Area; such transfers rely on the
+  European Commission's Standard Contractual Clauses or an adequacy decision.
+</p>
+
+<h2>Legal bases</h2>
+<ul>
+  <li>Providing the app and your subscription: performance of our contract with you.</li>
+  <li>Health data: your explicit consent (GDPR Art. 9(2)(a)).</li>
+  <li>Crash reports and analytics: our legitimate interest in a working, improving app.</li>
+</ul>
+
+<h2>How long we keep data</h2>
+<p>
+  We keep your data while you have an account. When you delete it, everything is removed from our
+  database immediately and from backups within [N] days. Crash reports and analytics events expire
+  under those services' retention settings (at most [N] days).
+</p>
+
+<h2>Deleting your data</h2>
+<p>
+  In the app: Profile → Delete account. This permanently deletes your account and all its data. If
+  you no longer have the app, see <a href="/delete-account">Delete your account</a>. Deleting the
+  account does not cancel a subscription; cancel it in the App Store or Google Play.
+</p>
+
+<h2>Your rights</h2>
+<p>
+  You can ask us for a copy of your data, to correct it, to delete it, to restrict or object to its
+  processing, and to receive it in a portable format. Write to
+  <a href="mailto:{{contactEmail}}">{{contactEmail}}</a>. You may also complain to your data
+  protection authority.
+</p>
+
+<h2>Children</h2>
+<p>{{appName}} is not intended for children under 16, and we do not knowingly collect their data.</p>
+
+<h2>Changes</h2>
+<p>
+  If we change this policy, we will update the date above and, for significant changes, tell you in
+  the app.
+</p>

@@ -3,6 +3,7 @@ import { Text } from "react-native";
 import { DeleteAccountButton } from "@/components/delete-account-button";
 import { LanguagePicker } from "@/components/language-picker";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { SiteLinks } from "@/components/site-links";
 import { useApiHealth } from "@/lib/use-api-health";
 import { useMe } from "@/lib/use-me";
 
@@ -31,6 +32,7 @@ export default function ProfileScreen() {
       </Text>
       <LanguagePicker />
       <DeleteAccountButton />
+      <SiteLinks />
     </PlaceholderScreen>
   );
 }

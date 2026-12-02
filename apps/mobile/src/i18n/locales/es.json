@@ -21,6 +21,9 @@
     "deleteAccountConfirm": "Eliminar",
     "cancel": "Cancelar",
     "deletingAccount": "Eliminando…",
-    "deleteAccountFailed": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+    "deleteAccountFailed": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
+    "privacyPolicy": "Política de privacidad",
+    "terms": "Términos de uso",
+    "support": "Soporte"
   }
 }

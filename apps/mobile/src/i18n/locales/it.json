@@ -21,6 +21,9 @@
     "deleteAccountConfirm": "Elimina",
     "cancel": "Annulla",
     "deletingAccount": "Eliminazione…",
-    "deleteAccountFailed": "Impossibile eliminare l'account. Riprova."
+    "deleteAccountFailed": "Impossibile eliminare l'account. Riprova.",
+    "privacyPolicy": "Informativa sulla privacy",
+    "terms": "Termini d'uso",
+    "support": "Assistenza"
   }
 }

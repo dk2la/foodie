@@ -21,6 +21,9 @@
     "deleteAccountConfirm": "削除",
     "cancel": "キャンセル",
     "deletingAccount": "削除中…",
-    "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。"
+    "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。",
+    "privacyPolicy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "support": "サポート"
   }
 }
