@@ -159,7 +159,7 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     });
     expect(confirm.status).toBe(201);
     if (confirm.status !== 201) throw new Error("unreachable");
-    expect((await confirm.json()).source).toEqual({ url: null, author: null });
+    expect((await confirm.json()).source).toBeNull();
     expect((await job(client, created.id)).draftId).toBeNull();
   });
 
