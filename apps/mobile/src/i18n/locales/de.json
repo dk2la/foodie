@@ -15,5 +15,86 @@
     "guest": "Gast",
     "signedIn": "Angemeldet",
     "notSignedIn": "Nicht angemeldet"
+  },
+  "health": {
+    "profileLink": "Gesundheitsprofil",
+    "title": "Gesundheitsprofil",
+    "disclaimer": "Foodie ist keine medizinische Beratung. Sprich über deine Gesundheit mit einer Ärztin, einem Arzt oder einer Ernährungsfachkraft.",
+    "consentText": "Um deine Tagesziele zu berechnen, speichert Foodie deine Körpermaße, dein Ziel, deine Ernährungsweise, Allergien und Erkrankungen. Das sind Gesundheitsdaten. Sie dienen nur dazu, deine Ernährung anzupassen, und werden nie für Werbung oder Analysen verwendet. Du kannst deine Einwilligung jederzeit widerrufen, dann werden die Daten gelöscht.",
+    "consentAgree": "Ich willige in die Verarbeitung meiner Gesundheitsdaten ein",
+    "consentNewVersion": "Der Einwilligungstext hat sich geändert. Bitte lies ihn und willige erneut ein.",
+    "loadFailed": "Dein Gesundheitsprofil konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "sexLabel": "Geschlecht",
+    "age": "Alter",
+    "heightCm": "Größe, cm",
+    "weightKg": "Gewicht, kg",
+    "bodyFatPercent": "Körperfett %, optional",
+    "activityLabel": "Aktivitätslevel",
+    "goalLabel": "Ziel",
+    "paceLabel": "Tempo",
+    "dietLabel": "Ernährungsweise",
+    "allergiesLabel": "Allergien und Unverträglichkeiten",
+    "redFlagsLabel": "Erkrankungen",
+    "redFlagsHint": "Bei einer davon erstellt der Ernährungsberater keinen Plan und empfiehlt dir einen Arzt.",
+    "dislikedLabel": "Unbeliebte Produkte",
+    "dislikedSearch": "Produkte suchen",
+    "dislikedNone": "Nichts gefunden",
+    "remove": "{{name}} entfernen",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Prüfe die Werte und versuche es erneut.",
+    "invalidNumbers": "Nur Zahlen eingeben",
+    "withdraw": "Einwilligung widerrufen und Gesundheitsdaten löschen",
+    "withdrawConfirmTitle": "Gesundheitsdaten löschen?",
+    "withdrawConfirmText": "Dein Gesundheitsprofil wird gelöscht. Du kannst es später erneut ausfüllen.",
+    "withdrawConfirm": "Löschen",
+    "cancel": "Abbrechen",
+    "sex": {
+      "female": "Weiblich",
+      "male": "Männlich"
+    },
+    "activity": {
+      "sedentary": "Sitzend",
+      "light": "Leicht",
+      "moderate": "Mäßig",
+      "active": "Aktiv",
+      "very_active": "Sehr aktiv"
+    },
+    "goal": {
+      "lose_weight": "Abnehmen",
+      "maintain": "Gewicht halten",
+      "gain_mass": "Masse aufbauen",
+      "just_cook": "Einfach kochen"
+    },
+    "pace": {
+      "slow": "Langsam",
+      "moderate": "Mittel",
+      "fast": "Schnell"
+    },
+    "diet": {
+      "omnivore": "Alles",
+      "pescatarian": "Pescetarisch",
+      "vegetarian": "Vegetarisch",
+      "vegan": "Vegan"
+    },
+    "allergy": {
+      "gluten": "Gluten",
+      "lactose": "Laktose",
+      "milk": "Milcheiweiß",
+      "eggs": "Eier",
+      "peanuts": "Erdnüsse",
+      "tree_nuts": "Schalenfrüchte",
+      "soy": "Soja",
+      "fish": "Fisch",
+      "shellfish": "Schalentiere",
+      "sesame": "Sesam"
+    },
+    "redFlag": {
+      "pregnancy": "Schwangerschaft oder Stillzeit",
+      "diabetes": "Diabetes",
+      "kidney_disease": "Nierenerkrankung",
+      "eating_disorder": "Essstörung"
+    }
   }
 }

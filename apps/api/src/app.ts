@@ -2,6 +2,7 @@ import type { Db } from "@foodie/db";
 import { Hono } from "hono";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
+import { healthProfileRoutes } from "./health-profile.js";
 import { reportError } from "./observability.js";
 import { productsRoutes } from "./products.js";
 
@@ -27,7 +28,9 @@ export function createApp({ db, auth }: AppDeps) {
       return c.json({ user: { id: userId, isGuest }, household: { id: householdId } }, 200);
     })
     .route("/products", productsRoutes(db))
+    .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
 }
 
 export type AppType = ReturnType<typeof createApp>;
+export type { HealthProfile } from "./health-profile.js";

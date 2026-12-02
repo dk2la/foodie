@@ -15,5 +15,86 @@
     "guest": "Convidado",
     "signedIn": "Conectado",
     "notSignedIn": "Não conectado"
+  },
+  "health": {
+    "profileLink": "Perfil de saúde",
+    "title": "Perfil de saúde",
+    "disclaimer": "O Foodie não oferece aconselhamento médico. Fale sobre sua saúde com um médico ou nutricionista.",
+    "consentText": "Para calcular suas metas diárias, o Foodie guarda suas medidas corporais, objetivo, dieta, alergias e condições de saúde. São dados de saúde. Eles são usados apenas para personalizar sua alimentação e nunca para publicidade ou análise. Você pode retirar o consentimento a qualquer momento, e os dados serão excluídos.",
+    "consentAgree": "Concordo com o tratamento dos meus dados de saúde",
+    "consentNewVersion": "O texto do consentimento mudou. Leia-o e concorde novamente.",
+    "loadFailed": "Não foi possível carregar seu perfil de saúde.",
+    "retry": "Tentar novamente",
+    "sexLabel": "Sexo",
+    "age": "Idade",
+    "heightCm": "Altura, cm",
+    "weightKg": "Peso, kg",
+    "bodyFatPercent": "Gordura corporal %, opcional",
+    "activityLabel": "Nível de atividade",
+    "goalLabel": "Objetivo",
+    "paceLabel": "Ritmo",
+    "dietLabel": "Tipo de dieta",
+    "allergiesLabel": "Alergias e intolerâncias",
+    "redFlagsLabel": "Condições de saúde",
+    "redFlagsHint": "Com qualquer uma delas, o Nutricionista não montará um plano e recomendará um médico.",
+    "dislikedLabel": "Produtos de que não gosta",
+    "dislikedSearch": "Buscar produtos",
+    "dislikedNone": "Nada encontrado",
+    "remove": "Remover {{name}}",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "saveFailed": "Não foi possível salvar. Verifique os valores e tente novamente.",
+    "invalidNumbers": "Digite apenas números",
+    "withdraw": "Retirar o consentimento e excluir os dados de saúde",
+    "withdrawConfirmTitle": "Excluir os dados de saúde?",
+    "withdrawConfirmText": "Seu perfil de saúde será excluído. Você pode preenchê-lo novamente depois.",
+    "withdrawConfirm": "Excluir",
+    "cancel": "Cancelar",
+    "sex": {
+      "female": "Feminino",
+      "male": "Masculino"
+    },
+    "activity": {
+      "sedentary": "Sedentário",
+      "light": "Leve",
+      "moderate": "Moderado",
+      "active": "Ativo",
+      "very_active": "Muito ativo"
+    },
+    "goal": {
+      "lose_weight": "Perder peso",
+      "maintain": "Manter",
+      "gain_mass": "Ganhar massa",
+      "just_cook": "Só cozinhar"
+    },
+    "pace": {
+      "slow": "Lento",
+      "moderate": "Moderado",
+      "fast": "Rápido"
+    },
+    "diet": {
+      "omnivore": "De tudo",
+      "pescatarian": "Pescetariana",
+      "vegetarian": "Vegetariana",
+      "vegan": "Vegana"
+    },
+    "allergy": {
+      "gluten": "Glúten",
+      "lactose": "Lactose",
+      "milk": "Proteína do leite",
+      "eggs": "Ovos",
+      "peanuts": "Amendoim",
+      "tree_nuts": "Castanhas e nozes",
+      "soy": "Soja",
+      "fish": "Peixe",
+      "shellfish": "Frutos do mar",
+      "sesame": "Gergelim"
+    },
+    "redFlag": {
+      "pregnancy": "Gravidez ou amamentação",
+      "diabetes": "Diabetes",
+      "kidney_disease": "Doença renal",
+      "eating_disorder": "Transtorno alimentar"
+    }
   }
 }
