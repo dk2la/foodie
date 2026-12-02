@@ -232,7 +232,9 @@
       "start": "Rezept erstellen",
       "processing": "Rezept wird gelesen … Das kann bis zu einer Minute dauern.",
       "noRecipe": "In diesem Text wurde kein Rezept gefunden.",
-      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal."
+      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal.",
+      "trialsLeft": "Kostenlose KI-Importe übrig: {{count}}",
+      "trialsOver": "Alle kostenlosen KI-Importe sind aufgebraucht. Mit Pro geht der KI-Import weiter."
     },
     "pasteText": "Stattdessen Rezepttext einfügen"
   },
