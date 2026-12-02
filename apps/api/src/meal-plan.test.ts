@@ -2,10 +2,13 @@ import { schema } from "@foodie/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { addCatalogRecipes } from "./catalog.js";
-import { CATALOG_SEED } from "./catalog-seed.js";
+import { readCatalogSeed } from "./catalog-seed.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
+
+/** The same four hand-written Catalog Recipes catalog.test.ts adds to the shared test database. */
+const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
 
 describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
   async function newHousehold() {

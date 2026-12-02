@@ -10,6 +10,11 @@
     "empty": "O catálogo está vazio por enquanto.",
     "loadFailed": "Não foi possível carregar o catálogo."
   },
+  "search": {
+    "placeholder": "Pesquisar por título ou produto",
+    "noResults": "Nada encontrado",
+    "clear": "Limpar pesquisa"
+  },
   "profile": {
     "language": "Idioma",
     "apiStatus": "API: {{status}}",
@@ -243,7 +248,16 @@
     "notCounted": "Não incluído na nutrição: {{names}}",
     "noProduct": "sem produto associado",
     "noQuantity": "sem quantidade",
-    "noConversion": "não dá para converter em gramas"
+    "noConversion": "não dá para converter em gramas",
+    "shareLink": "Compartilhar link"
+  },
+  "timerNotification": {
+    "body": "Passo {{number}}: o tempo acabou",
+    "channel": "Temporizadores de passos",
+    "askTitle": "Receber um aviso quando um temporizador terminar?",
+    "askMessage": "O Foodie pode avisar quando o temporizador de um passo terminar, mesmo com o app em segundo plano. Você pode mudar isso depois nos Ajustes.",
+    "notNow": "Agora não",
+    "allow": "Continuar"
   },
   "onboarding": {
     "step": "Passo {{current}} de {{total}}",
