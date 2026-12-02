@@ -25,7 +25,13 @@
     "dietNote": "Los filtros de dieta y alérgenos se basan en el producto de cada ingrediente y ocultan las recetas con ingredientes no reconocidos. Revisa siempre las etiquetas.",
     "cuisine": "Cocina",
     "tags": "Etiquetas",
-    "noMatch": "Ninguna receta coincide con estos filtros."
+    "noMatch": "Ninguna receta coincide con estos filtros.",
+    "healthChip": "Perfil de salud: {{list}}",
+    "healthOff": "Filtro del perfil de salud desactivado",
+    "healthTurnOff": "Muestra las recetas que tu perfil de salud excluye",
+    "healthTurnOn": "Vuelve a ocultar las recetas que tu perfil de salud excluye",
+    "healthTitle": "Mi perfil de salud",
+    "healthNote": "Ocultar recetas que no encajan con mi dieta y alergias. Si lo desactivas, sigue así hasta que reinicies la app."
   },
   "favorites": {
     "title": "Favoritos",
@@ -227,6 +233,8 @@
       "processing": "Leyendo la receta… Puede tardar hasta un minuto.",
       "noRecipe": "No se encontró ninguna receta en este texto.",
       "failed": "La importación con IA falló. Inténtalo de nuevo.",
+      "trialsLeft": "Importaciones con IA gratis restantes: {{count}}",
+      "trialsOver": "Has usado todas las importaciones con IA gratis. Con Pro puedes seguir importando.",
       "videoUnavailable": "No se pudo leer este vídeo: puede ser privado, haberse eliminado o estar bloqueado. Pega el texto de la receta.",
       "noRecipeVideo": "No se encontró ninguna receta en la descripción ni en los subtítulos del vídeo."
     },
@@ -478,6 +486,8 @@
     "deleteTitle": "¿Eliminar esta conversación?",
     "deleteMessage": "Sus mensajes se eliminarán para siempre.",
     "actionFailed": "No funcionó. Inténtalo de nuevo.",
-    "replyFailed": "El nutricionista no pudo responder. Inténtalo de nuevo."
+    "replyFailed": "El nutricionista no pudo responder. Inténtalo de nuevo.",
+    "disclaimer": "El Nutricionista no ofrece consejo médico. Habla de tu salud con un médico o dietista.",
+    "redFlags": "Con {{list}}, el Nutricionista no crea un plan ni fija objetivos de calorías. Consulta a un médico o dietista."
   }
 }

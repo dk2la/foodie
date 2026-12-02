@@ -8,14 +8,14 @@ import { Button, TextField } from "@/components/form-fields";
 import { aiErrorMessageKey } from "@/lib/ai-errors";
 import { importJobFailureKey, linkFromText } from "@/lib/import-draft";
 import { useImportJob, useSiteImport, useStartVideoImport } from "@/lib/imports";
-import { requirePro } from "@/lib/pro";
+import { requireAiImport } from "@/lib/pro";
 
 type Problem = "offline" | "invalid-link" | "unavailable" | "no-recipe" | "failed";
 
 /**
  * Import from a link: Site Import reads the page's schema.org/Recipe into an Import Draft for
  * review. A page without one gets the AI Import offer instead. A YouTube, TikTok or Instagram
- * link starts a video AI Import (Pro) that runs in the background: the user may leave, and the
+ * link starts a video AI Import (Pro or a Trial Import) that runs in the background: the user may leave, and the
  * import shows in Recipes until its draft is ready. Needs a connection.
  */
 export default function ImportScreen() {
@@ -53,8 +53,8 @@ export default function ImportScreen() {
     setJobId(null);
     videoImport.reset();
     if (videoPlatformOf(url)) {
-      // Seam for Trial Imports (#63): a User without Pro but with Trial Imports left goes on.
-      if (!(await requirePro("ai-import"))) return;
+      // Pro or a Trial Import left; otherwise the paywall.
+      if (!(await requireAiImport())) return;
       videoImport.mutate(url, { onSuccess: (started) => setJobId(started.id) });
       return;
     }

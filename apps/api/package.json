@@ -25,6 +25,7 @@
     "test": "vitest run",
     "catalog:seed": "tsx src/cli/seed-catalog.ts",
     "catalog:generate": "tsx src/cli/generate-catalog.ts",
+    "catalog:translate": "tsx src/cli/translate-catalog.ts",
     "catalog:photos": "tsx src/cli/catalog-photos.ts"
   },
   "dependencies": {

@@ -25,6 +25,7 @@ import {
   useNutritionistChat,
   useRenameConversation,
 } from "@/lib/nutritionist";
+import { hasCurrentConsent, useHealthProfile } from "@/lib/use-health-profile";
 
 /** One Conversation with the Nutritionist: its messages, the reply streaming in, rename and delete. */
 export default function ConversationScreen() {
@@ -125,6 +126,7 @@ export default function ConversationScreen() {
               />
             </View>
           ) : null}
+          <Notice />
           {conversation.isPending ? (
             <ActivityIndicator className="mt-8" />
           ) : conversation.isError ? (
@@ -187,6 +189,30 @@ export default function ConversationScreen() {
         </KeyboardAvoidingView>
       </SafeAreaView>
     </>
+  );
+}
+
+/**
+ * Always in view: the Nutritionist is not medical advice. With a Red Flag in the Health Profile,
+ * also that it builds no plan and refers to a doctor, as the API's Red Flag gate does (ADR 0006).
+ */
+function Notice() {
+  const { t } = useTranslation();
+  const profile = useHealthProfile().data;
+  const result = profile && hasCurrentConsent(profile) ? profile.dailyTargets : null;
+  const list =
+    result?.status === "red_flags"
+      ? result.redFlags.map((flag) => t(`targets.redFlag.${flag}`)).join(", ")
+      : null;
+  return (
+    <View className="gap-1 border-b border-neutral-200 px-4 py-2 dark:border-neutral-800">
+      {list ? (
+        <Text className="text-sm text-amber-700 dark:text-amber-400">
+          {t("nutritionist.redFlags", { list })}
+        </Text>
+      ) : null}
+      <Text className="text-xs text-neutral-500">{t("nutritionist.disclaimer")}</Text>
+    </View>
   );
 }
 

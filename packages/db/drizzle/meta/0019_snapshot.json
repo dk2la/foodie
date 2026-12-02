@@ -1,5 +1,5 @@
 {
-  "id": "4a1c38cf-9ce3-4fe6-b56e-dfa41793912b",
+  "id": "204843a0-dd9c-4d5f-850a-6e13876c87c6",
   "prevId": "56ce99cb-1591-4158-8eea-3fdbd7fb05d3",
   "version": "7",
   "dialect": "postgresql",
@@ -446,6 +446,13 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "trial_imports_used": {
+          "name": "trial_imports_used",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
         },
         "created_at": {
           "name": "created_at",
@@ -1231,18 +1238,12 @@
           "primaryKey": false,
           "notNull": true
         },
-        "kind": {
-          "name": "kind",
-          "type": "text",
+        "trial": {
+          "name": "trial",
+          "type": "boolean",
           "primaryKey": false,
           "notNull": true,
-          "default": "'text'"
-        },
-        "source_url": {
-          "name": "source_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
+          "default": false
         },
         "status": {
           "name": "status",

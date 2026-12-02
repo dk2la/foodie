@@ -1,4 +1,4 @@
-// Video AI Import (ADR 0010, ADR 0046): the worker reads a video page's text (title,
+// Video AI Import (ADR 0010, ADR 0050): the worker reads a video page's text (title,
 // description, subtitles) with yt-dlp and the job feeds it to the same pipeline as pasted
 // text. The video itself and its thumbnail are never downloaded or stored.
 

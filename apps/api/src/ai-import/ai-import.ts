@@ -17,12 +17,14 @@ import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
 import type { CallerEnv } from "../caller.js";
 import { LANGUAGE_NAMES } from "../language.js";
+import { PRO_REQUIRED } from "../pro.js";
 import { isUuid, need, requestLanguage } from "../recipes.js";
 import { matchProduct } from "../site-import/site-import.js";
 import type { ImportJobRunner, ImportQueue } from "./import-queue.js";
+import { giveBackTrialImport, type ImportAccessEnv, insertImportJob } from "./trial-imports.js";
 import { VideoFetchError, type VideoFetcher, videoText } from "./video.js";
 
-// AI Import (ADR 0045, ADR 0046): the route stores an import job and enqueues it; the job
+// AI Import (ADR 0045, ADR 0050): the route stores an import job and enqueues it; the job
 // reads its text (pasted, or a video's description and subtitles), asks the model for the
 // Recipe in the User's UI language through the AI gateway, matches its Ingredients to
 // Products like Site Import, and saves an Import Draft for review.
@@ -39,8 +41,8 @@ export const IMPORT_JOB_TIMEOUT_MS = 5 * 60_000;
 export const IMPORT_JOB_LIST_DAYS = 7;
 
 export type AiImportDeps = {
-  /** `proGuard(...)("ai-import")`. Seam for Trial Imports (#63): a guard that also lets a User with Trial Imports left through. */
-  requireAccess: MiddlewareHandler<CallerEnv>;
+  /** `aiImportAccess(...)`: lets through Pro, or a User with Trial Imports left. */
+  requireAccess: MiddlewareHandler<ImportAccessEnv>;
   /** Null without OPENROUTER_API_KEY: starting an AI Import answers 503. */
   ai: AiGateway | null;
   /** Null when no queue is configured (production without Cloud Tasks): starting answers 503. */
@@ -56,7 +58,7 @@ type NewJob = { kind: ImportJobKind; input: string | null; sourceUrl: string | n
  */
 export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiImportDeps) {
   /** Checks the limits, stores the job and enqueues it: 202 with the job, or why not. */
-  async function start(c: Context<CallerEnv>, job: NewJob) {
+  async function start(c: Context<ImportAccessEnv>, job: NewJob) {
     if (!ai || !queue) return c.json({ error: "ai is not configured" as const }, 503);
     const { householdId, userId } = c.var.caller;
     // Refuse now, before a job exists, when the job would be refused anyway.
@@ -75,11 +77,14 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
       throw error;
     }
     const language = await requestLanguage(need(db), userId, c.req.header("accept-language"));
-    const [row] = await need(db)
-      .insert(importJobs)
-      .values({ householdId, userId, language, ...job })
-      .returning();
-    if (!row) throw new Error("Import job insert returned no row");
+    const row = await insertImportJob(need(db), c.var.importAccess, {
+      householdId,
+      userId,
+      language,
+      ...job,
+    });
+    // The last Trial Import went to a start running at the same time.
+    if (!row) return c.json({ error: PRO_REQUIRED, feature: "ai-import" as const }, 403);
     try {
       await queue.enqueue(row.id);
     } catch (error) {
@@ -129,11 +134,15 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
         )
         .orderBy(desc(importJobs.createdAt))
         .limit(50);
+      // A lost job is failed for good, which gives its Trial Import back.
+      for (const row of rows) if (isLost(row)) await fail(need(db), row.id, "failed");
       return c.json({ jobs: rows.map(toJob) }, 200);
     })
     .get("/jobs/:id", async (c) => {
       const row = await householdJob(c);
       if (!row) return c.json({ error: "not found" as const }, 404);
+      // A lost job is failed for good, which gives its Trial Import back.
+      if (isLost(row)) await fail(need(db), row.id, "failed");
       return c.json(toJob(row), 200);
     })
     .delete("/jobs/:id", async (c) => {
@@ -157,8 +166,14 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
 
 type JobRow = typeof importJobs.$inferSelect;
 
+function isLost(row: JobRow) {
+  return (
+    row.status === "processing" && Date.now() - row.createdAt.getTime() > IMPORT_JOB_TIMEOUT_MS
+  );
+}
+
 function toJob(row: JobRow): ImportJob {
-  const lost = row.status === "processing" && isLost(row);
+  const lost = isLost(row);
   return {
     id: row.id,
     kind: row.kind,
@@ -168,10 +183,6 @@ function toJob(row: JobRow): ImportJob {
     error: lost ? "failed" : row.error,
     createdAt: row.createdAt.toISOString(),
   };
-}
-
-function isLost(row: JobRow): boolean {
-  return Date.now() - row.createdAt.getTime() > IMPORT_JOB_TIMEOUT_MS;
 }
 
 export type ImportJobRunnerDeps = {
@@ -258,11 +269,16 @@ export function importJobRunner(db: Db, { ai, fetchVideo }: ImportJobRunnerDeps)
   };
 }
 
+/** Marks a `processing` job failed; a failed import does not use up a Trial Import. */
 async function fail(db: Db, jobId: string, error: ImportJobError) {
-  await db
-    .update(importJobs)
-    .set({ status: "failed", error, input: null, finishedAt: new Date() })
-    .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")));
+  await db.transaction(async (tx) => {
+    const [failed] = await tx
+      .update(importJobs)
+      .set({ status: "failed", error, input: null, finishedAt: new Date() })
+      .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")))
+      .returning({ userId: importJobs.userId, trial: importJobs.trial });
+    if (failed?.trial) await giveBackTrialImport(tx, failed.userId);
+  });
 }
 
 function systemPrompt(language: Language, kind: ImportJobKind): string {

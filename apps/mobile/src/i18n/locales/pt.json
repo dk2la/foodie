@@ -25,7 +25,13 @@
     "dietNote": "Os filtros de dieta e alérgenos se baseiam no produto de cada ingrediente e ocultam receitas com ingredientes não reconhecidos. Sempre confira os rótulos.",
     "cuisine": "Culinária",
     "tags": "Tags",
-    "noMatch": "Nenhuma receita corresponde a estes filtros."
+    "noMatch": "Nenhuma receita corresponde a estes filtros.",
+    "healthChip": "Perfil de saúde: {{list}}",
+    "healthOff": "Filtro do perfil de saúde desligado",
+    "healthTurnOff": "Mostra as receitas que o seu perfil de saúde exclui",
+    "healthTurnOn": "Volta a ocultar as receitas que o seu perfil de saúde exclui",
+    "healthTitle": "Meu perfil de saúde",
+    "healthNote": "Ocultar receitas que não combinam com minha dieta e alergias. Desligado, fica assim até reiniciar o app."
   },
   "favorites": {
     "title": "Favoritos",
@@ -227,6 +233,8 @@
       "processing": "Lendo a receita… Isso pode levar até um minuto.",
       "noRecipe": "Não encontramos uma receita neste texto.",
       "failed": "A importação com IA falhou. Tente novamente.",
+      "trialsLeft": "Importações com IA grátis restantes: {{count}}",
+      "trialsOver": "Você usou todas as importações com IA grátis. Continue com o Pro.",
       "videoUnavailable": "Não foi possível ler este vídeo: ele pode ser privado, removido ou bloqueado. Cole o texto da receita.",
       "noRecipeVideo": "Nenhuma receita encontrada na descrição ou nas legendas do vídeo."
     },
@@ -478,6 +486,8 @@
     "deleteTitle": "Excluir esta conversa?",
     "deleteMessage": "As mensagens serão excluídas para sempre.",
     "actionFailed": "Não funcionou. Tente novamente.",
-    "replyFailed": "O nutricionista não conseguiu responder. Tente novamente."
+    "replyFailed": "O nutricionista não conseguiu responder. Tente novamente.",
+    "disclaimer": "O Nutricionista não dá aconselhamento médico. Fale sobre sua saúde com um médico ou nutricionista.",
+    "redFlags": "Com {{list}}, o Nutricionista não cria um plano nem define metas de calorias. Consulte um médico ou nutricionista."
   }
 }

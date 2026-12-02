@@ -25,7 +25,13 @@
     "dietNote": "Les filtres de régime et d'allergènes se fondent sur le produit de chaque ingrédient et masquent les recettes aux ingrédients non reconnus. Vérifiez toujours les étiquettes.",
     "cuisine": "Cuisine",
     "tags": "Tags",
-    "noMatch": "Aucune recette ne correspond à ces filtres."
+    "noMatch": "Aucune recette ne correspond à ces filtres.",
+    "healthChip": "Profil santé : {{list}}",
+    "healthOff": "Filtre du profil santé désactivé",
+    "healthTurnOff": "Affiche les recettes exclues par ton profil santé",
+    "healthTurnOn": "Masque de nouveau les recettes exclues par ton profil santé",
+    "healthTitle": "Mon profil santé",
+    "healthNote": "Masquer les recettes qui ne conviennent pas à mon régime et à mes allergies. Désactivé, il le reste jusqu'au redémarrage de l'app."
   },
   "favorites": {
     "title": "Favoris",
@@ -227,6 +233,8 @@
       "processing": "Lecture de la recette… Cela peut prendre jusqu'à une minute.",
       "noRecipe": "Aucune recette trouvée dans ce texte.",
       "failed": "L'import IA a échoué. Réessayez.",
+      "trialsLeft": "Imports IA gratuits restants : {{count}}",
+      "trialsOver": "Vous avez utilisé tous les imports IA gratuits. Continuez avec Pro.",
       "videoUnavailable": "Impossible de lire cette vidéo : elle est peut-être privée, supprimée ou bloquée. Colle plutôt le texte de la recette.",
       "noRecipeVideo": "Aucune recette trouvée dans la description ou les sous-titres de la vidéo."
     },
@@ -478,6 +486,8 @@
     "deleteTitle": "Supprimer cette conversation ?",
     "deleteMessage": "Ses messages seront définitivement supprimés.",
     "actionFailed": "Cela n'a pas fonctionné. Veuillez réessayer.",
-    "replyFailed": "Le nutritionniste n'a pas pu répondre. Veuillez réessayer."
+    "replyFailed": "Le nutritionniste n'a pas pu répondre. Veuillez réessayer.",
+    "disclaimer": "Le Nutritionniste ne donne pas d'avis médical. Parlez de votre santé à un médecin ou à un diététicien.",
+    "redFlags": "Avec {{list}}, le Nutritionniste ne crée pas de plan et ne fixe pas d'objectifs caloriques. Consultez un médecin ou un diététicien."
   }
 }

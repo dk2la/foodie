@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 // Tables owned by Better Auth (ADR 0003): its core schema plus the anonymous plugin's
 // flag, which we call `isGuest` (GLOSSARY: Guest).
@@ -14,6 +14,8 @@ export const users = pgTable("users", {
   language: text("language"),
   // When the device made the edit that set `language`, so an older offline edit never wins (ADR 0004).
   languageChangedAt: timestamp("language_changed_at", { withTimezone: true }),
+  // Trial Imports taken, out of 5 for life (ADR 0008); a failed AI Import gives its one back.
+  trialImportsUsed: integer("trial_imports_used").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

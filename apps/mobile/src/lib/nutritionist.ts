@@ -1,4 +1,4 @@
-import type { Conversation, ConversationSummary } from "@foodie/shared";
+import { type Conversation, type ConversationSummary, toIsoDate } from "@foodie/shared";
 import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -118,6 +118,7 @@ export function useNutritionistChat(id: string) {
           apiUrl,
           conversationId: id,
           text,
+          today: toIsoDate(),
           signal: controller.signal,
           onDelta: (reply) => setPending({ text, reply }),
         });

@@ -25,7 +25,13 @@
     "dietNote": "饮食和过敏原筛选依据每种食材对应的产品，并隐藏含有无法识别食材的食谱。请务必查看标签。",
     "cuisine": "菜系",
     "tags": "标签",
-    "noMatch": "没有符合这些筛选条件的食谱。"
+    "noMatch": "没有符合这些筛选条件的食谱。",
+    "healthChip": "健康档案：{{list}}",
+    "healthOff": "健康档案筛选已关闭",
+    "healthTurnOff": "显示健康档案排除的食谱",
+    "healthTurnOn": "再次隐藏健康档案排除的食谱",
+    "healthTitle": "我的健康档案",
+    "healthNote": "隐藏不符合我的饮食和过敏情况的食谱。关闭后在重新启动应用前保持关闭。"
   },
   "favorites": {
     "title": "收藏",
@@ -227,6 +233,8 @@
       "processing": "正在读取食谱……最多可能需要一分钟。",
       "noRecipe": "这段文字中没有找到食谱。",
       "failed": "AI 导入失败，请重试。",
+      "trialsLeft": "剩余免费 AI 导入次数：{{count}}",
+      "trialsOver": "免费 AI 导入次数已用完。升级 Pro 即可继续使用。",
       "videoUnavailable": "无法读取此视频：它可能是私密的、已删除或被屏蔽。请改为粘贴食谱文字。",
       "noRecipeVideo": "在视频的简介和字幕中没有找到食谱。"
     },
@@ -478,6 +486,8 @@
     "deleteTitle": "删除此对话？",
     "deleteMessage": "其中的消息将被永久删除。",
     "actionFailed": "操作失败，请重试。",
-    "replyFailed": "营养师无法回复，请重试。"
+    "replyFailed": "营养师无法回复，请重试。",
+    "disclaimer": "营养师不提供医疗建议。有关健康问题，请咨询医生或营养师。",
+    "redFlags": "由于{{list}}，营养师不会制定计划或设定热量目标。请咨询医生或营养师。"
   }
 }

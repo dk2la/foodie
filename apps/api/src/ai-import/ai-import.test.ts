@@ -11,6 +11,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_QUOTAS } from "../ai.js";
 import { createTestApi, testDatabaseUrl } from "../test/harness.js";
 import { COST_PER_CALL } from "../test/mock-ai.js";
+import { IMPORT_JOB_TIMEOUT_MS } from "./ai-import.js";
+import { TRIAL_IMPORTS } from "./trial-imports.js";
 
 const api = createTestApi();
 type Client = ReturnType<typeof api.clientFor>;
@@ -191,18 +193,103 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     expect((await (await client.recipes.$get()).json()).recipes).toEqual([]);
   });
 
-  it("answers 403 pro_required without Pro and stores no job", async () => {
-    const { client, userId } = await guest({ pro: false });
+  describe("Trial Imports", () => {
+    async function trialsLeft(client: Client) {
+      return (await (await client.me.$get()).json()).user.trialImportsLeft;
+    }
 
-    const res = await start(client);
+    function setTrialsUsed(userId: string, used: number) {
+      return api.db
+        .update(schema.users)
+        .set({ trialImportsUsed: used })
+        .where(eq(schema.users.id, userId));
+    }
 
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: "pro_required", feature: "ai-import" });
-    const jobs = await api.db
-      .select()
-      .from(schema.importJobs)
-      .where(eq(schema.importJobs.userId, userId));
-    expect(jobs).toEqual([]);
+    function jobsOf(userId: string) {
+      return api.db.select().from(schema.importJobs).where(eq(schema.importJobs.userId, userId));
+    }
+
+    it("lets a free User make 5 AI Imports, then answers 403 pro_required and stores no job", async () => {
+      const { client, userId } = await guest({ pro: false });
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
+
+      for (let i = 1; i <= TRIAL_IMPORTS; i++) {
+        const created = await started(client);
+        await api.importQueue.runAll();
+        expect(await job(client, created.id)).toMatchObject({ status: "ready" });
+        expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS - i);
+      }
+
+      const res = await start(client);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: "pro_required", feature: "ai-import" });
+      expect(await jobsOf(userId)).toHaveLength(TRIAL_IMPORTS);
+      expect(await trialsLeft(client)).toBe(0);
+    });
+
+    it("gives the Trial Import back when the import fails", async () => {
+      const { client } = await guest({ pro: false });
+
+      api.ai.fail();
+      const down = await started(client);
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS - 1);
+      await api.importQueue.runAll();
+      expect(await job(client, down.id)).toMatchObject({ status: "failed" });
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
+
+      api.ai.reset();
+      api.ai.answerWith(() => ({ recipe: null }));
+      const empty = await started(client, "Hello, how are you?");
+      await api.importQueue.runAll();
+      expect(await job(client, empty.id)).toMatchObject({ error: "no_recipe" });
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
+
+      // A refused start takes nothing either.
+      expect((await start(client, "   ")).status).toBe(400);
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
+    });
+
+    it("gives the Trial Import back once a lost job shows as failed", async () => {
+      const { client, userId } = await guest({ pro: false });
+      const created = await started(client);
+      await api.db
+        .update(schema.importJobs)
+        .set({ createdAt: new Date(Date.now() - IMPORT_JOB_TIMEOUT_MS - 1000) })
+        .where(eq(schema.importJobs.id, created.id));
+
+      expect(await job(client, created.id)).toMatchObject({ status: "failed", error: "failed" });
+      expect(await job(client, created.id)).toMatchObject({ status: "failed" });
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
+      // The queued run finds the job failed and leaves it alone.
+      await api.importQueue.runAll();
+      expect(await jobsOf(userId)).toMatchObject([{ status: "failed", draftId: null }]);
+    });
+
+    it("never takes more than the Trial Imports left when starts race", async () => {
+      const { client, userId } = await guest({ pro: false });
+      await setTrialsUsed(userId, TRIAL_IMPORTS - 1);
+
+      const statuses = (await Promise.all([start(client), start(client), start(client)])).map(
+        (res) => res.status,
+      );
+
+      expect(statuses.filter((s) => s === 202)).toHaveLength(1);
+      expect(statuses.filter((s) => s === 403)).toHaveLength(2);
+      expect(await jobsOf(userId)).toHaveLength(1);
+      expect(await trialsLeft(client)).toBe(0);
+    });
+
+    it("lets Pro import without Trial Imports and takes none", async () => {
+      const { client, userId } = await guest({ pro: true });
+      await setTrialsUsed(userId, TRIAL_IMPORTS);
+      expect((await started(client)).status).toBe("processing");
+      expect(await trialsLeft(client)).toBe(0);
+
+      const { client: fresh } = await guest({ pro: true });
+      await started(fresh);
+      expect(await trialsLeft(fresh)).toBe(TRIAL_IMPORTS);
+      expect(await jobsOf(userId)).toMatchObject([{ trial: false }]);
+    });
   });
 
   it("shows a job only to its Household", async () => {
@@ -376,8 +463,21 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
       expect((await startVideo(client, "youtube.com/watch?v=1")).status).toBe(400);
     });
 
-    it("needs Pro", async () => {
-      const { client } = await guest({ pro: false });
+    it("takes a Trial Import without Pro and gives it back when the video cannot be read", async () => {
+      const { client, userId } = await guest({ pro: false });
+      const trialsLeft = async () => (await (await client.me.$get()).json()).user.trialImportsLeft;
+
+      const created = await startedVideo(client, "https://www.instagram.com/reel/gone/");
+      expect(await trialsLeft()).toBe(TRIAL_IMPORTS - 1);
+      await api.importQueue.runAll();
+
+      expect(await job(client, created.id)).toMatchObject({ error: "video_unavailable" });
+      expect(await trialsLeft()).toBe(TRIAL_IMPORTS);
+
+      await api.db
+        .update(schema.users)
+        .set({ trialImportsUsed: TRIAL_IMPORTS })
+        .where(eq(schema.users.id, userId));
       expect((await startVideo(client)).status).toBe(403);
     });
   });
@@ -396,6 +496,7 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     const failed = await started(client);
     api.ai.fail();
     await api.importQueue.runAll();
+    api.ai.reset();
     api.ai.answerWith(() => SYRNIKI);
     const ready = await started(client);
     const confirmed = await started(client);
