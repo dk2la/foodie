@@ -1,12 +1,14 @@
 import { type Db, schema } from "@foodie/db";
 import type { RecipeSummary } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
 import { type PhotoStore, photoUrls } from "./photos.js";
-import { isUuid, need, requestLanguage, type Shown } from "./recipes.js";
+import { isCatalogRecipe } from "./recipe-access.js";
+import { isUuid, requestLanguage, type Shown } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 
 const { favorites, recipeTranslations, recipes } = schema;
 
@@ -28,12 +30,17 @@ export function favoritesRoutes(
     .use(authed)
     .get("/", async (c) => {
       const language = await requestLanguage(
-        need(db),
+        requireDb(db),
         c.var.caller.userId,
         c.req.header("accept-language"),
       );
       return c.json(
-        { recipes: await listFavorites(need(db), c.var.caller.householdId, { language, photos }) },
+        {
+          recipes: await listFavorites(requireDb(db), c.var.caller.householdId, {
+            language,
+            photos,
+          }),
+        },
         200,
       );
     })
@@ -47,7 +54,7 @@ export function favoritesRoutes(
         const { favorite, changedAt } = c.req.valid("json");
         const saved = isUuid(recipeId)
           ? await saveFavorite(
-              need(db),
+              requireDb(db),
               c.var.caller.householdId,
               recipeId,
               favorite,
@@ -110,7 +117,7 @@ export async function saveFavorite(
   const [catalogRecipe] = await db
     .select({ id: recipes.id })
     .from(recipes)
-    .where(and(eq(recipes.id, recipeId), isNull(recipes.householdId)));
+    .where(and(eq(recipes.id, recipeId), isCatalogRecipe));
   if (!catalogRecipe) return null;
 
   const at = new Date(Math.min(changedAt.getTime(), Date.now()));

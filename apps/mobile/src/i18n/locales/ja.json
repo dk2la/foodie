@@ -94,7 +94,7 @@
     "invalidNumbers": "数字のみ入力してください",
     "withdraw": "同意を撤回して健康データを削除",
     "withdrawConfirmTitle": "健康データを削除しますか？",
-    "withdrawConfirmText": "ヘルスプロフィールが削除されます。後でもう一度入力できます。",
+    "withdrawConfirmText": "ヘルスプロフィールと栄養士とのすべての会話が削除されます。ヘルスプロフィールは後でもう一度入力できます。",
     "withdrawConfirm": "削除",
     "cancel": "キャンセル",
     "sex": {
@@ -381,7 +381,7 @@
   "targets": {
     "title": "1日の目標",
     "calories": "1日 {{calories}} kcal",
-    "macros": "たんぱく質 {{protein}} g・脂質 {{fat}} g・炭水化物 {{carbs}} g",
+    "macronutrients": "たんぱく質 {{protein}} g・脂質 {{fat}} g・炭水化物 {{carbs}} g",
     "maxPace": "安全のため、ペースは週に体重の1%（{{kg}} kg）までに制限されています。",
     "minCalories": "安全のため、カロリーは最低 {{calories}} kcal に保たれています。",
     "redFlags": "次の場合、Foodie は1日の目標を計算しません：{{list}}。医師または管理栄養士にご相談ください。",

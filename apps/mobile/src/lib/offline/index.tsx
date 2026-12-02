@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { storage } from "../storage";
 import { createOfflineClient } from "./client";
 
-export { registerOfflineMutation } from "./client";
+export { HttpError, registerOfflineMutation } from "./client";
 
 // The app's one QueryClient, persisted to MMKV. A new app version starts with an empty cache.
 export const { queryClient, persistOptions } = createOfflineClient(

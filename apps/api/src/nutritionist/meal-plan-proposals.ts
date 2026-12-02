@@ -16,9 +16,10 @@ import {
   type ReplacementProposalContent,
   recipeNutrition,
 } from "@foodie/shared";
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getMealPlan, recipeIngredientsOf } from "../meal-plan.js";
+import { recipeVisibleTo } from "../recipe-access.js";
 import { isUuid } from "../recipes.js";
 import { proposedRecipeSchema, safeRecipeProposal } from "./recipe-proposals.js";
 import { type Safety, unplannableRecipeIds } from "./safety.js";
@@ -82,12 +83,7 @@ export async function plannableRecipes(
       recipeTranslations,
       and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
     )
-    .where(
-      and(
-        inArray(recipes.id, valid),
-        or(eq(recipes.householdId, householdId), isNull(recipes.householdId)),
-      ),
-    );
+    .where(and(inArray(recipes.id, valid), recipeVisibleTo(householdId)));
   const ingredients = await recipeIngredientsOf(
     db,
     rows.map((r) => r.id),

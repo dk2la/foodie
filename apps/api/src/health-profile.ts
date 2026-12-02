@@ -18,8 +18,9 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
 import { getLanguage } from "./language.js";
+import { requireDb } from "./require-db.js";
 
-const { healthProfiles, dislikedProducts, productNames, products } = schema;
+const { conversations, healthProfiles, dislikedProducts, productNames, products } = schema;
 
 /** The Health Profile as the API returns it. */
 export type HealthProfile = {
@@ -76,18 +77,16 @@ export function healthProfileRoutes(db: Db | null, authed: MiddlewareHandler<Cal
       return c.json({ healthProfile: await loadHealthProfile(conn, userId) }, 200);
     })
     .delete("/consent", async (c) => {
-      // Disliked Products go with the row (ON DELETE CASCADE).
-      await requireDb(db)
-        .delete(healthProfiles)
-        .where(eq(healthProfiles.userId, c.var.caller.userId));
+      const { userId } = c.var.caller;
+      await requireDb(db).transaction(async (tx) => {
+        // Disliked Products go with the row (ON DELETE CASCADE).
+        await tx.delete(healthProfiles).where(eq(healthProfiles.userId, userId));
+        // Nutritionist Conversations discussed the health data: they go too, with their
+        // messages and Proposals (ON DELETE CASCADE, ADR 0018).
+        await tx.delete(conversations).where(eq(conversations.userId, userId));
+      });
       return c.json({ healthProfile: null }, 200);
     });
-}
-
-function requireDb(db: Db | null): Db {
-  // `authed` already answered 503 when the database is not configured.
-  if (!db) throw new Error("database is not configured");
-  return db;
 }
 
 /** Answers 400 without echoing the submitted values, so health data stays out of logs. */

@@ -94,7 +94,7 @@
     "invalidNumbers": "숫자만 입력하세요",
     "withdraw": "동의 철회 및 건강 데이터 삭제",
     "withdrawConfirmTitle": "건강 데이터를 삭제할까요?",
-    "withdrawConfirmText": "건강 프로필이 삭제됩니다. 나중에 다시 입력할 수 있습니다.",
+    "withdrawConfirmText": "건강 프로필과 영양사와의 모든 대화가 삭제됩니다. 건강 프로필은 나중에 다시 입력할 수 있습니다.",
     "withdrawConfirm": "삭제",
     "cancel": "취소",
     "sex": {
@@ -381,7 +381,7 @@
   "targets": {
     "title": "일일 목표",
     "calories": "하루 {{calories}} kcal",
-    "macros": "단백질 {{protein}} g · 지방 {{fat}} g · 탄수화물 {{carbs}} g",
+    "macronutrients": "단백질 {{protein}} g · 지방 {{fat}} g · 탄수화물 {{carbs}} g",
     "maxPace": "안전을 위해 속도는 주당 체중의 1%({{kg}} kg)로 제한됩니다.",
     "minCalories": "안전을 위해 칼로리는 최소 {{calories}} kcal로 유지됩니다.",
     "redFlags": "다음의 경우 Foodie는 일일 목표를 계산하지 않습니다: {{list}}. 의사나 영양사와 상담하세요.",

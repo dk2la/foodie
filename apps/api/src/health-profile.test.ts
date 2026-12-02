@@ -1,5 +1,6 @@
 import { schema } from "@foodie/db";
 import { HEALTH_CONSENT_VERSION, type HealthProfileInput } from "@foodie/shared";
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
@@ -206,6 +207,55 @@ describe.skipIf(!testDatabaseUrl)("Health Profile (real Postgres)", () => {
     // Consenting again starts from an empty Health Profile.
     await user.consent();
     expect(await user.get()).toMatchObject({ weightKg: null, dislikedProducts: [] });
+  });
+
+  it("withdrawing consent deletes the User's Nutritionist Conversations and Proposals", async () => {
+    /** A Conversation with one message and a Proposal in it, stored directly. */
+    async function conversationOf(user: Awaited<ReturnType<typeof newUser>>) {
+      const me = await user.client.me.$get();
+      if (me.status !== 200) throw new Error(`me failed: ${me.status}`);
+      const userId = (await me.json()).user.id;
+      const conversationId = crypto.randomUUID();
+      await api.db
+        .insert(schema.conversations)
+        .values({ id: conversationId, userId, title: "Diet" });
+      const [message] = await api.db
+        .insert(schema.conversationMessages)
+        .values({ conversationId, role: "assistant", text: "Try this soup." })
+        .returning({ id: schema.conversationMessages.id });
+      if (!message) throw new Error("inserting a message failed");
+      const proposalId = crypto.randomUUID();
+      await api.db.insert(schema.proposals).values({
+        id: proposalId,
+        conversationId,
+        messageId: message.id,
+        kind: "create_recipe",
+        content: {} as never,
+      });
+      return { conversationId, proposalId };
+    }
+    const stored = async (ids: { conversationId: string; proposalId: string }) => ({
+      conversations: await api.db
+        .select()
+        .from(schema.conversations)
+        .where(eq(schema.conversations.id, ids.conversationId)),
+      proposals: await api.db
+        .select()
+        .from(schema.proposals)
+        .where(eq(schema.proposals.id, ids.proposalId)),
+    });
+    const user = await newUser();
+    const other = await newUser();
+    await user.consent();
+    const mine = await conversationOf(user);
+    const theirs = await conversationOf(other);
+
+    expect((await user.withdraw()).status).toBe(200);
+
+    expect(await stored(mine)).toEqual({ conversations: [], proposals: [] });
+    const kept = await stored(theirs);
+    expect(kept.conversations).toHaveLength(1);
+    expect(kept.proposals).toHaveLength(1);
   });
 
   it("belongs to the User: another User sees and changes only their own", async () => {

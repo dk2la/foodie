@@ -18,15 +18,16 @@ import { and, asc, eq, gte, inArray, isNull, lt, lte, max, or, type SQL, sql } f
 import { Hono, type MiddlewareHandler } from "hono";
 import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
+import { recipeVisibleTo } from "./recipe-access.js";
 import {
   isUuid,
-  need,
   productColumns,
   productNameIn,
   productOf,
   requestLanguage,
   type Tx,
 } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 import { rebuildShoppingListIfAffected } from "./shopping-list.js";
 
 const {
@@ -55,12 +56,12 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
       async (c) => {
         const { from, to } = c.req.valid("query");
         const language = await requestLanguage(
-          need(db),
+          requireDb(db),
           c.var.caller.userId,
           c.req.header("accept-language"),
         );
         return c.json(
-          await getMealPlan(need(db), c.var.caller.householdId, { from, to }, language),
+          await getMealPlan(requireDb(db), c.var.caller.householdId, { from, to }, language),
           200,
         );
       },
@@ -77,10 +78,14 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
       }),
       async (c) => {
         const result = await addPlannedMeal(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           c.req.valid("json"),
-          await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+          await requestLanguage(
+            requireDb(db),
+            c.var.caller.userId,
+            c.req.header("accept-language"),
+          ),
         );
         switch (result.status) {
           case "created":
@@ -111,11 +116,15 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
         const id = c.req.param("id");
         if (!isUuid(id)) return c.json({ error: "not found" as const }, 404);
         const result = await changePlannedMeal(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           id,
           c.req.valid("json"),
-          await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+          await requestLanguage(
+            requireDb(db),
+            c.var.caller.userId,
+            c.req.header("accept-language"),
+          ),
         );
         switch (result.status) {
           case "changed":
@@ -129,7 +138,7 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
     )
     .delete("/planned-meals/:id", async (c) => {
       const id = c.req.param("id");
-      if (isUuid(id)) await removePlannedMeal(need(db), c.var.caller.householdId, id);
+      if (isUuid(id)) await removePlannedMeal(requireDb(db), c.var.caller.householdId, id);
       // Removing again (an offline remove replayed) is fine: it is gone either way.
       return c.body(null, 204);
     });
@@ -337,14 +346,6 @@ async function findPlannedMeal(
   const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, id), language);
   if (!plannedMeal) throw new Error("A Planned Meal vanished while being read");
   return { status: "exists", plannedMeal };
-}
-
-/**
- * Recipes a Household may plan: its Personal Recipes and Catalog Recipes, which belong to no
- * Household (ADR 0027).
- */
-function recipeVisibleTo(householdId: string): SQL | undefined {
-  return or(eq(recipes.householdId, householdId), isNull(recipes.householdId));
 }
 
 /**

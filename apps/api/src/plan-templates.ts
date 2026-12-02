@@ -14,7 +14,7 @@ import { and, asc, count, eq, gte, lte, max } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
-import { need } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 import { rebuildShoppingListIfAffected } from "./shopping-list.js";
 
 const { planTemplates, planTemplateMeals, plannedMeals } = schema;
@@ -37,14 +37,17 @@ export function planTemplateRoutes(db: Db | null, authed: MiddlewareHandler<Call
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) =>
-      c.json({ planTemplates: await listPlanTemplates(need(db), c.var.caller.householdId) }, 200),
+      c.json(
+        { planTemplates: await listPlanTemplates(requireDb(db), c.var.caller.householdId) },
+        200,
+      ),
     )
     .post(
       "/",
       zValidator("json", savePlanTemplateSchema, invalid("invalid plan template")),
       async (c) => {
         const template = await savePlanTemplate(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           c.req.valid("json"),
         );
@@ -58,7 +61,7 @@ export function planTemplateRoutes(db: Db | null, authed: MiddlewareHandler<Call
       zValidator("json", renamePlanTemplateSchema, invalid("invalid plan template")),
       async (c) => {
         const template = await renamePlanTemplate(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           c.req.valid("param").id,
           c.req.valid("json").name,
@@ -68,7 +71,7 @@ export function planTemplateRoutes(db: Db | null, authed: MiddlewareHandler<Call
       },
     )
     .delete("/:id", idParam, async (c) => {
-      await deletePlanTemplate(need(db), c.var.caller.householdId, c.req.valid("param").id);
+      await deletePlanTemplate(requireDb(db), c.var.caller.householdId, c.req.valid("param").id);
       // Deleting again is fine: it is gone either way.
       return c.body(null, 204);
     })
@@ -78,7 +81,7 @@ export function planTemplateRoutes(db: Db | null, authed: MiddlewareHandler<Call
       zValidator("json", applyPlanTemplateSchema, invalid("invalid application")),
       async (c) => {
         const applied = await applyPlanTemplate(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           c.req.valid("param").id,
           c.req.valid("json"),

@@ -3,14 +3,21 @@ import * as Sentry from "@sentry/react-native";
 import Constants from "expo-constants";
 import PostHog from "posthog-react-native";
 import { observabilityConfigFrom } from "./observability-config";
+import { scrubBreadcrumb, scrubEvent } from "./sentry-scrub";
 
 // Crash reporting (Sentry) and product analytics (PostHog). Both are off in development
-// and when the build has no keys. Only the opaque User id is sent: no PII, no health data.
+// and when the build has no keys. Only the opaque User id is sent: no PII, no health data
+// (`./sentry-scrub`).
 
 const config = observabilityConfigFrom(Constants.expoConfig?.extra, __DEV__);
 
 if (config.sentryDsn) {
-  Sentry.init({ dsn: config.sentryDsn, sendDefaultPii: false });
+  Sentry.init({
+    dsn: config.sentryDsn,
+    sendDefaultPii: false,
+    beforeSend: scrubEvent,
+    beforeBreadcrumb: scrubBreadcrumb,
+  });
 }
 
 const posthog = config.posthog

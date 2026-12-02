@@ -18,6 +18,8 @@ export type TimerState = {
   resume: (stepId: string) => void;
   /** Cancels a timer, or dismisses one whose time is up. */
   cancel: (stepId: string) => void;
+  /** Drops every timer, e.g. after the account is deleted. */
+  clear: () => void;
 };
 
 /**
@@ -41,6 +43,7 @@ export function createTimerStore(storage: StateStorage, now: () => number = Date
           pause: (stepId) => update((t) => pauseTimer(t, stepId, now())),
           resume: (stepId) => update((t) => resumeTimer(t, stepId, now())),
           cancel: (stepId) => update((t) => cancelTimer(t, stepId)),
+          clear: () => update(() => NO_TIMERS),
         };
       },
       {

@@ -2,7 +2,7 @@ import { useIsMutating, useMutation } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "@/lib/api";
-import { queryClient, registerOfflineMutation } from "@/lib/offline";
+import { HttpError, queryClient, registerOfflineMutation } from "@/lib/offline";
 import { useMe } from "@/lib/use-me";
 import { setLanguage } from "./index";
 import { DEFAULT_LANGUAGE, isLanguage, type Language, syncLanguage } from "./languages";
@@ -20,7 +20,7 @@ type Me = NonNullable<ReturnType<typeof useMe>["data"]>;
 registerOfflineMutation<LanguageEdit, Saved>(queryClient, SAVE_LANGUAGE, {
   mutationFn: async (edit) => {
     const res = await api.me.language.$put({ json: edit });
-    if (!res.ok) throw new Error(`Saving the language failed with HTTP ${res.status}`);
+    if (!res.ok) throw new HttpError("Saving the language", res.status);
     return res.json();
   },
   // The server answers with the language it kept, which is newer if another device changed it.

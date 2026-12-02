@@ -43,6 +43,16 @@ describe("timer store", () => {
     expect(createTimerStore(storage, () => 0).getState().timers).toEqual({});
   });
 
+  it("clears every timer, also after a restart", () => {
+    const storage = memoryStorage();
+    const before = createTimerStore(storage, () => 0);
+    before.getState().start("s1", label, 600);
+    before.getState().start("s2", { ...label, stepNumber: 2 }, 60);
+    before.getState().clear();
+    expect(before.getState().timers).toEqual({});
+    expect(createTimerStore(storage, () => 0).getState().timers).toEqual({});
+  });
+
   it("tells subscribers when timers change", () => {
     const store = createTimerStore(memoryStorage(), () => 0);
     const seen: string[][] = [];

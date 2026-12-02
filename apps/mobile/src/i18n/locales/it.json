@@ -94,7 +94,7 @@
     "invalidNumbers": "Inserisci solo numeri",
     "withdraw": "Revoca il consenso ed elimina i dati sanitari",
     "withdrawConfirmTitle": "Eliminare i dati sanitari?",
-    "withdrawConfirmText": "Il tuo profilo salute verrà eliminato. Potrai compilarlo di nuovo in seguito.",
+    "withdrawConfirmText": "Il tuo profilo salute e tutte le conversazioni con il nutrizionista verranno eliminati. Potrai compilare di nuovo il profilo salute in seguito.",
     "withdrawConfirm": "Elimina",
     "cancel": "Annulla",
     "sex": {
@@ -381,7 +381,7 @@
   "targets": {
     "title": "Obiettivi giornalieri",
     "calories": "{{calories}} kcal al giorno",
-    "macros": "Proteine {{protein}} g · Grassi {{fat}} g · Carboidrati {{carbs}} g",
+    "macronutrients": "Proteine {{protein}} g · Grassi {{fat}} g · Carboidrati {{carbs}} g",
     "maxPace": "Per sicurezza, il tuo ritmo è limitato all'1% del peso corporeo a settimana: {{kg}} kg.",
     "minCalories": "Per sicurezza, le calorie restano al minimo di {{calories}} kcal.",
     "redFlags": "Foodie non calcola obiettivi giornalieri in caso di: {{list}}. Parla con un medico o un dietista.",

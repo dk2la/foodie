@@ -86,17 +86,19 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ inputs.source }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           git add apps/api/seed/catalog-photos.json
           if git diff --cached --quiet; then echo "No new photos"; exit 0; fi
-          branch="feat/catalog-photos-${{ github.run_id }}"
+          branch="feat/catalog-photos-$RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git commit -m "Add Catalog Recipe photos"
           git push origin "$branch"
           {
-            echo "Added by the Catalog Photos workflow (run ${{ github.run_id }}, source: ${{ inputs.source }})."
+            echo "Added by the Catalog Photos workflow (run $RUN_ID, source: $SOURCE)."
             echo
             echo "The photos are already in R2; merging links them to their Catalog Recipes on the next deploy. Look at them through the R2 public URL before merging; redo a bad one with the \`only\` input."
             echo

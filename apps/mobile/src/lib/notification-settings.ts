@@ -6,7 +6,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 import { api } from "./api";
-import { queryClient, registerOfflineMutation } from "./offline";
+import { HttpError, queryClient, registerOfflineMutation } from "./offline";
 import { storage } from "./storage";
 
 // Notification settings (ADR 0063): the device keeps its copy in MMKV, so reminders and Step Timer
@@ -35,6 +35,13 @@ function keepOnDevice(settings: NotificationSettings) {
   for (const listener of listeners) listener();
 }
 
+/** Forgets the settings on this device, e.g. after the account is deleted: the defaults apply. */
+export function clearNotificationSettings() {
+  cached = null;
+  storage.remove(KEY);
+  for (const listener of listeners) listener();
+}
+
 /** Calls `listener` after the settings change; returns the unsubscribe function. */
 export function subscribeNotificationSettings(listener: () => void) {
   listeners.add(listener);
@@ -44,7 +51,7 @@ export function subscribeNotificationSettings(listener: () => void) {
 registerOfflineMutation<NotificationSettings>(queryClient, SAVE, {
   mutationFn: async (settings) => {
     const res = await api["notification-settings"].$put({ json: settings });
-    if (!res.ok) throw new Error(`Saving notification settings failed with HTTP ${res.status}`);
+    if (!res.ok) throw new HttpError("Saving notification settings", res.status);
   },
 });
 

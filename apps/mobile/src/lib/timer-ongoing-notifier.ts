@@ -40,6 +40,13 @@ export function showOngoingTimers() {
   apply(NO_TIMERS, timerStore.getState().timers);
 }
 
+/** Removes every ongoing Step Timer notification, e.g. after the account is deleted. */
+export function hideOngoingTimers() {
+  try {
+    OngoingTimerNotification?.hideAll();
+  } catch {}
+}
+
 /**
  * Android only: keeps one ongoing notification per running Step Timer, with a live countdown,
  * by following the timer store (ADR 0042). Called once at launch; a no-op on iOS.

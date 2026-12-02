@@ -4,7 +4,8 @@ import { and, eq, lt } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
-import { isUuid, need } from "./recipes.js";
+import { isUuid } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 
 const { pantryStaples, products } = schema;
 
@@ -28,7 +29,7 @@ export function pantryStaplesRoutes(db: Db | null, authed: MiddlewareHandler<Cal
       const { pantryStaple, changedAt } = c.req.valid("json");
       const saved = isUuid(productId)
         ? await savePantryStaple(
-            need(db),
+            requireDb(db),
             c.var.caller.householdId,
             productId,
             pantryStaple,

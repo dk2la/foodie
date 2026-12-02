@@ -21,7 +21,8 @@ import type { CallerEnv } from "../caller.js";
 import { LANGUAGE_NAMES } from "../language.js";
 import { PRO_REQUIRED } from "../pro.js";
 import { type Notify, noNotify } from "../push.js";
-import { isUuid, need, requestLanguage } from "../recipes.js";
+import { isUuid, requestLanguage } from "../recipes.js";
+import { requireDb } from "../require-db.js";
 import { matchProduct } from "../site-import/site-import.js";
 import { importFailedPush, importReadyPush } from "./import-push.js";
 import type { ImportJobRunner, ImportQueue } from "./import-queue.js";
@@ -90,8 +91,8 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
       }
       throw error;
     }
-    const language = await requestLanguage(need(db), userId, c.req.header("accept-language"));
-    const row = await insertImportJob(need(db), c.var.importAccess, {
+    const language = await requestLanguage(requireDb(db), userId, c.req.header("accept-language"));
+    const row = await insertImportJob(requireDb(db), c.var.importAccess, {
       householdId,
       userId,
       language,
@@ -103,7 +104,7 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
       await queue.enqueue(row.id);
     } catch (error) {
       // A job that never reaches the queue would only time out: fail it now.
-      await fail(need(db), row.id, "failed");
+      await fail(requireDb(db), row.id, "failed");
       throw error;
     }
     return c.json(toJob(row), 202);
@@ -149,7 +150,7 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
     )
     .get("/jobs", async (c) => {
       const since = new Date(Date.now() - IMPORT_JOB_LIST_DAYS * 24 * 60 * 60 * 1000);
-      const rows = await need(db)
+      const rows = await requireDb(db)
         .select()
         .from(importJobs)
         .where(
@@ -163,28 +164,28 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
         .orderBy(desc(importJobs.createdAt))
         .limit(50);
       // A lost job is failed for good, which gives its Trial Import back.
-      for (const row of rows) if (isLost(row)) await fail(need(db), row.id, "failed");
+      for (const row of rows) if (isLost(row)) await fail(requireDb(db), row.id, "failed");
       return c.json({ jobs: rows.map(toJob) }, 200);
     })
     .get("/jobs/:id", async (c) => {
       const row = await householdJob(c);
       if (!row) return c.json({ error: "not found" as const }, 404);
       // A lost job is failed for good, which gives its Trial Import back.
-      if (isLost(row)) await fail(need(db), row.id, "failed");
+      if (isLost(row)) await fail(requireDb(db), row.id, "failed");
       return c.json(toJob(row), 200);
     })
     .delete("/jobs/:id", async (c) => {
       const row = await householdJob(c);
       if (!row) return c.json({ error: "not found" as const }, 404);
       // Dismissing does not touch the draft of a ready job: it stays until confirmed or discarded.
-      await need(db).delete(importJobs).where(eq(importJobs.id, row.id));
+      await requireDb(db).delete(importJobs).where(eq(importJobs.id, row.id));
       return c.body(null, 204);
     });
 
   async function householdJob(c: Context<CallerEnv>) {
     const id = c.req.param("id") ?? "";
     if (!isUuid(id)) return undefined;
-    const [row] = await need(db)
+    const [row] = await requireDb(db)
       .select()
       .from(importJobs)
       .where(and(eq(importJobs.id, id), eq(importJobs.householdId, c.var.caller.householdId)));

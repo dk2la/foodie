@@ -18,6 +18,7 @@ import { analytics } from "../analytics.js";
 import type { CallerEnv } from "../caller.js";
 import { getLanguage } from "../language.js";
 import { createRecipe, UnknownProductError } from "../recipes.js";
+import { requireDb } from "../require-db.js";
 import { PageFetchError, type PageFetcher } from "./fetch-page.js";
 import { readSchemaOrgRecipe, type SchemaOrgRecipe } from "./schema-org.js";
 
@@ -55,9 +56,9 @@ export function importsRoutes(
         return c.json({ error: "no recipe found" as const }, 422);
       }
 
-      const language = recipe.language ?? (await getLanguage(need(db), userId)) ?? "en";
-      const content = await draftFrom(need(db), recipe, page.url, language);
-      const [row] = await need(db)
+      const language = recipe.language ?? (await getLanguage(requireDb(db), userId)) ?? "en";
+      const content = await draftFrom(requireDb(db), recipe, page.url, language);
+      const [row] = await requireDb(db)
         .insert(importDrafts)
         .values({ householdId, content })
         .returning();
@@ -67,7 +68,7 @@ export function importsRoutes(
     })
     .get("/drafts", async (c) => {
       // Drafts stay listed until confirmed or discarded, newest first.
-      const rows = await need(db)
+      const rows = await requireDb(db)
         .select()
         .from(importDrafts)
         .where(eq(importDrafts.householdId, c.var.caller.householdId))
@@ -81,14 +82,14 @@ export function importsRoutes(
       return c.json({ drafts }, 200);
     })
     .get("/drafts/:id", async (c) => {
-      const row = await findDraft(need(db), c.var.caller.householdId, c.req.param("id"));
+      const row = await findDraft(requireDb(db), c.var.caller.householdId, c.req.param("id"));
       if (!row) return c.json({ error: "not found" as const }, 404);
       return c.json(toDraft(row), 200);
     })
     .delete("/drafts/:id", async (c) => {
-      const row = await findDraft(need(db), c.var.caller.householdId, c.req.param("id"));
+      const row = await findDraft(requireDb(db), c.var.caller.householdId, c.req.param("id"));
       if (!row) return c.json({ error: "not found" as const }, 404);
-      await need(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
+      await requireDb(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
       return c.body(null, 204);
     })
     .post(
@@ -100,7 +101,7 @@ export function importsRoutes(
       }),
       async (c) => {
         const { householdId } = c.var.caller;
-        const row = await findDraft(need(db), householdId, c.req.param("id"));
+        const row = await findDraft(requireDb(db), householdId, c.req.param("id"));
         if (!row) return c.json({ error: "not found" as const }, 404);
         const input = c.req.valid("json");
         // The Source link is where the draft came from; the user may correct the author.
@@ -110,13 +111,13 @@ export function importsRoutes(
         };
         try {
           const recipe = await createRecipe(
-            need(db),
+            requireDb(db),
             householdId,
             { ...input, source },
             // A new Recipe has no photo yet.
             { language: "en", photos: null },
           );
-          await need(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
+          await requireDb(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
           await analytics.track(c.var.caller.userId, "recipe_created", {
             household_id: householdId,
             source: source.url ? (videoPlatformOf(source.url) ?? "site") : "text",
@@ -130,12 +131,6 @@ export function importsRoutes(
         }
       },
     );
-}
-
-/** `authed` answers 503 before any handler runs when there is no database. */
-function need(db: Db | null): Db {
-  if (!db) throw new Error("database is not configured");
-  return db;
 }
 
 type DraftRow = typeof importDrafts.$inferSelect;

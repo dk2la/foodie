@@ -17,7 +17,7 @@ import {
   withoutPlannedMeal,
   withPlannedMeal,
 } from "./meal-plan-cache";
-import { queryClient, registerOfflineMutation } from "./offline";
+import { HttpError, queryClient, registerOfflineMutation } from "./offline";
 import { refreshShoppingList } from "./shopping-list";
 
 // The Household's Meal Plan, cached by week so the weeks the user opened stay viewable offline
@@ -43,7 +43,7 @@ registerOfflineMutation<AddInput, PlannedMeal>(queryClient, ADD_PLANNED_MEAL, {
   mutationFn: async (input) => {
     const res = await api["meal-plan"]["planned-meals"].$post({ json: input });
     if (res.status !== 200 && res.status !== 201) {
-      throw new Error(`Adding to the Meal Plan failed with HTTP ${res.status}`);
+      throw new HttpError("Adding to the Meal Plan", res.status);
     }
     return res.json();
   },
@@ -67,8 +67,7 @@ registerOfflineMutation<ChangeInput, PlannedMeal | null>(queryClient, CHANGE_PLA
     });
     // Removed meanwhile (e.g. on another device): nothing left to change.
     if (res.status === 404) return null;
-    if (res.status !== 200)
-      throw new Error(`Changing a Planned Meal failed with HTTP ${res.status}`);
+    if (res.status !== 200) throw new HttpError("Changing a Planned Meal", res.status);
     return res.json();
   },
   onSuccess: () => refreshWhenSynced(),
@@ -79,8 +78,7 @@ registerOfflineMutation<{ id: string }>(queryClient, REMOVE_PLANNED_MEAL, {
   scope: PLANNED_MEALS_SCOPE,
   mutationFn: async ({ id }) => {
     const res = await api["meal-plan"]["planned-meals"][":id"].$delete({ param: { id } });
-    if (res.status !== 204)
-      throw new Error(`Removing a Planned Meal failed with HTTP ${res.status}`);
+    if (res.status !== 204) throw new HttpError("Removing a Planned Meal", res.status);
   },
   onSuccess: () => refreshWhenSynced(),
 });
@@ -121,7 +119,7 @@ export function mealPlanWeekQuery(start: string, language: string) {
         { headers: { "Accept-Language": language } },
       );
       if (res.status !== 200) {
-        throw new Error(`Loading the Meal Plan failed with HTTP ${res.status}`);
+        throw new HttpError("Loading the Meal Plan", res.status);
       }
       return res.json();
     },

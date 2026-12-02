@@ -18,6 +18,14 @@ const labels = (): ActivityLabels => ({
   timeUp: i18n.t("timerActivity.timeUp"),
 });
 
+/** Ends every Step Timer Live Activity at once, e.g. after the account is deleted. iOS only. */
+export async function endLiveActivities() {
+  try {
+    const activities = timerActivity?.getInstances() ?? [];
+    await Promise.allSettled(activities.map((a) => a.end("immediate")));
+  } catch {}
+}
+
 /**
  * Keeps one Live Activity showing the running Step Timers, by following the timer store (like
  * the end notifications, ADR 0032). iOS only: elsewhere, or when the user turned Live Activities

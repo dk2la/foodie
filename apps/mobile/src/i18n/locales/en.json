@@ -94,7 +94,7 @@
     "invalidNumbers": "Enter numbers only",
     "withdraw": "Withdraw consent and delete health data",
     "withdrawConfirmTitle": "Delete health data?",
-    "withdrawConfirmText": "Your Health Profile will be deleted. You can fill it in again later.",
+    "withdrawConfirmText": "Your Health Profile and all your conversations with the Nutritionist will be deleted. You can fill in the Health Profile again later.",
     "withdrawConfirm": "Delete",
     "cancel": "Cancel",
     "sex": {
@@ -381,7 +381,7 @@
   "targets": {
     "title": "Daily Targets",
     "calories": "{{calories}} kcal a day",
-    "macros": "Protein {{protein}} g · Fat {{fat}} g · Carbs {{carbs}} g",
+    "macronutrients": "Protein {{protein}} g · Fat {{fat}} g · Carbs {{carbs}} g",
     "maxPace": "For safety, your pace is limited to 1% of body weight a week: {{kg}} kg.",
     "minCalories": "For safety, calories are kept at the minimum of {{calories}} kcal.",
     "redFlags": "Foodie does not calculate Daily Targets with: {{list}}. Please talk to a doctor or dietitian.",
