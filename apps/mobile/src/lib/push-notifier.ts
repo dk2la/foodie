@@ -10,7 +10,7 @@ import { IMPORTS_CHANNEL, routeFromNotification } from "./push-notifications";
 import { storage } from "./storage";
 import { shouldExplainNotifications } from "./timer-notifications";
 
-// Remote push notifications (ADR 0053): the device's Expo push token is registered for the
+// Remote push notifications (ADR 0055): the device's Expo push token is registered for the
 // User, the API pushes through the Expo Push Service, and a tapped push opens its route.
 
 /** The token last registered with the API, so it can be removed when permission goes. */

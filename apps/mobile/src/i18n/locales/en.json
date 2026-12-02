@@ -211,6 +211,7 @@
     "intro": "Paste a link to a recipe page or to a YouTube, TikTok or Instagram video. You'll check the recipe before it's saved.",
     "link": "Link",
     "start": "Import",
+    "shared": "Received from another app.",
     "reading": "Reading the page…",
     "problem": {
       "offline": "Import needs an internet connection.",
@@ -270,7 +271,6 @@
   },
   "recipeEdit": {
     "edit": "Edit",
-    "forkFailed": "Couldn't make your copy of the recipe. Check your connection and try again.",
     "title": "Edit recipe",
     "delete": "Delete recipe",
     "deleteTitle": "Delete recipe?",

@@ -137,7 +137,7 @@ jobs:
             fi
           done
 
-      # Optional Firebase config for Android push (docs/mobile-builds.md, ADR 0053). Without it
+      # Optional Firebase config for Android push (docs/mobile-builds.md, ADR 0055). Without it
       # Android builds get no push token; iOS is not affected.
       - name: Pass the Firebase config to the build
         if: steps.token.outputs.present == 'true'

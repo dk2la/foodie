@@ -13,6 +13,7 @@ import { OfflineQueryProvider } from "@/lib/offline";
 import { withErrorReporting } from "../lib/observability";
 import { usePushNotifications } from "../lib/push-notifier";
 import { useGuestSession, useMe } from "../lib/use-me";
+import { useShareIntentImport } from "../lib/use-share-intent-import";
 
 // A screen opened from a link (a Recipe Link) sits on top of the tabs, so Back leads into the app.
 export const unstable_settings = { anchor: "(tabs)" };
@@ -22,6 +23,7 @@ function RootLayout() {
     <OfflineQueryProvider>
       <GuestSession />
       <TimerAlarm />
+      <ShareIntentImport />
       <Stack screenOptions={{ headerShown: false }} />
       <StatusBar style="auto" />
     </OfflineQueryProvider>
@@ -37,6 +39,12 @@ function GuestSession() {
   useGuestSession();
   useLanguageSync();
   usePushNotifications(useMe().data?.user.id);
+  return null;
+}
+
+/** A link or text shared from another app opens Import (ADR 0054). */
+function ShareIntentImport() {
+  useShareIntentImport();
   return null;
 }
 

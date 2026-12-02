@@ -1,7 +1,7 @@
 import type { Language } from "@foodie/shared";
 import type { PushMessage } from "../push.js";
 
-// The push an AI Import sends when its job finishes (ADR 0053), in the language the Recipe is
+// The push an AI Import sends when its job finishes (ADR 0055), in the language the Recipe is
 // written in (the User's UI language when the import started).
 
 /** The Android channel the app creates for import notifications. */

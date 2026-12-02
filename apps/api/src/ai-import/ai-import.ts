@@ -192,7 +192,7 @@ export type ImportJobRunnerDeps = {
   ai: AiGateway | null;
   /** yt-dlp in the worker; the API process has none (`noVideoFetcher`). */
   fetchVideo: VideoFetcher;
-  /** Pushes "ready" or "failed" to the User who started the job (ADR 0053); none by default. */
+  /** Pushes "ready" or "failed" to the User who started the job (ADR 0055); none by default. */
   notify?: Notify;
 };
 

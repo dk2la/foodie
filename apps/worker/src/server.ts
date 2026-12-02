@@ -28,7 +28,7 @@ const run = db
   ? importJobRunner(db, {
       ai: ai ? createAiGateway(db, ai) : null,
       fetchVideo: ytDlpFetcher(),
-      // "Recipe imported" / "Import didn't work" to the User's devices (ADR 0053).
+      // "Recipe imported" / "Import didn't work" to the User's devices (ADR 0055).
       notify: pushNotifier(db, readPushSender(process.env)),
     })
   : async () => {

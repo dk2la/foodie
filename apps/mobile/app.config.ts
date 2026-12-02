@@ -42,7 +42,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: "com.foodie.app",
-    // Firebase config for push (FCM, ADR 0053): a file EAS env var the build workflow sets from
+    // Firebase config for push (FCM, ADR 0055): a file EAS env var the build workflow sets from
     // the GOOGLE_SERVICES_JSON secret. Absent locally: no Android push token.
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
     intentFilters: [
@@ -86,6 +86,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         photosPermission: "Foodie uses your photos to add a picture to a recipe.",
         cameraPermission: "Foodie uses the camera to take a picture of a recipe.",
         microphonePermission: false,
+      },
+    ],
+    // Share target for Import (ADR 0054): on Android an ACTION_SEND text/* intent filter, so links
+    // and text shared from other apps open Import. The iOS share extension is a separate step.
+    [
+      "expo-share-intent",
+      {
+        androidIntentFilters: ["text/*"],
+        disableIOS: true,
       },
     ],
     // The Google plugin needs the iOS client ID; without it Google sign-in is off.
