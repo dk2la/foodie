@@ -4,7 +4,7 @@ import { type Proposal, type ProposalKind, recipeInputSchema } from "@foodie/sha
 import { and, eq, inArray } from "drizzle-orm";
 import { checkProducts, insertRecipe, type Tx, UnknownProductError } from "../recipes.js";
 
-// Proposals (ADR 0053): made by the Nutritionist's tools while a reply streams, saved with the
+// Proposals (ADR 0054): made by the Nutritionist's tools while a reply streams, saved with the
 // reply, and applied only through the confirm endpoint. A new kind adds its content and result
 // to `Proposal` in @foodie/shared and its `apply` below.
 

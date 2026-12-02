@@ -2,7 +2,7 @@ import type { Nutrition } from "./nutrition.js";
 import type { ValidRecipeInput } from "./recipe.js";
 
 // GLOSSARY: Proposal. A change the Nutritionist suggests in a Conversation, applied only when the
-// User confirms it (ADR 0006, ADR 0053). Each kind has its content (what the change is, with every
+// User confirms it (ADR 0006, ADR 0054). Each kind has its content (what the change is, with every
 // number computed by code) and its result (what confirming made). New kinds (#73 replace a
 // Planned Meal, #74 build a Meal Plan) join the `Proposal` union.
 

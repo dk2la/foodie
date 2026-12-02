@@ -166,8 +166,15 @@
     {
       "idx": 23,
       "version": "7",
-      "when": 1796211010477,
-      "tag": "0023_proposals",
+      "when": 1796211134606,
+      "tag": "0023_shopping_checkmarks",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796211435244,
+      "tag": "0024_proposals",
       "breakpoints": true
     }
   ]

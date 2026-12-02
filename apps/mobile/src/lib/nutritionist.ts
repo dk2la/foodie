@@ -147,7 +147,7 @@ export function useNutritionistChat(id: string) {
 }
 
 /**
- * Confirms or rejects a Proposal of the Conversation `id` (ADR 0053). Only confirming changes
+ * Confirms or rejects a Proposal of the Conversation `id` (ADR 0054). Only confirming changes
  * anything; the Conversation's copy of the Proposal is updated either way.
  */
 export function useDecideProposal(id: string) {
