@@ -292,6 +292,9 @@
     "finish": "完了",
     "ingredients": "このステップの材料"
   },
+  "ai": {
+    "quotaReached": "本日はこの機能を多くご利用いただきました。しばらくしてからもう一度お試しください。"
+  },
   "timerNotification": {
     "body": "ステップ{{number}}：時間です",
     "channel": "ステップタイマー",

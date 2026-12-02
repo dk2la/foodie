@@ -292,6 +292,9 @@
     "finish": "Terminé",
     "ingredients": "Ingrédients de cette étape"
   },
+  "ai": {
+    "quotaReached": "Vous avez beaucoup utilisé cette fonction aujourd'hui. Réessayez plus tard."
+  },
   "timerNotification": {
     "body": "Étape {{number}} : c'est l'heure",
     "channel": "Minuteurs d'étape",

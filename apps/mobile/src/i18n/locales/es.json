@@ -292,6 +292,9 @@
     "finish": "Listo",
     "ingredients": "Ingredientes de este paso"
   },
+  "ai": {
+    "quotaReached": "Hoy ya has usado mucho esta función. Inténtalo más tarde."
+  },
   "timerNotification": {
     "body": "Paso {{number}}: se acabó el tiempo",
     "channel": "Temporizadores de pasos",

@@ -292,6 +292,9 @@
     "finish": "Fertig",
     "ingredients": "Zutaten für diesen Schritt"
   },
+  "ai": {
+    "quotaReached": "Du hast diese Funktion heute schon oft genutzt. Bitte versuche es später erneut."
+  },
   "timerNotification": {
     "body": "Schritt {{number}}: Zeit ist um",
     "channel": "Schritt-Timer",

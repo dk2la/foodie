@@ -292,6 +292,9 @@
     "finish": "Done",
     "ingredients": "Ingredients for this step"
   },
+  "ai": {
+    "quotaReached": "You've used this a lot today. Please try again later."
+  },
   "timerNotification": {
     "body": "Step {{number}}: time's up",
     "channel": "Step Timers",

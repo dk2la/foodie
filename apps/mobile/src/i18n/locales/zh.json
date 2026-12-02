@@ -292,6 +292,9 @@
     "finish": "完成",
     "ingredients": "本步骤所需食材"
   },
+  "ai": {
+    "quotaReached": "你今天已经多次使用此功能，请稍后再试。"
+  },
   "timerNotification": {
     "body": "第 {{number}} 步：时间到",
     "channel": "步骤计时器",
