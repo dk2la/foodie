@@ -182,6 +182,47 @@
     "sourceUrl": "Enlace al original",
     "sourceAuthor": "Autor"
   },
+  "import": {
+    "open": "Importar",
+    "title": "Importar una receta",
+    "intro": "Pega el enlace de una página de recetas. Revisarás la receta antes de guardarla.",
+    "link": "Enlace",
+    "start": "Importar",
+    "reading": "Leyendo la página…",
+    "problem": {
+      "offline": "La importación necesita conexión a internet.",
+      "invalid-link": "Eso no parece un enlace.",
+      "unavailable": "No se pudo abrir la página. Revisa el enlace e inténtalo de nuevo.",
+      "failed": "La importación falló. Inténtalo de nuevo.",
+      "no-recipe": "No se encontró ninguna receta en esta página"
+    },
+    "noRecipe": {
+      "offer": "Esta página no tiene marcado de receta. La importación con IA puede leer la receta.",
+      "tryAi": "Probar la importación con IA"
+    },
+    "ai": {
+      "title": "Importación con IA",
+      "soon": "La importación con IA llegará pronto."
+    }
+  },
+  "importDraft": {
+    "title": "Revisa la receta",
+    "from": "De {{url}}",
+    "confirm": "Guardar en mis recetas",
+    "list": "Importadas, pendientes de revisión",
+    "untitled": "Receta sin título",
+    "review": "Revisar",
+    "notFound": "No se pudo cargar la receta importada.",
+    "unmatched": "Ingredientes sin producto: {{count}}. Elige un producto para cada uno o déjalo como texto libre.",
+    "unmatchedHint": "Ningún producto coincide: elige uno de la lista o déjalo como texto libre",
+    "sourceLine": "En la página: {{line}}",
+    "discard": "Descartar",
+    "discarding": "Descartando…",
+    "discardTitle": "¿Descartar la receta importada?",
+    "discardMessage": "No se guardará en tus recetas.",
+    "discardConfirm": "Descartar",
+    "discardFailed": "No se pudo descartar. Inténtalo de nuevo."
+  },
   "recipeEdit": {
     "edit": "Editar",
     "title": "Editar receta",
@@ -330,6 +371,12 @@
     "cameraDenied": "Permite el acceso a la cámara en Ajustes para hacer una foto.",
     "uploadFailed": "La receta se ha guardado, pero la foto no se pudo subir. Inténtalo de nuevo desde Editar."
   },
+  "dailyNutrition": {
+    "title": "Nutrición del día",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "No contado: {{names}}",
+    "notLoaded": "No contado hasta cargarse en línea: {{titles}}"
+  },
   "plan": {
     "today": "Hoy",
     "previousWeek": "Semana anterior",
@@ -347,5 +394,18 @@
     "lunch": "Almuerzo",
     "dinner": "Cena",
     "snack": "Tentempié"
+  },
+  "mealSlotsEdit": {
+    "title": "Comidas del día",
+    "name": "Nombre de la comida",
+    "newPlaceholder": "Nueva comida",
+    "add": "Añadir",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "remove": "Quitar {{slot}}",
+    "hasPlannedMeals": "Platos planificados en esta comida: {{count}}. ¿Qué hacemos con ellos?",
+    "moveTo": "Mover a {{slot}}",
+    "deleteThem": "Eliminarlos",
+    "failed": "No se pudo guardar. Comprueba la conexión e inténtalo de nuevo."
   }
 }
