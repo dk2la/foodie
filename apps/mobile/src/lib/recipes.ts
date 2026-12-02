@@ -1,4 +1,13 @@
-import type { Language, Recipe, RecipeInput, RecipeSummary } from "@foodie/shared";
+import {
+  activeFilterCount,
+  type Language,
+  NO_RECIPE_FILTERS,
+  type Recipe,
+  type RecipeFilters,
+  type RecipeInput,
+  type RecipeSummary,
+  recipeFiltersQuery,
+} from "@foodie/shared";
 import {
   keepPreviousData,
   type QueryClient,
@@ -14,31 +23,46 @@ import { apiUrl, session } from "./session";
 
 /**
  * The Household's Personal Recipes, newest first; with a search query `q`, those matching it by
- * title or Product, title matches first.
+ * title or Product, title matches first; with `filters`, those passing them.
  */
-export function useRecipes(query = "") {
+export function useRecipes(query = "", filters: RecipeFilters = NO_RECIPE_FILTERS) {
   const { i18n } = useTranslation();
   const language = i18n.language;
   const q = query.trim();
+  const filtered = activeFilterCount(filters) > 0;
+  const filterQuery = recipeFiltersQuery(filters);
   return useQuery({
     // The full list keeps the key that mutations update in place.
-    queryKey: q ? ["recipes", "search", language, q] : ["recipes"],
+    queryKey: q || filtered ? ["recipes", "search", language, q, filterQuery] : ["recipes"],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await api.recipes.$get(
-        { query: q ? { q } : {} },
+        { query: { ...filterQuery, ...(q ? { q } : {}) } },
         { headers: { "Accept-Language": language } },
       );
-      if (!res.ok) throw new Error(`Loading recipes failed with HTTP ${res.status}`);
+      if (res.status !== 200) throw new Error(`Loading recipes failed with HTTP ${res.status}`);
       return (await res.json()).recipes;
     },
   });
 }
 
-/** Marks the list and every search result stale after a Recipe changes. */
+/** Tags and cuisines of the Household's Personal Recipes, to offer in the filter sheet. */
+export function useRecipeFacets() {
+  return useQuery({
+    queryKey: ["recipes", "facets"],
+    queryFn: async () => {
+      const res = await api.recipes.facets.$get();
+      if (res.status !== 200) throw new Error(`Loading filters failed with HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+}
+
+/** Marks the list, every search or filter result and the filter options stale after a change. */
 function invalidateLists(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
   void queryClient.invalidateQueries({ queryKey: ["recipes", "search"] });
+  void queryClient.invalidateQueries({ queryKey: ["recipes", "facets"] });
 }
 
 /** A Recipe with its Products named in the UI language. */

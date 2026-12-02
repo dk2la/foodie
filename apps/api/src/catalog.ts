@@ -2,6 +2,8 @@ import { type Db, schema, withTypoTolerance } from "@foodie/db";
 import {
   isLanguage,
   type Language,
+  NO_RECIPE_FILTERS,
+  type RecipeFilters,
   type RecipeInput,
   type RecipeSummary,
   recipeInputSchema,
@@ -13,6 +15,7 @@ import type { CallerEnv } from "./caller.js";
 import type { CatalogPhotos } from "./catalog-photos.js";
 import { type CatalogTexts, catalogTexts, textsHash } from "./catalog-translation.js";
 import { type PhotoStore, photoUrls } from "./photos.js";
+import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
 import { recipeSearch } from "./recipe-search.js";
 import {
   getCatalogRecipe,
@@ -50,6 +53,9 @@ export function catalogRoutes(
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
+      // Plain text keeps the typed client's list response type unchanged.
+      const filters = parseRecipeFilters(c.req.queries());
+      if (!filters) return c.text("invalid filters", 400);
       const offset = Math.max(Math.trunc(Number(c.req.query("offset"))) || 0, 0);
       const limit = Math.min(
         Math.max(Math.trunc(Number(c.req.query("limit"))) || CATALOG_PAGE_SIZE, 1),
@@ -61,7 +67,14 @@ export function catalogRoutes(
         c.req.header("accept-language"),
       );
       const q = c.req.query("q");
-      return c.json(await listCatalog(need(db), { language, photos }, { offset, limit, q }), 200);
+      return c.json(
+        await listCatalog(need(db), { language, photos }, { offset, limit, q, filters }),
+        200,
+      );
+    })
+    .get("/facets", async (c) => {
+      // Tags and cuisines to offer in the filter sheet.
+      return c.json(await recipeFacets(need(db), isNull(recipes.householdId)), 200);
     })
     .get("/:id", async (c) => {
       const id = c.req.param("id");
@@ -120,12 +133,17 @@ export type CatalogPage = {
 /**
  * One page of Catalog Recipes, newest first, titled in `language` (English when untranslated),
  * with photo URLs from `photos`. With a search query `q`, only matching Recipes, title matches
- * first (`recipeSearch`).
+ * first (`recipeSearch`); with `filters`, only Recipes passing them (`recipeFiltersWhere`).
  */
 export async function listCatalog(
   db: Db,
   { language, photos }: Shown,
-  { offset, limit, q }: { offset: number; limit: number; q?: string },
+  {
+    offset,
+    limit,
+    q,
+    filters = NO_RECIPE_FILTERS,
+  }: { offset: number; limit: number; q?: string; filters?: RecipeFilters },
 ): Promise<CatalogPage> {
   const search = q ? recipeSearch(q, language) : null;
   const rows = await withTypoTolerance(db, (tx) =>
@@ -145,7 +163,7 @@ export async function listCatalog(
         recipeTranslations,
         and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
       )
-      .where(and(isNull(recipes.householdId), search?.where))
+      .where(and(isNull(recipes.householdId), search?.where, recipeFiltersWhere(filters)))
       .orderBy(
         ...(search ? [sql`${search.rank} desc`] : []),
         desc(recipes.createdAt),
