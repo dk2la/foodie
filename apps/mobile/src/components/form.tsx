@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 
 export function Field({
   label,
@@ -50,41 +50,4 @@ export function NumberField({
 
 export function ErrorText({ children }: { children: ReactNode }) {
   return <Text className="text-center text-red-600">{children}</Text>;
-}
-
-export function Button({
-  label,
-  onPress,
-  busy = false,
-  primary = false,
-  destructive = false,
-}: {
-  label: string;
-  onPress: () => void;
-  busy?: boolean;
-  primary?: boolean;
-  destructive?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={busy}
-      onPress={onPress}
-      className={`items-center rounded-full px-4 py-3 ${
-        primary ? "bg-black dark:bg-white" : "border border-neutral-300 dark:border-neutral-700"
-      } ${busy ? "opacity-50" : ""}`}
-    >
-      <Text
-        className={`text-base font-medium ${
-          primary
-            ? "text-white dark:text-black"
-            : destructive
-              ? "text-red-600"
-              : "text-black dark:text-white"
-        }`}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
 }

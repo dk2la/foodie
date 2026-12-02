@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useGiveConsent } from "@/lib/use-health-profile";
-import { Button, ErrorText } from "./form";
+import { ErrorText } from "./form";
+import { Button } from "./form-fields";
 
 /**
  * Asks for consent to process health data (ADR 0018). Once given, the Health Profile
@@ -31,13 +32,12 @@ export function HealthConsent({
         {t("health.consentText")}
       </Text>
       <Button
-        primary
-        label={t("health.consentAgree")}
-        busy={giveConsent.isPending}
+        title={t("health.consentAgree")}
+        disabled={giveConsent.isPending}
         onPress={() => giveConsent.mutate(undefined)}
       />
       {giveConsent.isError && <ErrorText>{t("health.saveFailed")}</ErrorText>}
-      <Button label={declineLabel} onPress={onDecline} />
+      <Button variant="secondary" title={declineLabel} onPress={onDecline} />
     </View>
   );
 }

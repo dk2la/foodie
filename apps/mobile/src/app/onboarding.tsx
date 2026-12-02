@@ -4,7 +4,8 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { MultiChoice, SingleChoice } from "@/components/chips";
-import { Button, ErrorText, Field, NumberField } from "@/components/form";
+import { ErrorText, Field, NumberField } from "@/components/form";
+import { Button } from "@/components/form-fields";
 import { HealthConsent } from "@/components/health-consent";
 import { useHealthOptions } from "@/components/health-options";
 import { LanguagePicker } from "@/components/language-picker";
@@ -150,8 +151,12 @@ function Measurements({
       ) : profile.isError ? (
         <View className="gap-3">
           <ErrorText>{t("health.loadFailed")}</ErrorText>
-          <Button label={t("health.retry")} onPress={() => profile.refetch()} />
-          <Button label={t("onboarding.continueWithoutSaving")} onPress={onDone} />
+          <Button variant="secondary" title={t("health.retry")} onPress={() => profile.refetch()} />
+          <Button
+            variant="secondary"
+            title={t("onboarding.continueWithoutSaving")}
+            onPress={onDone}
+          />
         </View>
       ) : hasCurrentConsent(profile.data) && profile.data ? (
         <MeasurementsForm profile={profile.data} answers={answers} set={set} onDone={onDone} />
@@ -221,19 +226,25 @@ function MeasurementsForm({
       </Field>
       <View className="gap-2">
         <Button
-          primary
-          label={t("onboarding.finish")}
-          busy={save.isPending}
+          title={t("onboarding.finish")}
+          disabled={save.isPending}
           onPress={() => saveAnswers(answers)}
         />
         {invalid.length > 0 && <ErrorText>{t("health.invalidNumbers")}</ErrorText>}
         {save.isError && <ErrorText>{t("health.saveFailed")}</ErrorText>}
         <Button
-          label={t("onboarding.skip")}
-          busy={save.isPending}
+          variant="secondary"
+          title={t("onboarding.skip")}
+          disabled={save.isPending}
           onPress={() => saveAnswers({ ...answers, ...pick(EMPTY_FORM, STEP_FIELDS.measurements) })}
         />
-        {save.isError && <Button label={t("onboarding.continueWithoutSaving")} onPress={onDone} />}
+        {save.isError && (
+          <Button
+            variant="secondary"
+            title={t("onboarding.continueWithoutSaving")}
+            onPress={onDone}
+          />
+        )}
       </View>
     </View>
   );
@@ -259,8 +270,8 @@ function StepPage({
       {hint && <Text className="text-base text-neutral-600 dark:text-neutral-400">{hint}</Text>}
       {children}
       <View className="gap-2">
-        <Button primary label={t("onboarding.next")} onPress={onNext} />
-        <Button label={t("onboarding.skip")} onPress={onSkip} />
+        <Button title={t("onboarding.next")} onPress={onNext} />
+        <Button variant="secondary" title={t("onboarding.skip")} onPress={onSkip} />
       </View>
     </View>
   );

@@ -12,7 +12,8 @@ import {
   View,
 } from "react-native";
 import { MultiChoice, SingleChoice } from "@/components/chips";
-import { Button, ErrorText, Field, NumberField } from "@/components/form";
+import { ErrorText, Field, NumberField } from "@/components/form";
+import { Button } from "@/components/form-fields";
 import { HealthConsent } from "@/components/health-consent";
 import { useHealthOptions } from "@/components/health-options";
 import { formFromProfile, type HealthForm, inputFromForm } from "@/lib/health-form";
@@ -43,7 +44,11 @@ export default function HealthProfileScreen() {
         ) : profile.isError ? (
           <View className="gap-3">
             <Text className="text-base text-black dark:text-white">{t("health.loadFailed")}</Text>
-            <Button label={t("health.retry")} onPress={() => profile.refetch()} />
+            <Button
+              variant="secondary"
+              title={t("health.retry")}
+              onPress={() => profile.refetch()}
+            />
           </View>
         ) : hasCurrentConsent(profile.data) && profile.data ? (
           <HealthProfileForm profile={profile.data} />
@@ -146,7 +151,7 @@ function HealthProfileForm({ profile }: { profile: HealthProfile }) {
       </Field>
 
       <View className="gap-2">
-        <Button primary label={t("health.save")} busy={save.isPending} onPress={onSave} />
+        <Button title={t("health.save")} disabled={save.isPending} onPress={onSave} />
         {invalid.length > 0 && <ErrorText>{t("health.invalidNumbers")}</ErrorText>}
         {save.isError && <ErrorText>{t("health.saveFailed")}</ErrorText>}
         {save.isSuccess && (
@@ -154,9 +159,9 @@ function HealthProfileForm({ profile }: { profile: HealthProfile }) {
         )}
       </View>
       <Button
-        destructive
-        label={t("health.withdraw")}
-        busy={withdraw.isPending}
+        variant="destructive"
+        title={t("health.withdraw")}
+        disabled={withdraw.isPending}
         onPress={onWithdraw}
       />
       {withdraw.isError && <ErrorText>{t("health.saveFailed")}</ErrorText>}
