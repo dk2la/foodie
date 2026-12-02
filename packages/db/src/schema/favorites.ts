@@ -3,7 +3,7 @@ import { households } from "./households.js";
 import { recipes } from "./recipes.js";
 
 /**
- * Favorite: a Household's mark on a Catalog Recipe, which stays unchanged (ADR 0007, ADR 0031).
+ * Favorite: a Household's mark on a Catalog Recipe, which stays unchanged (ADR 0007, ADR 0033).
  * Removing one keeps the row with `favorite` false, so an older add replayed from an offline
  * queue can't bring it back: the latest `changedAt` wins (ADR 0015).
  */

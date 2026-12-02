@@ -92,13 +92,6 @@
       "when": 1796182816594,
       "tag": "0012_recipe_photos",
       "breakpoints": true
-    },
-    {
-      "idx": 13,
-      "version": "7",
-      "when": 1796183048777,
-      "tag": "0013_favorites",
-      "breakpoints": true
     }
   ]
 }
