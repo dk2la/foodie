@@ -1,17 +1,24 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { type RecipeFilters, recipeFiltersQuery } from "@foodie/shared";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 
-/** Catalog Recipes in the UI language, a page at a time (the API falls back to English). */
-export function useCatalog() {
+/**
+ * Catalog Recipes passing `filters` in the UI language, a page at a time (the API falls back
+ * to English).
+ */
+export function useCatalog(filters: RecipeFilters) {
   const { i18n } = useTranslation();
   const language = i18n.language;
+  const query = recipeFiltersQuery(filters);
   return useInfiniteQuery({
-    queryKey: ["catalog", language],
+    queryKey: ["catalog", language, query],
     initialPageParam: 0,
+    // Keep showing the last list while a changed filter loads.
+    placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }) => {
       const res = await api.catalog.$get(
-        { query: { offset: String(pageParam) } },
+        { query: { ...query, offset: String(pageParam) } },
         { headers: { "Accept-Language": language } },
       );
       if (res.status !== 200) throw new Error(`Loading the catalog failed with HTTP ${res.status}`);
@@ -33,6 +40,19 @@ export function useCatalogRecipe(id: string) {
         { headers: { "Accept-Language": language } },
       );
       if (res.status !== 200) throw new Error(`Loading the recipe failed with HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+}
+
+/** Tags and cuisines of the Catalog, to offer in the filter sheet. */
+export function useCatalogFacets() {
+  return useQuery({
+    queryKey: ["catalog", "facets"],
+    staleTime: 60 * 60_000,
+    queryFn: async () => {
+      const res = await api.catalog.facets.$get();
+      if (res.status !== 200) throw new Error(`Loading filters failed with HTTP ${res.status}`);
       return res.json();
     },
   });

@@ -1,6 +1,8 @@
 import { type Db, schema } from "@foodie/db";
 import {
   type Language,
+  NO_RECIPE_FILTERS,
+  type RecipeFilters,
   type RecipeInput,
   type RecipeSummary,
   recipeInputSchema,
@@ -8,6 +10,7 @@ import {
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
+import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
 import { getCatalogRecipe, insertRecipe, isUuid, need, requestLanguage } from "./recipes.js";
 
 const { products, recipeTranslations, recipes } = schema;
@@ -23,6 +26,8 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
+      const filters = parseRecipeFilters(c.req.queries());
+      if (!filters) return c.text("invalid filters", 400);
       const offset = Math.max(Math.trunc(Number(c.req.query("offset"))) || 0, 0);
       const limit = Math.min(
         Math.max(Math.trunc(Number(c.req.query("limit"))) || CATALOG_PAGE_SIZE, 1),
@@ -33,7 +38,11 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
         c.var.caller.userId,
         c.req.header("accept-language"),
       );
-      return c.json(await listCatalog(need(db), language, { offset, limit }), 200);
+      return c.json(await listCatalog(need(db), language, { offset, limit }, filters), 200);
+    })
+    .get("/facets", async (c) => {
+      // Tags and cuisines to offer in the filter sheet.
+      return c.json(await recipeFacets(need(db), isNull(recipes.householdId)), 200);
     })
     .get("/:id", async (c) => {
       const id = c.req.param("id");
@@ -55,11 +64,15 @@ export type CatalogPage = {
   nextOffset: number | null;
 };
 
-/** One page of Catalog Recipes, newest first, titled in `language` (English when untranslated). */
+/**
+ * One page of the Catalog Recipes passing `filters`, newest first, titled in `language`
+ * (English when untranslated).
+ */
 export async function listCatalog(
   db: Db,
   language: Language,
   { offset, limit }: { offset: number; limit: number },
+  filters: RecipeFilters = NO_RECIPE_FILTERS,
 ): Promise<CatalogPage> {
   const rows = await db
     .select({
@@ -76,7 +89,7 @@ export async function listCatalog(
       recipeTranslations,
       and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
     )
-    .where(isNull(recipes.householdId))
+    .where(and(isNull(recipes.householdId), recipeFiltersWhere(filters)))
     .orderBy(desc(recipes.createdAt), asc(recipes.id))
     .offset(offset)
     // One extra row tells whether there is a next page.

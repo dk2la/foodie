@@ -10,6 +10,22 @@
     "empty": "The catalog is empty for now.",
     "loadFailed": "Couldn't load the catalog."
   },
+  "filters": {
+    "open": "Filters",
+    "title": "Filters",
+    "done": "Done",
+    "clearAll": "Clear all",
+    "remove": "Removes this filter",
+    "time": "Total time",
+    "upTo": "Up to {{count}} min",
+    "diet": "Diet",
+    "without": "Without",
+    "withoutItem": "Without {{name}}",
+    "dietNote": "Diet and allergen filters go by each ingredient's product and hide recipes with ingredients we couldn't recognize. Always check the labels.",
+    "cuisine": "Cuisine",
+    "tags": "Tags",
+    "noMatch": "No recipes match these filters."
+  },
   "profile": {
     "language": "Language",
     "apiStatus": "API: {{status}}",

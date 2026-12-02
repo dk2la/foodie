@@ -1,16 +1,22 @@
+import { activeFilterCount, NO_RECIPE_FILTERS, type RecipeFilters } from "@foodie/shared";
 import { Link, useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
+import { ActiveFilters, FilterButton, FilterSheet } from "@/components/recipe-filters";
 import { minutesOf } from "@/lib/recipe-card";
-import { useRecipes } from "@/lib/recipes";
+import { useRecipeFacets, useRecipes } from "@/lib/recipes";
 
 /** The Household's Personal Recipes. */
 export default function RecipesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const recipes = useRecipes();
+  const [filters, setFilters] = useState<RecipeFilters>(NO_RECIPE_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const facets = useRecipeFacets();
+  const recipes = useRecipes(filters);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-black">
@@ -18,8 +24,19 @@ export default function RecipesScreen() {
         <Text className="text-3xl font-semibold text-black dark:text-white">
           {t("tabs.recipes")}
         </Text>
-        <Button title={t("recipes.new")} onPress={() => router.push("/recipes/new")} />
+        <View className="flex-row items-center gap-2">
+          <FilterButton filters={filters} onPress={() => setFiltersOpen(true)} />
+          <Button title={t("recipes.new")} onPress={() => router.push("/recipes/new")} />
+        </View>
       </View>
+      <ActiveFilters filters={filters} onChange={setFilters} />
+      <FilterSheet
+        visible={filtersOpen}
+        filters={filters}
+        facets={facets.data}
+        onChange={setFilters}
+        onClose={() => setFiltersOpen(false)}
+      />
       {recipes.isPending ? (
         <ActivityIndicator className="mt-8" />
       ) : recipes.isError ? (
@@ -40,7 +57,7 @@ export default function RecipesScreen() {
           contentContainerClassName="gap-2 px-4 pb-8"
           ListEmptyComponent={
             <Text className="mt-8 text-center text-base text-neutral-500">
-              {t("recipes.empty")}
+              {activeFilterCount(filters) ? t("filters.noMatch") : t("recipes.empty")}
             </Text>
           }
           renderItem={({ item }) => {

@@ -10,6 +10,22 @@
     "empty": "Le catalogue est vide pour l'instant.",
     "loadFailed": "Impossible de charger le catalogue."
   },
+  "filters": {
+    "open": "Filtres",
+    "title": "Filtres",
+    "done": "OK",
+    "clearAll": "Tout effacer",
+    "remove": "Retire ce filtre",
+    "time": "Temps total",
+    "upTo": "Jusqu'à {{count}} min",
+    "diet": "Régime",
+    "without": "Sans",
+    "withoutItem": "Sans {{name}}",
+    "dietNote": "Les filtres de régime et d'allergènes se fondent sur le produit de chaque ingrédient et masquent les recettes aux ingrédients non reconnus. Vérifiez toujours les étiquettes.",
+    "cuisine": "Cuisine",
+    "tags": "Tags",
+    "noMatch": "Aucune recette ne correspond à ces filtres."
+  },
   "profile": {
     "language": "Langue",
     "apiStatus": "API : {{status}}",

@@ -65,6 +65,15 @@ export {
   stepInputSchema,
   type ValidRecipeInput,
 } from "./recipe.js";
+export {
+  activeFilterCount,
+  dietsWithin,
+  MAX_FILTER_MINUTES,
+  NO_RECIPE_FILTERS,
+  type RecipeFilters,
+  recipeFiltersQuery,
+  recipeFiltersQuerySchema,
+} from "./recipe-filters.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
   buildShoppingList,

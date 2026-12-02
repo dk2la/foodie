@@ -4,7 +4,9 @@ import {
   isLanguage,
   LANGUAGES,
   type Language,
+  NO_RECIPE_FILTERS,
   type Recipe,
+  type RecipeFilters,
   type RecipeProduct,
   type RecipeSummary,
   recipeInputSchema,
@@ -19,6 +21,7 @@ import { z } from "zod";
 import { AiFailedError, type AiGateway } from "./ai.js";
 import type { CallerEnv } from "./caller.js";
 import { getLanguage } from "./language.js";
+import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
 import { translateRecipe } from "./recipe-translation.js";
 
 const {
@@ -51,8 +54,15 @@ export function recipesRoutes(
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
-      const list = await listRecipes(need(db), c.var.caller.householdId);
+      const filters = parseRecipeFilters(c.req.queries());
+      if (!filters) return c.text("invalid filters", 400);
+      const list = await listRecipes(need(db), c.var.caller.householdId, filters);
       return c.json({ recipes: list }, 200);
+    })
+    .get("/facets", async (c) => {
+      // Tags and cuisines to offer in the filter sheet.
+      const own = eq(recipes.householdId, c.var.caller.householdId);
+      return c.json(await recipeFacets(need(db), own), 200);
     })
     .post("/", validRecipe, async (c) => {
       try {
@@ -165,7 +175,12 @@ export function need(db: Db | null): Db {
   return db;
 }
 
-export async function listRecipes(db: Db, householdId: string): Promise<RecipeSummary[]> {
+/** The Household's Personal Recipes passing `filters`, newest first. */
+export async function listRecipes(
+  db: Db,
+  householdId: string,
+  filters: RecipeFilters = NO_RECIPE_FILTERS,
+): Promise<RecipeSummary[]> {
   const rows = await db
     .select({
       id: recipes.id,
@@ -177,7 +192,7 @@ export async function listRecipes(db: Db, householdId: string): Promise<RecipeSu
       createdAt: recipes.createdAt,
     })
     .from(recipes)
-    .where(eq(recipes.householdId, householdId))
+    .where(and(eq(recipes.householdId, householdId), recipeFiltersWhere(filters)))
     .orderBy(desc(recipes.createdAt), desc(recipes.id));
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
 }

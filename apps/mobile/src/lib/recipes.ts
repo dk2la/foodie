@@ -1,18 +1,48 @@
-import type { Language, RecipeInput, RecipeSummary } from "@foodie/shared";
+import {
+  type Language,
+  type RecipeFilters,
+  type RecipeInput,
+  type RecipeSummary,
+  recipeFiltersQuery,
+} from "@foodie/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 
-/** The Household's Personal Recipes, newest first. */
-export function useRecipes() {
+/** Lists of Personal Recipes, one per set of filters: `["recipes", "list", query]`. */
+const LISTS = ["recipes", "list"] as const;
+
+/** The Household's Personal Recipes passing `filters`, newest first. */
+export function useRecipes(filters: RecipeFilters) {
+  const query = recipeFiltersQuery(filters);
   return useQuery({
-    queryKey: ["recipes"],
+    queryKey: [...LISTS, query],
+    // Keep showing the last list while a changed filter loads.
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const res = await api.recipes.$get();
-      if (!res.ok) throw new Error(`Loading recipes failed with HTTP ${res.status}`);
+      const res = await api.recipes.$get({ query });
+      if (res.status !== 200) throw new Error(`Loading recipes failed with HTTP ${res.status}`);
       return (await res.json()).recipes;
     },
   });
+}
+
+/** Tags and cuisines of the Household's Personal Recipes, to offer in the filter sheet. */
+export function useRecipeFacets() {
+  return useQuery({
+    queryKey: ["recipes", "facets"],
+    queryFn: async () => {
+      const res = await api.recipes.facets.$get();
+      if (res.status !== 200) throw new Error(`Loading filters failed with HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+}
+
+/** After a Personal Recipe changes: its lists and the filter options are stale. */
+function invalidateLists(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({ queryKey: LISTS });
+  void queryClient.invalidateQueries({ queryKey: ["recipes", "facets"] });
 }
 
 /** A Recipe with its Products named in the UI language. */
@@ -47,7 +77,7 @@ export function useCreateRecipe() {
     },
     onSuccess: (recipe) => {
       queryClient.setQueryData(["recipes", recipe.id, language], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
@@ -69,7 +99,7 @@ export function useUpdateRecipe(id: string) {
       // Copies cached in other UI languages are stale now.
       queryClient.removeQueries({ queryKey: ["recipes", recipe.id] });
       queryClient.setQueryData(["recipes", recipe.id, language], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
@@ -85,10 +115,10 @@ export function useDeleteRecipe(id: string) {
       }
     },
     onSuccess: () => {
-      queryClient.setQueryData<RecipeSummary[]>(["recipes"], (list) =>
+      queryClient.setQueriesData<RecipeSummary[]>({ queryKey: LISTS }, (list) =>
         list?.filter((r) => r.id !== id),
       );
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
@@ -109,7 +139,7 @@ export function useTranslateRecipe(id: string) {
     },
     onSuccess: (recipe) => {
       queryClient.setQueryData(["recipes", recipe.id], recipe);
-      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+      invalidateLists(queryClient);
     },
   });
 }
