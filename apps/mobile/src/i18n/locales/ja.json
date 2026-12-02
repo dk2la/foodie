@@ -276,5 +276,13 @@
       "activityLevel": "活動レベル",
       "goal": "目標"
     }
+  },
+  "cookingMode": {
+    "start": "調理を始める",
+    "progress": "ステップ {{current}} / {{total}}",
+    "back": "戻る",
+    "next": "次へ",
+    "finish": "完了",
+    "ingredients": "このステップの材料"
   }
 }

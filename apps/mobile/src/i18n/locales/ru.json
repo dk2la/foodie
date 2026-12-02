@@ -276,5 +276,13 @@
       "activityLevel": "уровень активности",
       "goal": "цель"
     }
+  },
+  "cookingMode": {
+    "start": "Начать готовить",
+    "progress": "Шаг {{current}} из {{total}}",
+    "back": "Назад",
+    "next": "Далее",
+    "finish": "Готово",
+    "ingredients": "Ингредиенты для этого шага"
   }
 }
