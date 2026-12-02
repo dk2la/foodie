@@ -7,7 +7,7 @@ import {
   type RecipeFilters,
 } from "@foodie/shared";
 import { useTranslation } from "react-i18next";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MultiChoice, SingleChoice } from "@/components/chips";
 import {
@@ -22,6 +22,8 @@ type Facets = { tags: string[]; cuisines: string[] };
 
 /** Readable on both light and dark backgrounds. */
 const ICON_GREY = "#737373";
+/** Marks the Health Profile's filters; readable on both light and dark backgrounds. */
+const HEALTH_GREEN = "#059669";
 
 /** The tab header button that opens the filter sheet, with the number of active filters. */
 export function FilterButton({
@@ -51,18 +53,35 @@ export function FilterButton({
   );
 }
 
-/** The active filters as chips under the header: tap one to remove it, or clear them all. */
+/**
+ * The Health Profile's diet and allergies, applied on their own (ADR 0048): `filters` is what
+ * the profile asks for, `on` whether it applies now. The user can switch it off for a while.
+ */
+export type HealthFilters = {
+  filters: RecipeFilters;
+  on: boolean;
+  onToggle: (on: boolean) => void;
+};
+
+/**
+ * The active filters as chips under the header: tap one to remove it, or clear them all. The
+ * Health Profile's filters come first as one marked chip that switches them off and on; "Clear
+ * all" leaves them alone.
+ */
 export function ActiveFilters({
   filters,
   onChange,
+  health,
 }: {
   filters: RecipeFilters;
   onChange: (filters: RecipeFilters) => void;
+  health?: HealthFilters;
 }) {
   const { t } = useTranslation();
   const label = useChipLabel();
   const chips = filterChips(filters);
-  if (!chips.length) return null;
+  const healthChips = health ? filterChips(health.filters) : [];
+  if (!chips.length && !healthChips.length) return null;
   return (
     <ScrollView
       horizontal
@@ -70,13 +89,41 @@ export function ActiveFilters({
       className="grow-0"
       contentContainerClassName="gap-2 px-4 pb-3"
     >
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => onChange(NO_RECIPE_FILTERS)}
-        className="rounded-full border border-neutral-300 px-3 py-1.5 dark:border-neutral-700"
-      >
-        <Text className="font-medium text-black dark:text-white">{t("filters.clearAll")}</Text>
-      </Pressable>
+      {health && healthChips.length ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={t(health.on ? "filters.healthTurnOff" : "filters.healthTurnOn")}
+          onPress={() => health.onToggle(!health.on)}
+          className={`flex-row items-center gap-1 rounded-full px-3 py-1.5 ${
+            health.on
+              ? "bg-emerald-100 dark:bg-emerald-950"
+              : "border border-dashed border-neutral-300 dark:border-neutral-700"
+          }`}
+        >
+          <Ionicons
+            name={health.on ? "medkit" : "medkit-outline"}
+            size={14}
+            color={health.on ? HEALTH_GREEN : ICON_GREY}
+          />
+          <Text
+            className={health.on ? "text-emerald-900 dark:text-emerald-100" : "text-neutral-500"}
+          >
+            {health.on
+              ? t("filters.healthChip", { list: healthChips.map(label).join(", ") })
+              : t("filters.healthOff")}
+          </Text>
+          {health.on ? <Ionicons name="close" size={14} color={HEALTH_GREEN} /> : null}
+        </Pressable>
+      ) : null}
+      {chips.length ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onChange(NO_RECIPE_FILTERS)}
+          className="rounded-full border border-neutral-300 px-3 py-1.5 dark:border-neutral-700"
+        >
+          <Text className="font-medium text-black dark:text-white">{t("filters.clearAll")}</Text>
+        </Pressable>
+      ) : null}
       {chips.map((chip) => (
         <Pressable
           key={`${chip.kind}:${chip.value}`}
@@ -112,7 +159,7 @@ function useChipLabel() {
 
 /**
  * The filter sheet: changes apply to the list at once. Diet and allergens use the Health
- * Profile's values, so the Health Profile can pre-fill them.
+ * Profile's values; with `health`, the sheet also switches the Health Profile's filters.
  */
 export function FilterSheet({
   visible,
@@ -120,14 +167,18 @@ export function FilterSheet({
   facets,
   onChange,
   onClose,
+  health,
 }: {
   visible: boolean;
   filters: RecipeFilters;
   facets: Facets | undefined;
   onChange: (filters: RecipeFilters) => void;
   onClose: () => void;
+  health?: HealthFilters;
 }) {
   const { t } = useTranslation();
+  const label = useChipLabel();
+  const healthChips = health ? filterChips(health.filters) : [];
   const set = (patch: Partial<RecipeFilters>) => onChange({ ...filters, ...patch });
   const options = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
 
@@ -163,6 +214,24 @@ export function FilterSheet({
           </Pressable>
         </View>
         <ScrollView contentContainerClassName="gap-6 px-4 pb-8">
+          {health && healthChips.length ? (
+            <View className="flex-row items-center gap-3">
+              <View className="flex-1 gap-1">
+                <Text className="text-base font-semibold text-black dark:text-white">
+                  {t("filters.healthTitle")}
+                </Text>
+                <Text className="text-sm text-neutral-500">
+                  {healthChips.map(label).join(", ")}
+                </Text>
+                <Text className="text-sm text-neutral-500">{t("filters.healthNote")}</Text>
+              </View>
+              <Switch
+                accessibilityLabel={t("filters.healthTitle")}
+                value={health.on}
+                onValueChange={health.onToggle}
+              />
+            </View>
+          ) : null}
           <Section title={t("filters.time")}>
             <SingleChoice
               options={MAX_MINUTES_OPTIONS.map((m) => ({

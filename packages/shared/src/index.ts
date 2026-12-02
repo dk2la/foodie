@@ -120,12 +120,15 @@ export {
 } from "./recipe.js";
 export {
   activeFilterCount,
+  type DietaryRestrictions,
   dietsWithin,
+  healthProfileFilters,
   MAX_FILTER_MINUTES,
   NO_RECIPE_FILTERS,
   type RecipeFilters,
   recipeFiltersQuery,
   recipeFiltersQuerySchema,
+  withHealthProfile,
 } from "./recipe-filters.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
