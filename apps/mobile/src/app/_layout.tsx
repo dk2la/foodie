@@ -39,7 +39,7 @@ function GuestSession() {
   return null;
 }
 
-/** A link or text shared from another app opens Import (ADR 0053). */
+/** A link or text shared from another app opens Import (ADR 0054). */
 function ShareIntentImport() {
   useShareIntentImport();
   return null;

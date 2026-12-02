@@ -85,7 +85,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
-    // Share target for Import (ADR 0053): on Android an ACTION_SEND text/* intent filter, so links
+    // Share target for Import (ADR 0054): on Android an ACTION_SEND text/* intent filter, so links
     // and text shared from other apps open Import. The iOS share extension is a separate step.
     [
       "expo-share-intent",

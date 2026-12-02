@@ -16,7 +16,7 @@ const MAX_TEXT = 20_000;
  * AI Import from pasted text (Pro, or one of 5 Trial Imports): the user pastes a recipe (a post, a chat answer, notes), a
  * model writes it in the UI language as an Import Draft, and the draft opens for review like a
  * Site Import draft. Opened from the AI Import offer with the `url` Site Import couldn't read,
- * the user is asked to paste the page's text. Opened with `text` shared from another app (ADR 0053),
+ * the user is asked to paste the page's text. Opened with `text` shared from another app (ADR 0054),
  * the text is prefilled for the user to send. Needs a connection.
  */
 export default function AiImportScreen() {

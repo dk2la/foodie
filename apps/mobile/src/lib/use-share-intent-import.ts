@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { importRouteForShare } from "./share-intent";
 
 /**
- * Starts an import from what another app shared to Foodie App (ADR 0053): on Android the app is
+ * Starts an import from what another app shared to Foodie App (ADR 0054): on Android the app is
  * a share target for text and links. Mount once in the root layout. Without the native module
  * (Expo Go, web) it does nothing.
  */

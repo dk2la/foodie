@@ -17,7 +17,7 @@ type Problem = "offline" | "invalid-link" | "unavailable" | "no-recipe" | "faile
  * review. A page without one gets the AI Import offer instead. A YouTube, TikTok or Instagram
  * link starts a video AI Import (Pro or a Trial Import) that runs in the background: the user may leave, and the
  * import shows in Recipes until its draft is ready. Needs a connection. Opened with a `shared` link
- * from another app (the share sheet, ADR 0053), it says so and starts the import at once.
+ * from another app (the share sheet, ADR 0054), it says so and starts the import at once.
  */
 export default function ImportScreen() {
   const { t } = useTranslation();
