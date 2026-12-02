@@ -232,5 +232,29 @@
     "finish": "完成",
     "notNow": "暂不",
     "continueWithoutSaving": "不保存并继续"
+  },
+  "targets": {
+    "title": "每日目标",
+    "calories": "每天 {{calories}} 千卡",
+    "macros": "蛋白质 {{protein}} 克 · 脂肪 {{fat}} 克 · 碳水化合物 {{carbs}} 克",
+    "maxPace": "为了安全，你的速度限制为每周体重的 1%：{{kg}} 千克。",
+    "minCalories": "为了安全，热量保持在最低 {{calories}} 千卡。",
+    "redFlags": "存在以下情况时，Foodie 不计算每日目标：{{list}}。请咨询医生或营养师。",
+    "incomplete": "填写健康档案即可查看每日目标：{{list}}。",
+    "redFlag": {
+      "pregnancy": "怀孕或哺乳期",
+      "diabetes": "糖尿病",
+      "kidney_disease": "肾脏疾病",
+      "eating_disorder": "进食障碍",
+      "under_18": "未满 18 岁"
+    },
+    "field": {
+      "sex": "性别",
+      "age": "年龄",
+      "heightCm": "身高",
+      "weightKg": "体重",
+      "activityLevel": "活动水平",
+      "goal": "目标"
+    }
   }
 }

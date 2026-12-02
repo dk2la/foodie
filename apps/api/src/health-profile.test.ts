@@ -222,6 +222,31 @@ describe.skipIf(!testDatabaseUrl)("Health Profile (real Postgres)", () => {
     expect((await alice.get())?.weightKg).toBe(64.5);
   });
 
+  it("returns Daily Targets computed from the Health Profile", async () => {
+    const user = await newUser();
+    await user.consent();
+    expect((await user.get())?.dailyTargets).toEqual({
+      status: "incomplete",
+      missing: ["sex", "age", "heightCm", "weightKg", "activityLevel", "goal"],
+    });
+
+    // Katch–McArdle: 370 + 21.6 × 64.5 × 0.73 = 1387.04; × 1.55 = 2149.9; − 0.25 × 1100
+    await user.update(filled());
+    expect((await user.get())?.dailyTargets).toMatchObject({
+      status: "ok",
+      formula: "katch_mcardle",
+      targets: { calories: 1875 },
+      weeklyChangeKg: -0.25,
+      limitsApplied: [],
+    });
+
+    await user.update({ ...filled(), redFlags: ["pregnancy"] });
+    expect((await user.get())?.dailyTargets).toEqual({
+      status: "red_flags",
+      redFlags: ["pregnancy"],
+    });
+  });
+
   it("requires a session", async () => {
     const res = await api.client["health-profile"].$get();
     expect(res.status).toBe(401);
