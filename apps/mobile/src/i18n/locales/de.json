@@ -271,5 +271,13 @@
       "activityLevel": "Aktivitätslevel",
       "goal": "Ziel"
     }
+  },
+  "cookingMode": {
+    "start": "Kochen starten",
+    "progress": "Schritt {{current}} von {{total}}",
+    "back": "Zurück",
+    "next": "Weiter",
+    "finish": "Fertig",
+    "ingredients": "Zutaten für diesen Schritt"
   }
 }
