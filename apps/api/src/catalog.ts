@@ -3,12 +3,10 @@ import {
   isLanguage,
   type Language,
   NO_RECIPE_FILTERS,
-  type Recipe,
   type RecipeFilters,
   type RecipeInput,
   type RecipeSummary,
   recipeInputSchema,
-  recipeToInput,
 } from "@foodie/shared";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
@@ -20,8 +18,8 @@ import { type PhotoStore, photoUrls } from "./photos.js";
 import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
 import { recipeSearch } from "./recipe-search.js";
 import {
+  createRecipe,
   getCatalogRecipe,
-  getRecipe,
   type InsertedRecipe,
   insertRecipe,
   isUuid,
@@ -29,6 +27,8 @@ import {
   requestLanguage,
   type Shown,
   type Tx,
+  UnknownProductError,
+  validRecipe,
 } from "./recipes.js";
 
 const {
@@ -95,41 +95,39 @@ export function catalogRoutes(
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
     })
-    .post("/:id/fork", async (c) => {
+    .post("/:id/fork", validRecipe, async (c) => {
+      // Saving the edit form opened on a Catalog Recipe: the body is the edited copy (ADR 0050).
       const id = c.req.param("id");
       const { householdId, userId } = c.var.caller;
-      const fork = isUuid(id)
-        ? await forkCatalogRecipe(
-            need(db),
-            householdId,
-            id,
-            await requestLanguage(need(db), userId, c.req.header("accept-language")),
-          )
-        : null;
-      if (!fork) return c.json({ error: "not found" as const }, 404);
-      return c.json(fork, 201);
+      if (!isUuid(id) || !(await isCatalogRecipe(need(db), id))) {
+        return c.json({ error: "not found" as const }, 404);
+      }
+      try {
+        const language = await requestLanguage(need(db), userId, c.req.header("accept-language"));
+        // A new Fork has no photo: the Catalog Recipe's files stay its own.
+        const fork = await createRecipe(
+          need(db),
+          householdId,
+          c.req.valid("json"),
+          { language, photos: null },
+          { forkedFromId: id },
+        );
+        return c.json(fork, 201);
+      } catch (error) {
+        if (error instanceof UnknownProductError) {
+          return c.json({ error: "unknown product" as const }, 400);
+        }
+        throw error;
+      }
     });
 }
 
-/**
- * Creates a Fork: a Personal Recipe of the Household copied from the Catalog Recipe as it
- * reads in `language`, remembering where it came from (ADR 0050). Null if there is no such
- * Catalog Recipe.
- */
-export async function forkCatalogRecipe(
-  db: Db,
-  householdId: string,
-  catalogRecipeId: string,
-  language: Language,
-): Promise<Recipe | null> {
-  const original = await getCatalogRecipe(db, catalogRecipeId, { language, photos: null });
-  if (!original) return null;
-  const input = recipeInputSchema.parse(recipeToInput(original));
-  const { id } = await db.transaction((tx) =>
-    insertRecipe(tx, householdId, input, { forkedFromId: catalogRecipeId }),
-  );
-  // A new Fork has no photo: the Catalog Recipe's files stay its own.
-  return getRecipe(db, householdId, id, { language, photos: null });
+async function isCatalogRecipe(db: Db, id: string): Promise<boolean> {
+  const [found] = await db
+    .select({ id: recipes.id })
+    .from(recipes)
+    .where(and(eq(recipes.id, id), isNull(recipes.householdId)));
+  return found !== undefined;
 }
 
 /**

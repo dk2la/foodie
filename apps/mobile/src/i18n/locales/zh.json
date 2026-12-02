@@ -270,7 +270,6 @@
   },
   "recipeEdit": {
     "edit": "编辑",
-    "forkFailed": "无法创建食谱副本。请检查网络连接后重试。",
     "title": "编辑食谱",
     "delete": "删除食谱",
     "deleteTitle": "删除食谱？",

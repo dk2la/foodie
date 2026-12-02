@@ -219,7 +219,7 @@ export function recipesRoutes(
     });
 }
 
-const validRecipe = zValidator("json", recipeInputSchema, (result, c) => {
+export const validRecipe = zValidator("json", recipeInputSchema, (result, c) => {
   if (!result.success) {
     return c.json({ error: "invalid recipe" as const, issues: result.error.issues }, 400);
   }
@@ -297,16 +297,20 @@ export async function listRecipes(
   }));
 }
 
-/** Saves a Personal Recipe for the Household and returns it as `getRecipe` would. */
+/**
+ * Saves a Personal Recipe for the Household and returns it as `getRecipe` would;
+ * `forkedFromId` makes it a Fork (ADR 0050).
+ */
 export async function createRecipe(
   db: Db,
   householdId: string,
   input: ValidRecipeInput,
   shown: Shown,
+  { forkedFromId }: { forkedFromId?: string } = {},
 ): Promise<Recipe> {
   const recipeId = await db.transaction(async (tx) => {
     await checkProducts(tx, input);
-    return (await insertRecipe(tx, householdId, input)).id;
+    return (await insertRecipe(tx, householdId, input, { forkedFromId })).id;
   });
 
   const recipe = await getRecipe(db, householdId, recipeId, shown);

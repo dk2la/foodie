@@ -10,3 +10,7 @@ Rejected: copy-on-save (the edit form would need a second mode that writes to a 
 - Forking needs a connection: the app needs the server's id of the copy to open it.
 - A Fork is a Personal Recipe in every other respect: it cascades from its Household (ADR 0017) and is edited, translated and deleted like one.
 - A Fork starts without a photo: the Catalog Recipe's photo files stay its own, so deleting a Fork can never remove them.
+
+## Update: the Fork is made on save
+
+Making the copy when Edit is tapped left a stray Personal Recipe every time the user opened the form and left without saving. Now Edit opens the edit form pre-filled from the Catalog Recipe as it reads in the UI language (`recipeToInput`), and nothing is created until the user saves: the save sends the edited Recipe (`recipeInputSchema`) to `POST /catalog/:id/fork`, which creates the Personal Recipe with `forked_from_id` set and returns it, and the app opens its card. The Ingredient keys need no remapping: the form's keys are the Catalog Recipe's Ingredient ids and the insert gives the Fork its own. This supersedes "Rejected: copy-on-save" above and the first consequence: leaving the form without saving creates nothing. Saving needs a connection; the other consequences stand.
