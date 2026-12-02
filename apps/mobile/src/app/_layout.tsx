@@ -5,8 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
+import { withErrorReporting } from "../lib/observability";
 
-export default function RootLayout() {
+function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
@@ -16,3 +17,5 @@ export default function RootLayout() {
     </QueryClientProvider>
   );
 }
+
+export default withErrorReporting(RootLayout);

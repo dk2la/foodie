@@ -59,12 +59,16 @@ jobs:
         env:
           IMAGE: ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.REPOSITORY }}/api:${{ github.sha }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Optional: when empty, the API runs without Sentry or PostHog. See docs/observability.md.
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
         run: |
           # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
-          ENV_FLAGS=()
-          if [ -n "$DATABASE_URL" ]; then ENV_FLAGS=(--update-env-vars "^@@^DATABASE_URL=$DATABASE_URL"); fi
+          ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@POSTHOG_KEY=$POSTHOG_KEY@@POSTHOG_HOST=$POSTHOG_HOST"
+          if [ -n "$DATABASE_URL" ]; then ENV_VARS="$ENV_VARS@@DATABASE_URL=$DATABASE_URL"; fi
           gcloud run deploy "$SERVICE" \
-            "${ENV_FLAGS[@]}" \
+            --update-env-vars "^@@^$ENV_VARS" \
             --project "${{ secrets.GCP_PROJECT_ID }}" \
             --region "${{ secrets.GCP_REGION }}" \
             --image "$IMAGE" \

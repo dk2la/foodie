@@ -1,5 +1,6 @@
 import type { Db } from "@foodie/db";
 import { Hono } from "hono";
+import { reportError } from "./observability.js";
 import { productsRoutes } from "./products.js";
 
 export interface AppDeps {
@@ -12,7 +13,8 @@ export function createApp({ db }: AppDeps) {
     .get("/health", (c) =>
       c.json({ status: "ok" as const, commit: process.env.GIT_COMMIT ?? "unknown" }),
     )
-    .route("/products", productsRoutes(db));
+    .route("/products", productsRoutes(db))
+    .onError(reportError);
 }
 
 export type AppType = ReturnType<typeof createApp>;

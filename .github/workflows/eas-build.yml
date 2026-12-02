@@ -87,6 +87,31 @@ jobs:
           eas env:set "$PROFILE" --name EXPO_PUBLIC_API_URL --value "$EXPO_PUBLIC_API_URL" \
             --visibility plaintext --non-interactive
 
+      # Optional Sentry and PostHog keys (docs/observability.md). A missing secret is
+      # skipped, and the build then has crash reporting or analytics off.
+      - name: Pass the Sentry and PostHog keys to the build
+        if: steps.token.outputs.present == 'true'
+        working-directory: apps/mobile
+        env:
+          EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN_MOBILE }}
+          EXPO_PUBLIC_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          EXPO_PUBLIC_POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT_MOBILE }}
+        run: |
+          set_env() {
+            if [ -n "${!1}" ]; then
+              eas env:set "$PROFILE" --name "$1" --value "${!1}" --visibility "$2" --non-interactive
+            fi
+          }
+          set_env EXPO_PUBLIC_SENTRY_DSN sensitive
+          set_env EXPO_PUBLIC_POSTHOG_KEY sensitive
+          set_env EXPO_PUBLIC_POSTHOG_HOST plaintext
+          set_env SENTRY_AUTH_TOKEN secret
+          set_env SENTRY_ORG plaintext
+          set_env SENTRY_PROJECT plaintext
+
       - name: Start the builds
         if: steps.token.outputs.present == 'true'
         working-directory: apps/mobile
