@@ -50,6 +50,7 @@ describe("ytDlpFetcher", () => {
         "take 400 grams of cottage cheese",
         "fry three minutes on each side & serve",
       ].join("\n"),
+      durationSeconds: 312,
     });
     // The thumbnail is never part of what is read.
     expect(JSON.stringify(video)).not.toContain("ytimg");

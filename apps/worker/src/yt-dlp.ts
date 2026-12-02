@@ -6,7 +6,8 @@ import { VideoFetchError, type VideoFetcher } from "@foodie/api/worker";
 import { vttToText } from "./subtitles.js";
 
 // Reads a video link with yt-dlp (ADR 0010, ADR 0052): the page's metadata first, then one
-// subtitle track. Only text: the video, its audio and its thumbnail are never downloaded.
+// subtitle track. Only text: the video and its thumbnail are never downloaded; its audio only
+// when there is no text (audio.ts, ADR 0059).
 
 /** Runs yt-dlp with `args`; resolves with its stdout, rejects on a failed exit or timeout. */
 export type YtDlpExec = (args: string[]) => Promise<string>;
@@ -14,7 +15,7 @@ export type YtDlpExec = (args: string[]) => Promise<string>;
 /** How long one yt-dlp run may take. */
 const YT_DLP_TIMEOUT_MS = 90_000;
 
-const execYtDlp: YtDlpExec = (args) =>
+export const execYtDlp: YtDlpExec = (args) =>
   new Promise((resolve, reject) => {
     execFile(
       "yt-dlp",
@@ -29,17 +30,18 @@ const execYtDlp: YtDlpExec = (args) =>
 
 /**
  * Options for every run: ignore any config file, read one video (not its playlist), and run
- * YouTube's player JavaScript with the image's Node.js. A video whose formats cannot be read
- * still has its metadata, which is all we need.
+ * YouTube's player JavaScript with the image's Node.js.
  */
-const COMMON_ARGS = [
+export const BASE_ARGS = [
   "--ignore-config",
   "--no-playlist",
   "--no-warnings",
-  "--ignore-no-formats-error",
   "--js-runtimes",
   "node",
 ];
+
+/** A video whose formats cannot be read still has its metadata, which is all text needs. */
+const COMMON_ARGS = [...BASE_ARGS, "--ignore-no-formats-error"];
 
 /** The part of yt-dlp's `--dump-single-json` output the import reads. */
 type YtDlpInfo = {
@@ -54,6 +56,8 @@ type YtDlpInfo = {
   subtitles?: Record<string, unknown[]> | null;
   /** Automatic captions by language: the original speech plus machine translations. */
   automatic_captions?: Record<string, unknown[]> | null;
+  /** Length in seconds, when known. */
+  duration?: number | null;
 };
 
 export type SubtitleTrack = { language: string; automatic: boolean };
@@ -104,6 +108,7 @@ export function ytDlpFetcher({
       description: info.description || null,
       author: info.uploader || info.channel || null,
       subtitles: await readSubtitles(exec, tmpRoot, pageUrl, subtitleTrack(info)),
+      durationSeconds: typeof info.duration === "number" ? info.duration : null,
     };
   };
 }

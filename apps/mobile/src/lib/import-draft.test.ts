@@ -124,6 +124,7 @@ describe("importJobFailureKey", () => {
   it("explains why a video import failed", () => {
     expect(importJobFailureKey("video_unavailable", "video")).toBe("import.ai.videoUnavailable");
     expect(importJobFailureKey("no_recipe", "video")).toBe("import.ai.noRecipeVideo");
+    expect(importJobFailureKey("video_too_long", "video")).toBe("import.ai.videoTooLong");
   });
 });
 
@@ -135,7 +136,7 @@ describe("pasteTextFallback", () => {
   };
 
   it("offers pasting the description when a video import fails", () => {
-    for (const error of ["video_unavailable", "no_recipe", "failed"] as const) {
+    for (const error of ["video_unavailable", "video_too_long", "no_recipe", "failed"] as const) {
       expect(pasteTextFallback({ ...failedVideo, error })).toEqual({
         url: "https://www.instagram.com/reel/abc/",
         from: "video",

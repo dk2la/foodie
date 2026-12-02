@@ -119,19 +119,21 @@ export type AiImportAnswer = z.infer<typeof aiImportAnswerSchema>;
 
 export const IMPORT_JOB_STATUSES = ["processing", "ready", "failed"] as const;
 
-/** What an AI Import reads: pasted text, or a video link (its description and subtitles). */
+/** What an AI Import reads: pasted text, or a video link (its description and subtitles, else its audio). */
 export const IMPORT_JOB_KINDS = ["text", "video"] as const;
 export type ImportJobKind = (typeof IMPORT_JOB_KINDS)[number];
 export type ImportJobStatus = (typeof IMPORT_JOB_STATUSES)[number];
 
 /**
  * Why an import job failed: no Recipe in the text, the video could not be read (private,
- * removed, or the platform blocked the download), a Quota or the AI Budget stopped it, or the
- * model failed (or the job never finished).
+ * removed, or the platform blocked the download), the video has no text and is too long to
+ * listen to, a Quota or the AI Budget stopped it, or the model failed (or the job never
+ * finished).
  */
 export const IMPORT_JOB_ERRORS = [
   "no_recipe",
   "video_unavailable",
+  "video_too_long",
   "quota_exceeded",
   "ai_unavailable",
   "failed",
