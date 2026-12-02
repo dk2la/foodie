@@ -66,7 +66,9 @@ export default function ImportDraftScreen() {
           saveFailed={confirm.isError}
           header={
             <Text className="text-sm text-neutral-500" numberOfLines={1}>
-              {t("importDraft.from", { url: draft.data.source.url })}
+              {draft.data.source.url
+                ? t("importDraft.from", { url: draft.data.source.url })
+                : t("importDraft.fromText")}
             </Text>
           }
           onSubmit={(input) => {
