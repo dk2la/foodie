@@ -1,4 +1,4 @@
-import type { Recipe, RecipeInput, RecipeSummary } from "@foodie/shared";
+import type { Language, Recipe, RecipeInput, RecipeSummary } from "@foodie/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
@@ -116,6 +116,27 @@ export function useSaveRecipePhoto() {
     },
     onSuccess: (recipe) => {
       if (!recipe) return;
+      queryClient.setQueryData(["recipes", recipe.id], recipe);
+      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+    },
+  });
+}
+
+/**
+ * Translates the Recipe (Pro) into a new Personal Recipe. Never queued offline: the caller
+ * checks the connection first. A 403 `pro_required` shows the paywall in the API client.
+ */
+export function useTranslateRecipe(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async (language: Language) => {
+      const res = await api.recipes[":id"].translation.$post({ param: { id }, json: { language } });
+      if (res.status !== 201)
+        throw new Error(`Translating the recipe failed with HTTP ${res.status}`);
+      return res.json();
+    },
+    onSuccess: (recipe) => {
       queryClient.setQueryData(["recipes", recipe.id], recipe);
       void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
     },

@@ -7,6 +7,7 @@ import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
 import { memoryPhotoStore } from "./memory-photo-store.js";
+import { createMockAi } from "./mock-ai.js";
 
 /** The Authorization header the test API expects on RevenueCat webhooks. */
 export const TEST_WEBHOOK_AUTH = "Bearer test-revenuecat-webhook-secret";
@@ -47,7 +48,8 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
         : null,
   };
   const photos = memoryPhotoStore();
-  const app = createApp({ db, auth, pro, photos: withPhotos ? photos : null });
+  const ai = createMockAi();
+  const app = createApp({ db, auth, pro, ai: ai.config, photos: withPhotos ? photos : null });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
   async function signInAsGuest(): Promise<string> {
@@ -123,5 +125,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     revenueCatSubscribers,
     /** The in-memory photo store (unused by the app when `withPhotos` is false). */
     photos,
+    /** The mock models behind the AI gateway (no network). */
+    ai,
   };
 }

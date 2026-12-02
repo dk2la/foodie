@@ -2,13 +2,20 @@ import type { Db } from "@foodie/db";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { deleteAccount } from "./account.js";
+import { type AiConfig, createAiGateway } from "./ai.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
 import type { PhotoStore } from "./photos.js";
-import { hasEntitlement, type ProConfig, refreshEntitlement, revenueCatWebhook } from "./pro.js";
+import {
+  hasEntitlement,
+  type ProConfig,
+  proGuard,
+  refreshEntitlement,
+  revenueCatWebhook,
+} from "./pro.js";
 import { productsRoutes } from "./products.js";
 import { recipesRoutes } from "./recipes.js";
 
@@ -21,6 +28,8 @@ export interface AppDeps {
   pro?: ProConfig;
   /** Where Recipe photos are stored; null or absent turns photo uploads off (503). */
   photos?: PhotoStore | null;
+  /** Models per AI task; null (the default) without OPENROUTER_API_KEY: AI routes answer 503. */
+  ai?: AiConfig | null;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -29,8 +38,10 @@ const PRO_DEFAULTS: ProConfig = {
   subscriberLookup: null,
 };
 
-export function createApp({ db, auth, pro = PRO_DEFAULTS, photos = null }: AppDeps) {
+export function createApp({ db, auth, pro = PRO_DEFAULTS, ai = null, photos = null }: AppDeps) {
   const authed = requireCaller(auth, db);
+  const requirePro = proGuard(db, pro);
+  const aiGateway = db && ai ? createAiGateway(db, ai) : null;
 
   return new Hono()
     .get("/health", (c) =>
@@ -81,7 +92,15 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS, photos = null }: AppDe
     )
     .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
-    .route("/recipes", recipesRoutes(db, authed, photos))
+    .route(
+      "/recipes",
+      recipesRoutes(
+        db,
+        authed,
+        { requirePro: requirePro("recipe-translation"), ai: aiGateway },
+        photos,
+      ),
+    )
     .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
 }

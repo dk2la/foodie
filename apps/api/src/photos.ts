@@ -3,7 +3,7 @@ import { AwsClient } from "aws4fetch";
 import sharp from "sharp";
 
 /**
- * Where Recipe photos are stored (Cloudflare R2 in production, ADR 0025). Objects are
+ * Where Recipe photos are stored (Cloudflare R2 in production, ADR 0026). Objects are
  * immutable: a new photo gets a new key, so they are cached forever by URL.
  */
 export interface PhotoStore {
