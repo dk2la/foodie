@@ -10,6 +10,11 @@
     "empty": "Der Katalog ist noch leer.",
     "loadFailed": "Der Katalog konnte nicht geladen werden."
   },
+  "search": {
+    "placeholder": "Nach Titel oder Produkt suchen",
+    "noResults": "Nichts gefunden",
+    "clear": "Suche löschen"
+  },
   "profile": {
     "language": "Sprache",
     "apiStatus": "API: {{status}}",

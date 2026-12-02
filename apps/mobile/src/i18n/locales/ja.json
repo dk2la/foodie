@@ -10,6 +10,11 @@
     "empty": "カタログはまだ空です。",
     "loadFailed": "カタログを読み込めませんでした。"
   },
+  "search": {
+    "placeholder": "料理名や食材で検索",
+    "noResults": "見つかりませんでした",
+    "clear": "検索をクリア"
+  },
   "profile": {
     "language": "言語",
     "apiStatus": "API：{{status}}",
