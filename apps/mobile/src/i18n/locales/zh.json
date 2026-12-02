@@ -202,7 +202,7 @@
   "import": {
     "open": "导入",
     "title": "导入食谱",
-    "intro": "粘贴食谱页面的链接。保存前你可以检查食谱。",
+    "intro": "粘贴食谱网页或 YouTube、TikTok、Instagram 视频的链接。保存前你可以检查食谱。",
     "link": "链接",
     "start": "导入",
     "reading": "正在读取页面…",
@@ -226,9 +226,20 @@
       "start": "创建食谱",
       "processing": "正在读取食谱……最多可能需要一分钟。",
       "noRecipe": "这段文字中没有找到食谱。",
-      "failed": "AI 导入失败，请重试。"
+      "failed": "AI 导入失败，请重试。",
+      "videoUnavailable": "无法读取此视频：它可能是私密的、已删除或被屏蔽。请改为粘贴食谱文字。",
+      "noRecipeVideo": "在视频的简介和字幕中没有找到食谱。"
     },
-    "pasteText": "改为粘贴食谱文字"
+    "pasteText": "改为粘贴食谱文字",
+    "video": {
+      "processing": "正在读取视频的简介和字幕…可能需要一分钟。",
+      "background": "你可以离开此页面：导入会继续进行，并显示在食谱中。"
+    },
+    "jobs": {
+      "processing": "正在导入…",
+      "failed": "导入失败",
+      "dismiss": "忽略"
+    }
   },
   "importDraft": {
     "title": "检查食谱",

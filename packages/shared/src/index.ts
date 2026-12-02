@@ -35,6 +35,7 @@ export {
   type AiImportAnswer,
   aiImportAnswerSchema,
   IMPORT_JOB_ERRORS,
+  IMPORT_JOB_KINDS,
   IMPORT_JOB_STATUSES,
   type ImportDraft,
   type ImportDraftContent,
@@ -42,8 +43,11 @@ export {
   type ImportDraftSummary,
   type ImportJob,
   type ImportJobError,
+  type ImportJobKind,
   type ImportJobStatus,
   importDraftToRecipeInput,
+  type VideoPlatform,
+  videoPlatformOf,
 } from "./import-draft.js";
 export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-line.js";
 export { isLanguage, LANGUAGES, type Language } from "./languages.js";

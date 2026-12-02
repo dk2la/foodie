@@ -1,0 +1,21 @@
+{
+  "id": "syrniki01",
+  "title": "Syrniki in 10 minutes",
+  "description": "Cottage cheese pancakes for breakfast.\n\nIngredients:\n400 g cottage cheese\n1 egg\n2 tbsp sugar\npinch of salt\n\n#breakfast #syrniki",
+  "uploader": "Babushka's Kitchen",
+  "channel": "Babushka's Kitchen",
+  "webpage_url": "https://www.youtube.com/watch?v=syrniki01",
+  "thumbnail": "https://i.ytimg.com/vi/syrniki01/maxresdefault.jpg",
+  "language": "en",
+  "duration": 312,
+  "subtitles": {
+    "live_chat": [{ "ext": "json", "url": "https://www.youtube.com/live_chat" }]
+  },
+  "automatic_captions": {
+    "de": [{ "ext": "vtt", "url": "https://www.youtube.com/api/timedtext?lang=de&tlang=de" }],
+    "en-orig": [{ "ext": "vtt", "url": "https://www.youtube.com/api/timedtext?lang=en" }],
+    "en": [{ "ext": "vtt", "url": "https://www.youtube.com/api/timedtext?lang=en&tlang=en" }],
+    "ru": [{ "ext": "vtt", "url": "https://www.youtube.com/api/timedtext?lang=en&tlang=ru" }]
+  },
+  "formats": []
+}

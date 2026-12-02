@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/app.d.ts",
       "default": "./dist/app.js"
+    },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "default": "./dist/worker.js"
     }
   },
   "files": [

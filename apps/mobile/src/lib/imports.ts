@@ -1,4 +1,4 @@
-import type { ImportDraftSummary, RecipeInput } from "@foodie/shared";
+import type { ImportDraftSummary, ImportJob, RecipeInput } from "@foodie/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { aiRefusal } from "./ai-errors";
@@ -70,6 +70,81 @@ export function useStartAiImport() {
   });
 }
 
+/**
+ * AI Import from a YouTube, TikTok or Instagram link (Pro): the worker reads the video's
+ * description and subtitles in the background. Refusals as for `useStartAiImport`.
+ */
+export function useStartVideoImport() {
+  const { i18n } = useTranslation();
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async (url: string) => {
+      const res = await api.imports.ai.video.$post(
+        { json: { url } },
+        { headers: { "Accept-Language": i18n.language } },
+      );
+      if (res.status !== 202) {
+        throw aiRefusal(res.status) ?? new Error(`Video import failed with HTTP ${res.status}`);
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["import-jobs"], exact: true });
+    },
+  });
+}
+
+/**
+ * The Household's recent AI Imports: processing, failed, and ready ones whose draft waits.
+ * Asked about again every few seconds while one is processing; a newly ready one brings its
+ * Import Draft into the drafts list.
+ */
+export function useImportJobs() {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: ["import-jobs"],
+    queryFn: async () => {
+      const res = await api.imports.ai.jobs.$get();
+      if (res.status !== 200) throw new Error(`Loading imports failed with HTTP ${res.status}`);
+      const { jobs } = await res.json();
+      const known = queryClient.getQueryData<ImportJob[]>(["import-jobs"]) ?? [];
+      const newlyReady = jobs.some(
+        (job) =>
+          job.status === "ready" &&
+          known.some((before) => before.id === job.id && before.status !== "ready"),
+      );
+      if (newlyReady)
+        void queryClient.invalidateQueries({ queryKey: ["import-drafts"], exact: true });
+      return jobs;
+    },
+    refetchInterval: (query) =>
+      query.state.data?.some((job) => job.status === "processing") ? IMPORT_JOB_POLL_MS : false,
+  });
+}
+
+/** Removes a finished AI Import from the list; a ready one's draft stays until reviewed. */
+export function useDismissImportJob() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async (id: string) => {
+      const { status }: { status: number } = await api.imports.ai.jobs[":id"].$delete({
+        param: { id },
+      });
+      if (status !== 204 && status !== 404) {
+        throw new Error(`Dismissing the import failed with HTTP ${status}`);
+      }
+      return id;
+    },
+    onSuccess: (id) => {
+      queryClient.setQueryData<ImportJob[]>(["import-jobs"], (jobs) =>
+        jobs?.filter((job) => job.id !== id),
+      );
+    },
+  });
+}
+
 /** An AI Import job, asked about again every few seconds while it is processing. */
 export function useImportJob(id: string | null) {
   const queryClient = useQueryClient();
@@ -81,9 +156,10 @@ export function useImportJob(id: string | null) {
       if (res.status !== 200)
         throw new Error(`Loading the import job failed with HTTP ${res.status}`);
       const job = await res.json();
-      // A new draft is waiting for review.
-      if (job.status === "ready") {
+      // A new draft is waiting for review; the list of imports shows the job as finished.
+      if (job.status !== "processing") {
         void queryClient.invalidateQueries({ queryKey: ["import-drafts"], exact: true });
+        void queryClient.invalidateQueries({ queryKey: ["import-jobs"], exact: true });
       }
       return job;
     },

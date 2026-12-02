@@ -202,7 +202,7 @@
   "import": {
     "open": "Importa",
     "title": "Importa una ricetta",
-    "intro": "Incolla il link a una pagina di ricette. Controllerai la ricetta prima di salvarla.",
+    "intro": "Incolla un link a una pagina di ricetta o a un video di YouTube, TikTok o Instagram. Controllerai la ricetta prima di salvarla.",
     "link": "Link",
     "start": "Importa",
     "reading": "Lettura della pagina…",
@@ -226,9 +226,20 @@
       "start": "Crea ricetta",
       "processing": "Lettura della ricetta… Può richiedere fino a un minuto.",
       "noRecipe": "Nessuna ricetta trovata in questo testo.",
-      "failed": "Importazione con IA non riuscita. Riprova."
+      "failed": "Importazione con IA non riuscita. Riprova.",
+      "videoUnavailable": "Impossibile leggere questo video: potrebbe essere privato, rimosso o bloccato. Incolla invece il testo della ricetta.",
+      "noRecipeVideo": "Nessuna ricetta trovata nella descrizione o nei sottotitoli del video."
     },
-    "pasteText": "Incolla invece il testo di una ricetta"
+    "pasteText": "Incolla invece il testo di una ricetta",
+    "video": {
+      "processing": "Lettura della descrizione e dei sottotitoli del video… Può richiedere un minuto.",
+      "background": "Puoi lasciare questa schermata: l'importazione continua e comparirà in Ricette."
+    },
+    "jobs": {
+      "processing": "Importazione…",
+      "failed": "Importazione non riuscita",
+      "dismiss": "Ignora"
+    }
   },
   "importDraft": {
     "title": "Controlla la ricetta",

@@ -1,5 +1,7 @@
 # AI Import jobs run in the API process for now, behind a queue interface
 
+> Superseded in part by ADR 0046: jobs now run in the import worker through Cloud Tasks, and the API no longer runs with `--no-cpu-throttling`. The job lifecycle, the model answer and the draft described here still hold.
+
 AI Import from pasted text takes a model several seconds to tens of seconds, too long to hold the request, so it is an async job (ADR 0010): `POST /imports/ai/text` stores a row in `import_jobs` (`processing`), hands its id to an `ImportQueue` and answers 202; the job calls the model through the AI gateway, matches the Ingredients to Products with the same search as Site Import, saves an Import Draft and marks the job `ready` (or `failed` with a reason). The app polls the job and opens the draft, which is reviewed and confirmed exactly like a Site Import draft (ADR 0026).
 
 ADR 0010 triggers jobs with Cloud Tasks. Text import needs no separate worker (no `yt-dlp`, no `ffmpeg`), so for now the production queue runs the job in the API process right after the response, and Cloud Run is deployed with `--no-cpu-throttling` so the job keeps its CPU after the response is sent. Tests use an in-memory queue the test drains, so they see the job `processing` first. The route only knows the `ImportQueue` interface (`enqueue(jobId)`), so Cloud Tasks (with the video worker) or pg-boss replace it without touching the import logic.

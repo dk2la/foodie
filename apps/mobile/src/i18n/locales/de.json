@@ -202,7 +202,7 @@
   "import": {
     "open": "Import",
     "title": "Rezept importieren",
-    "intro": "Füge einen Link zu einer Rezeptseite ein. Du prüfst das Rezept, bevor es gespeichert wird.",
+    "intro": "Füge einen Link zu einer Rezeptseite oder zu einem YouTube-, TikTok- oder Instagram-Video ein. Du prüfst das Rezept, bevor es gespeichert wird.",
     "link": "Link",
     "start": "Importieren",
     "reading": "Seite wird gelesen…",
@@ -226,9 +226,20 @@
       "start": "Rezept erstellen",
       "processing": "Rezept wird gelesen … Das kann bis zu einer Minute dauern.",
       "noRecipe": "In diesem Text wurde kein Rezept gefunden.",
-      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal."
+      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal.",
+      "videoUnavailable": "Das Video konnte nicht gelesen werden: Es ist vielleicht privat, gelöscht oder gesperrt. Füge stattdessen den Rezepttext ein.",
+      "noRecipeVideo": "In Beschreibung und Untertiteln des Videos wurde kein Rezept gefunden."
     },
-    "pasteText": "Stattdessen Rezepttext einfügen"
+    "pasteText": "Stattdessen Rezepttext einfügen",
+    "video": {
+      "processing": "Beschreibung und Untertitel des Videos werden gelesen… Das kann eine Minute dauern.",
+      "background": "Du kannst diesen Bildschirm verlassen: Der Import läuft weiter und erscheint unter Rezepte."
+    },
+    "jobs": {
+      "processing": "Wird importiert…",
+      "failed": "Import fehlgeschlagen",
+      "dismiss": "Ausblenden"
+    }
   },
   "importDraft": {
     "title": "Rezept prüfen",

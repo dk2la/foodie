@@ -1,4 +1,9 @@
-import type { ImportDraftContent, ImportJobError, ImportJobStatus } from "@foodie/shared";
+import type {
+  ImportDraftContent,
+  ImportJobError,
+  ImportJobKind,
+  ImportJobStatus,
+} from "@foodie/shared";
 import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { households } from "./households.js";
@@ -22,9 +27,9 @@ export const importDrafts = pgTable(
 );
 
 /**
- * An AI Import running in the background (ADR 0010, ADR 0045): created `processing`, then
- * `ready` with its Import Draft or `failed` with a reason. The pasted text is kept only until
- * the job finishes. Deleted with its Household or User (ADR 0017).
+ * An AI Import running in the background (ADR 0010, ADR 0045, ADR 0046): created
+ * `processing`, then `ready` with its Import Draft or `failed` with a reason. Pasted text is
+ * kept only until the job finishes. Deleted with its Household or User (ADR 0017).
  */
 export const importJobs = pgTable(
   "import_jobs",
@@ -37,8 +42,11 @@ export const importJobs = pgTable(
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    kind: text().$type<ImportJobKind>().notNull().default("text"),
+    /** The video link of a video import, kept to show the job and as the Recipe's Source. */
+    sourceUrl: text(),
     status: text().$type<ImportJobStatus>().notNull().default("processing"),
-    /** The pasted text; null once the job has finished. */
+    /** The pasted text of a text import; null once the job has finished. */
     input: text(),
     /** The UI language the Recipe is written in. */
     language: text().notNull(),

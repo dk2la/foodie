@@ -87,6 +87,10 @@ jobs:
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           # Optional: without it AI features (recipe translation, ...) answer 503. See docs/ai.md.
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # Optional: AI Import jobs go through Cloud Tasks to the import worker; without it AI
+          # Import answers 503. See docs/deploy.md ("Import worker") and ADR 0046.
+          TASKS_SERVICE_ACCOUNT: ${{ secrets.GCP_TASKS_SERVICE_ACCOUNT }}
+          WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
         run: |
           # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
           ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@POSTHOG_KEY=$POSTHOG_KEY@@POSTHOG_HOST=$POSTHOG_HOST"
@@ -111,6 +115,20 @@ jobs:
           if [ -n "$OPENROUTER_API_KEY" ]; then
             ENV_VARS="$ENV_VARS@@OPENROUTER_API_KEY=$OPENROUTER_API_KEY"
           fi
+          if [ -n "$TASKS_SERVICE_ACCOUNT" ]; then
+            PROJECT="${{ secrets.GCP_PROJECT_ID }}"
+            REGION="${{ secrets.GCP_REGION }}"
+            # The worker's URL; before its first deploy, the deterministic one it will get.
+            WORKER_URL=$(gcloud run services describe foodie-worker --project "$PROJECT" \
+              --region "$REGION" --format 'value(status.url)' 2>/dev/null || true)
+            if [ -z "$WORKER_URL" ]; then
+              PROJECT_NUMBER=$(echo "$WORKLOAD_IDENTITY_PROVIDER" | cut -d/ -f2)
+              WORKER_URL="https://foodie-worker-$PROJECT_NUMBER.$REGION.run.app"
+            fi
+            ENV_VARS="$ENV_VARS@@IMPORT_TASKS_QUEUE=projects/$PROJECT/locations/$REGION/queues/import-jobs"
+            ENV_VARS="$ENV_VARS@@IMPORT_WORKER_URL=$WORKER_URL"
+            ENV_VARS="$ENV_VARS@@IMPORT_TASKS_SERVICE_ACCOUNT=$TASKS_SERVICE_ACCOUNT"
+          fi
           gcloud run deploy "$SERVICE" \
             --update-env-vars "^@@^$ENV_VARS" \
             --project "${{ secrets.GCP_PROJECT_ID }}" \
@@ -120,7 +138,7 @@ jobs:
             --min-instances 0 \
             --max-instances 2 \
             --cpu 1 \
-            --no-cpu-throttling \
+            --cpu-throttling \
             --memory 512Mi \
             --quiet
 

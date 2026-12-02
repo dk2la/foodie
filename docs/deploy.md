@@ -6,7 +6,7 @@ GitHub authenticates to Google Cloud through Workload Identity Federation: no se
 
 ## Free tier
 
-- Cloud Run: always-free tier (2M requests, 360k GB-seconds, 180k vCPU-seconds a month). The service runs with `--min-instances 0` (no idle cost) and `--max-instances 2` (caps a traffic spike).
+- Cloud Run: always-free tier (2M requests, 360k GB-seconds, 180k vCPU-seconds a month). The service runs with `--min-instances 0` (no idle cost), `--max-instances 2` (caps a traffic spike) and request-based CPU (`--cpu-throttling`): it is billed only while serving requests. Background work goes to the import worker (below), never to the API process.
 - Artifact Registry: 0.5 GB of storage free. A cleanup policy keeps only the latest images.
 - Use a Tier 1 region, for example `us-central1`.
 - Workload Identity Federation and IAM are free.
@@ -94,6 +94,44 @@ When `DATABASE_URL` is set, every deploy first runs `pnpm --filter @foodie/db pr
 The same command works locally against any database: `DATABASE_URL=... pnpm --filter @foodie/db products:import`. To refresh the seed from a newer USDA FoodData Central release, update the dataset URLs in `packages/db/src/cli/curate-usda.ts` and run `pnpm --filter @foodie/db usda:curate`.
 
 Optional: `SENTRY_DSN_API`, `POSTHOG_KEY`, `POSTHOG_HOST` turn on error reporting and analytics in the deployed API (see `docs/observability.md`). `REVENUECAT_WEBHOOK_AUTH` turns on the RevenueCat webhook that keeps Pro in sync (see `docs/pro.md`). `APPLE_BUNDLE_ID`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `RESEND_API_KEY`, `EMAIL_FROM` turn on linking Apple, Google and email (see `docs/sign-in.md`). `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` turn on Recipe photos (see `docs/photos.md`).
+
+## Import worker
+
+AI Import jobs (pasted text and video links) run in a second, private Cloud Run service, `foodie-worker` (`apps/worker`, ADR 0046). The API puts each job into the Cloud Tasks queue `import-jobs`; Cloud Tasks POSTs it to the worker with an OIDC token signed as the `import-tasks` service account, and Cloud Run lets only that account in. Every push to `master` runs `.github/workflows/deploy-worker.yml`, which builds `apps/worker/Dockerfile` (with `yt-dlp` and `ffmpeg`) and deploys it; regular CI only builds the image and checks the tools and `/health`.
+
+Until the setup below is done, the worker deploy is skipped and AI Import answers 503. Both services stay on request-based CPU (always-free tier); Cloud Tasks' first million operations a month are free.
+
+One-time setup (owner), in the same shell as above:
+
+```sh
+PROJECT_ID=foodie-xxxxx
+REGION=us-central1               # the same region as GCP_REGION
+PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format 'value(projectNumber)')
+
+# 1. Cloud Tasks and the queue (3 tries per job, at most 4 jobs at a time)
+gcloud services enable cloudtasks.googleapis.com
+gcloud tasks queues create import-jobs --location "$REGION" \
+  --max-attempts 3 --min-backoff 10s --max-concurrent-dispatches 4
+
+# 2. The account Cloud Tasks signs its requests to the worker as
+gcloud iam service-accounts create import-tasks --display-name "Cloud Tasks to the import worker"
+TASKS_SA="import-tasks@$PROJECT_ID.iam.gserviceaccount.com"
+
+# 3. The API (running as the default compute service account) may create tasks signed as it
+API_SA="$PROJECT_NUMBER-compute@developer.gserviceaccount.com"
+gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+  --member "serviceAccount:$API_SA" --role roles/cloudtasks.enqueuer
+gcloud iam service-accounts add-iam-policy-binding "$TASKS_SA" \
+  --member "serviceAccount:$API_SA" --role roles/iam.serviceAccountUser
+
+echo "GCP_TASKS_SERVICE_ACCOUNT=$TASKS_SA"
+```
+
+Then add the GitHub secret `GCP_TASKS_SERVICE_ACCOUNT` with the printed value. On the next push to `master`, the worker deploy creates `foodie-worker`, grants `import-tasks` the `roles/run.invoker` role on it, and the API deploy passes `IMPORT_TASKS_QUEUE`, `IMPORT_WORKER_URL` and `IMPORT_TASKS_SERVICE_ACCOUNT` to the API. The worker reads `DATABASE_URL`, `OPENROUTER_API_KEY` and `SENTRY_DSN_API` from the same secrets as the API. The two deploys run side by side; the API uses the worker's deterministic URL (`https://foodie-worker-<project number>.<region>.run.app`) until the worker exists.
+
+Locally (`NODE_ENV` not `production`) the API runs jobs in its own process instead; video jobs then fail as `video_unavailable`, because only the worker reads videos.
+
+Check the worker: `gcloud run services logs read foodie-worker --region "$REGION"`; failed deliveries show in the Cloud Tasks queue in the console.
 
 ## Check a deploy
 
