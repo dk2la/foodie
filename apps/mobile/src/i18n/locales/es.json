@@ -211,6 +211,7 @@
     "intro": "Pega un enlace a una página de receta o a un vídeo de YouTube, TikTok o Instagram. Revisarás la receta antes de guardarla.",
     "link": "Enlace",
     "start": "Importar",
+    "shared": "Recibido desde otra app.",
     "reading": "Leyendo la página…",
     "problem": {
       "offline": "La importación necesita conexión a internet.",
