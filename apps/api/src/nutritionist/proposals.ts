@@ -141,8 +141,12 @@ const apply: {
       };
     });
     await tx.insert(plannedMeals).values(rows);
-    // TODO(#44): call rebuildShoppingListIfAffected(tx, householdId, dates from..to) once it
-    // lands, so the Shopping List follows the new Planned Meals.
+    // The Shopping List follows the new Planned Meals (ADR 0065); every day of the range has some.
+    await rebuildShoppingListIfAffected(
+      tx,
+      householdId,
+      content.days.map((d) => d.date),
+    );
     return { mode, plannedMealIds: rows.map((r) => r.id) };
   },
 };
