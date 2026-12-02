@@ -162,6 +162,17 @@
     "sourceUrl": "Link all'originale",
     "sourceAuthor": "Autore"
   },
+  "recipeEdit": {
+    "edit": "Modifica",
+    "title": "Modifica ricetta",
+    "delete": "Elimina ricetta",
+    "deleteTitle": "Eliminare la ricetta?",
+    "deleteMessage": "La ricetta verrà eliminata definitivamente.",
+    "deleteConfirm": "Elimina",
+    "cancel": "Annulla",
+    "deleting": "Eliminazione…",
+    "deleteFailed": "Impossibile eliminare la ricetta. Riprova."
+  },
   "units": {
     "g": "g",
     "kg": "kg",
@@ -206,6 +217,21 @@
     "timerDone": "Tempo scaduto",
     "sourceBy": "Di {{author}}",
     "openSource": "Apri l'originale"
+  },
+  "onboarding": {
+    "step": "Passo {{current}} di {{total}}",
+    "languageTitle": "Scegli la lingua",
+    "goalTitle": "Qual è il tuo obiettivo?",
+    "dietTitle": "Cosa mangi?",
+    "dietHint": "Nasconderemo le ricette non adatte alla tua dieta e alle tue allergie.",
+    "measurementsTitle": "Le tue misure corporee",
+    "measurementsHint": "Facoltativo. Servono a calcolare i tuoi obiettivi giornalieri.",
+    "consentNeeded": "Le tue risposte vengono salvate nel profilo salute solo con il tuo consenso. Senza, potrai compilarle più tardi nel Profilo.",
+    "next": "Avanti",
+    "skip": "Salta",
+    "finish": "Fine",
+    "notNow": "Non ora",
+    "continueWithoutSaving": "Continua senza salvare"
   },
   "targets": {
     "title": "Obiettivi giornalieri",

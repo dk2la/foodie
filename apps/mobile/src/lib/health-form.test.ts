@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formFromProfile, inputFromForm, parseNumber } from "./health-form";
+import {
+  EMPTY_FORM,
+  formFromProfile,
+  inputFromForm,
+  mergeAnswers,
+  parseNumber,
+} from "./health-form";
 
 describe("parseNumber", () => {
   it.each([
@@ -62,5 +68,37 @@ describe("Health Profile form", () => {
     const form = { ...formFromProfile(profile), age: "41.6" };
     const result = inputFromForm(form);
     expect(result.ok && result.input.age).toBe(42);
+  });
+});
+
+describe("mergeAnswers", () => {
+  const stored = {
+    ...EMPTY_FORM,
+    sex: "female" as const,
+    age: "30",
+    goal: "maintain" as const,
+    dietType: "vegetarian" as const,
+    allergies: ["eggs" as const],
+    dislikedProducts: [{ id: "p1", name: "Celery, raw" }],
+  };
+
+  it("keeps stored values the answers leave empty", () => {
+    expect(mergeAnswers(stored, EMPTY_FORM)).toEqual(stored);
+  });
+
+  it("overrides stored values with the answers given", () => {
+    const answers = { ...EMPTY_FORM, goal: "lose_weight" as const, allergies: ["soy" as const] };
+    expect(mergeAnswers(stored, answers)).toEqual({
+      ...stored,
+      goal: "lose_weight",
+      allergies: ["soy"],
+    });
+  });
+
+  it("treats blank typed numbers as not answered", () => {
+    expect(mergeAnswers(stored, { ...EMPTY_FORM, age: "  ", weightKg: "70" })).toEqual({
+      ...stored,
+      weightKg: "70",
+    });
   });
 });
