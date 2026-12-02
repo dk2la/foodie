@@ -1,7 +1,7 @@
 import { APP, RECIPE_LINK_PATH } from "./config.ts";
 
 /**
- * Who may open Recipe Links (ADR 0030). Team ID and certificate fingerprints come from the
+ * Who may open Recipe Links (ADR 0031). Team ID and certificate fingerprints come from the
  * owner's Apple and Google accounts (docs/site.md); the deploy passes them as repository
  * variables. Not secrets: the files they go into are public.
  */

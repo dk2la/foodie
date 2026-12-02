@@ -12,7 +12,7 @@ export function siteLinksFrom(extra: Record<string, unknown> | undefined): SiteL
 }
 
 /**
- * The Recipe Link of a Catalog Recipe (ADR 0030): opens its card in the app when installed
+ * The Recipe Link of a Catalog Recipe (ADR 0031): opens its card in the app when installed
  * (`app/r/[id].tsx`), else a page on the site with the title and store links.
  */
 export function recipeLinkFrom(extra: Record<string, unknown> | undefined, id: string): string {

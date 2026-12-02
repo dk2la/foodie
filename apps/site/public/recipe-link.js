@@ -1,4 +1,4 @@
-// The Recipe Link page (`/r/<id>`, ADR 0030): shown when the app is not installed.
+// The Recipe Link page (`/r/<id>`, ADR 0031): shown when the app is not installed.
 // Fills in the Catalog Recipe's title from the API and points "Open in the app" at it.
 (() => {
   const id = /^\/r\/([0-9a-f-]{36})\/?$/i.exec(location.pathname)?.[1];

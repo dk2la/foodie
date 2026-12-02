@@ -25,7 +25,7 @@ export const PAGES = [
 ] as const;
 
 /**
- * The mobile app, for Recipe Links (ADR 0030). The ids must equal `ios.bundleIdentifier` and
+ * The mobile app, for Recipe Links (ADR 0031). The ids must equal `ios.bundleIdentifier` and
  * `android.package` in `apps/mobile/app.config.ts` (a test checks it).
  *
  * TODO(owner): the ids are placeholders until the final name (#78); the App Store URL needs

@@ -9,7 +9,7 @@
 | Terms of Use | `/terms` |
 | Support | `/support` |
 | Delete your account (web request, ADR 0022) | `/delete-account` |
-| Recipe Link without the app (ADR 0030) | `/r/<id>` |
+| Recipe Link without the app (ADR 0031) | `/r/<id>` |
 
 ## How it is built
 
@@ -31,7 +31,7 @@ Build-time environment (the deploy passes repository variables; all optional, no
 
 An unset variable leaves its file out (the build warns); a malformed one fails the build.
 
-## Recipe Links (ADR 0030)
+## Recipe Links (ADR 0031)
 
 "Share link" on a Catalog Recipe's card shares `<site>/r/<id>`. With the app installed, iOS (universal links) and Android (App Links) open it in the app: `apps/mobile/app.config.ts` claims `applinks:<site host>` and an `https://<site host>/r/` intent filter with `autoVerify`, and `app/r/[id].tsx` shows the card. Without the app, the link shows `r.html`: the title (from the API) and store links.
 
