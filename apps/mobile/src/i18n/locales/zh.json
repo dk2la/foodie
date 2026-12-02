@@ -292,6 +292,10 @@
     "finish": "完成",
     "ingredients": "本步骤所需食材"
   },
+  "ai": {
+    "quotaReached": "你今天已经多次使用此功能，请稍后再试。",
+    "unavailable": "AI 功能暂时不可用，请稍后再试。"
+  },
   "plan": {
     "today": "今天",
     "previousWeek": "上一周",

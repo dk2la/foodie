@@ -292,6 +292,10 @@
     "finish": "Pronto",
     "ingredients": "Ingredientes deste passo"
   },
+  "ai": {
+    "quotaReached": "Você já usou muito este recurso hoje. Tente novamente mais tarde.",
+    "unavailable": "Os recursos de IA estão temporariamente indisponíveis. Tente novamente mais tarde."
+  },
   "plan": {
     "today": "Hoje",
     "previousWeek": "Semana anterior",
