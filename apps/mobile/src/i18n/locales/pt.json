@@ -167,5 +167,12 @@
     "tsp": "c. chá",
     "tbsp": "c. sopa",
     "pcs": "un"
+  },
+  "recipeCard": {
+    "startTimer": "Iniciar temporizador {{duration}}",
+    "stopTimer": "Parar",
+    "timerDone": "Acabou o tempo",
+    "sourceBy": "Por {{author}}",
+    "openSource": "Abrir o original"
   }
 }

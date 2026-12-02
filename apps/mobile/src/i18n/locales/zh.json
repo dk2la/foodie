@@ -167,5 +167,12 @@
     "tsp": "茶匙",
     "tbsp": "汤匙",
     "pcs": "个"
+  },
+  "recipeCard": {
+    "startTimer": "开始计时 {{duration}}",
+    "stopTimer": "停止",
+    "timerDone": "时间到",
+    "sourceBy": "作者：{{author}}",
+    "openSource": "打开原文"
   }
 }

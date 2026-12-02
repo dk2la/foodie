@@ -167,5 +167,12 @@
     "tsp": "cucchiaino",
     "tbsp": "cucchiaio",
     "pcs": "pz"
+  },
+  "recipeCard": {
+    "startTimer": "Avvia timer {{duration}}",
+    "stopTimer": "Ferma",
+    "timerDone": "Tempo scaduto",
+    "sourceBy": "Di {{author}}",
+    "openSource": "Apri l'originale"
   }
 }

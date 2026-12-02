@@ -167,5 +167,12 @@
     "tsp": "小さじ",
     "tbsp": "大さじ",
     "pcs": "個"
+  },
+  "recipeCard": {
+    "startTimer": "タイマー開始 {{duration}}",
+    "stopTimer": "停止",
+    "timerDone": "時間です",
+    "sourceBy": "作者: {{author}}",
+    "openSource": "元のレシピを開く"
   }
 }

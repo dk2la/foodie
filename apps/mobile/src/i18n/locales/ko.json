@@ -167,5 +167,12 @@
     "tsp": "작은술",
     "tbsp": "큰술",
     "pcs": "개"
+  },
+  "recipeCard": {
+    "startTimer": "타이머 시작 {{duration}}",
+    "stopTimer": "정지",
+    "timerDone": "시간이 다 됐어요",
+    "sourceBy": "작성자: {{author}}",
+    "openSource": "원본 열기"
   }
 }

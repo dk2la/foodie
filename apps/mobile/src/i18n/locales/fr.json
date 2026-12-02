@@ -167,5 +167,12 @@
     "tsp": "c. à c.",
     "tbsp": "c. à s.",
     "pcs": "pcs"
+  },
+  "recipeCard": {
+    "startTimer": "Lancer le minuteur {{duration}}",
+    "stopTimer": "Arrêter",
+    "timerDone": "C'est l'heure",
+    "sourceBy": "Par {{author}}",
+    "openSource": "Ouvrir l'original"
   }
 }

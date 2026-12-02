@@ -167,5 +167,12 @@
     "tsp": "cdta",
     "tbsp": "cda",
     "pcs": "ud"
+  },
+  "recipeCard": {
+    "startTimer": "Iniciar temporizador {{duration}}",
+    "stopTimer": "Detener",
+    "timerDone": "Se acabó el tiempo",
+    "sourceBy": "Por {{author}}",
+    "openSource": "Abrir el original"
   }
 }

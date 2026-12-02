@@ -167,5 +167,12 @@
     "tsp": "ч. л.",
     "tbsp": "ст. л.",
     "pcs": "шт."
+  },
+  "recipeCard": {
+    "startTimer": "Запустить таймер {{duration}}",
+    "stopTimer": "Стоп",
+    "timerDone": "Время вышло",
+    "sourceBy": "Автор: {{author}}",
+    "openSource": "Открыть оригинал"
   }
 }
