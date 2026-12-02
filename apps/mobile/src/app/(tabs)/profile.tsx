@@ -3,18 +3,28 @@ import { Text } from "react-native";
 import { LanguagePicker } from "@/components/language-picker";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
 import { useApiHealth } from "@/lib/use-api-health";
+import { useMe } from "@/lib/use-me";
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
   const health = useApiHealth();
+  const me = useMe();
   const status = health.isPending
     ? t("profile.apiChecking")
     : health.isError
       ? t("profile.apiUnreachable")
       : health.data.status;
+  const who = me.isPending
+    ? t("profile.signingIn")
+    : me.isError
+      ? t("profile.notSignedIn")
+      : me.data.user.isGuest
+        ? t("profile.guest")
+        : t("profile.signedIn");
 
   return (
     <PlaceholderScreen title={t("tabs.profile")}>
+      <Text className="text-base text-black dark:text-white">{who}</Text>
       <Text className="text-base text-neutral-600 dark:text-neutral-400">
         {t("profile.apiStatus", { status })}
       </Text>

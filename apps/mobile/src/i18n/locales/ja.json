@@ -10,6 +10,10 @@
     "language": "言語",
     "apiStatus": "API：{{status}}",
     "apiChecking": "確認中…",
-    "apiUnreachable": "接続できません"
+    "apiUnreachable": "接続できません",
+    "signingIn": "サインイン中…",
+    "guest": "ゲスト",
+    "signedIn": "サインイン済み",
+    "notSignedIn": "未サインイン"
   }
 }

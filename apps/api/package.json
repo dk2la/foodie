@@ -24,6 +24,8 @@
     "@foodie/db": "workspace:^",
     "@hono/node-server": "^2.1.11",
     "@sentry/node": "^10.75.2",
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "posthog-node": "^6.2.3"
   },

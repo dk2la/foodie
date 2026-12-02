@@ -1,30 +1,16 @@
-import { createDb, type Db, importProducts, migrateDb, readProductSeed } from "@foodie/db";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createApp } from "./app.js";
-import { startTestPostgres, type TestPostgres } from "./test/postgres.js";
+import { importProducts, readProductSeed } from "@foodie/db";
+import { beforeAll, describe, expect, it } from "vitest";
+import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
-const postgres = await startTestPostgres();
+const { app, db } = createTestApi();
 
-describe.skipIf(!postgres)("GET /products/search (real Postgres)", () => {
-  let pg: TestPostgres;
-  let db: Db;
-  let app: ReturnType<typeof createApp>;
-
+describe.skipIf(!testDatabaseUrl)("GET /products/search (real Postgres)", () => {
   beforeAll(async () => {
-    pg = postgres as TestPostgres;
-    db = createDb(pg.url, { max: 2 });
-    await migrateDb(db);
     const seed = await readProductSeed();
     await importProducts(db, seed);
     // The import is repeatable: a second run must not duplicate Products.
     await importProducts(db, seed);
-    app = createApp({ db });
   }, 120_000);
-
-  afterAll(async () => {
-    await db?.close();
-    await pg?.stop();
-  });
 
   async function search(q: string) {
     const res = await app.request(`/products/search?q=${encodeURIComponent(q)}`);

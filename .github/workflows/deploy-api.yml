@@ -59,6 +59,7 @@ jobs:
         env:
           IMAGE: ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.REPOSITORY }}/api:${{ github.sha }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           # Optional: when empty, the API runs without Sentry or PostHog. See docs/observability.md.
           SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
@@ -66,7 +67,10 @@ jobs:
         run: |
           # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
           ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@POSTHOG_KEY=$POSTHOG_KEY@@POSTHOG_HOST=$POSTHOG_HOST"
-          if [ -n "$DATABASE_URL" ]; then ENV_VARS="$ENV_VARS@@DATABASE_URL=$DATABASE_URL"; fi
+          if [ -n "$DATABASE_URL" ]; then
+            if [ -z "$BETTER_AUTH_SECRET" ]; then echo "BETTER_AUTH_SECRET secret not set"; exit 1; fi
+            ENV_VARS="$ENV_VARS@@DATABASE_URL=$DATABASE_URL@@BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET"
+          fi
           gcloud run deploy "$SERVICE" \
             --update-env-vars "^@@^$ENV_VARS" \
             --project "${{ secrets.GCP_PROJECT_ID }}" \

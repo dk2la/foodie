@@ -10,6 +10,10 @@
     "language": "언어",
     "apiStatus": "API: {{status}}",
     "apiChecking": "확인 중…",
-    "apiUnreachable": "연결할 수 없음"
+    "apiUnreachable": "연결할 수 없음",
+    "signingIn": "로그인 중…",
+    "guest": "게스트",
+    "signedIn": "로그인됨",
+    "notSignedIn": "로그인되지 않음"
   }
 }

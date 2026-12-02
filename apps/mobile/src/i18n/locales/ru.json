@@ -10,6 +10,10 @@
     "language": "Язык",
     "apiStatus": "API: {{status}}",
     "apiChecking": "проверка…",
-    "apiUnreachable": "недоступен"
+    "apiUnreachable": "недоступен",
+    "signingIn": "Вход…",
+    "guest": "Гость",
+    "signedIn": "Вход выполнен",
+    "notSignedIn": "Вход не выполнен"
   }
 }

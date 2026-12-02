@@ -10,6 +10,10 @@
     "language": "Language",
     "apiStatus": "API: {{status}}",
     "apiChecking": "checking…",
-    "apiUnreachable": "unreachable"
+    "apiUnreachable": "unreachable",
+    "signingIn": "Signing in…",
+    "guest": "Guest",
+    "signedIn": "Signed in",
+    "notSignedIn": "Not signed in"
   }
 }
