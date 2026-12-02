@@ -196,5 +196,12 @@
       "cancel": "Отмена",
       "switch": "Перейти"
     }
+  },
+  "recipeCard": {
+    "startTimer": "Запустить таймер {{duration}}",
+    "stopTimer": "Стоп",
+    "timerDone": "Время вышло",
+    "sourceBy": "Автор: {{author}}",
+    "openSource": "Открыть оригинал"
   }
 }

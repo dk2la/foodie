@@ -196,5 +196,12 @@
       "cancel": "Cancelar",
       "switch": "Mudar"
     }
+  },
+  "recipeCard": {
+    "startTimer": "Iniciar temporizador {{duration}}",
+    "stopTimer": "Parar",
+    "timerDone": "Acabou o tempo",
+    "sourceBy": "Por {{author}}",
+    "openSource": "Abrir o original"
   }
 }

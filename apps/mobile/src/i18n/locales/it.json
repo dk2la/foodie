@@ -196,5 +196,12 @@
       "cancel": "Annulla",
       "switch": "Passa"
     }
+  },
+  "recipeCard": {
+    "startTimer": "Avvia timer {{duration}}",
+    "stopTimer": "Ferma",
+    "timerDone": "Tempo scaduto",
+    "sourceBy": "Di {{author}}",
+    "openSource": "Apri l'originale"
   }
 }
