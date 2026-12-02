@@ -296,6 +296,14 @@
     "quotaReached": "Hoy ya has usado mucho esta función. Inténtalo más tarde.",
     "unavailable": "Las funciones de IA no están disponibles temporalmente. Inténtalo más tarde."
   },
+  "recipePhoto": {
+    "label": "Foto de la receta",
+    "takePhoto": "Hacer una foto",
+    "chooseFromLibrary": "Elegir una foto",
+    "remove": "Quitar la foto",
+    "cameraDenied": "Permite el acceso a la cámara en Ajustes para hacer una foto.",
+    "uploadFailed": "La receta se ha guardado, pero la foto no se pudo subir. Inténtalo de nuevo desde Editar."
+  },
   "import": {
     "open": "Importar",
     "title": "Importar una receta",

@@ -44,8 +44,8 @@ export function RecipeForm({
   onSubmit,
   saving,
   saveFailed,
-  footer,
   header,
+  footer,
   submitTitle,
   sourceLines,
 }: {
@@ -54,10 +54,10 @@ export function RecipeForm({
   onSubmit: (recipe: ValidRecipeInput) => void;
   saving: boolean;
   saveFailed: boolean;
+  /** Shown above the fields, e.g. the photo. */
+  header?: ReactNode;
   /** Shown under the Save button, e.g. Delete when editing. */
   footer?: ReactNode;
-  /** Shown above the fields. */
-  header?: ReactNode;
   /** The Save button's title; "Save" by default. */
   submitTitle?: string;
   /**

@@ -5,6 +5,7 @@ import { createApp } from "./app.js";
 import { type Auth, createAuth } from "./auth.js";
 import { emailCodeSender } from "./email.js";
 import { initSentry } from "./observability.js";
+import { readPhotoStore } from "./photos.js";
 import { readProConfig } from "./pro.js";
 
 initSentry(process.env);
@@ -36,7 +37,10 @@ if (db && !pro.webhookAuth) {
 const ai = readAiConfig(process.env);
 if (db && !ai) console.warn("OPENROUTER_API_KEY is not set: AI features will answer 503");
 
-const app = createApp({ db, auth, pro, ai });
+const photos = readPhotoStore(process.env);
+if (db && !photos) console.warn("R2_* is not set: recipe photo uploads will answer 503");
+
+const app = createApp({ db, auth, pro, ai, photos });
 
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`API listening on :${info.port}`);
