@@ -94,7 +94,7 @@
     "invalidNumbers": "请只输入数字",
     "withdraw": "撤回同意并删除健康数据",
     "withdrawConfirmTitle": "删除健康数据？",
-    "withdrawConfirmText": "你的健康档案将被删除。之后可以重新填写。",
+    "withdrawConfirmText": "你的健康档案以及与营养师的所有对话都将被删除。之后可以重新填写健康档案。",
     "withdrawConfirm": "删除",
     "cancel": "取消",
     "sex": {

@@ -37,7 +37,11 @@ export function hasCurrentConsent(profile: HealthProfile | null | undefined): bo
 
 type JsonResponse = { ok: boolean; status: number; json(): Promise<unknown> };
 
-function useHealthMutation<T>(request: (arg: T) => Promise<JsonResponse>, what: string) {
+function useHealthMutation<T>(
+  request: (arg: T) => Promise<JsonResponse>,
+  what: string,
+  afterSuccess?: () => unknown,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (arg: T) => {
@@ -45,7 +49,10 @@ function useHealthMutation<T>(request: (arg: T) => Promise<JsonResponse>, what: 
       if (!res.ok) throw new HealthProfileError(what, res.status);
       return ((await res.json()) as { healthProfile: HealthProfile | null }).healthProfile;
     },
-    onSuccess: (profile) => queryClient.setQueryData(KEY, profile),
+    onSuccess: (profile) => {
+      queryClient.setQueryData(KEY, profile);
+      void afterSuccess?.();
+    },
   });
 }
 
@@ -65,9 +72,17 @@ export function useGiveConsent() {
   );
 }
 
-/** Withdraws consent; the API deletes the stored health data. */
+/**
+ * Withdraws consent; the API deletes the stored health data and the Nutritionist Conversations
+ * (ADR 0018), so cached Conversations are dropped too.
+ */
 export function useWithdrawConsent() {
-  return useHealthMutation(() => api["health-profile"].consent.$delete(), "Withdrawing consent");
+  const queryClient = useQueryClient();
+  return useHealthMutation(
+    () => api["health-profile"].consent.$delete(),
+    "Withdrawing consent",
+    () => queryClient.resetQueries({ queryKey: ["conversations"] }),
+  );
 }
 
 export function useSaveHealthProfile() {

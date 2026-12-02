@@ -19,3 +19,7 @@ To let the model call a tool and then comment on it, a Nutritionist reply may ta
 - Proposals belong to the Conversation and are deleted with it, and so with the User (ADR 0017); a confirmed Recipe belongs to the Household and stays.
 - A reply that fails midway saves nothing, so its streamed Proposals vanish when the app reloads the Conversation; the card cannot be confirmed while its reply is still streaming.
 - A Proposal's content is a snapshot: Nutrition shown on the card is from when it was made, and the saved Recipe's card recomputes it from current Product facts (ADR 0024).
+
+## Update (2026-12)
+
+Owner decision: confirming a Proposal stays free (no Pro). Pro gates talking to the Nutritionist, where the model is called; applying what it proposed calls no model.

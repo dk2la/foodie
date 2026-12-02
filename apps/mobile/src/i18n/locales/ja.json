@@ -94,7 +94,7 @@
     "invalidNumbers": "数字のみ入力してください",
     "withdraw": "同意を撤回して健康データを削除",
     "withdrawConfirmTitle": "健康データを削除しますか？",
-    "withdrawConfirmText": "ヘルスプロフィールが削除されます。後でもう一度入力できます。",
+    "withdrawConfirmText": "ヘルスプロフィールと栄養士とのすべての会話が削除されます。ヘルスプロフィールは後でもう一度入力できます。",
     "withdrawConfirm": "削除",
     "cancel": "キャンセル",
     "sex": {

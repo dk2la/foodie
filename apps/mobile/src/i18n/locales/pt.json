@@ -94,7 +94,7 @@
     "invalidNumbers": "Digite apenas números",
     "withdraw": "Retirar o consentimento e excluir os dados de saúde",
     "withdrawConfirmTitle": "Excluir os dados de saúde?",
-    "withdrawConfirmText": "Seu perfil de saúde será excluído. Você pode preenchê-lo novamente depois.",
+    "withdrawConfirmText": "Seu perfil de saúde e todas as suas conversas com o nutricionista serão excluídos. Você pode preencher o perfil de saúde novamente depois.",
     "withdrawConfirm": "Excluir",
     "cancel": "Cancelar",
     "sex": {

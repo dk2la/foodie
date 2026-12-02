@@ -94,7 +94,7 @@
     "invalidNumbers": "Enter numbers only",
     "withdraw": "Withdraw consent and delete health data",
     "withdrawConfirmTitle": "Delete health data?",
-    "withdrawConfirmText": "Your Health Profile will be deleted. You can fill it in again later.",
+    "withdrawConfirmText": "Your Health Profile and all your conversations with the Nutritionist will be deleted. You can fill in the Health Profile again later.",
     "withdrawConfirm": "Delete",
     "cancel": "Cancel",
     "sex": {
