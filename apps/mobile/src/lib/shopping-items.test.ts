@@ -1,6 +1,6 @@
-import type { Quantity, ShoppingListItem } from "@foodie/shared";
+import type { Quantity, ShoppingList, ShoppingListItem } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
-import { customRange, quantityText, rangeOfDays } from "./shopping-items";
+import { customRange, quantityText, rangeOfDays, withPantryStaple } from "./shopping-items";
 
 describe("rangeOfDays", () => {
   it.each([
@@ -33,6 +33,8 @@ describe("quantityText", () => {
     quantity: null,
     approximate: false,
     pieces: null,
+    storeSection: "produce",
+    pantryStaple: false,
     ...fields,
   });
   const format = ({ amount, unit }: Quantity) => `${amount} ${unit}`;
@@ -51,5 +53,38 @@ describe("quantityText", () => {
     ["spoons as they are", { quantity: { amount: 2, unit: "tsp" } }, "2 tsp"],
   ])("shows %s", (_, fields, text) => {
     expect(quantityText(item(fields), format)).toBe(text);
+  });
+});
+
+describe("withPantryStaple", () => {
+  const item = (id: string, productId: string | null): ShoppingListItem => ({
+    id,
+    kind: productId ? "product" : "unmatched",
+    name: id,
+    productId,
+    quantity: null,
+    approximate: false,
+    pieces: null,
+    storeSection: "other",
+    pantryStaple: false,
+  });
+  const list: ShoppingList = {
+    from: "2026-12-02",
+    to: "2026-12-02",
+    builtAt: "2026-12-02T10:00:00.000Z",
+    items: [item("milk g", "milk"), item("milk ml", "milk"), item("salt", "salt")],
+  };
+
+  it("marks every item of the Product", () => {
+    expect(withPantryStaple(list, "milk", true)?.items.map((i) => i.pantryStaple)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it("leaves a list without the Product, or no list, as it is", () => {
+    expect(withPantryStaple(list, "dill", true)).toBe(list);
+    expect(withPantryStaple(null, "milk", true)).toBeNull();
   });
 });

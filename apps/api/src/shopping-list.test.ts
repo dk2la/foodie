@@ -1,5 +1,5 @@
 import { schema } from "@foodie/db";
-import type { Quantity } from "@foodie/shared";
+import type { Quantity, StoreSection } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
@@ -12,7 +12,10 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
   type Client = Awaited<ReturnType<typeof newHousehold>>;
 
   /** A Product of its own, so other tests' Product searches don't find it. */
-  async function product(name: string, facts: { pieceWeightG?: number } = {}) {
+  async function product(
+    name: string,
+    facts: { pieceWeightG?: number; storeSection?: StoreSection; pantryStaple?: boolean } = {},
+  ) {
     const [row] = await api.db
       .insert(schema.products)
       .values({
@@ -76,7 +79,7 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
   }
 
   it("sums each Product over the range, scaled by Planned Meal Servings, and stores the list", async () => {
-    const onion = await product("Onion", { pieceWeightG: 150 });
+    const onion = await product("Onion", { pieceWeightG: 150, storeSection: "produce" });
     const client = await newHousehold();
     const soup = await createRecipe(client, 2, [
       { name: "Onion", productId: onion.id, quantity: { amount: 1, unit: "pcs" } },
@@ -102,6 +105,8 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
         quantity: { amount: 500, unit: "g" },
         approximate: true,
         pieces: expect.closeTo(3.33, 2),
+        storeSection: "produce",
+        pantryStaple: false,
       },
       {
         id: expect.any(String),
@@ -111,6 +116,8 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
         quantity: { amount: 2, unit: "tsp" },
         approximate: false,
         pieces: null,
+        storeSection: "other",
+        pantryStaple: false,
       },
     ]);
     expect(await stored(client)).toEqual(list);
@@ -154,6 +161,88 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
     expect(await stored(mine)).toBeNull();
     expect((await build(mine, "2026-12-02", "2026-12-02")).items).toEqual([]);
     expect((await stored(theirs))?.items).toHaveLength(1);
+  });
+
+  async function markStaple(
+    client: Client,
+    productId: string,
+    pantryStaple: boolean,
+    changedAt = new Date().toISOString(),
+  ) {
+    return client["pantry-staples"][":productId"].$put({
+      param: { productId },
+      json: { pantryStaple, changedAt },
+    });
+  }
+
+  it("gives each item its Product's Store Section and Pantry Staple default", async () => {
+    const salt = await product("Salt", { storeSection: "spices", pantryStaple: true });
+    const milk = await product("Milk", { storeSection: "dairy" });
+    const client = await newHousehold();
+    const recipe = await createRecipe(client, 1, [
+      { name: "Salt", productId: salt.id, quantity: null },
+      { name: "Milk", productId: milk.id, quantity: { amount: 200, unit: "ml" } },
+      { name: "Love", quantity: null },
+    ]);
+    await plan(client, recipe, "2026-12-02");
+
+    const list = await build(client, "2026-12-02", "2026-12-02");
+
+    expect(
+      list.items.map(({ name, storeSection, pantryStaple }) => ({
+        name,
+        storeSection,
+        pantryStaple,
+      })),
+    ).toEqual([
+      { name: salt.name, storeSection: "spices", pantryStaple: true },
+      { name: milk.name, storeSection: "dairy", pantryStaple: false },
+      { name: "Love", storeSection: "other", pantryStaple: false },
+    ]);
+  });
+
+  it("lets the Household mark and unmark Pantry Staples over the default, latest edit winning", async () => {
+    const salt = await product("Salt", { storeSection: "spices", pantryStaple: true });
+    const milk = await product("Milk", { storeSection: "dairy" });
+    const client = await newHousehold();
+    const other = await newHousehold();
+    for (const household of [client, other]) {
+      const recipe = await createRecipe(household, 1, [
+        { name: "Salt", productId: salt.id, quantity: null },
+        { name: "Milk", productId: milk.id, quantity: null },
+      ]);
+      await plan(household, recipe, "2026-12-02");
+      await build(household, "2026-12-02", "2026-12-02");
+    }
+    const staples = async (household: Client) =>
+      (await stored(household))?.items.map((i) => i.pantryStaple);
+
+    const unmark = await markStaple(client, salt.id, false, "2026-12-02T10:00:00Z");
+    expect(unmark.status).toBe(200);
+    expect(await unmark.json()).toEqual({ productId: salt.id, pantryStaple: false });
+    expect((await markStaple(client, milk.id, true, "2026-12-02T10:00:00Z")).status).toBe(200);
+    expect(await staples(client)).toEqual([false, true]);
+
+    // An older edit (e.g. queued offline on another device) changes nothing.
+    const older = await markStaple(client, salt.id, true, "2026-12-02T09:00:00Z");
+    expect(await older.json()).toEqual({ productId: salt.id, pantryStaple: false });
+    expect(await staples(client)).toEqual([false, true]);
+
+    // A mark stays with its Household and survives a rebuild.
+    expect(await staples(other)).toEqual([true, false]);
+    await build(client, "2026-12-02", "2026-12-02");
+    expect(await staples(client)).toEqual([false, true]);
+  });
+
+  it("answers 404 for an unknown Product and 400 for a bad edit", async () => {
+    const client = await newHousehold();
+    expect((await markStaple(client, crypto.randomUUID(), true)).status).toBe(404);
+    expect((await markStaple(client, "not-a-uuid", true)).status).toBe(404);
+    const bad = await client["pantry-staples"][":productId"].$put({
+      param: { productId: crypto.randomUUID() },
+      json: { pantryStaple: true, changedAt: "yesterday" },
+    });
+    expect(bad.status).toBe(400);
   });
 
   it("rejects a bad range and requires a session", async () => {

@@ -1,4 +1,5 @@
 import { assertServings, scaleQuantity } from "./servings.js";
+import { STORE_SECTIONS, type StoreSection } from "./store-sections.js";
 import { type ConversionFacts, convertQuantity, type Quantity, type Unit } from "./units.js";
 
 /** The kinds of stored Shopping Items; manual entries will join them. */
@@ -20,7 +21,41 @@ export type ShoppingListItem = {
   approximate: boolean;
   /** The same gram total in pieces ("≈2 pcs"), when the Product has a per-piece weight. */
   pieces: number | null;
+  /** The Product's Store Section; "other" for an item without a Product. */
+  storeSection: StoreSection;
+  /** True when the Household counts the Product as a Pantry Staple (its own mark or the default). */
+  pantryStaple: boolean;
 };
+
+/** A Shopping List as shown: Store Sections in store order, Pantry Staples apart. */
+export type GroupedShoppingList = {
+  /** Only sections with items; inside one, items keep the list order. */
+  sections: { section: StoreSection; items: ShoppingListItem[] }[];
+  /** "Check if you have these at home", in store order. */
+  pantryStaples: ShoppingListItem[];
+};
+
+/**
+ * Groups Shopping Items by Store Section in the order of `STORE_SECTIONS` (a walk through a
+ * store) and moves Pantry Staples out into their own list.
+ */
+export function groupShoppingList(items: readonly ShoppingListItem[]): GroupedShoppingList {
+  const bySection = new Map<StoreSection, ShoppingListItem[]>();
+  const staples = new Map<StoreSection, ShoppingListItem[]>();
+  for (const item of items) {
+    const groups = item.pantryStaple ? staples : bySection;
+    const group = groups.get(item.storeSection);
+    if (group) group.push(item);
+    else groups.set(item.storeSection, [item]);
+  }
+  return {
+    sections: STORE_SECTIONS.flatMap((section) => {
+      const sectionItems = bySection.get(section);
+      return sectionItems ? [{ section, items: sectionItems }] : [];
+    }),
+    pantryStaples: STORE_SECTIONS.flatMap((section) => staples.get(section) ?? []),
+  };
+}
 
 /** The Household's Shopping List: what to buy for the Planned Meals from `from` to `to`. */
 export type ShoppingList = {

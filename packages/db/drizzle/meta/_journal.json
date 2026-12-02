@@ -155,6 +155,13 @@
       "when": 1796210583168,
       "tag": "0021_shopping_list",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796210891296,
+      "tag": "0022_pantry_staples",
+      "breakpoints": true
     }
   ]
 }

@@ -16,6 +16,7 @@ import { mealPlanRoutes } from "./meal-plan.js";
 import { mealSlotRoutes } from "./meal-slots.js";
 import { conversationsRoutes } from "./nutritionist/conversations.js";
 import { reportError } from "./observability.js";
+import { pantryStaplesRoutes } from "./pantry-staples.js";
 import type { PhotoStore } from "./photos.js";
 import {
   hasEntitlement,
@@ -149,6 +150,7 @@ export function createApp({
     .route("/meal-plan", mealPlanRoutes(db, authed))
     .route("/meal-slots", mealSlotRoutes(db, authed))
     .route("/shopping-list", shoppingListRoutes(db, authed))
+    .route("/pantry-staples", pantryStaplesRoutes(db, authed))
     .route(
       "/conversations",
       conversationsRoutes(db, authed, { requirePro: requirePro("nutritionist"), ai: aiGateway }),
