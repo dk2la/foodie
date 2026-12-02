@@ -7,7 +7,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
 import { wantsNotification } from "./notification-settings.js";
-import { need } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 
 // Remote push notifications (ADR 0057): devices register their Expo push token for the User,
 // and server code calls `notify(userId, message)` to reach all of that User's devices through
@@ -139,7 +139,7 @@ export function pushTokenRoutes(db: Db | null, authed: MiddlewareHandler<CallerE
     .put("/", zValidator("json", tokenBody), async (c) => {
       const { token } = c.req.valid("json");
       const { userId } = c.var.caller;
-      await need(db)
+      await requireDb(db)
         .insert(pushTokens)
         .values({ token, userId })
         .onConflictDoUpdate({
@@ -150,7 +150,7 @@ export function pushTokenRoutes(db: Db | null, authed: MiddlewareHandler<CallerE
     })
     .delete("/", zValidator("json", tokenBody), async (c) => {
       const { token } = c.req.valid("json");
-      await need(db)
+      await requireDb(db)
         .delete(pushTokens)
         .where(and(eq(pushTokens.token, token), eq(pushTokens.userId, c.var.caller.userId)));
       return c.body(null, 204);

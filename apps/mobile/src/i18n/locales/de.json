@@ -381,7 +381,7 @@
   "targets": {
     "title": "Tagesziele",
     "calories": "{{calories}} kcal pro Tag",
-    "macros": "Eiweiß {{protein}} g · Fett {{fat}} g · Kohlenhydrate {{carbs}} g",
+    "macronutrients": "Eiweiß {{protein}} g · Fett {{fat}} g · Kohlenhydrate {{carbs}} g",
     "maxPace": "Zu deiner Sicherheit ist dein Tempo auf 1 % des Körpergewichts pro Woche begrenzt: {{kg}} kg.",
     "minCalories": "Zu deiner Sicherheit bleiben die Kalorien beim Minimum von {{calories}} kcal.",
     "redFlags": "Foodie berechnet keine Tagesziele bei: {{list}}. Bitte sprich mit einer Ärztin, einem Arzt oder einer Ernährungsfachkraft.",

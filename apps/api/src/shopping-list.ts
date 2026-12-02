@@ -19,7 +19,8 @@ import { z } from "zod";
 import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
 import { getMealPlan } from "./meal-plan.js";
-import { isUuid, need, requestLanguage, type Tx } from "./recipes.js";
+import { isUuid, requestLanguage, type Tx } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 
 const { pantryStaples, productNames, products, shoppingItems, shoppingLists } = schema;
 
@@ -52,12 +53,12 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
     .use(authed)
     .get("/", async (c) => {
       const language = await requestLanguage(
-        need(db),
+        requireDb(db),
         c.var.caller.userId,
         c.req.header("accept-language"),
       );
       return c.json(
-        { shoppingList: await getShoppingList(need(db), c.var.caller.householdId, language) },
+        { shoppingList: await getShoppingList(requireDb(db), c.var.caller.householdId, language) },
         200,
       );
     })
@@ -68,13 +69,13 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
       }),
       async (c) => {
         const language = await requestLanguage(
-          need(db),
+          requireDb(db),
           c.var.caller.userId,
           c.req.header("accept-language"),
         );
         const { userId, householdId } = c.var.caller;
         const range = c.req.valid("json");
-        const list = await rebuildShoppingList(need(db), householdId, range, language);
+        const list = await rebuildShoppingList(requireDb(db), householdId, range, language);
         await analytics.track(userId, "shopping_list_generated", {
           household_id: householdId,
           days: daysIn(range),
@@ -92,7 +93,13 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
         const id = c.req.param("id");
         const { bought, changedAt } = c.req.valid("json");
         const saved = isUuid(id)
-          ? await saveCheckmark(need(db), c.var.caller.householdId, id, bought, new Date(changedAt))
+          ? await saveCheckmark(
+              requireDb(db),
+              c.var.caller.householdId,
+              id,
+              bought,
+              new Date(changedAt),
+            )
           : null;
         if (saved === null) return c.json({ error: "not found" as const }, 404);
         return c.json({ bought: saved }, 200);
@@ -106,7 +113,7 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
       async (c) => {
         const { id, name, changedAt } = c.req.valid("json");
         const added = await addManualItem(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           id,
           name,
@@ -126,7 +133,7 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
         const { name, changedAt } = c.req.valid("json");
         const saved = isUuid(id)
           ? await renameManualItem(
-              need(db),
+              requireDb(db),
               c.var.caller.householdId,
               id,
               name,
@@ -140,7 +147,7 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
     .delete("/items/:id", async (c) => {
       const id = c.req.param("id");
       if (isUuid(id)) {
-        await need(db)
+        await requireDb(db)
           .delete(shoppingItems)
           .where(
             and(

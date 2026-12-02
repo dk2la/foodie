@@ -3,7 +3,7 @@ import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
-import { queryClient, registerOfflineMutation } from "./offline";
+import { HttpError, queryClient, registerOfflineMutation } from "./offline";
 import {
   type Checkmark,
   type ManualEdit,
@@ -31,7 +31,7 @@ registerOfflineMutation<Checkmark, { bought: boolean } | null>(queryClient, CHEC
     });
     // The list was built again meanwhile (e.g. on another device): nothing left to check.
     if (res.status === 404) return null;
-    if (res.status !== 200) throw new Error(`Saving a checkmark failed with HTTP ${res.status}`);
+    if (res.status !== 200) throw new HttpError("Saving a checkmark", res.status);
     return res.json();
   },
   onSuccess: (saved, { id }) => {
@@ -72,7 +72,7 @@ export function useShoppingList() {
     queryFn: async (): Promise<ShoppingList | null> => {
       const res = await api["shopping-list"].$get({}, { headers: { "Accept-Language": language } });
       if (res.status !== 200) {
-        throw new Error(`Loading the Shopping List failed with HTTP ${res.status}`);
+        throw new HttpError("Loading the Shopping List", res.status);
       }
       return (await res.json()).shoppingList;
     },
@@ -107,7 +107,7 @@ registerOfflineMutation<ManualEdit>(queryClient, EDIT_MANUAL_ITEM, {
           : await api["shopping-list"].items[":id"].$delete({ param: { id: edit.id } });
     // No list, or the item was removed meanwhile (e.g. on another device): nothing to do.
     if (res.status === 404) return;
-    if (!res.ok) throw new Error(`Saving a manual item failed with HTTP ${res.status}`);
+    if (!res.ok) throw new HttpError("Saving a manual item", res.status);
   },
   onSuccess: (_, edit) => {
     // Keep showing the edit until the reload, after the queued one goes away.
@@ -158,7 +158,7 @@ registerOfflineMutation<PantryStapleInput>(queryClient, SET_PANTRY_STAPLE, {
     // The Product is gone: nothing to mark.
     if (res.status === 404) return;
     if (res.status !== 200) {
-      throw new Error(`Marking a Pantry Staple failed with HTTP ${res.status}`);
+      throw new HttpError("Marking a Pantry Staple", res.status);
     }
   },
   onSuccess: () => {
@@ -200,7 +200,7 @@ export function useBuildShoppingList() {
         { headers: { "Accept-Language": language } },
       );
       if (res.status !== 200) {
-        throw new Error(`Building the Shopping List failed with HTTP ${res.status}`);
+        throw new HttpError("Building the Shopping List", res.status);
       }
       return res.json();
     },

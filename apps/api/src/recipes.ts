@@ -15,7 +15,7 @@ import {
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import * as Sentry from "@sentry/node";
-import { and, asc, desc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
@@ -31,13 +31,17 @@ import {
   photoUrls,
   storePhoto,
 } from "./photos.js";
+import { isCatalogRecipe } from "./recipe-access.js";
 import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
 import { recipeSearch } from "./recipe-search.js";
 import { translateRecipe } from "./recipe-translation.js";
+import { requireDb } from "./require-db.js";
+import { rebuildShoppingListIfAffected } from "./shopping-list.js";
 
 const {
   productNames,
   products,
+  plannedMeals,
   recipeIngredientGroups,
   recipeIngredients,
   recipeSteps,
@@ -70,7 +74,11 @@ export function recipesRoutes(
   photos: PhotoStore | null,
 ) {
   const shownAs = async (c: Context<CallerEnv>): Promise<Shown> => ({
-    language: await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+    language: await requestLanguage(
+      requireDb(db),
+      c.var.caller.userId,
+      c.req.header("accept-language"),
+    ),
     photos,
   });
 
@@ -81,11 +89,15 @@ export function recipesRoutes(
       const filters = parseRecipeFilters(c.req.queries());
       if (!filters) return c.text("invalid filters", 400);
       const q = c.req.query("q");
-      const list = await listRecipes(need(db), c.var.caller.householdId, photos, {
+      const list = await listRecipes(requireDb(db), c.var.caller.householdId, photos, {
         q,
         filters,
         language: q
-          ? await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language"))
+          ? await requestLanguage(
+              requireDb(db),
+              c.var.caller.userId,
+              c.req.header("accept-language"),
+            )
           : "en",
       });
       return c.json({ recipes: list }, 200);
@@ -93,12 +105,12 @@ export function recipesRoutes(
     .get("/facets", async (c) => {
       // Tags and cuisines to offer in the filter sheet.
       const own = eq(recipes.householdId, c.var.caller.householdId);
-      return c.json(await recipeFacets(need(db), own), 200);
+      return c.json(await recipeFacets(requireDb(db), own), 200);
     })
     .post("/", validRecipe, async (c) => {
       try {
         const recipe = await createRecipe(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           c.req.valid("json"),
           await shownAs(c),
@@ -118,7 +130,7 @@ export function recipesRoutes(
     .get("/:id", async (c) => {
       const id = c.req.param("id");
       const recipe = isUuid(id)
-        ? await getRecipe(need(db), c.var.caller.householdId, id, await shownAs(c))
+        ? await getRecipe(requireDb(db), c.var.caller.householdId, id, await shownAs(c))
         : null;
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
@@ -128,7 +140,7 @@ export function recipesRoutes(
       try {
         const recipe = isUuid(id)
           ? await updateRecipe(
-              need(db),
+              requireDb(db),
               c.var.caller.householdId,
               id,
               c.req.valid("json"),
@@ -149,14 +161,14 @@ export function recipesRoutes(
       const id = c.req.param("id");
       const { householdId, userId } = c.var.caller;
       const recipe = isUuid(id)
-        ? await getRecipe(need(db), householdId, id, { language: "en", photos: null })
+        ? await getRecipe(requireDb(db), householdId, id, { language: "en", photos: null })
         : null;
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       if (!translation.ai) return c.json({ error: "ai is not configured" as const }, 503);
       const { language } = c.req.valid("json");
       try {
         const input = await translateRecipe(translation.ai, userId, recipe, language);
-        return c.json(await createRecipe(need(db), householdId, input, await shownAs(c)), 201);
+        return c.json(await createRecipe(requireDb(db), householdId, input, await shownAs(c)), 201);
       } catch (error) {
         if (error instanceof AiBudgetError)
           return c.json({ error: "ai_unavailable" as const }, 503);
@@ -174,7 +186,7 @@ export function recipesRoutes(
     .delete("/:id", async (c) => {
       const id = c.req.param("id");
       const deleted =
-        isUuid(id) && (await deleteRecipe(need(db), c.var.caller.householdId, id, photos));
+        isUuid(id) && (await deleteRecipe(requireDb(db), c.var.caller.householdId, id, photos));
       if (!deleted) return c.json({ error: "not found" as const }, 404);
       return c.body(null, 204);
     })
@@ -193,7 +205,7 @@ export function recipesRoutes(
         try {
           const recipe = isUuid(id)
             ? await setRecipePhoto(
-                need(db),
+                requireDb(db),
                 c.var.caller.householdId,
                 id,
                 new Uint8Array(await file.arrayBuffer()),
@@ -214,7 +226,7 @@ export function recipesRoutes(
       if (!photos) return c.json({ error: "photos are not configured" as const }, 503);
       const id = c.req.param("id");
       const recipe = isUuid(id)
-        ? await removeRecipePhoto(need(db), c.var.caller.householdId, id, {
+        ? await removeRecipePhoto(requireDb(db), c.var.caller.householdId, id, {
             ...(await shownAs(c)),
             photos,
           })
@@ -251,12 +263,6 @@ export async function requestLanguage(
   const requested = acceptLanguage?.split(/[,;-]/)[0]?.trim().toLowerCase();
   if (isLanguage(requested)) return requested;
   return (await getLanguage(db, userId)) ?? "en";
-}
-
-/** `authed` answers 503 before any handler runs when there is no database. */
-export function need(db: Db | null): Db {
-  if (!db) throw new Error("database is not configured");
-  return db;
 }
 
 /**
@@ -361,10 +367,25 @@ export async function deleteRecipe(
   id: string,
   photos: PhotoStore | null,
 ): Promise<boolean> {
-  const [deleted] = await db
-    .delete(recipes)
-    .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)))
-    .returning({ photoKey: recipes.photoKey });
+  const deleted = await db.transaction(async (tx) => {
+    // Its Planned Meals go with it (FK cascade), so the Shopping List is rebuilt (ADR 0065).
+    const planned = await tx
+      .selectDistinct({ date: plannedMeals.date })
+      .from(plannedMeals)
+      .where(and(eq(plannedMeals.recipeId, id), eq(plannedMeals.householdId, householdId)));
+    const [row] = await tx
+      .delete(recipes)
+      .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)))
+      .returning({ photoKey: recipes.photoKey });
+    if (row) {
+      await rebuildShoppingListIfAffected(
+        tx,
+        householdId,
+        planned.map((p) => p.date),
+      );
+    }
+    return row;
+  });
   if (!deleted) return false;
   if (deleted.photoKey) await photos?.delete(photoObjectKeys(deleted.photoKey));
   return true;
@@ -578,7 +599,7 @@ export function getCatalogRecipe(
   id: string,
   shown: Shown = { language: "en", photos: null },
 ): Promise<Recipe | null> {
-  return readRecipe(db, and(eq(recipes.id, id), isNull(recipes.householdId)), shown);
+  return readRecipe(db, and(eq(recipes.id, id), isCatalogRecipe), shown);
 }
 
 /**

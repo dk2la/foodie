@@ -11,7 +11,7 @@ import { and, asc, count, eq, max, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
-import { need } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 import { rebuildShoppingListIfAffected } from "./shopping-list.js";
 
 const { mealSlots, plannedMeals, planTemplateMeals } = schema;
@@ -33,7 +33,11 @@ export function mealSlotRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
   return new Hono<CallerEnv>()
     .use(authed)
     .post("/", zValidator("json", mealSlotInputSchema, invalid("invalid meal slot")), async (c) => {
-      const slot = await addMealSlot(need(db), c.var.caller.householdId, c.req.valid("json").name);
+      const slot = await addMealSlot(
+        requireDb(db),
+        c.var.caller.householdId,
+        c.req.valid("json").name,
+      );
       return c.json(slot, 201);
     })
     .put(
@@ -41,7 +45,7 @@ export function mealSlotRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
       zValidator("json", mealSlotOrderSchema, invalid("invalid meal slot order")),
       async (c) => {
         const slots = await reorderMealSlots(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           c.req.valid("json").ids,
         );
@@ -55,7 +59,7 @@ export function mealSlotRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
       zValidator("json", mealSlotInputSchema, invalid("invalid meal slot")),
       async (c) => {
         const slot = await renameMealSlot(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           c.req.valid("param").id,
           c.req.valid("json").name,
@@ -70,7 +74,7 @@ export function mealSlotRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
       zValidator("query", removeMealSlotSchema, invalid("invalid removal")),
       async (c) => {
         const result = await removeMealSlot(
-          need(db),
+          requireDb(db),
           c.var.caller.householdId,
           c.req.valid("param").id,
           c.req.valid("query"),

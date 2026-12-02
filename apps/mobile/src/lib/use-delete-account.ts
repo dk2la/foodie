@@ -1,7 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import * as Notifications from "expo-notifications";
 import { api } from "./api";
+import { clearNotificationSettings } from "./notification-settings";
 import { forgetUser } from "./observability";
 import { session } from "./session";
+import { endLiveActivities } from "./timer-live-activity-follower";
+import { hideOngoingTimers } from "./timer-ongoing-notifier";
+import { timerStore } from "./timers";
 
 /**
  * Deletes the User, their Household and all their data on the server, then forgets the User in the
@@ -16,6 +21,7 @@ export function useDeleteAccount() {
     },
     onSuccess: async () => {
       forgetUser();
+      await forgetDeviceState();
       await session.reset();
       // Cached data and queued offline edits belonged to the deleted User: drop them (the
       // persisted cache follows). Refetching `me` signs in as a new Guest.
@@ -23,4 +29,19 @@ export function useDeleteAccount() {
       await queryClient.resetQueries();
     },
   });
+}
+
+/**
+ * Drops what the deleted User left on the device outside the query cache: Step Timers with their
+ * Live Activity and ongoing notifications, scheduled reminders, and notification settings.
+ */
+async function forgetDeviceState() {
+  timerStore.getState().clear();
+  hideOngoingTimers();
+  clearNotificationSettings();
+  await Promise.allSettled([
+    endLiveActivities(),
+    Notifications.cancelAllScheduledNotificationsAsync(),
+    Notifications.dismissAllNotificationsAsync(),
+  ]);
 }

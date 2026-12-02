@@ -18,6 +18,7 @@ import { stream } from "hono/streaming";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
 import type { CallerEnv } from "../caller.js";
+import { requireDb } from "../require-db.js";
 import { loadNutritionistContext, nutritionistSystemPrompt } from "./prompt.js";
 import {
   confirmProposal,
@@ -298,12 +299,6 @@ const validProposalId = zValidator(
 /** Answers 400 without echoing the submitted text, so Conversations stay out of logs. */
 function invalidInput(result: { success: boolean }, c: Context) {
   if (!result.success) return c.json({ error: "invalid_input" as const }, 400);
-}
-
-function requireDb(db: Db | null): Db {
-  // `authed` already answered 503 when the database is not configured.
-  if (!db) throw new Error("database is not configured");
-  return db;
 }
 
 async function ownConversation(db: Db, userId: string, id: string) {

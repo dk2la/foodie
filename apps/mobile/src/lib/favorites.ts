@@ -3,7 +3,7 @@ import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 import { applyFavoriteToggles, type FavoriteToggle } from "./favorite-toggles";
-import { queryClient, registerOfflineMutation } from "./offline";
+import { HttpError, queryClient, registerOfflineMutation } from "./offline";
 
 // Favorites: Catalog Recipes the Household marked (ADR 0038). Toggling works offline: the toggle
 // is queued, shown at once and sent when the connection returns (ADR 0015).
@@ -16,7 +16,7 @@ registerOfflineMutation<FavoriteToggle, { favorite: boolean }>(queryClient, TOGG
       param: { recipeId: recipe.id },
       json: { favorite, changedAt },
     });
-    if (res.status !== 200) throw new Error(`Saving the favorite failed with HTTP ${res.status}`);
+    if (res.status !== 200) throw new HttpError("Saving the favorite", res.status);
     return res.json();
   },
   onSuccess: (_, toggle) => {
@@ -36,7 +36,7 @@ export function useFavorites() {
     queryKey: ["favorites", "list", language],
     queryFn: async () => {
       const res = await api.favorites.$get({}, { headers: { "Accept-Language": language } });
-      if (res.status !== 200) throw new Error(`Loading favorites failed with HTTP ${res.status}`);
+      if (res.status !== 200) throw new HttpError("Loading favorites", res.status);
       return (await res.json()).recipes;
     },
   });

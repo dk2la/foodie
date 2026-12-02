@@ -9,7 +9,14 @@ import {
   persistQueryClientSave,
 } from "@tanstack/react-query-persist-client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createOfflineClient, type KeyValueStorage, registerOfflineMutation } from "./client";
+import {
+  createOfflineClient,
+  HttpError,
+  type KeyValueStorage,
+  offlineRetryDelay,
+  registerOfflineMutation,
+  shouldRetryOfflineMutation,
+} from "./client";
 
 /** MMKV stand-in: survives "restarts" because each test reuses the same instance. */
 function memoryStorage(): KeyValueStorage {
@@ -129,5 +136,57 @@ describe("offline client", () => {
 
     onlineManager.setOnline(true);
     await vi.waitFor(() => expect(order).toEqual(["add a", "edit a"]));
+  });
+
+  it("keeps a mutation that is waiting to be retried across a restart and replays it", async () => {
+    const storage = memoryStorage();
+    const failing = vi.fn(async (_: string): Promise<string> => {
+      throw new TypeError("Network request failed");
+    });
+    const first = await launch(storage, (client) =>
+      registerOfflineMutation(client, SAVE_NOTE, { mutationFn: failing }),
+    );
+    void new MutationObserver<string, Error, string>(first.queryClient, {
+      mutationKey: SAVE_NOTE,
+    })
+      .mutate("buy dill")
+      .catch(() => {});
+    await vi.waitFor(() => expect(failing).toHaveBeenCalledOnce());
+    await first.save();
+
+    const sent = vi.fn(async (note: string) => `saved ${note}`);
+    const second = await launch(storage, (client) =>
+      registerOfflineMutation(client, SAVE_NOTE, { mutationFn: sent }),
+    );
+    await second.queryClient.resumePausedMutations();
+
+    expect(sent).toHaveBeenCalledWith("buy dill", expect.anything());
+    await vi.waitFor(() => expect(second.queryClient.isMutating()).toBe(0));
+  });
+});
+
+describe("shouldRetryOfflineMutation", () => {
+  it("retries network failures and server errors however often they fail", () => {
+    expect(shouldRetryOfflineMutation(100, new TypeError("Network request failed"))).toBe(true);
+    expect(shouldRetryOfflineMutation(100, new HttpError("Saving", 500))).toBe(true);
+    expect(shouldRetryOfflineMutation(100, new HttpError("Saving", 503))).toBe(true);
+  });
+
+  it("retries a timeout and a rate limit", () => {
+    expect(shouldRetryOfflineMutation(1, new HttpError("Saving", 408))).toBe(true);
+    expect(shouldRetryOfflineMutation(1, new HttpError("Saving", 429))).toBe(true);
+  });
+
+  it("gives up on any other 4xx: the server rejected the edit for good", () => {
+    expect(shouldRetryOfflineMutation(0, new HttpError("Saving", 400))).toBe(false);
+    expect(shouldRetryOfflineMutation(0, new HttpError("Saving", 404))).toBe(false);
+    expect(shouldRetryOfflineMutation(0, new HttpError("Saving", 422))).toBe(false);
+  });
+});
+
+describe("offlineRetryDelay", () => {
+  it("doubles from 1 s up to 5 minutes", () => {
+    expect([0, 1, 2].map(offlineRetryDelay)).toEqual([1000, 2000, 4000]);
+    expect(offlineRetryDelay(20)).toBe(300_000);
   });
 });

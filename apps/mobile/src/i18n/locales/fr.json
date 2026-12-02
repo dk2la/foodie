@@ -381,7 +381,7 @@
   "targets": {
     "title": "Objectifs quotidiens",
     "calories": "{{calories}} kcal par jour",
-    "macros": "Protéines {{protein}} g · Lipides {{fat}} g · Glucides {{carbs}} g",
+    "macronutrients": "Protéines {{protein}} g · Lipides {{fat}} g · Glucides {{carbs}} g",
     "maxPace": "Par sécurité, ton rythme est limité à 1 % du poids corporel par semaine : {{kg}} kg.",
     "minCalories": "Par sécurité, les calories restent au minimum de {{calories}} kcal.",
     "redFlags": "Foodie ne calcule pas d'objectifs quotidiens en cas de : {{list}}. Parle à un médecin ou à un diététicien.",

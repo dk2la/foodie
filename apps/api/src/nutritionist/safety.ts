@@ -13,8 +13,9 @@ import {
   safeMinimumCalories,
   type ValidRecipeInput,
 } from "@foodie/shared";
-import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, inArray } from "drizzle-orm";
 import { loadHealthProfile } from "../health-profile.js";
+import { recipeVisibleTo } from "../recipe-access.js";
 import { recipeFiltersWhere } from "../recipe-filters.js";
 import type { Tx } from "../recipes.js";
 
@@ -100,7 +101,7 @@ export async function unplannableRecipeIds(
     .where(
       and(
         inArray(recipes.id, ids),
-        or(eq(recipes.householdId, householdId), isNull(recipes.householdId)),
+        recipeVisibleTo(householdId),
         recipeFiltersWhere(healthProfileFilters(restrictions)),
       ),
     );

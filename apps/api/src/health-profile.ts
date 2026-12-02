@@ -18,6 +18,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
 import { getLanguage } from "./language.js";
+import { requireDb } from "./require-db.js";
 
 const { healthProfiles, dislikedProducts, productNames, products } = schema;
 
@@ -82,12 +83,6 @@ export function healthProfileRoutes(db: Db | null, authed: MiddlewareHandler<Cal
         .where(eq(healthProfiles.userId, c.var.caller.userId));
       return c.json({ healthProfile: null }, 200);
     });
-}
-
-function requireDb(db: Db | null): Db {
-  // `authed` already answered 503 when the database is not configured.
-  if (!db) throw new Error("database is not configured");
-  return db;
 }
 
 /** Answers 400 without echoing the submitted values, so health data stays out of logs. */

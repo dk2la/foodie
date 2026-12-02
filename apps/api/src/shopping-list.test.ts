@@ -595,5 +595,21 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
       expect(applied.status).toBe(200);
       expect((await lines(client))?.filter(([name]) => name === "Pepper")).toHaveLength(2);
     });
+
+    it("after deleting a Personal Recipe that was planned in its range", async () => {
+      const client = await newHousehold();
+      await checkedList(client);
+      const soup = await createRecipe(client, 1, [{ name: "Pepper", quantity: null }]);
+      await plan(client, soup, "2026-12-03");
+      expect(await lines(client)).toContainEqual(["Pepper", undefined, false]);
+
+      const res = await client.recipes[":id"].$delete({ param: { id: soup } });
+
+      expect(res.status).toBe(204);
+      expect(await lines(client)).toEqual([
+        ["Salt", undefined, true],
+        ["Towels", undefined, false],
+      ]);
+    });
   });
 });

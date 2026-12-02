@@ -31,7 +31,7 @@ export function DailyTargetsCard() {
           {t("targets.calories", { calories })}
         </Text>
         <Text className="text-base text-black dark:text-white">
-          {t("targets.macros", { protein, fat, carbs })}
+          {t("targets.macronutrients", { protein, fat, carbs })}
         </Text>
         {result.limitsApplied.includes("max_pace") ? (
           <Note>{t("targets.maxPace", { kg: Math.abs(result.weeklyChangeKg) })}</Note>

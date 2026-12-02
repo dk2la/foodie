@@ -8,13 +8,14 @@ import {
   type RecipeSummary,
   recipeInputSchema,
 } from "@foodie/shared";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import type { CallerEnv } from "./caller.js";
 import type { CatalogPhotos } from "./catalog-photos.js";
 import { type CatalogTexts, catalogTexts, textsHash } from "./catalog-translation.js";
 import { type PhotoStore, photoUrls } from "./photos.js";
+import { isCatalogRecipe } from "./recipe-access.js";
 import { parseRecipeFilters, recipeFacets, recipeFiltersWhere } from "./recipe-filters.js";
 import { recipeSearch } from "./recipe-search.js";
 import {
@@ -23,13 +24,13 @@ import {
   type InsertedRecipe,
   insertRecipe,
   isUuid,
-  need,
   requestLanguage,
   type Shown,
   type Tx,
   UnknownProductError,
   validRecipe,
 } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 
 const {
   products,
@@ -66,26 +67,26 @@ export function catalogRoutes(
         MAX_PAGE_SIZE,
       );
       const language = await requestLanguage(
-        need(db),
+        requireDb(db),
         c.var.caller.userId,
         c.req.header("accept-language"),
       );
       const q = c.req.query("q");
       return c.json(
-        await listCatalog(need(db), { language, photos }, { offset, limit, q, filters }),
+        await listCatalog(requireDb(db), { language, photos }, { offset, limit, q, filters }),
         200,
       );
     })
     .get("/facets", async (c) => {
       // Tags and cuisines to offer in the filter sheet.
-      return c.json(await recipeFacets(need(db), isNull(recipes.householdId)), 200);
+      return c.json(await recipeFacets(requireDb(db), isCatalogRecipe), 200);
     })
     .get("/:id", async (c) => {
       const id = c.req.param("id");
       const recipe = isUuid(id)
-        ? await getCatalogRecipe(need(db), id, {
+        ? await getCatalogRecipe(requireDb(db), id, {
             language: await requestLanguage(
-              need(db),
+              requireDb(db),
               c.var.caller.userId,
               c.req.header("accept-language"),
             ),
@@ -99,14 +100,18 @@ export function catalogRoutes(
       // Saving the edit form opened on a Catalog Recipe: the body is the edited copy (ADR 0050).
       const id = c.req.param("id");
       const { householdId, userId } = c.var.caller;
-      if (!isUuid(id) || !(await isCatalogRecipe(need(db), id))) {
+      if (!isUuid(id) || !(await catalogRecipeExists(requireDb(db), id))) {
         return c.json({ error: "not found" as const }, 404);
       }
       try {
-        const language = await requestLanguage(need(db), userId, c.req.header("accept-language"));
+        const language = await requestLanguage(
+          requireDb(db),
+          userId,
+          c.req.header("accept-language"),
+        );
         // A new Fork has no photo: the Catalog Recipe's files stay its own.
         const fork = await createRecipe(
-          need(db),
+          requireDb(db),
           householdId,
           c.req.valid("json"),
           { language, photos: null },
@@ -122,11 +127,11 @@ export function catalogRoutes(
     });
 }
 
-async function isCatalogRecipe(db: Db, id: string): Promise<boolean> {
+async function catalogRecipeExists(db: Db, id: string): Promise<boolean> {
   const [found] = await db
     .select({ id: recipes.id })
     .from(recipes)
-    .where(and(eq(recipes.id, id), isNull(recipes.householdId)));
+    .where(and(eq(recipes.id, id), isCatalogRecipe));
   return found !== undefined;
 }
 
@@ -154,7 +159,7 @@ export function catalogLinkRoutes(db: Db | null) {
               eq(recipeTranslations.language, language),
             ),
           )
-          .where(and(eq(recipes.id, id), isNull(recipes.householdId)))
+          .where(and(eq(recipes.id, id), isCatalogRecipe))
       : [];
     if (!found) return c.json({ error: "not found" as const }, 404);
     return c.json(found, 200);
@@ -200,7 +205,7 @@ export async function listCatalog(
         recipeTranslations,
         and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
       )
-      .where(and(isNull(recipes.householdId), search?.where, recipeFiltersWhere(filters)))
+      .where(and(isCatalogRecipe, search?.where, recipeFiltersWhere(filters)))
       .orderBy(
         ...(search ? [sql`${search.rank} desc`] : []),
         desc(recipes.createdAt),
@@ -407,7 +412,7 @@ export async function linkCatalogPhotos(db: Db, photos: CatalogPhotos): Promise<
       .where(
         and(
           eq(recipes.id, id),
-          isNull(recipes.householdId),
+          isCatalogRecipe,
           sql`${recipes.photoKey} is distinct from ${photoKey}`,
         ),
       )

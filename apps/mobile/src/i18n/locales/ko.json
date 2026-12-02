@@ -381,7 +381,7 @@
   "targets": {
     "title": "일일 목표",
     "calories": "하루 {{calories}} kcal",
-    "macros": "단백질 {{protein}} g · 지방 {{fat}} g · 탄수화물 {{carbs}} g",
+    "macronutrients": "단백질 {{protein}} g · 지방 {{fat}} g · 탄수화물 {{carbs}} g",
     "maxPace": "안전을 위해 속도는 주당 체중의 1%({{kg}} kg)로 제한됩니다.",
     "minCalories": "안전을 위해 칼로리는 최소 {{calories}} kcal로 유지됩니다.",
     "redFlags": "다음의 경우 Foodie는 일일 목표를 계산하지 않습니다: {{list}}. 의사나 영양사와 상담하세요.",

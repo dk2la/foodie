@@ -9,7 +9,7 @@ import { zValidator } from "@hono/zod-validator";
 import { eq, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
-import { need } from "./recipes.js";
+import { requireDb } from "./require-db.js";
 
 // The User's notification settings (ADR 0063). The app schedules the Meal Plan reminders on the
 // device from them; the API reads them before a remote push.
@@ -44,13 +44,13 @@ export function notificationSettingsRoutes(db: Db | null, authed: MiddlewareHand
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
-      const settings = await loadNotificationSettings(need(db), c.var.caller.userId);
+      const settings = await loadNotificationSettings(requireDb(db), c.var.caller.userId);
       return c.json(settings, 200);
     })
     .put("/", zValidator("json", notificationSettingsSchema), async (c) => {
       const settings = c.req.valid("json");
       const { userId } = c.var.caller;
-      await need(db)
+      await requireDb(db)
         .insert(notificationSettings)
         .values({ userId, ...settings })
         .onConflictDoUpdate({
