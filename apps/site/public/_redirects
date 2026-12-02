@@ -1,0 +1,2 @@
+# Recipe Links (ADR 0033): every /r/<id> shows the one fallback page; the script reads the id.
+/r/*  /r  200

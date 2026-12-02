@@ -32,7 +32,7 @@ export function toPrefixTsQuery(query: string): string | null {
 }
 
 /** Escapes LIKE wildcards so the query matches literally. */
-function likeLiteral(query: string): string {
+export function likeLiteral(query: string): string {
   return query.replace(/[\\%_]/g, "\\$&");
 }
 
@@ -42,6 +42,47 @@ function likeLiteral(query: string): string {
  */
 function closeness(q: string, name: SQLWrapper): SQL {
   return sql`word_similarity(${q}, ${name}) + 2 * similarity(${q}, split_part(${name}, ',', 1))`;
+}
+
+/** Runs `fn` in a transaction where `<%` matches names with typos (TYPO_THRESHOLD). */
+export function withTypoTolerance<T>(db: Db, fn: (tx: DbTx) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    // Transaction-local, so it is safe behind a connection pooler.
+    await tx.execute(
+      sql`select set_config('pg_trgm.word_similarity_threshold', ${String(TYPO_THRESHOLD)}, true)`,
+    );
+    return fn(tx);
+  });
+}
+
+export type DbTx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+function englishMatch(q: string, tsQuery: string): SQL {
+  return sql`${products.searchVector} @@ to_tsquery('english', ${tsQuery}) or ${q} <% ${products.name}`;
+}
+
+/**
+ * A subquery of the ids of Products whose name matches `query` in `language` the way
+ * `searchProducts` matches (whole and partial words, typos, substrings), unranked and unlimited.
+ * Use it as `product_id in (...)` inside `withTypoTolerance`; null when the query has no words.
+ */
+export function matchingProductIds(query: string, language: Language = "en"): SQL | null {
+  const q = query.trim();
+  const tsQuery = toPrefixTsQuery(q);
+  if (!tsQuery) return null;
+  const english = sql`select ${products.id} from ${products} where ${englishMatch(q, tsQuery)}`;
+  if (language === "en") return english;
+  const config = TEXT_SEARCH_CONFIGS[language];
+  const local = productNames.name;
+  // Each half can use its own GIN indexes.
+  return sql`
+    select ${productNames.productId} from ${productNames}
+    where ${productNames.language} = ${language} and (
+      ${productNames.searchVector} @@ to_tsquery(${config}::regconfig, ${tsQuery})
+      or ${q} <% ${local} or ${local} ilike ${`%${likeLiteral(q)}%`}
+    )
+    union
+    ${english}`;
 }
 
 /**
@@ -57,9 +98,8 @@ export async function searchProducts(
   { language = "en", limit = 20 }: ProductSearchOptions = {},
 ): Promise<ProductSearchResult[]> {
   const q = query.trim();
-  const tsQuery = toPrefixTsQuery(q);
-  if (!tsQuery) return [];
-  const englishMatch = sql`${products.searchVector} @@ to_tsquery('english', ${tsQuery}) or ${q} <% ${products.name}`;
+  const candidates = matchingProductIds(q, language);
+  if (!candidates) return [];
   const columns = {
     id: products.id,
     caloriesPer100g: products.caloriesPer100g,
@@ -72,17 +112,12 @@ export async function searchProducts(
     pantryStaple: products.pantryStaple,
   };
 
-  return db.transaction(async (tx) => {
-    // Transaction-local, so it is safe behind a connection pooler.
-    await tx.execute(
-      sql`select set_config('pg_trgm.word_similarity_threshold', ${String(TYPO_THRESHOLD)}, true)`,
-    );
-
+  return withTypoTolerance(db, async (tx) => {
     if (language === "en") {
       return tx
         .select({ ...columns, name: products.name })
         .from(products)
-        .where(englishMatch)
+        .where(sql`${products.id} in (${candidates})`)
         .orderBy(
           sql`${closeness(q, products.name)} desc`,
           sql`length(${products.name})`,
@@ -91,20 +126,10 @@ export async function searchProducts(
         .limit(limit);
     }
 
-    const config = TEXT_SEARCH_CONFIGS[language];
     const contains = `%${likeLiteral(q)}%`;
     const startsWith = `${likeLiteral(q)}%`;
     const local = productNames.name;
     const name = sql<string>`coalesce(${local}, ${products.name})`;
-    // Each half can use its own GIN indexes; the union keeps the join small.
-    const candidates = sql`
-      select ${productNames.productId} from ${productNames}
-      where ${productNames.language} = ${language} and (
-        ${productNames.searchVector} @@ to_tsquery(${config}::regconfig, ${tsQuery})
-        or ${q} <% ${local} or ${local} ilike ${contains}
-      )
-      union
-      select ${products.id} from ${products} where ${englishMatch}`;
     // A translated name whose head is the query, starts with it or contains it wins over an
     // English match; this also ranks scripts that pg_trgm may not split into trigrams.
     const localScore = sql`${closeness(q, local)} + case

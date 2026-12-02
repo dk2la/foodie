@@ -10,6 +10,11 @@
     "empty": "目录暂时为空。",
     "loadFailed": "无法加载目录。"
   },
+  "search": {
+    "placeholder": "按名称或食材搜索",
+    "noResults": "未找到结果",
+    "clear": "清除搜索"
+  },
   "profile": {
     "language": "语言",
     "apiStatus": "API：{{status}}",
@@ -243,7 +248,16 @@
     "notCounted": "未计入营养：{{names}}",
     "noProduct": "未匹配食材",
     "noQuantity": "无用量",
-    "noConversion": "无法换算为克"
+    "noConversion": "无法换算为克",
+    "shareLink": "分享链接"
+  },
+  "timerNotification": {
+    "body": "第 {{number}} 步：时间到",
+    "channel": "步骤计时器",
+    "askTitle": "计时结束时通知你？",
+    "askMessage": "即使应用在后台，Foodie 也能在步骤计时结束时提醒你。之后可以在设置中更改。",
+    "notNow": "以后再说",
+    "allow": "继续"
   },
   "onboarding": {
     "step": "第 {{current}} 步，共 {{total}} 步",
