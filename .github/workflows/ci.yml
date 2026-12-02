@@ -28,3 +28,21 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  api-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image (no push)
+        run: docker build -f apps/api/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t foodie-api:ci .
+      - name: Smoke-test the health check
+        run: |
+          docker run -d --name api -p 8080:8080 foodie-api:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8080/health > health.json; then break; fi
+            sleep 1
+          done
+          cat health.json
+          grep -q '"commit":"${{ github.sha }}"' health.json
+      - if: failure()
+        run: docker logs api || true
