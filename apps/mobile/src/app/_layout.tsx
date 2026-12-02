@@ -9,8 +9,12 @@ import { TimerAlarm } from "@/components/recipe/step-timer";
 import { useLanguageSync } from "@/i18n/user-language";
 // Registers the Meal Plan's offline mutations before the saved queue is restored.
 import "@/lib/meal-plan";
+// Registers saving notification settings before the saved queue is restored.
+import "@/lib/notification-settings";
 import { OfflineQueryProvider } from "@/lib/offline";
+import { useNotificationSettingsSync } from "../lib/notification-settings";
 import { withErrorReporting } from "../lib/observability";
+import { usePlanReminders } from "../lib/plan-notifier";
 import { usePushNotifications } from "../lib/push-notifier";
 import { useGuestSession, useMe } from "../lib/use-me";
 import { useShareIntentImport } from "../lib/use-share-intent-import";
@@ -32,13 +36,16 @@ function RootLayout() {
 
 /**
  * First launch: creates the Guest right away and ties crash reports, analytics and purchases
- * to them. Then keeps the UI language in step with the one saved on the User, and registers
- * the device for push notifications.
+ * to them. Then keeps the UI language and the notification settings in step with the ones saved
+ * on the User, registers the device for push notifications and schedules Meal Plan reminders.
  */
 function GuestSession() {
   useGuestSession();
   useLanguageSync();
-  usePushNotifications(useMe().data?.user.id);
+  const userId = useMe().data?.user.id;
+  usePushNotifications(userId);
+  useNotificationSettingsSync(userId);
+  usePlanReminders(userId);
   return null;
 }
 

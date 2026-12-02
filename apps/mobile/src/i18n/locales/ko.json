@@ -542,10 +542,18 @@
     "noList": "장볼 날짜를 고르고 목록을 만드세요.",
     "empty": "살 것이 없습니다. 이 기간에 계획된 식사가 없습니다.",
     "pantryStaples": "집에 있는지 확인하세요 ({{count}})",
-    "pantryStapleHint": "항목을 길게 눌러 집에 늘 있는 것으로 옮기거나 되돌리세요.",
+    "pantryStapleHint": "항목을 길게 눌러 집에 늘 있는 것으로 옮기거나 되돌리거나, 직접 추가한 항목을 바꾸세요.",
     "haveAtHome": "집에 늘 있어요",
     "needToBuy": "목록에 추가",
-    "cancel": "취소"
+    "cancel": "취소",
+    "addPlaceholder": "항목 추가 (예: 키친타월)",
+    "add": "추가",
+    "save": "저장",
+    "edit": "편집",
+    "remove": "삭제",
+    "share": "공유",
+    "shareTitle": "장보기 목록, {{dates}}",
+    "pantryStaplesShare": "집에 있는지 확인하세요:"
   },
   "importNotification": {
     "channel": "가져오기 알림",
@@ -553,5 +561,30 @@
     "askMessage": "앱을 나가 있어도 레시피를 확인할 수 있게 되면 Foodie가 알려 드려요. 나중에 설정에서 바꿀 수 있어요.",
     "notNow": "나중에",
     "allow": "계속"
+  },
+  "notificationSettings": {
+    "title": "알림",
+    "stepTimer": "단계 타이머 종료",
+    "planStartsTomorrow": "식단 계획이 내일 시작돼요",
+    "planStartsTomorrowHint": "계획한 날이 시작되기 전날 저녁에 알려 드려요. 장보기 목록을 확인해 보세요.",
+    "importReady": "AI 가져오기 완료",
+    "mealReminder": "식사 알림",
+    "mealReminderHint": "계획된 메뉴가 있는 식사마다 알려 드려요.",
+    "nextWeekPlan": "다음 주 식단 계획 없음",
+    "nextWeekPlanHint": "다음 주에 계획이 없으면 일요일에 알려 드려요.",
+    "at": "시간",
+    "sundayAt": "일요일",
+    "earlier": "{{label}}: 더 일찍",
+    "later": "{{label}}: 더 늦게",
+    "quietHours": "알림은 현지 시간 {{from}}~{{to}} 사이에만 보내요.",
+    "systemOff": "기기 설정에서 Foodie 알림이 꺼져 있어요.",
+    "openSystemSettings": "설정 열기"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "식단 계획이 내일 시작돼요",
+    "startsTomorrowBody": "장보기 목록은 준비됐나요?",
+    "nextWeekTitle": "다음 주 식단 계획이 아직 없어요",
+    "nextWeekBody": "지금 몇 끼만 계획해 두면 장보기가 쉬워져요.",
+    "channel": "식단 계획 알림"
   }
 }

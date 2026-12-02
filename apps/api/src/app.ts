@@ -20,6 +20,7 @@ import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { mealPlanRoutes } from "./meal-plan.js";
 import { mealSlotRoutes } from "./meal-slots.js";
+import { notificationSettingsRoutes } from "./notification-settings.js";
 import { conversationsRoutes } from "./nutritionist/conversations.js";
 import { reportError } from "./observability.js";
 import { pantryStaplesRoutes } from "./pantry-staples.js";
@@ -149,6 +150,7 @@ export function createApp({
       },
     )
     .route("/push-tokens", pushTokenRoutes(db, authed))
+    .route("/notification-settings", notificationSettingsRoutes(db, authed))
     .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
     .route(

@@ -1,9 +1,12 @@
-// Remote push notifications (ADR 0057): what a tapped push may open. Pushes carry the app route
+// Remote push notifications (ADR 0057) and Meal Plan reminders: what a tapped one may open. Pushes carry the app route
 // in `data.url`; only routes the API sends are followed, so a stray payload opens nothing.
 
 const DRAFT_ROUTE =
   /^\/imports\/drafts\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PLAIN_ROUTES = new Set(["/recipes"]);
+/** Meal Plan reminders open the Meal Plan or the Shopping List (ADR 0063). */
+export const PLAN_ROUTE = "/plan";
+export const SHOPPING_ROUTE = "/shopping";
+const PLAIN_ROUTES = new Set(["/recipes", PLAN_ROUTE, SHOPPING_ROUTE]);
 
 /** The app route a tapped notification opens, or null for none (e.g. a Step Timer's). */
 export function routeFromNotification(data: unknown): string | null {

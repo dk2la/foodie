@@ -6,7 +6,7 @@ import {
   type Recipe,
   weekStart,
 } from "@foodie/shared";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -105,8 +105,12 @@ function updateCachedWeeks(update: (plan: MealPlan, start: string) => MealPlan |
 /** The Meal Slots and Planned Meals of the week starting on Monday `start`. */
 export function useMealPlanWeek(start: string) {
   const { i18n } = useTranslation();
-  const language = i18n.language;
-  return useQuery({
+  return useQuery(mealPlanWeekQuery(start, i18n.language));
+}
+
+/** The query of the week starting on Monday `start`, with titles in `language`. */
+export function mealPlanWeekQuery(start: string, language: string) {
+  return queryOptions({
     queryKey: weekKey(start, language),
     queryFn: async (): Promise<MealPlan> => {
       const res = await api["meal-plan"].$get(

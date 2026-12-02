@@ -542,10 +542,18 @@
     "noList": "选择要采购的天数，然后生成清单。",
     "empty": "无需购买：这些天没有计划的餐食。",
     "pantryStaples": "看看家里是否已有（{{count}}）",
-    "pantryStapleHint": "长按一项，可将其移入或移出家中常备。",
+    "pantryStapleHint": "长按一项，可将其移入或移出家中常备，或修改你添加的项。",
     "haveAtHome": "家里通常有",
     "needToBuy": "加入清单",
-    "cancel": "取消"
+    "cancel": "取消",
+    "addPlaceholder": "添加一项，例如厨房纸巾",
+    "add": "添加",
+    "save": "保存",
+    "edit": "编辑",
+    "remove": "删除",
+    "share": "分享",
+    "shareTitle": "购物清单，{{dates}}",
+    "pantryStaplesShare": "看看家里是否已有："
   },
   "importNotification": {
     "channel": "导入通知",
@@ -553,5 +561,30 @@
     "askMessage": "即使你离开应用，Foodie 也可以在食谱可供查看时通知你。你可以稍后在“设置”中更改。",
     "notNow": "以后再说",
     "allow": "继续"
+  },
+  "notificationSettings": {
+    "title": "通知",
+    "stepTimer": "步骤计时结束",
+    "planStartsTomorrow": "膳食计划明天开始",
+    "planStartsTomorrowHint": "在计划日开始的前一晚提醒，方便你检查购物清单。",
+    "importReady": "AI 导入完成",
+    "mealReminder": "用餐提醒",
+    "mealReminderHint": "为每个已安排菜品的餐次提醒。",
+    "nextWeekPlan": "下周还没有膳食计划",
+    "nextWeekPlanHint": "如果下周还没有任何安排，会在周日提醒。",
+    "at": "时间",
+    "sundayAt": "周日",
+    "earlier": "{{label}}：提前",
+    "later": "{{label}}：推后",
+    "quietHours": "提醒只会在当地时间 {{from}} 至 {{to}} 之间发送。",
+    "systemOff": "Foodie 的通知已在设备设置中关闭。",
+    "openSystemSettings": "打开设置"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "你的膳食计划明天开始",
+    "startsTomorrowBody": "购物清单准备好了吗？",
+    "nextWeekTitle": "下周的膳食计划还没安排",
+    "nextWeekBody": "现在安排几顿饭，购物会轻松很多。",
+    "channel": "膳食计划提醒"
   }
 }

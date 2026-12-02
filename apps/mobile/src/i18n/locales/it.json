@@ -542,10 +542,18 @@
     "noList": "Scegli i giorni per cui fare la spesa e crea la lista.",
     "empty": "Niente da comprare: nessun pasto pianificato per questi giorni.",
     "pantryStaples": "Controlla se li hai già in casa ({{count}})",
-    "pantryStapleHint": "Tieni premuto un articolo per spostarlo tra le cose che hai di solito in casa, o toglierlo.",
+    "pantryStapleHint": "Tieni premuto un articolo per spostarlo tra le cose che hai di solito in casa, o toglierlo, o per modificare uno che hai aggiunto.",
     "haveAtHome": "Di solito ce l'ho in casa",
     "needToBuy": "Aggiungi alla lista",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "addPlaceholder": "Aggiungi un articolo, es. carta da cucina",
+    "add": "Aggiungi",
+    "save": "Salva",
+    "edit": "Modifica",
+    "remove": "Rimuovi",
+    "share": "Condividi",
+    "shareTitle": "Lista della spesa, {{dates}}",
+    "pantryStaplesShare": "Controlla se li hai già in casa:"
   },
   "importNotification": {
     "channel": "Notifiche di importazione",
@@ -553,5 +561,30 @@
     "askMessage": "Foodie può avvisarti quando la ricetta è pronta da rivedere, anche se esci dall'app. Puoi cambiarlo più tardi in Impostazioni.",
     "notNow": "Non ora",
     "allow": "Continua"
+  },
+  "notificationSettings": {
+    "title": "Notifiche",
+    "stepTimer": "Timer del passaggio terminato",
+    "planStartsTomorrow": "Il piano dei pasti inizia domani",
+    "planStartsTomorrowHint": "La sera prima dei giorni pianificati, per controllare la lista della spesa.",
+    "importReady": "Importazione IA pronta",
+    "mealReminder": "Promemoria dei pasti",
+    "mealReminderHint": "Per ogni pasto con qualcosa in programma.",
+    "nextWeekPlan": "Nessun piano per la prossima settimana",
+    "nextWeekPlanHint": "La domenica, se non c'è niente in programma per la settimana successiva.",
+    "at": "Alle",
+    "sundayAt": "Domenica alle",
+    "earlier": "{{label}}: prima",
+    "later": "{{label}}: dopo",
+    "quietHours": "I promemoria arrivano solo tra le {{from}} e le {{to}}, nella tua ora locale.",
+    "systemOff": "Le notifiche di Foodie sono disattivate nelle impostazioni del dispositivo.",
+    "openSystemSettings": "Apri impostazioni"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "Il tuo piano dei pasti inizia domani",
+    "startsTomorrowBody": "La lista della spesa è pronta?",
+    "nextWeekTitle": "Il piano della prossima settimana non c'è ancora",
+    "nextWeekBody": "Pianifica qualche pasto ora e la spesa sarà più facile.",
+    "channel": "Promemoria del piano dei pasti"
   }
 }
