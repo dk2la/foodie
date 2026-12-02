@@ -1,6 +1,7 @@
 // One file per area; re-export each here so drizzle-kit and createDb see the whole schema.
 export * from "./ai-requests.js";
 export * from "./auth.js";
+export * from "./conversations.js";
 export * from "./entitlements.js";
 export * from "./favorites.js";
 export * from "./health.js";
