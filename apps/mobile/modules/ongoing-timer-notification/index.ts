@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from "expo";
 
 /**
- * The local Android module behind the ongoing Step Timer notifications (ADR 0037). Absent on iOS
+ * The local Android module behind the ongoing Step Timer notifications (ADR 0042). Absent on iOS
  * and in Expo Go, where it is `null` and the ongoing notification is simply not shown.
  */
 type OngoingTimerNotificationModule = {
