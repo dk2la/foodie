@@ -237,6 +237,7 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
       expect(await job(client, down.id)).toMatchObject({ status: "failed" });
       expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
 
+      api.ai.reset();
       api.ai.answerWith(() => ({ recipe: null }));
       const empty = await started(client, "Hello, how are you?");
       await api.importQueue.runAll();
