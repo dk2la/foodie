@@ -93,6 +93,40 @@ export function dietsWithin(diet: DietType): DietType[] {
   return DIET_TYPES.slice(DIET_TYPES.indexOf(diet));
 }
 
+/** The parts of a Health Profile that restrict which Recipes the user can eat. */
+export type DietaryRestrictions = { dietType: DietType | null; allergies: Allergy[] };
+
+/**
+ * The filters a Health Profile asks for (ADR 0047): its diet type and allergies. No Health
+ * Profile (no consent), an omnivore or one left empty filters nothing.
+ */
+export function healthProfileFilters(
+  profile: DietaryRestrictions | null | undefined,
+): RecipeFilters {
+  return withHealthProfile(NO_RECIPE_FILTERS, profile);
+}
+
+/**
+ * `filters` plus the Health Profile's diet type and allergies: the stricter of the two diets and
+ * every allergen of both, so a filter the user picks never lets through what the profile rules out.
+ */
+export function withHealthProfile(
+  filters: RecipeFilters,
+  profile: DietaryRestrictions | null | undefined,
+): RecipeFilters {
+  if (!profile) return filters;
+  // DIET_TYPES runs from the least to the most restrictive.
+  const strictest = [filters.diet, profile.dietType].reduce<DietType | null>(
+    (a, b) => (b !== null && (a === null || DIET_TYPES.indexOf(b) > DIET_TYPES.indexOf(a)) ? b : a),
+    null,
+  );
+  return {
+    ...filters,
+    diet: strictest === "omnivore" ? filters.diet : strictest,
+    allergens: [...new Set([...filters.allergens, ...profile.allergies])],
+  };
+}
+
 /** Case-insensitive de-duplication that keeps the first spelling. */
 function unique(values: string[]): string[] {
   const seen = new Set<string>();

@@ -25,7 +25,13 @@
     "dietNote": "Os filtros de dieta e alérgenos se baseiam no produto de cada ingrediente e ocultam receitas com ingredientes não reconhecidos. Sempre confira os rótulos.",
     "cuisine": "Culinária",
     "tags": "Tags",
-    "noMatch": "Nenhuma receita corresponde a estes filtros."
+    "noMatch": "Nenhuma receita corresponde a estes filtros.",
+    "healthChip": "Perfil de saúde: {{list}}",
+    "healthOff": "Filtro do perfil de saúde desligado",
+    "healthTurnOff": "Mostra as receitas que o seu perfil de saúde exclui",
+    "healthTurnOn": "Volta a ocultar as receitas que o seu perfil de saúde exclui",
+    "healthTitle": "Meu perfil de saúde",
+    "healthNote": "Ocultar receitas que não combinam com minha dieta e alergias. Desligado, fica assim até reiniciar o app."
   },
   "favorites": {
     "title": "Favoritos",
