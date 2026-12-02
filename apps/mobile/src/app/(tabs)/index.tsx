@@ -15,7 +15,7 @@ import { useDebounced } from "@/lib/use-debounced";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
-/** Shown until Catalog Recipes have photos: a soft neutral blur. */
+/** Shown while a photo loads, or for a Catalog Recipe without one: a soft neutral blur. */
 const PHOTO_PLACEHOLDER = { blurhash: "L5H2EC=PM+yV0g-mq.wG9c010J}I" };
 
 /** The Catalog tab: Catalog Recipes in the UI language, loaded a page at a time, searchable. */
@@ -78,10 +78,12 @@ function CatalogTile({ recipe }: { recipe: RecipeSummary }) {
       <Pressable className="m-1 flex-1 gap-2 pb-3">
         <View>
           <Image
-            // Photos come later; until then every tile shows the placeholder.
-            source={null}
+            source={recipe.photo ? { uri: recipe.photo.small } : null}
             placeholder={PHOTO_PLACEHOLDER}
             contentFit="cover"
+            cachePolicy="memory-disk"
+            recyclingKey={recipe.id}
+            transition={150}
             style={{ aspectRatio: 4 / 3, borderRadius: 16 }}
           />
           <FavoriteButton

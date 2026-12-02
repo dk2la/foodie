@@ -304,7 +304,9 @@
     "askTitle": "タイマー終了時に通知しますか？",
     "askMessage": "アプリがバックグラウンドにあっても、ステップタイマーが終わったらFoodieがお知らせします。設定からあとで変更できます。",
     "notNow": "今はしない",
-    "allow": "続ける"
+    "allow": "続ける",
+    "running": "ステップ{{number}}",
+    "runningChannel": "実行中のステップタイマー"
   },
   "onboarding": {
     "step": "ステップ {{current}}/{{total}}",
@@ -369,7 +371,14 @@
     "title": "1日の栄養",
     "inRecipe": "{{name}}（{{recipe}}）",
     "notCounted": "計算に含まれていません：{{names}}",
-    "notLoaded": "オンラインで読み込むまで計算に含まれません：{{titles}}"
+    "notLoaded": "オンラインで読み込むまで計算に含まれません：{{titles}}",
+    "ofTarget": "目標 {{target}}",
+    "fillInProfile": "健康プロフィールを入力すると、1日の目標と比較できます",
+    "status": {
+      "under": "目標未満",
+      "on_target": "目標どおり",
+      "over": "目標超過"
+    }
   },
   "plan": {
     "today": "今日",

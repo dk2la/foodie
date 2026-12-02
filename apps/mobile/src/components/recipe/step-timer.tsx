@@ -4,6 +4,7 @@ import { Pressable, Text, Vibration, View } from "react-native";
 import { formatClock } from "@/lib/recipe-steps";
 import { msLeft, type StepTimerLabel, type StepTimer as Timer, timerList } from "@/lib/step-timers";
 import { askForTimerNotifications, followTimersWithNotifications } from "@/lib/timer-notifier";
+import { followTimersWithOngoingNotification } from "@/lib/timer-ongoing-notifier";
 import { timerStore, useTimers } from "@/lib/timers";
 
 /** The current time, ticking while `active` so countdowns move. */
@@ -194,11 +195,13 @@ export function RunningTimers({
 
 /**
  * Vibrates whenever a running Step Timer reaches its end while the app is open, wherever the
- * user is, and keeps end notifications scheduled for when it is not. Mounted once at the root.
+ * user is, and keeps end notifications scheduled (and, on Android, running timers in an ongoing
+ * notification) for when it is not. Mounted once at the root.
  */
 export function TimerAlarm() {
   const timers = useTimers((s) => s.timers);
   useEffect(() => followTimersWithNotifications(), []);
+  useEffect(() => followTimersWithOngoingNotification(), []);
   useEffect(() => {
     const now = Date.now();
     const alarms = Object.values(timers).flatMap((t) =>
