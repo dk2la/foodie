@@ -1,0 +1,125 @@
+name: Deploy worker
+
+# Every push to master builds the import worker image (yt-dlp + ffmpeg) and deploys it to the
+# private Cloud Run service `foodie-worker`, which only Cloud Tasks may invoke (ADR 0052).
+# One-time GCP setup and the required secrets: docs/deploy.md ("Import worker").
+# There is no pull_request trigger, so fork PRs never reach the secrets.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+env:
+  SERVICE: foodie-worker
+  REPOSITORY: foodie
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      TASKS_SERVICE_ACCOUNT: ${{ secrets.GCP_TASKS_SERVICE_ACCOUNT }}
+    steps:
+      # Until the owner set up Cloud Tasks (docs/deploy.md) the job passes and does nothing.
+      - name: Check the Cloud Tasks setup
+        id: setup
+        run: |
+          if [ -z "$TASKS_SERVICE_ACCOUNT" ]; then
+            echo "::notice::GCP_TASKS_SERVICE_ACCOUNT is not set; skipping the worker deploy (see docs/deploy.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.setup.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - if: steps.setup.outputs.ready == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - if: steps.setup.outputs.ready == 'true'
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push the image
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          IMAGE: ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.REPOSITORY }}/worker:${{ github.sha }}
+        run: |
+          gcloud auth configure-docker "${{ secrets.GCP_REGION }}-docker.pkg.dev" --quiet
+          docker build -f apps/worker/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      # The job runs within the Cloud Tasks request, so the default request-based CPU is enough
+      # and the worker stays in the always-free tier (ADR 0001). Migrations run in Deploy API.
+      - name: Deploy to Cloud Run
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          IMAGE: ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.REPOSITORY }}/worker:${{ github.sha }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # Optional: the same Sentry project as the API. See docs/observability.md.
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
+          # Optional: import and AI cost events, like the API's.
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          # Optional: only needed once Expo "enhanced push security" is on (ADR 0057).
+          EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
+        run: |
+          # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
+          ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@SENTRY_ENVIRONMENT=worker"
+          ENV_VARS="$ENV_VARS@@POSTHOG_KEY=$POSTHOG_KEY@@POSTHOG_HOST=$POSTHOG_HOST"
+          if [ -n "$DATABASE_URL" ]; then ENV_VARS="$ENV_VARS@@DATABASE_URL=$DATABASE_URL"; fi
+          if [ -n "$OPENROUTER_API_KEY" ]; then
+            ENV_VARS="$ENV_VARS@@OPENROUTER_API_KEY=$OPENROUTER_API_KEY"
+          fi
+          if [ -n "$EXPO_ACCESS_TOKEN" ]; then
+            ENV_VARS="$ENV_VARS@@EXPO_ACCESS_TOKEN=$EXPO_ACCESS_TOKEN"
+          fi
+          gcloud run deploy "$SERVICE" \
+            --update-env-vars "^@@^$ENV_VARS" \
+            --project "${{ secrets.GCP_PROJECT_ID }}" \
+            --region "${{ secrets.GCP_REGION }}" \
+            --image "$IMAGE" \
+            --no-allow-unauthenticated \
+            --min-instances 0 \
+            --max-instances 2 \
+            --concurrency 4 \
+            --cpu 1 \
+            --cpu-throttling \
+            --memory 1Gi \
+            --timeout 300 \
+            --quiet
+
+      # Only Cloud Tasks, signing as the tasks service account, may invoke the worker.
+      - name: Let Cloud Tasks invoke the worker
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          gcloud run services add-iam-policy-binding "$SERVICE" \
+            --project "${{ secrets.GCP_PROJECT_ID }}" \
+            --region "${{ secrets.GCP_REGION }}" \
+            --member "serviceAccount:$TASKS_SERVICE_ACCOUNT" \
+            --role roles/run.invoker \
+            --quiet
+
+      # The service is private, so instead of calling /health this checks that the ready
+      # revision runs this commit's image (gcloud run deploy waits for it to start).
+      - name: Check the deployed commit
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          IMAGE=$(gcloud run services describe "$SERVICE" \
+            --project "${{ secrets.GCP_PROJECT_ID }}" \
+            --region "${{ secrets.GCP_REGION }}" \
+            --format 'value(spec.template.spec.containers[0].image)')
+          echo "$IMAGE"
+          case "$IMAGE" in *":${{ github.sha }}") ;; *) echo "Not this commit's image"; exit 1 ;; esac

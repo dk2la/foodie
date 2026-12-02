@@ -30,7 +30,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 ## Stage 1 — Recipes
 
 - [ ] Products database: import USDA FoodData Central, Store Section, per-piece weight, names in 10 languages, search (full-text + `pg_trgm`).
-- [ ] Recipe model: Ingredient Groups, Ingredients, Steps with Step Timer and links to Ingredients, Servings, tags, Source.
+- [x] Recipe model: Ingredient Groups, Ingredients, Steps with Step Timer and links to Ingredients, Servings, tags, Source.
 - [ ] `packages/shared`: Servings scaling, unit conversion, Nutrition per serving (with tests).
 - [ ] Manual creation and editing of Personal Recipes, Products autocomplete, photos in R2 (resized with `sharp`).
 - [ ] Recipe screen.
@@ -40,7 +40,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 ## Stage 2 — Cooking Mode
 
-- [ ] Step-by-step screen, large font, keep-awake, per-step Ingredients.
+- [x] Step-by-step screen, large font, keep-awake, per-step Ingredients.
 - [ ] Parallel Step Timers, local notifications, in-context permission prompt.
 - [ ] Live Activity / Dynamic Island on iOS, ongoing notification on Android.
 
@@ -49,14 +49,14 @@ The order is set so that each stage produces a working app I can use myself. Req
 - [ ] Meal Slots (4 by default, editable).
 - [ ] Calendar, Planned Meals with their own Servings, several per Meal Slot.
 - [ ] Daily Nutrition.
-- [ ] Plan Templates: save and apply to dates.
+- [x] Plan Templates: save and apply to dates.
 
 ## Stage 4 — Shopping List
 
 - [ ] Aggregation by Products over a date range with unit conversion (`packages/shared`, with tests).
 - [ ] Grouping by Store Sections, Pantry Staples.
 - [ ] Manual items, offline "bought" checkmarks.
-- [ ] Rebuild when the Meal Plan changes, keeping manual items and checkmarks.
+- [x] Rebuild when the Meal Plan changes, keeping manual items and checkmarks.
 - [ ] "Share" as text.
 
 ## Stage 5 — Health Profile, onboarding, legal
@@ -78,8 +78,9 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 ## Stage 7 — Import
 
-- [ ] Site Import: read schema.org/Recipe, ingredient line parser, matching to Products, Import Draft.
-- [ ] AI Import from text: structured output via Zod schema, recipe in the UI language.
+- [x] Site Import: read schema.org/Recipe, ingredient line parser, matching to Products, Import Draft.
+- [x] Import Draft review in the recipe form (unmatched Ingredients highlighted), drafts list, discard; AI Import offered when a page has no recipe markup.
+- [x] AI Import from text: structured output via Zod schema, recipe in the UI language.
 - [ ] Trial Imports (5), Pro check.
 - [ ] Share extension (iOS and Android).
 - [ ] `apps/worker`: description and subtitles → audio → multimodal model; job statuses, Cloud Tasks, ready notification.
@@ -87,7 +88,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 ## Stage 8 — Nutritionist
 
-- [ ] Conversations, streaming responses.
+- [x] Conversations, streaming responses.
 - [ ] Context: Health Profile, Goal, Daily Targets, summary of recipes and Meal Plan.
 - [ ] Tools (tool calling): build a Meal Plan, create a Recipe, replace a Planned Meal → Proposals with confirmation.
 - [ ] Safeguards: disclaimer, Red Flags, safe limits checked by code before and after the model.
@@ -95,7 +96,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 ## Stage 9 — Notifications and release
 
-- [ ] Remaining notifications: "Meal Plan starts tomorrow", meal reminders, "No Meal Plan for the week yet", settings.
+- [x] Remaining notifications: "Meal Plan starts tomorrow", meal reminders, "No Meal Plan for the week yet", settings.
 - [ ] Final name, bundle ID, icon, App Store Connect / Google Play Console.
 - [ ] Maestro E2E for key flows, TestFlight and Google Play internal testing.
 - [ ] Store listings in 10 languages, screenshots.

@@ -1,0 +1,40 @@
+{
+  "name": "@foodie/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "db:generate": "drizzle-kit generate",
+    "products:import": "tsx src/cli/import-products.ts",
+    "products:translate": "tsx src/cli/translate-products.ts",
+    "usda:curate": "tsx src/cli/curate-usda.ts"
+  },
+  "dependencies": {
+    "@foodie/shared": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^3.4.10"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@types/node": "^24.0.0",
+    "drizzle-kit": "^0.31.11",
+    "fflate": "^0.8.3",
+    "tsx": "^4.20.0"
+  },
+  "files": [
+    "dist",
+    "drizzle",
+    "seed"
+  ]
+}

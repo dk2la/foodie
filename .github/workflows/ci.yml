@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [master, develop, "feat/**", "debug/**"]
+  pull_request:
+    branches: [master, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: ADR numbers are unique
+        run: |
+          dups=$(ls docs/adr | cut -c1-4 | sort | uniq -d)
+          if [ -n "$dups" ]; then echo "Duplicate ADR numbers: $dups"; exit 1; fi
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  api-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image (no push)
+        run: docker build -f apps/api/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t foodie-api:ci .
+      - name: Smoke-test the health check
+        run: |
+          docker run -d --name api -p 8080:8080 foodie-api:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8080/health > health.json; then break; fi
+            sleep 1
+          done
+          cat health.json
+          grep -q '"commit":"${{ github.sha }}"' health.json
+      - name: Check that sharp resizes images in the image
+        run: |
+          docker run --rm -w /app foodie-api:ci node -e "
+            require('sharp')({ create: { width: 64, height: 48, channels: 3, background: '#c84' } })
+              .jpeg().toBuffer()
+              .then((jpeg) => require('sharp')(jpeg).resize(32).webp().toBuffer())
+              .then((webp) => console.log('sharp ok,', webp.length, 'bytes of WebP'))
+              .catch((error) => { console.error(error); process.exit(1); });
+          "
+      - if: failure()
+        run: docker logs api || true
+
+  worker-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the import worker image (no push)
+        run: docker build -f apps/worker/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t foodie-worker:ci .
+      - name: Check yt-dlp and ffmpeg in the image
+        run: |
+          docker run --rm foodie-worker:ci yt-dlp --version
+          docker run --rm foodie-worker:ci sh -c 'yt-dlp --help | grep -q -- --js-runtimes'
+          docker run --rm foodie-worker:ci ffmpeg -hide_banner -version | head -1
+      # The audio of videos without text becomes mono mp3 for the model (ADR 0059).
+      - name: Transcode the audio fixture with the image's ffmpeg
+        run: |
+          docker run --rm -v "$PWD/apps/worker/src/fixtures:/fixtures:ro" foodie-worker:ci \
+            ffmpeg -nostdin -loglevel error -i /fixtures/tone.webm -vn -ac 1 -ar 16000 \
+            -c:a libmp3lame -b:a 32k -f mp3 - > tone.mp3
+          test "$(wc -c < tone.mp3)" -gt 1000
+      - name: Smoke-test the health check
+        run: |
+          docker run -d --name worker -p 8080:8080 foodie-worker:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8080/health > health.json; then break; fi
+            sleep 1
+          done
+          cat health.json
+          grep -q '"commit":"${{ github.sha }}"' health.json
+      - if: failure()
+        run: docker logs worker || true
