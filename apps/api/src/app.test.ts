@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { app } from "./app.js";
+import { createTestApi } from "./test/harness.js";
+
+const { app } = createTestApi();
 
 describe("GET /health", () => {
   afterEach(() => {

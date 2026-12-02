@@ -82,6 +82,14 @@ Add them under Settings → Secrets and variables → Actions → Repository sec
 | `GCP_SERVICE_ACCOUNT` | `github-deployer@foodie-xxxxx.iam.gserviceaccount.com` |
 | `GCP_PROJECT_ID` | `foodie-xxxxx` |
 | `GCP_REGION` | `us-central1` |
+| `DATABASE_URL` | Postgres connection string (Neon), e.g. `postgresql://user:pass@host/db?sslmode=require` |
+| `BETTER_AUTH_SECRET` | Random string of 32+ characters: `openssl rand -base64 32`. Changing it signs everyone out, and a signed-out Guest loses their data |
+
+## Database
+
+Before each deploy the workflow applies pending migrations (`packages/db/migrations`) to `DATABASE_URL`, then passes `DATABASE_URL` and `BETTER_AUTH_SECRET` to Cloud Run as environment variables.
+
+To change the schema, edit `packages/db/src/schema/` and run `pnpm --filter @foodie/db generate`; commit the generated migration.
 
 ## Check a deploy
 

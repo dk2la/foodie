@@ -21,10 +21,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@foodie/db": "workspace:^",
     "@hono/node-server": "^2.1.11",
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23"
   },
   "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "^24.0.0",
     "tsx": "^4.20.0"
   }

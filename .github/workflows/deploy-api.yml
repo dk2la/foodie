@@ -25,6 +25,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Apply database migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          pnpm install --frozen-lockfile --filter @foodie/db
+          pnpm --filter @foodie/db build
+          pnpm --filter @foodie/db migrate
+
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
@@ -53,6 +67,7 @@ jobs:
             --max-instances 2 \
             --cpu 1 \
             --memory 512Mi \
+            --set-env-vars "^##^DATABASE_URL=${{ secrets.DATABASE_URL }}##BETTER_AUTH_SECRET=${{ secrets.BETTER_AUTH_SECRET }}" \
             --quiet
 
       - name: Check the deployed commit
