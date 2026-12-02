@@ -13,7 +13,7 @@ import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
 import { need } from "./recipes.js";
 
-const { mealSlots, plannedMeals } = schema;
+const { mealSlots, plannedMeals, planTemplateMeals } = schema;
 
 const idParam = zValidator("param", z.object({ id: z.uuid() }), (result, c) => {
   if (!result.success) return c.json({ error: "meal slot not found" as const }, 404);
@@ -217,8 +217,20 @@ export async function removeMealSlot(
           updatedAt: new Date(),
         })
         .where(and(eq(plannedMeals.householdId, householdId), eq(plannedMeals.mealSlotId, id)));
+      // Plan Templates' meals in it move the same way, on their day (ADR 0053).
+      await tx
+        .update(planTemplateMeals)
+        .set({
+          mealSlotId: to,
+          position: sql`plan_template_meals.position + coalesce((
+            select max(q.position) + 1 from plan_template_meals q
+            where q.meal_slot_id = ${to} and q.template_id = plan_template_meals.template_id
+              and q.day = plan_template_meals.day
+          ), 0)`,
+        })
+        .where(eq(planTemplateMeals.mealSlotId, id));
     }
-    // Planned Meals still in it (the choice was "delete") go with it (ADR 0031).
+    // Planned Meals and template meals still in it (the choice was "delete") go with it (ADR 0031).
     await tx.delete(mealSlots).where(ofHousehold(householdId, id));
     return { status: "removed" };
   });
