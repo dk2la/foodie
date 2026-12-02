@@ -8,6 +8,7 @@ import { requireCaller } from "./caller.js";
 import { catalogRoutes } from "./catalog.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
+import { mealPlanRoutes } from "./meal-plan.js";
 import { reportError } from "./observability.js";
 import type { PhotoStore } from "./photos.js";
 import {
@@ -116,6 +117,7 @@ export function createApp({
     .route("/imports", importsRoutes(db, authed, fetchPage))
     .route("/catalog", catalogRoutes(db, authed))
     .route("/health-profile", healthProfileRoutes(db, authed))
+    .route("/meal-plan", mealPlanRoutes(db, authed))
     .onError(reportError);
 }
 

@@ -51,6 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-status-bar",
     "expo-localization",
     "expo-apple-authentication",
+    "expo-notifications",
     [
       "expo-image-picker",
       {
