@@ -1,5 +1,5 @@
 {
-  "id": "1c020457-a381-463f-9ca1-06fc96eea3c2",
+  "id": "2c4f1199-42f6-4fae-acb2-8b0aeeb5927e",
   "prevId": "ccf90f23-452d-4724-be46-5d85cded828b",
   "version": "7",
   "dialect": "postgresql",
@@ -609,6 +609,78 @@
           "columns": [
             "user_id",
             "entitlement"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.favorites": {
+      "name": "favorites",
+      "schema": "",
+      "columns": {
+        "household_id": {
+          "name": "household_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recipe_id": {
+          "name": "recipe_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "favorite": {
+          "name": "favorite",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changed_at": {
+          "name": "changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "favorites_household_id_households_id_fk": {
+          "name": "favorites_household_id_households_id_fk",
+          "tableFrom": "favorites",
+          "tableTo": "households",
+          "columnsFrom": [
+            "household_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "favorites_recipe_id_recipes_id_fk": {
+          "name": "favorites_recipe_id_recipes_id_fk",
+          "tableFrom": "favorites",
+          "tableTo": "recipes",
+          "columnsFrom": [
+            "recipe_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "favorites_household_id_recipe_id_pk": {
+          "name": "favorites_household_id_recipe_id_pk",
+          "columns": [
+            "household_id",
+            "recipe_id"
           ]
         }
       },
@@ -1915,12 +1987,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "forked_from_id": {
-          "name": "forked_from_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "photo_key": {
           "name": "photo_key",
           "type": "text",
@@ -1977,19 +2043,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "recipes_forked_from_id_recipes_id_fk": {
-          "name": "recipes_forked_from_id_recipes_id_fk",
-          "tableFrom": "recipes",
-          "tableTo": "recipes",
-          "columnsFrom": [
-            "forked_from_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

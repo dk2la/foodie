@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FavoriteButton } from "@/components/favorite-button";
 import { Button } from "@/components/form-fields";
 import { SearchField } from "@/components/search-field";
 import { useCatalog } from "@/lib/catalog";
@@ -75,13 +76,20 @@ function CatalogTile({ recipe }: { recipe: RecipeSummary }) {
   return (
     <Link href={{ pathname: "/catalog/[id]", params: { id: recipe.id } }} asChild>
       <Pressable className="m-1 flex-1 gap-2 pb-3">
-        <Image
-          // Photos come later; until then every tile shows the placeholder.
-          source={null}
-          placeholder={PHOTO_PLACEHOLDER}
-          contentFit="cover"
-          style={{ aspectRatio: 4 / 3, borderRadius: 16 }}
-        />
+        <View>
+          <Image
+            // Photos come later; until then every tile shows the placeholder.
+            source={null}
+            placeholder={PHOTO_PLACEHOLDER}
+            contentFit="cover"
+            style={{ aspectRatio: 4 / 3, borderRadius: 16 }}
+          />
+          <FavoriteButton
+            recipe={recipe}
+            size={20}
+            className="absolute right-2 top-2 rounded-full bg-white/80 p-1.5 dark:bg-black/60"
+          />
+        </View>
         <Text numberOfLines={2} className="text-base font-medium text-black dark:text-white">
           {recipe.title}
         </Text>
