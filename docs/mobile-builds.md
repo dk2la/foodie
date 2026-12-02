@@ -70,7 +70,7 @@ Check on the first iOS EAS build (it cannot be checked locally; there are no nat
 7. Settings → Foodie → Live Activities off: timers and notifications still work, no Live Activity, no error.
 8. The Android build is unchanged (no Live Activity, no crash at launch).
 
-## Push notifications (ADR 0055)
+## Push notifications (ADR 0056)
 
 The API pushes "Recipe imported" / "Import didn't work" through the Expo Push Service. The server needs no credentials; the devices need these, set up once by the owner (none of them goes into the repository):
 

@@ -1,4 +1,9 @@
-export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
+export type {
+  AnalyticsEventName,
+  AnalyticsEvents,
+  ImportSource,
+  PaywallOutcomeName,
+} from "./analytics.js";
 export {
   type BmrFormula,
   type DailyTargets,
@@ -56,7 +61,9 @@ export {
   type DayNutrition,
   DEFAULT_MEAL_SLOTS,
   type DefaultMealSlot,
+  daysBetween,
   isIsoDate,
+  isoDateSchema,
   MEAL_PLAN_MAX_DAYS,
   type MealPlan,
   type MealSlot,
@@ -105,6 +112,19 @@ export {
   nutritionistMessageInput,
   readNutritionistEvents,
 } from "./nutritionist.js";
+export {
+  type AppliedPlanTemplate,
+  type ApplyPlanTemplate,
+  applyPlanTemplateSchema,
+  PLAN_TEMPLATE_APPLY_MODES,
+  PLAN_TEMPLATE_NAME_MAX,
+  type PlanTemplate,
+  type PlanTemplateApplyMode,
+  planTemplateNameSchema,
+  renamePlanTemplateSchema,
+  type SavePlanTemplate,
+  savePlanTemplateSchema,
+} from "./plan-templates.js";
 export {
   DIFFICULTIES,
   type Difficulty,

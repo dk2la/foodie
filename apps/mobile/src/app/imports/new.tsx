@@ -69,7 +69,7 @@ export default function ImportScreen() {
       videoImport.mutate(url, {
         onSuccess: (started) => {
           setJobId(started.id);
-          // The video takes a while: offer a push for when it is done (ADR 0055).
+          // The video takes a while: offer a push for when it is done (ADR 0056).
           void askForImportNotifications();
         },
       });

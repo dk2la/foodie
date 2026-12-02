@@ -10,7 +10,7 @@ type Capture = (message: {
 }) => Promise<void>;
 
 export interface Analytics {
-  /** Sends a product event to PostHog for the User with this id. */
+  /** Sends a product event to PostHog for the User with this id; never throws. */
   track<E extends AnalyticsEventName>(
     userId: string,
     event: E,
@@ -32,7 +32,11 @@ export function createAnalytics(
   if (!key || env.NODE_ENV !== "production") return { track: async () => {} };
   const capture = connect(key, env.POSTHOG_HOST || DEFAULT_POSTHOG_HOST);
   return {
-    track: (userId, event, properties) => capture({ distinctId: userId, event, properties }),
+    // A lost event must never fail the request that sent it.
+    track: (userId, event, properties) =>
+      capture({ distinctId: userId, event, properties }).catch((error: unknown) => {
+        console.warn(`PostHog event ${event} was not sent`, error);
+      }),
   };
 }
 

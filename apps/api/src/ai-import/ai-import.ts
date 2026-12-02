@@ -6,6 +6,7 @@ import {
   type ImportJob,
   type ImportJobError,
   type ImportJobKind,
+  type ImportSource,
   type Language,
   videoPlatformOf,
 } from "@foodie/shared";
@@ -15,6 +16,7 @@ import { and, desc, eq, gt, isNotNull, ne, or } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
+import { analytics } from "../analytics.js";
 import type { CallerEnv } from "../caller.js";
 import { LANGUAGE_NAMES } from "../language.js";
 import { PRO_REQUIRED } from "../pro.js";
@@ -192,7 +194,7 @@ export type ImportJobRunnerDeps = {
   ai: AiGateway | null;
   /** yt-dlp in the worker; the API process has none (`noVideoFetcher`). */
   fetchVideo: VideoFetcher;
-  /** Pushes "ready" or "failed" to the User who started the job (ADR 0055); none by default. */
+  /** Pushes "ready" or "failed" to the User who started the job (ADR 0056); none by default. */
   notify?: Notify;
 };
 
@@ -276,7 +278,7 @@ export function importJobRunner(
     if (!answer.recipe) return fail(db, jobId, "no_recipe");
 
     const content = await draftFrom(db, answer.recipe, language, source);
-    return db.transaction(async (tx): Promise<RunOutcome> => {
+    const outcome = await db.transaction(async (tx): Promise<RunOutcome> => {
       const [draft] = await tx
         .insert(importDrafts)
         .values({ householdId: job.householdId, content })
@@ -294,6 +296,13 @@ export function importJobRunner(
       }
       return { status: "ready", draftId: draft.id, title: content.title };
     });
+    if (outcome) {
+      await analytics.track(job.userId, "import_finished", {
+        source: importSourceOf(job),
+        outcome: "draft",
+      });
+    }
+    return outcome;
   }
 }
 
@@ -302,16 +311,32 @@ export function importJobRunner(
  * the job was no longer processing.
  */
 async function fail(db: Db, jobId: string, error: ImportJobError): Promise<RunOutcome> {
-  return db.transaction(async (tx) => {
-    const [failed] = await tx
+  const failed = await db.transaction(async (tx) => {
+    const [row] = await tx
       .update(importJobs)
       .set({ status: "failed", error, input: null, finishedAt: new Date() })
       .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")))
-      .returning({ userId: importJobs.userId, trial: importJobs.trial });
-    if (!failed) return null;
-    if (failed.trial) await giveBackTrialImport(tx, failed.userId);
-    return { status: "failed" };
+      .returning({
+        userId: importJobs.userId,
+        trial: importJobs.trial,
+        kind: importJobs.kind,
+        sourceUrl: importJobs.sourceUrl,
+      });
+    if (row?.trial) await giveBackTrialImport(tx, row.userId);
+    return row;
   });
+  if (!failed) return null;
+  await analytics.track(failed.userId, "import_finished", {
+    source: importSourceOf(failed),
+    outcome: error,
+  });
+  return { status: "failed" };
+}
+
+/** Where a job's text came from, for import success rate per source: `text` or the platform. */
+function importSourceOf(job: { kind: ImportJobKind; sourceUrl: string | null }): ImportSource {
+  if (job.kind === "text") return "text";
+  return (job.sourceUrl && videoPlatformOf(job.sourceUrl)) || "video";
 }
 
 function systemPrompt(language: Language, kind: ImportJobKind): string {
