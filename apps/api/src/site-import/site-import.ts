@@ -2,12 +2,13 @@ import { type Db, schema, searchProducts } from "@foodie/db";
 import {
   type ImportDraft,
   type ImportDraftContent,
+  type ImportDraftSummary,
   type Language,
   parseIngredientLine,
   recipeInputSchema,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "../caller.js";
@@ -51,6 +52,21 @@ export function importsRoutes(
         .returning();
       if (!row) throw new Error("Import Draft insert returned no row");
       return c.json(toDraft(row), 201);
+    })
+    .get("/drafts", async (c) => {
+      // Drafts stay listed until confirmed or discarded, newest first.
+      const rows = await need(db)
+        .select()
+        .from(importDrafts)
+        .where(eq(importDrafts.householdId, c.var.caller.householdId))
+        .orderBy(desc(importDrafts.createdAt));
+      const drafts: ImportDraftSummary[] = rows.map((row) => ({
+        id: row.id,
+        title: row.content.title,
+        sourceUrl: row.content.source.url,
+        createdAt: row.createdAt.toISOString(),
+      }));
+      return c.json({ drafts }, 200);
     })
     .get("/drafts/:id", async (c) => {
       const row = await findDraft(need(db), c.var.caller.householdId, c.req.param("id"));

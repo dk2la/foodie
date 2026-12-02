@@ -146,6 +146,32 @@ describe.skipIf(!testDatabaseUrl)("Site Import (real Postgres, saved pages)", ()
     expect(discard.status).toBe(204);
   });
 
+  it("lists the Household's drafts until they are confirmed or discarded", async () => {
+    const token = await api.signInAsGuest();
+    const client = api.clientFor(token);
+    const mac = await importSite(token, MAC);
+    const syrniki = await importSite(token, SYRNIKI);
+    const stranger = api.clientFor(await api.signInAsGuest());
+
+    const listed = async (c: typeof client) =>
+      (await (await c.imports.drafts.$get()).json()).drafts.map((d) => d.id);
+    expect(await listed(client)).toEqual([syrniki.id, mac.id]);
+    expect((await (await client.imports.drafts.$get()).json()).drafts[0]).toEqual({
+      id: syrniki.id,
+      title: "Сырники",
+      sourceUrl: SYRNIKI,
+      createdAt: syrniki.createdAt,
+    });
+    expect(await listed(stranger)).toEqual([]);
+
+    await client.imports.drafts[":id"].$delete({ param: { id: syrniki.id } });
+    await client.imports.drafts[":id"].confirm.$post({
+      param: { id: mac.id },
+      json: importDraftToRecipeInput(mac),
+    });
+    expect(await listed(client)).toEqual([]);
+  });
+
   it("says so when a page has no Recipe or cannot be fetched", async () => {
     const client = api.clientFor(await api.signInAsGuest());
     const none = await client.imports.site.$post({ json: { url: NEWS } });

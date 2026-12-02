@@ -284,5 +284,46 @@
     "next": "Weiter",
     "finish": "Fertig",
     "ingredients": "Zutaten für diesen Schritt"
+  },
+  "import": {
+    "open": "Import",
+    "title": "Rezept importieren",
+    "intro": "Füge einen Link zu einer Rezeptseite ein. Du prüfst das Rezept, bevor es gespeichert wird.",
+    "link": "Link",
+    "start": "Importieren",
+    "reading": "Seite wird gelesen…",
+    "problem": {
+      "offline": "Für den Import ist eine Internetverbindung nötig.",
+      "invalid-link": "Das sieht nicht nach einem Link aus.",
+      "unavailable": "Die Seite konnte nicht geöffnet werden. Prüfe den Link und versuche es erneut.",
+      "failed": "Import fehlgeschlagen. Versuche es erneut.",
+      "no-recipe": "Auf dieser Seite wurde kein Rezept gefunden"
+    },
+    "noRecipe": {
+      "offer": "Diese Seite hat keine Rezept-Auszeichnung. Der KI-Import kann das Rezept stattdessen lesen.",
+      "tryAi": "KI-Import ausprobieren"
+    },
+    "ai": {
+      "title": "KI-Import",
+      "soon": "Der KI-Import kommt bald."
+    }
+  },
+  "importDraft": {
+    "title": "Rezept prüfen",
+    "from": "Von {{url}}",
+    "confirm": "In meine Rezepte speichern",
+    "list": "Importiert, wartet auf Prüfung",
+    "untitled": "Rezept ohne Titel",
+    "review": "Prüfen",
+    "notFound": "Das importierte Rezept konnte nicht geladen werden.",
+    "unmatched": "Zutaten ohne Produkt: {{count}}. Wähle für jede ein Produkt oder behalte sie als Freitext.",
+    "unmatchedHint": "Kein Produkt gefunden: wähle eines aus der Liste oder behalte den Freitext",
+    "sourceLine": "Auf der Seite: {{line}}",
+    "discard": "Verwerfen",
+    "discarding": "Wird verworfen…",
+    "discardTitle": "Importiertes Rezept verwerfen?",
+    "discardMessage": "Es wird nicht in deinen Rezepten gespeichert.",
+    "discardConfirm": "Verwerfen",
+    "discardFailed": "Verwerfen fehlgeschlagen. Versuche es erneut."
   }
 }
