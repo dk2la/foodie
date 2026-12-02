@@ -1,4 +1,10 @@
-import { schema } from "@foodie/db";
+import {
+  importProductNames,
+  importProducts,
+  readProductNames,
+  readProductSeed,
+  schema,
+} from "@foodie/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { addCatalogRecipes } from "./catalog.js";
@@ -220,6 +226,10 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
   it("plans a Catalog Recipe, titled in the UI language", async () => {
     const [shakshuka] = CATALOG_SEED;
     if (!shakshuka) throw new Error("the catalog seed is empty");
+    // Products first: the test files share a database, and the first add of the catalog
+    // matches its Ingredients to Products for every file.
+    await importProducts(api.db, await readProductSeed());
+    await importProductNames(api.db, await readProductNames());
     await addCatalogRecipes(api.db, CATALOG_SEED);
     const { client } = await newHousehold();
     const mealSlots = await slots(client);
@@ -243,7 +253,7 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
     );
     if (inRussian.status !== 200) throw new Error(`Listing failed: ${inRussian.status}`);
     expect((await inRussian.json()).plannedMeals.map((m) => m.recipe.title)).toEqual(["Шакшука"]);
-  });
+  }, 120_000);
 
   it("sends each planned Recipe's Ingredients with Product facts for Daily Nutrition", async () => {
     const [oats] = await api.db
