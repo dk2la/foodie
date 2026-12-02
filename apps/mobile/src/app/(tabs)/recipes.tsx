@@ -9,6 +9,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { Button } from "@/components/form-fields";
 import { SearchField } from "@/components/search-field";
 import { useFavorites } from "@/lib/favorites";
+import { useImportDrafts } from "@/lib/imports";
 import { minutesOf } from "@/lib/recipe-card";
 import { useRecipes } from "@/lib/recipes";
 import { useDebounced } from "@/lib/use-debounced";
@@ -17,7 +18,10 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 type Section = { key: "favorites" | "personal"; data: RecipeSummary[] };
 
-/** The Household's Favorites and Personal Recipes; search finds Personal Recipes by title and Product. */
+/**
+ * The Household's Favorites and Personal Recipes, with Import Drafts awaiting review on top;
+ * search finds Personal Recipes by title and Product.
+ */
 export default function RecipesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -41,7 +45,14 @@ export default function RecipesScreen() {
         <Text className="text-3xl font-semibold text-black dark:text-white">
           {t("tabs.recipes")}
         </Text>
-        <Button title={t("recipes.new")} onPress={() => router.push("/recipes/new")} />
+        <View className="flex-row gap-2">
+          <Button
+            variant="secondary"
+            title={t("import.open")}
+            onPress={() => router.push("/imports/new")}
+          />
+          <Button title={t("recipes.new")} onPress={() => router.push("/recipes/new")} />
+        </View>
       </View>
       <SearchField value={search} onChange={setSearch} />
       {recipes.isPending ? (
@@ -65,6 +76,7 @@ export default function RecipesScreen() {
             void favorites.refetch();
           }}
           stickySectionHeadersEnabled={false}
+          ListHeaderComponent={searching ? undefined : <ImportDrafts />}
           contentContainerClassName="gap-2 px-4 pb-8"
           renderSectionHeader={({ section }) => (
             <Text className="pt-2 text-xl font-semibold text-black dark:text-white">
@@ -132,4 +144,40 @@ function RecipeRow({
       </Pressable>
     </Link>
   );
+}
+
+/** Import Drafts stay listed here until confirmed or discarded. */
+function ImportDrafts() {
+  const { t } = useTranslation();
+  const drafts = useImportDrafts();
+  if (!drafts.data?.length) return null;
+  return (
+    <View className="mb-2 gap-2">
+      <Text className="text-base font-medium text-neutral-500">{t("importDraft.list")}</Text>
+      {drafts.data.map((draft) => (
+        <Link
+          key={draft.id}
+          href={{ pathname: "/imports/drafts/[id]", params: { id: draft.id } }}
+          asChild
+        >
+          <Pressable className="gap-1 rounded-2xl border border-dashed border-amber-500 p-4">
+            <Text className="text-lg font-medium text-black dark:text-white">
+              {draft.title || t("importDraft.untitled")}
+            </Text>
+            <Text className="text-sm text-neutral-500" numberOfLines={1}>
+              {t("importDraft.review")} · {hostOf(draft.sourceUrl)}
+            </Text>
+          </Pressable>
+        </Link>
+      ))}
+    </View>
+  );
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
