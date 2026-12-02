@@ -55,7 +55,7 @@ if (cloudTasks) importQueue = cloudTasksQueue(cloudTasks);
 else if (process.env.NODE_ENV !== "production") importQueue = inProcessQueue;
 else if (db && ai) console.warn("IMPORT_TASKS_* is not set: AI Import will answer 503");
 
-// Jobs run in this process only in dev; in production the worker sends the pushes (ADR 0056).
+// Jobs run in this process only in dev; in production the worker sends the pushes (ADR 0057).
 const push = readPushSender(process.env);
 
 const app = createApp({ db, auth, pro, ai, photos, importQueue, push });

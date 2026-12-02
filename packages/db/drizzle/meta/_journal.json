@@ -180,8 +180,15 @@
     {
       "idx": 25,
       "version": "7",
-      "when": 1796211882664,
-      "tag": "0025_push_tokens",
+      "when": 1796211789046,
+      "tag": "0025_pantry_staples",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796212059431,
+      "tag": "0026_push_tokens",
       "breakpoints": true
     }
   ]

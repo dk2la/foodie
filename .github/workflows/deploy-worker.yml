@@ -73,7 +73,7 @@ jobs:
           # Optional: import and AI cost events, like the API's.
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
-          # Optional: only needed once Expo "enhanced push security" is on (ADR 0056).
+          # Optional: only needed once Expo "enhanced push security" is on (ADR 0057).
           EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
         run: |
           # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.

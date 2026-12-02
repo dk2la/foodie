@@ -44,7 +44,7 @@ export default function AiImportScreen() {
     startImport.mutate(text.trim(), {
       onSuccess: (started) => {
         setJobId(started.id);
-        // The user may leave while it runs: offer a push for when it is done (ADR 0056).
+        // The user may leave while it runs: offer a push for when it is done (ADR 0057).
         void askForImportNotifications();
       },
     });

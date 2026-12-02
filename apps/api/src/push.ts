@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
 import { need } from "./recipes.js";
 
-// Remote push notifications (ADR 0056): devices register their Expo push token for the User,
+// Remote push notifications (ADR 0057): devices register their Expo push token for the User,
 // and server code calls `notify(userId, message)` to reach all of that User's devices through
 // the Expo Push Service, which forwards to APNs and FCM.
 

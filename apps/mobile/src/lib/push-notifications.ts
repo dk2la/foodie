@@ -1,4 +1,4 @@
-// Remote push notifications (ADR 0056): what a tapped push may open. Pushes carry the app route
+// Remote push notifications (ADR 0057): what a tapped push may open. Pushes carry the app route
 // in `data.url`; only routes the API sends are followed, so a stray payload opens nothing.
 
 const DRAFT_ROUTE =

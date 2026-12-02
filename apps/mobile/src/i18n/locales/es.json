@@ -523,7 +523,12 @@
     "buildFailed": "No se pudo hacer la lista. Comprueba la conexión e inténtalo de nuevo.",
     "loadFailed": "No se pudo cargar la lista de la compra.",
     "noList": "Elige los días para los que comprar y haz la lista.",
-    "empty": "Nada que comprar: no hay comidas planificadas para estos días."
+    "empty": "Nada que comprar: no hay comidas planificadas para estos días.",
+    "pantryStaples": "Comprueba si ya tienes esto en casa ({{count}})",
+    "pantryStapleHint": "Mantén pulsado un artículo para moverlo a lo que sueles tener en casa, o sacarlo de ahí.",
+    "haveAtHome": "Suelo tenerlo en casa",
+    "needToBuy": "Añadir a la lista",
+    "cancel": "Cancelar"
   },
   "importNotification": {
     "channel": "Notificaciones de importación",
