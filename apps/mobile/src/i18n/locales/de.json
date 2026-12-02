@@ -287,5 +287,13 @@
     "next": "Weiter",
     "finish": "Fertig",
     "ingredients": "Zutaten für diesen Schritt"
+  },
+  "timerNotification": {
+    "body": "Schritt {{number}}: Zeit ist um",
+    "channel": "Schritt-Timer",
+    "askTitle": "Benachrichtigen, wenn ein Timer endet?",
+    "askMessage": "Foodie kann dir Bescheid geben, wenn ein Schritt-Timer endet, auch wenn die App im Hintergrund ist. Du kannst das später in den Einstellungen ändern.",
+    "notNow": "Nicht jetzt",
+    "allow": "Weiter"
   }
 }

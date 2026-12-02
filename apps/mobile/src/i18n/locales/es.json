@@ -287,5 +287,13 @@
     "next": "Siguiente",
     "finish": "Listo",
     "ingredients": "Ingredientes de este paso"
+  },
+  "timerNotification": {
+    "body": "Paso {{number}}: se acabó el tiempo",
+    "channel": "Temporizadores de pasos",
+    "askTitle": "¿Avisarte cuando termine un temporizador?",
+    "askMessage": "Foodie puede avisarte cuando termine el temporizador de un paso, aunque la app esté en segundo plano. Puedes cambiarlo luego en Ajustes.",
+    "notNow": "Ahora no",
+    "allow": "Continuar"
   }
 }

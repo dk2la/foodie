@@ -287,5 +287,13 @@
     "next": "Next",
     "finish": "Done",
     "ingredients": "Ingredients for this step"
+  },
+  "timerNotification": {
+    "body": "Step {{number}}: time's up",
+    "channel": "Step Timers",
+    "askTitle": "Get notified when a timer ends?",
+    "askMessage": "Foodie can tell you when a Step Timer ends, even if the app is in the background. You can change this later in Settings.",
+    "notNow": "Not now",
+    "allow": "Continue"
   }
 }

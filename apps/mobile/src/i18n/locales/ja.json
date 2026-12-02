@@ -287,5 +287,13 @@
     "next": "次へ",
     "finish": "完了",
     "ingredients": "このステップの材料"
+  },
+  "timerNotification": {
+    "body": "ステップ{{number}}：時間です",
+    "channel": "ステップタイマー",
+    "askTitle": "タイマー終了時に通知しますか？",
+    "askMessage": "アプリがバックグラウンドにあっても、ステップタイマーが終わったらFoodieがお知らせします。設定からあとで変更できます。",
+    "notNow": "今はしない",
+    "allow": "続ける"
   }
 }

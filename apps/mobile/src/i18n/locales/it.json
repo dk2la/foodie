@@ -287,5 +287,13 @@
     "next": "Avanti",
     "finish": "Fatto",
     "ingredients": "Ingredienti per questo passo"
+  },
+  "timerNotification": {
+    "body": "Passaggio {{number}}: tempo scaduto",
+    "channel": "Timer dei passaggi",
+    "askTitle": "Ricevere un avviso quando finisce un timer?",
+    "askMessage": "Foodie può avvisarti quando finisce il timer di un passaggio, anche se l'app è in background. Puoi cambiarlo in seguito nelle Impostazioni.",
+    "notNow": "Non ora",
+    "allow": "Continua"
   }
 }
