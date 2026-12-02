@@ -29,7 +29,7 @@ export type AuthConfig = {
  * Better Auth inside the API (ADR 0003). The app starts as a Guest via `POST /api/auth/sign-in/anonymous`
  * and sends the returned `set-auth-token` as `Authorization: Bearer <token>` on every call.
  *
- * A Guest links a sign-in method to the same User (ADR 0019): Apple or Google through
+ * A Guest links a sign-in method to the same User (ADR 0020): Apple or Google through
  * `POST /api/auth/link-social` with a native ID token, email through
  * `POST /api/auth/email-otp/request-email-change` + `/email-otp/change-email` with a one-time code.
  * When the identity already belongs to another User, linking answers 409; the app then offers to
