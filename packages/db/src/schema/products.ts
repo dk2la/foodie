@@ -1,4 +1,4 @@
-import { STORE_SECTIONS } from "@foodie/shared";
+import { ALLERGIES, DIET_TYPES, STORE_SECTIONS } from "@foodie/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -36,6 +36,13 @@ export const products = pgTable(
     storeSection: text({ enum: STORE_SECTIONS }).notNull().default("other"),
     /** Whether the Product is a Pantry Staple by default. */
     pantryStaple: boolean().notNull().default(false),
+    /**
+     * The strictest diet the Product fits, and the allergens it contains or may contain,
+     * derived from USDA by rules (ADR 0035). Null until the import has derived them: the diet
+     * and allergen filters treat such a Product as unknown.
+     */
+    diet: text({ enum: DIET_TYPES }),
+    allergens: text({ enum: ALLERGIES }).array(),
     searchVector: tsvector().generatedAlwaysAs(sql`to_tsvector('english', name)`),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -48,6 +55,20 @@ export const products = pgTable(
         STORE_SECTIONS.map((s) => sql.raw(`'${s}'`)),
         sql`, `,
       )})`,
+    ),
+    check(
+      "products_diet_check",
+      sql`${t.diet} in (${sql.join(
+        DIET_TYPES.map((d) => sql.raw(`'${d}'`)),
+        sql`, `,
+      )})`,
+    ),
+    check(
+      "products_allergens_check",
+      sql`${t.allergens} <@ array[${sql.join(
+        ALLERGIES.map((a) => sql.raw(`'${a}'`)),
+        sql`, `,
+      )}]::text[]`,
     ),
   ],
 );

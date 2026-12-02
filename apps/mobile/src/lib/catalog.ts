@@ -1,22 +1,25 @@
+import { NO_RECIPE_FILTERS, type RecipeFilters, recipeFiltersQuery } from "@foodie/shared";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 
 /**
  * Catalog Recipes in the UI language, a page at a time (the API falls back to English); with a
- * search query `q`, those matching it by title or Product, title matches first.
+ * search query `q`, those matching it by title or Product, title matches first; with `filters`,
+ * those passing them.
  */
-export function useCatalog(query = "") {
+export function useCatalog(query = "", filters: RecipeFilters = NO_RECIPE_FILTERS) {
   const { i18n } = useTranslation();
   const language = i18n.language;
   const q = query.trim();
+  const filterQuery = recipeFiltersQuery(filters);
   return useInfiniteQuery({
-    queryKey: ["catalog", language, q],
+    queryKey: ["catalog", language, q, filterQuery],
     initialPageParam: 0,
     placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }) => {
       const res = await api.catalog.$get(
-        { query: { offset: String(pageParam), ...(q ? { q } : {}) } },
+        { query: { ...filterQuery, offset: String(pageParam), ...(q ? { q } : {}) } },
         { headers: { "Accept-Language": language } },
       );
       if (res.status !== 200) throw new Error(`Loading the catalog failed with HTTP ${res.status}`);
@@ -38,6 +41,19 @@ export function useCatalogRecipe(id: string) {
         { headers: { "Accept-Language": language } },
       );
       if (res.status !== 200) throw new Error(`Loading the recipe failed with HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+}
+
+/** Tags and cuisines of the Catalog, to offer in the filter sheet. */
+export function useCatalogFacets() {
+  return useQuery({
+    queryKey: ["catalog", "facets"],
+    staleTime: 60 * 60_000,
+    queryFn: async () => {
+      const res = await api.catalog.facets.$get();
+      if (res.status !== 200) throw new Error(`Loading filters failed with HTTP ${res.status}`);
       return res.json();
     },
   });
