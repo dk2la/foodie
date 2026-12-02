@@ -183,6 +183,47 @@
     "sourceUrl": "원본 링크",
     "sourceAuthor": "작성자"
   },
+  "import": {
+    "open": "가져오기",
+    "title": "레시피 가져오기",
+    "intro": "레시피 페이지 링크를 붙여 넣으세요. 저장하기 전에 레시피를 확인합니다.",
+    "link": "링크",
+    "start": "가져오기",
+    "reading": "페이지를 읽는 중…",
+    "problem": {
+      "offline": "가져오기에는 인터넷 연결이 필요합니다.",
+      "invalid-link": "링크가 아닌 것 같습니다.",
+      "unavailable": "페이지를 열 수 없습니다. 링크를 확인하고 다시 시도하세요.",
+      "failed": "가져오기에 실패했습니다. 다시 시도하세요.",
+      "no-recipe": "이 페이지에서 레시피를 찾을 수 없습니다"
+    },
+    "noRecipe": {
+      "offer": "이 페이지에는 레시피 마크업이 없습니다. AI 가져오기로 레시피를 읽을 수 있습니다.",
+      "tryAi": "AI 가져오기 사용해 보기"
+    },
+    "ai": {
+      "title": "AI 가져오기",
+      "soon": "AI 가져오기가 곧 제공됩니다."
+    }
+  },
+  "importDraft": {
+    "title": "레시피 확인",
+    "from": "출처: {{url}}",
+    "confirm": "내 레시피에 저장",
+    "list": "가져옴, 확인 대기 중",
+    "untitled": "제목 없는 레시피",
+    "review": "확인하기",
+    "notFound": "가져온 레시피를 불러올 수 없습니다.",
+    "unmatched": "식품이 지정되지 않은 재료: {{count}}개. 각각 식품을 선택하거나 자유 입력으로 두세요.",
+    "unmatchedHint": "일치하는 식품이 없습니다: 목록에서 선택하거나 자유 입력으로 두세요",
+    "sourceLine": "페이지 원문: {{line}}",
+    "discard": "버리기",
+    "discarding": "버리는 중…",
+    "discardTitle": "가져온 레시피를 버릴까요?",
+    "discardMessage": "내 레시피에 저장되지 않습니다.",
+    "discardConfirm": "버리기",
+    "discardFailed": "버릴 수 없습니다. 다시 시도하세요."
+  },
   "recipeEdit": {
     "edit": "편집",
     "title": "레시피 편집",
@@ -325,6 +366,12 @@
     "cameraDenied": "사진을 찍으려면 설정에서 카메라 접근을 허용하세요.",
     "uploadFailed": "레시피는 저장되었지만 사진을 업로드하지 못했습니다. 편집에서 다시 시도하세요."
   },
+  "dailyNutrition": {
+    "title": "하루 영양",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "계산에서 제외됨: {{names}}",
+    "notLoaded": "온라인에서 불러오기 전까지 제외됨: {{titles}}"
+  },
   "plan": {
     "today": "오늘",
     "previousWeek": "이전 주",
@@ -342,6 +389,19 @@
     "lunch": "점심",
     "dinner": "저녁",
     "snack": "간식"
+  },
+  "mealSlotsEdit": {
+    "title": "식사 시간",
+    "name": "식사 시간 이름",
+    "newPlaceholder": "새 식사 시간",
+    "add": "추가",
+    "moveUp": "위로",
+    "moveDown": "아래로",
+    "remove": "{{slot}} 삭제",
+    "hasPlannedMeals": "이 식사 시간의 계획된 식사: {{count}}개. 어떻게 할까요?",
+    "moveTo": "{{slot}}(으)로 이동",
+    "deleteThem": "삭제하기",
+    "failed": "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
   },
   "nutritionist": {
     "new": "새 대화",

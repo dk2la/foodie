@@ -13,7 +13,7 @@ import { apiUrl, session } from "./session";
 export const api = hc<AppType>(apiUrl, { fetch: paywallOnProRequired(session.fetch, unlockPro) });
 
 /**
- * The session fetch for responses read as a stream (the Nutritionist's replies, ADR 0037):
+ * The session fetch for responses read as a stream (the Nutritionist's replies, ADR 0039):
  * React Native's own fetch cannot stream a response body, `expo/fetch` can.
  */
 export const streamingFetch = paywallOnProRequired(

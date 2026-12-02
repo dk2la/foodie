@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
+import { DailyNutrition } from "@/components/plan/daily-nutrition";
 import { formatDate, WeekStrip } from "@/components/week-strip";
 import { mealSlotName, useMealPlanWeek } from "@/lib/meal-plan";
 import { dayOf } from "@/lib/meal-plan-cache";
@@ -21,7 +22,22 @@ export default function PlanScreen() {
     <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-black">
       <View className="flex-row items-center justify-between px-4 py-3">
         <Text className="text-3xl font-semibold text-black dark:text-white">{t("tabs.plan")}</Text>
-        <Button variant="secondary" title={t("plan.today")} onPress={() => setDate(toIsoDate())} />
+        <View className="flex-row items-center gap-4">
+          <Link href="/plan/slots" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("mealSlotsEdit.title")}
+              hitSlop={12}
+            >
+              <Ionicons name="options-outline" size={24} color="#737373" />
+            </Pressable>
+          </Link>
+          <Button
+            variant="secondary"
+            title={t("plan.today")}
+            onPress={() => setDate(toIsoDate())}
+          />
+        </View>
       </View>
       <View className="px-4 pb-2">
         <WeekStrip selected={date} onSelect={setDate} />
@@ -38,6 +54,7 @@ export default function PlanScreen() {
           <Text className="text-lg font-medium text-black dark:text-white">
             {formatDate(date, i18n.language, { weekday: "long", day: "numeric", month: "long" })}
           </Text>
+          <DailyNutrition meals={week.data.plannedMeals.filter((m) => m.date === date)} />
           {dayOf(week.data, date).map(({ slot, meals }) => (
             <View key={slot.id} className="gap-2">
               <View className="flex-row items-center justify-between">

@@ -10,6 +10,7 @@ import { favoritesRoutes } from "./favorites.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { mealPlanRoutes } from "./meal-plan.js";
+import { mealSlotRoutes } from "./meal-slots.js";
 import { conversationsRoutes } from "./nutritionist/conversations.js";
 import { reportError } from "./observability.js";
 import type { PhotoStore } from "./photos.js";
@@ -122,6 +123,7 @@ export function createApp({
     .route("/links/catalog", catalogLinkRoutes(db))
     .route("/health-profile", healthProfileRoutes(db, authed))
     .route("/meal-plan", mealPlanRoutes(db, authed))
+    .route("/meal-slots", mealSlotRoutes(db, authed))
     .route(
       "/conversations",
       conversationsRoutes(db, authed, { requirePro: requirePro("nutritionist"), ai: aiGateway }),
