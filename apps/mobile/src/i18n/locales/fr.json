@@ -249,7 +249,8 @@
     "notCounted": "Non pris en compte : {{names}}",
     "noProduct": "aucun produit associé",
     "noQuantity": "sans quantité",
-    "noConversion": "conversion en grammes impossible"
+    "noConversion": "conversion en grammes impossible",
+    "shareLink": "Partager le lien"
   },
   "timerNotification": {
     "body": "Étape {{number}} : c'est l'heure",

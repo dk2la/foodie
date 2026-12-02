@@ -249,7 +249,8 @@
     "notCounted": "Не учтено в пищевой ценности: {{names}}",
     "noProduct": "продукт не найден",
     "noQuantity": "без количества",
-    "noConversion": "не перевести в граммы"
+    "noConversion": "не перевести в граммы",
+    "shareLink": "Поделиться ссылкой"
   },
   "timerNotification": {
     "body": "Шаг {{number}}: время вышло",
