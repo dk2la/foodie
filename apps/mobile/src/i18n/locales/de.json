@@ -11,6 +11,22 @@
     "empty": "Der Katalog ist noch leer.",
     "loadFailed": "Der Katalog konnte nicht geladen werden."
   },
+  "filters": {
+    "open": "Filter",
+    "title": "Filter",
+    "done": "Fertig",
+    "clearAll": "Alle löschen",
+    "remove": "Entfernt diesen Filter",
+    "time": "Gesamtzeit",
+    "upTo": "Bis {{count}} Min.",
+    "diet": "Ernährung",
+    "without": "Ohne",
+    "withoutItem": "Ohne {{name}}",
+    "dietNote": "Ernährungs- und Allergenfilter richten sich nach dem Produkt jeder Zutat und blenden Rezepte mit nicht erkannten Zutaten aus. Prüfe immer die Etiketten.",
+    "cuisine": "Küche",
+    "tags": "Tags",
+    "noMatch": "Keine Rezepte passen zu diesen Filtern."
+  },
   "favorites": {
     "title": "Favoriten",
     "add": "Zu Favoriten hinzufügen",
@@ -308,6 +324,12 @@
     "allow": "Weiter",
     "running": "Schritt {{number}}",
     "runningChannel": "Laufende Schritt-Timer"
+  },
+  "timerActivity": {
+    "step": "Schritt {{number}}",
+    "more": "+{{count}} weitere",
+    "paused": "Pausiert",
+    "timeUp": "Zeit ist um"
   },
   "onboarding": {
     "step": "Schritt {{current}} von {{total}}",

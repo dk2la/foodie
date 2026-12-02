@@ -11,6 +11,22 @@
     "empty": "カタログはまだ空です。",
     "loadFailed": "カタログを読み込めませんでした。"
   },
+  "filters": {
+    "open": "絞り込み",
+    "title": "絞り込み",
+    "done": "完了",
+    "clearAll": "すべてクリア",
+    "remove": "この条件を外します",
+    "time": "合計時間",
+    "upTo": "{{count}}分以内",
+    "diet": "食事スタイル",
+    "without": "除外",
+    "withoutItem": "{{name}}なし",
+    "dietNote": "食事スタイルとアレルゲンの絞り込みは各材料の食品をもとに判定し、認識できない材料を含むレシピは表示しません。必ず表示ラベルを確認してください。",
+    "cuisine": "料理ジャンル",
+    "tags": "タグ",
+    "noMatch": "条件に合うレシピはありません。"
+  },
   "favorites": {
     "title": "お気に入り",
     "add": "お気に入りに追加",
@@ -308,6 +324,12 @@
     "allow": "続ける",
     "running": "ステップ{{number}}",
     "runningChannel": "実行中のステップタイマー"
+  },
+  "timerActivity": {
+    "step": "ステップ {{number}}",
+    "more": "他 {{count}} 件",
+    "paused": "一時停止中",
+    "timeUp": "時間です"
   },
   "onboarding": {
     "step": "ステップ {{current}}/{{total}}",
