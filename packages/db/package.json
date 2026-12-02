@@ -17,6 +17,7 @@
     "test": "vitest run --passWithNoTests",
     "db:generate": "drizzle-kit generate",
     "products:import": "tsx src/cli/import-products.ts",
+    "products:translate": "tsx src/cli/translate-products.ts",
     "usda:curate": "tsx src/cli/curate-usda.ts"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "postgres": "^3.4.10"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@types/node": "^24.0.0",
     "drizzle-kit": "^0.31.11",
     "fflate": "^0.8.3",
