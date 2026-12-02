@@ -530,5 +530,12 @@
     "haveAtHome": "Suelo tenerlo en casa",
     "needToBuy": "Añadir a la lista",
     "cancel": "Cancelar"
+  },
+  "importNotification": {
+    "channel": "Notificaciones de importación",
+    "askTitle": "¿Te avisamos cuando la importación esté lista?",
+    "askMessage": "Foodie puede avisarte cuando la receta esté lista para revisar, aunque salgas de la app. Puedes cambiarlo luego en Ajustes.",
+    "notNow": "Ahora no",
+    "allow": "Continuar"
   }
 }

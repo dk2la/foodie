@@ -1,4 +1,11 @@
-import { createAiGateway, importJobRunner, initSentry, readAiConfig } from "@foodie/api/worker";
+import {
+  createAiGateway,
+  importJobRunner,
+  initSentry,
+  pushNotifier,
+  readAiConfig,
+  readPushSender,
+} from "@foodie/api/worker";
 import { createDb } from "@foodie/db";
 import { serve } from "@hono/node-server";
 import { createWorkerApp } from "./app.js";
@@ -23,6 +30,8 @@ const run = db
       ai: ai ? createAiGateway(db, ai) : null,
       fetchVideo: ytDlpFetcher(),
       fetchAudio: audioFetcher(),
+      // "Recipe imported" / "Import didn't work" to the User's devices (ADR 0057).
+      notify: pushNotifier(db, readPushSender(process.env)),
     })
   : async () => {
       throw new Error("DATABASE_URL is not set");

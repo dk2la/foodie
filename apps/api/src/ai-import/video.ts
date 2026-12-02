@@ -1,4 +1,4 @@
-// Video AI Import (ADR 0010, ADR 0052, ADR 0058): the worker reads a video page's text (title,
+// Video AI Import (ADR 0010, ADR 0052, ADR 0059): the worker reads a video page's text (title,
 // description, subtitles) with yt-dlp and the job feeds it to the same pipeline as pasted
 // text. Only a video with neither description nor subtitles has its audio downloaded, and only
 // for the request: it goes to a multimodal model and is never stored.

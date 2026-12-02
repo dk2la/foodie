@@ -530,5 +530,12 @@
     "haveAtHome": "집에 늘 있어요",
     "needToBuy": "목록에 추가",
     "cancel": "취소"
+  },
+  "importNotification": {
+    "channel": "가져오기 알림",
+    "askTitle": "가져오기가 끝나면 알려 드릴까요?",
+    "askMessage": "앱을 나가 있어도 레시피를 확인할 수 있게 되면 Foodie가 알려 드려요. 나중에 설정에서 바꿀 수 있어요.",
+    "notNow": "나중에",
+    "allow": "계속"
   }
 }
