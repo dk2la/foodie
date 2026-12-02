@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
 
 export default function CatalogScreen() {
-  return <PlaceholderScreen title="Catalog" />;
+  const { t } = useTranslation();
+  return <PlaceholderScreen title={t("tabs.catalog")} />;
 }

@@ -1,0 +1,15 @@
+{
+  "tabs": {
+    "catalog": "カタログ",
+    "recipes": "レシピ",
+    "plan": "献立",
+    "shopping": "買い物",
+    "profile": "プロフィール"
+  },
+  "profile": {
+    "language": "言語",
+    "apiStatus": "API：{{status}}",
+    "apiChecking": "確認中…",
+    "apiUnreachable": "接続できません"
+  }
+}
