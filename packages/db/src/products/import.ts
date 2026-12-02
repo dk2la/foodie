@@ -28,6 +28,8 @@ export async function importProducts(db: Db, seed: readonly ProductRow[]): Promi
             densityGPerMl: sql`excluded.density_g_per_ml`,
             storeSection: sql`excluded.store_section`,
             pantryStaple: sql`excluded.pantry_staple`,
+            diet: sql`excluded.diet`,
+            allergens: sql`excluded.allergens`,
             updatedAt: sql`now()`,
           },
         });

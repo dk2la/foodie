@@ -1,4 +1,9 @@
-import type { RecipeSummary } from "@foodie/shared";
+import {
+  activeFilterCount,
+  NO_RECIPE_FILTERS,
+  type RecipeFilters,
+  type RecipeSummary,
+} from "@foodie/shared";
 import { Image } from "expo-image";
 import { Link, useRouter } from "expo-router";
 import { type ReactNode, useState } from "react";
@@ -7,11 +12,12 @@ import { ActivityIndicator, Pressable, SectionList, Text, View } from "react-nat
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FavoriteButton } from "@/components/favorite-button";
 import { Button } from "@/components/form-fields";
+import { ActiveFilters, FilterButton, FilterSheet } from "@/components/recipe-filters";
 import { SearchField } from "@/components/search-field";
 import { useFavorites } from "@/lib/favorites";
 import { useImportDrafts } from "@/lib/imports";
 import { minutesOf } from "@/lib/recipe-card";
-import { useRecipes } from "@/lib/recipes";
+import { useRecipeFacets, useRecipes } from "@/lib/recipes";
 import { useDebounced } from "@/lib/use-debounced";
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -28,12 +34,17 @@ export default function RecipesScreen() {
   const [search, setSearch] = useState("");
   const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
   const searching = query.trim() !== "";
-  const recipes = useRecipes(query);
+  const [filters, setFilters] = useState<RecipeFilters>(NO_RECIPE_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtered = activeFilterCount(filters) > 0;
+  const facets = useRecipeFacets();
+  const recipes = useRecipes(query, filters);
   const favorites = useFavorites();
 
-  // Favorites show when there are some and no search; Personal Recipes always, with a hint when empty.
+  // Favorites show when there are some and no search or filter; Personal Recipes always, with a
+  // hint when empty.
   const sections: Section[] = [
-    ...(!searching && favorites.data?.length
+    ...(!searching && !filtered && favorites.data?.length
       ? [{ key: "favorites" as const, data: favorites.data }]
       : []),
     { key: "personal", data: recipes.data ?? [] },
@@ -45,7 +56,8 @@ export default function RecipesScreen() {
         <Text className="text-3xl font-semibold text-black dark:text-white">
           {t("tabs.recipes")}
         </Text>
-        <View className="flex-row gap-2">
+        <View className="flex-row items-center gap-2">
+          <FilterButton filters={filters} onPress={() => setFiltersOpen(true)} />
           <Button
             variant="secondary"
             title={t("import.open")}
@@ -55,6 +67,14 @@ export default function RecipesScreen() {
         </View>
       </View>
       <SearchField value={search} onChange={setSearch} />
+      <ActiveFilters filters={filters} onChange={setFilters} />
+      <FilterSheet
+        visible={filtersOpen}
+        filters={filters}
+        facets={facets.data}
+        onChange={setFilters}
+        onClose={() => setFiltersOpen(false)}
+      />
       {recipes.isPending ? (
         <ActivityIndicator className="mt-8" />
       ) : recipes.isError ? (
@@ -86,7 +106,11 @@ export default function RecipesScreen() {
           renderSectionFooter={({ section }) =>
             section.key === "personal" && !section.data.length ? (
               <Text className="mt-4 text-center text-base text-neutral-500">
-                {searching ? t("search.noResults") : t("recipes.empty")}
+                {searching
+                  ? t("search.noResults")
+                  : filtered
+                    ? t("filters.noMatch")
+                    : t("recipes.empty")}
               </Text>
             ) : null
           }
