@@ -217,5 +217,20 @@
     "timerDone": "Zeit ist um",
     "sourceBy": "Von {{author}}",
     "openSource": "Original öffnen"
+  },
+  "onboarding": {
+    "step": "Schritt {{current}} von {{total}}",
+    "languageTitle": "Wähle deine Sprache",
+    "goalTitle": "Was ist dein Ziel?",
+    "dietTitle": "Was isst du?",
+    "dietHint": "Wir blenden Rezepte aus, die nicht zu deiner Ernährung und deinen Allergien passen.",
+    "measurementsTitle": "Deine Körpermaße",
+    "measurementsHint": "Optional. Damit werden deine Tagesziele berechnet.",
+    "consentNeeded": "Deine Antworten werden nur mit deiner Einwilligung im Gesundheitsprofil gespeichert. Ohne sie kannst du sie später im Profil ausfüllen.",
+    "next": "Weiter",
+    "skip": "Überspringen",
+    "finish": "Fertig",
+    "notNow": "Nicht jetzt",
+    "continueWithoutSaving": "Ohne Speichern fortfahren"
   }
 }

@@ -217,5 +217,20 @@
     "timerDone": "시간이 다 됐어요",
     "sourceBy": "작성자: {{author}}",
     "openSource": "원본 열기"
+  },
+  "onboarding": {
+    "step": "{{total}}단계 중 {{current}}단계",
+    "languageTitle": "언어 선택",
+    "goalTitle": "목표가 무엇인가요?",
+    "dietTitle": "무엇을 드시나요?",
+    "dietHint": "식단과 알레르기에 맞지 않는 레시피는 숨겨 드릴게요.",
+    "measurementsTitle": "신체 측정값",
+    "measurementsHint": "선택 사항입니다. 일일 목표 계산에 사용됩니다.",
+    "consentNeeded": "답변은 동의한 경우에만 건강 프로필에 저장됩니다. 동의하지 않으면 나중에 프로필에서 입력할 수 있습니다.",
+    "next": "다음",
+    "skip": "건너뛰기",
+    "finish": "완료",
+    "notNow": "나중에",
+    "continueWithoutSaving": "저장하지 않고 계속"
   }
 }

@@ -175,7 +175,7 @@ export function Button({
   title: string;
   onPress: () => void;
   disabled?: boolean;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "destructive";
 }) {
   return (
     <Pressable
@@ -190,7 +190,11 @@ export function Button({
     >
       <Text
         className={`text-base font-medium ${
-          variant === "primary" ? "text-white dark:text-black" : "text-black dark:text-white"
+          variant === "primary"
+            ? "text-white dark:text-black"
+            : variant === "destructive"
+              ? "text-red-600"
+              : "text-black dark:text-white"
         }`}
       >
         {title}
