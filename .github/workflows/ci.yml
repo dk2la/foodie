@@ -48,5 +48,14 @@ jobs:
           done
           cat health.json
           grep -q '"commit":"${{ github.sha }}"' health.json
+      - name: Check that sharp resizes images in the image
+        run: |
+          docker run --rm -w /app foodie-api:ci node -e "
+            require('sharp')({ create: { width: 64, height: 48, channels: 3, background: '#c84' } })
+              .jpeg().toBuffer()
+              .then((jpeg) => require('sharp')(jpeg).resize(32).webp().toBuffer())
+              .then((webp) => console.log('sharp ok,', webp.length, 'bytes of WebP'))
+              .catch((error) => { console.error(error); process.exit(1); });
+          "
       - if: failure()
         run: docker logs api || true
