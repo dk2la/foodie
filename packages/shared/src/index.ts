@@ -1,4 +1,5 @@
 export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
+export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
   dailyNutrition,
   type Nutrition,
@@ -20,8 +21,6 @@ export {
   type ShoppingProduct,
 } from "./shopping-list.js";
 export {
-  LANGUAGES,
-  type Language,
   STORE_SECTIONS,
   type StoreSection,
   storeSectionName,
