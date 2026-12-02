@@ -177,21 +177,3 @@ export function videoPlatformOf(link: string): VideoPlatform | null {
   }
   return null;
 }
-
-/**
- * Where an Import read its Recipe from, for its success rate (ADR 0010): a page (Site Import),
- * a video platform, or pasted text. Pasted text counts as text even when it names its link.
- */
-export const IMPORT_SOURCES = ["site", "youtube", "tiktok", "instagram", "text"] as const;
-export type ImportSource = (typeof IMPORT_SOURCES)[number];
-
-/** The source of an AI Import job; a video link of no known platform cannot be stored. */
-export function importSourceOf(job: {
-  kind: ImportJobKind;
-  sourceUrl: string | null;
-}): ImportSource {
-  if (job.kind === "text") return "text";
-  const platform = job.sourceUrl ? videoPlatformOf(job.sourceUrl) : null;
-  if (!platform) throw new Error(`A video import job without a video link: ${job.sourceUrl}`);
-  return platform;
-}

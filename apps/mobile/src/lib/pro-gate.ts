@@ -1,14 +1,10 @@
 // The client side of Pro (ADR 0008, 0014): a feature asks for Pro, and a User without it
 // sees the paywall. Kept free of React Native so it can be tested on its own.
 
+import type { PaywallOutcomeName } from "@foodie/shared";
+
 /** How the paywall ended. `already-pro`: the store already has Pro, so it was not shown. */
-export type PaywallOutcome =
-  | "purchased"
-  | "restored"
-  | "already-pro"
-  | "cancelled"
-  | "error"
-  | "unavailable";
+export type PaywallOutcome = PaywallOutcomeName;
 
 const UNLOCKING: ReadonlySet<PaywallOutcome> = new Set(["purchased", "restored", "already-pro"]);
 

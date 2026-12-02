@@ -120,6 +120,11 @@ export function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** The number of days from `from` to `to` (negative if `to` is earlier). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
 /** The Monday of the week `date` is in. */
 export function weekStart(date: string): string {
   const weekday = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = Sunday
@@ -137,7 +142,7 @@ export function toIsoDate(date: Date = new Date()): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-const isoDateSchema = z.string().refine(isIsoDate, "must be a date as YYYY-MM-DD");
+export const isoDateSchema = z.string().refine(isIsoDate, "must be a date as YYYY-MM-DD");
 
 /**
  * A Planned Meal to add. The app picks `id`, so an add queued offline and sent twice is saved once.

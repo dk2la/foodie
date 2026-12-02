@@ -1,10 +1,4 @@
-import {
-  createAiGateway,
-  createAnalytics,
-  importJobRunner,
-  initSentry,
-  readAiConfig,
-} from "@foodie/api/worker";
+import { createAiGateway, importJobRunner, initSentry, readAiConfig } from "@foodie/api/worker";
 import { createDb } from "@foodie/db";
 import { serve } from "@hono/node-server";
 import { createWorkerApp } from "./app.js";
@@ -24,12 +18,7 @@ const ai = readAiConfig(process.env);
 if (db && !ai) console.warn("OPENROUTER_API_KEY is not set: every import job will fail");
 
 const run = db
-  ? importJobRunner(db, {
-      ai: ai ? createAiGateway(db, ai) : null,
-      fetchVideo: ytDlpFetcher(),
-      // Import outcomes go to PostHog with POSTHOG_KEY, like the API's (ADR 0055).
-      analytics: createAnalytics(process.env),
-    })
+  ? importJobRunner(db, { ai: ai ? createAiGateway(db, ai) : null, fetchVideo: ytDlpFetcher() })
   : async () => {
       throw new Error("DATABASE_URL is not set");
     };

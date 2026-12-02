@@ -5,5 +5,4 @@ export { createAiGateway, readAiConfig } from "./ai.js";
 export { importJobRunner } from "./ai-import/ai-import.js";
 export type { ImportJobRunner } from "./ai-import/import-queue.js";
 export { VideoFetchError, type VideoFetcher, type VideoInfo } from "./ai-import/video.js";
-export { createAnalytics } from "./analytics.js";
 export { initSentry, reportError } from "./observability.js";

@@ -35,4 +35,17 @@ describe("createAnalytics", () => {
     );
     expect(connect).not.toHaveBeenCalled();
   });
+
+  it("never throws when PostHog fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const analytics = createAnalytics({ NODE_ENV: "production", POSTHOG_KEY: "phc_test" }, () =>
+      vi.fn(async () => {
+        throw new Error("offline");
+      }),
+    );
+
+    await expect(analytics.track("user-1", "app_opened", {})).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
 });

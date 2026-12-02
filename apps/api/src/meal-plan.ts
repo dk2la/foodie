@@ -16,6 +16,7 @@ import {
 import { zValidator } from "@hono/zod-validator";
 import { and, asc, eq, gte, inArray, isNull, lt, lte, max, or, type SQL, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
+import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
 import {
   isUuid,
@@ -81,6 +82,9 @@ export function mealPlanRoutes(db: Db | null, authed: MiddlewareHandler<CallerEn
         );
         switch (result.status) {
           case "created":
+            await analytics.track(c.var.caller.userId, "planned_meal_added", {
+              household_id: c.var.caller.householdId,
+            });
             return c.json(result.plannedMeal, 201);
           case "exists":
             return c.json(result.plannedMeal, 200);

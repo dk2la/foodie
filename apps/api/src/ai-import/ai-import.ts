@@ -6,7 +6,7 @@ import {
   type ImportJob,
   type ImportJobError,
   type ImportJobKind,
-  importSourceOf,
+  type ImportSource,
   type Language,
   videoPlatformOf,
 } from "@foodie/shared";
@@ -16,9 +16,8 @@ import { and, desc, eq, gt, isNotNull, ne, or } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
-import type { Analytics } from "../analytics.js";
+import { analytics } from "../analytics.js";
 import type { CallerEnv } from "../caller.js";
-import { trackImport } from "../import-outcome.js";
 import { LANGUAGE_NAMES } from "../language.js";
 import { PRO_REQUIRED } from "../pro.js";
 import { isUuid, need, requestLanguage } from "../recipes.js";
@@ -50,8 +49,6 @@ export type AiImportDeps = {
   ai: AiGateway | null;
   /** Null when no queue is configured (production without Cloud Tasks): starting answers 503. */
   queue: ImportQueue | null;
-  /** Records each finished import's source and outcome (ADR 0055). */
-  analytics: Analytics;
 };
 
 type NewJob = { kind: ImportJobKind; input: string | null; sourceUrl: string | null };
@@ -61,10 +58,7 @@ type NewJob = { kind: ImportJobKind; input: string | null; sourceUrl: string | n
  * /imports/ai/jobs[/:id]` follow them, `DELETE /imports/ai/jobs/:id` dismisses one. Mounted
  * behind `authed`.
  */
-export function aiImportRoutes(
-  db: Db | null,
-  { requireAccess, ai, queue, analytics }: AiImportDeps,
-) {
+export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiImportDeps) {
   /** Checks the limits, stores the job and enqueues it: 202 with the job, or why not. */
   async function start(c: Context<ImportAccessEnv>, job: NewJob) {
     if (!ai || !queue) return c.json({ error: "ai is not configured" as const }, 503);
@@ -97,7 +91,7 @@ export function aiImportRoutes(
       await queue.enqueue(row.id);
     } catch (error) {
       // A job that never reaches the queue would only time out: fail it now.
-      await failJob(need(db), analytics, row.id, "failed");
+      await fail(need(db), row.id, "failed");
       throw error;
     }
     return c.json(toJob(row), 202);
@@ -157,16 +151,14 @@ export function aiImportRoutes(
         .orderBy(desc(importJobs.createdAt))
         .limit(50);
       // A lost job is failed for good, which gives its Trial Import back.
-      for (const row of rows) {
-        if (isLost(row)) await failJob(need(db), analytics, row.id, "failed");
-      }
+      for (const row of rows) if (isLost(row)) await fail(need(db), row.id, "failed");
       return c.json({ jobs: rows.map(toJob) }, 200);
     })
     .get("/jobs/:id", async (c) => {
       const row = await householdJob(c);
       if (!row) return c.json({ error: "not found" as const }, 404);
       // A lost job is failed for good, which gives its Trial Import back.
-      if (isLost(row)) await failJob(need(db), analytics, row.id, "failed");
+      if (isLost(row)) await fail(need(db), row.id, "failed");
       return c.json(toJob(row), 200);
     })
     .delete("/jobs/:id", async (c) => {
@@ -214,8 +206,6 @@ export type ImportJobRunnerDeps = {
   ai: AiGateway | null;
   /** yt-dlp in the worker; the API process has none (`noVideoFetcher`). */
   fetchVideo: VideoFetcher;
-  /** Records each finished import's source and outcome (ADR 0055). */
-  analytics: Analytics;
 };
 
 /**
@@ -223,11 +213,7 @@ export type ImportJobRunnerDeps = {
  * job that is not `processing` is left alone, so a repeated delivery does nothing. Throws only
  * when the database fails, so the queue retries.
  */
-export function importJobRunner(
-  db: Db,
-  { ai, fetchVideo, analytics }: ImportJobRunnerDeps,
-): ImportJobRunner {
-  const fail = (jobId: string, error: ImportJobError) => failJob(db, analytics, jobId, error);
+export function importJobRunner(db: Db, { ai, fetchVideo }: ImportJobRunnerDeps): ImportJobRunner {
   return async (jobId) => {
     const [job] = await db
       .select()
@@ -235,14 +221,14 @@ export function importJobRunner(
       .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")));
     if (!job) return;
     // The app already shows it as failed; a late run must not surprise the User.
-    if (isLost(job)) return fail(jobId, "failed");
+    if (isLost(job)) return fail(db, jobId, "failed");
     const language = job.language as Language;
 
     let text: string;
     // Pasted text keeps the link it was copied from, if the user came from a failed import.
     let source: ImportDraftContent["source"] = { url: job.sourceUrl, author: null };
     if (job.kind === "video") {
-      if (!job.sourceUrl) return fail(jobId, "failed");
+      if (!job.sourceUrl) return fail(db, jobId, "failed");
       let video: Awaited<ReturnType<VideoFetcher>>;
       try {
         video = await fetchVideo(job.sourceUrl);
@@ -251,11 +237,11 @@ export function importJobRunner(
           console.error(`Import job ${jobId}: reading the video failed`, error);
           Sentry.captureException(error);
         }
-        return fail(jobId, "video_unavailable");
+        return fail(db, jobId, "video_unavailable");
       }
       const read = videoText(video);
       // #66: transcribe the audio of a video with neither description nor subtitles.
-      if (read === null) return fail(jobId, "no_recipe");
+      if (read === null) return fail(db, jobId, "no_recipe");
       text = read;
       source = { url: video.url, author: video.author };
     } else {
@@ -273,17 +259,17 @@ export function importJobRunner(
         prompt: text,
       });
     } catch (error) {
-      if (error instanceof AiBudgetError) return fail(jobId, "ai_unavailable");
-      if (error instanceof AiQuotaError) return fail(jobId, "quota_exceeded");
+      if (error instanceof AiBudgetError) return fail(db, jobId, "ai_unavailable");
+      if (error instanceof AiQuotaError) return fail(db, jobId, "quota_exceeded");
       // A failed model call, or anything else: the job must not stay `processing`.
       if (!(error instanceof AiFailedError)) console.error(`Import job ${jobId} failed`, error);
       Sentry.captureException(error);
-      return fail(jobId, "failed");
+      return fail(db, jobId, "failed");
     }
-    if (!answer.recipe) return fail(jobId, "no_recipe");
+    if (!answer.recipe) return fail(db, jobId, "no_recipe");
 
     const content = await draftFrom(db, answer.recipe, language, source);
-    const succeeded = await db.transaction(async (tx) => {
+    const ready = await db.transaction(async (tx) => {
       const [draft] = await tx
         .insert(importDrafts)
         .values({ householdId: job.householdId, content })
@@ -298,15 +284,17 @@ export function importJobRunner(
       if (finished.length === 0) await tx.delete(importDrafts).where(eq(importDrafts.id, draft.id));
       return finished.length > 0;
     });
-    if (succeeded) await trackImport(analytics, job.userId, importSourceOf(job), null);
+    if (ready) {
+      await analytics.track(job.userId, "import_finished", {
+        source: importSourceOf(job),
+        outcome: "draft",
+      });
+    }
   };
 }
 
-/**
- * Marks a `processing` job failed and records the outcome; a failed import does not use up a
- * Trial Import. A job already finished is left alone, so each outcome is recorded once.
- */
-async function failJob(db: Db, analytics: Analytics, jobId: string, error: ImportJobError) {
+/** Marks a `processing` job failed; a failed import does not use up a Trial Import. */
+async function fail(db: Db, jobId: string, error: ImportJobError) {
   const failed = await db.transaction(async (tx) => {
     const [row] = await tx
       .update(importJobs)
@@ -321,7 +309,18 @@ async function failJob(db: Db, analytics: Analytics, jobId: string, error: Impor
     if (row?.trial) await giveBackTrialImport(tx, row.userId);
     return row;
   });
-  if (failed) await trackImport(analytics, failed.userId, importSourceOf(failed), error);
+  if (failed) {
+    await analytics.track(failed.userId, "import_finished", {
+      source: importSourceOf(failed),
+      outcome: error,
+    });
+  }
+}
+
+/** Where a job's text came from, for import success rate per source: `text` or the platform. */
+function importSourceOf(job: { kind: ImportJobKind; sourceUrl: string | null }): ImportSource {
+  if (job.kind === "text") return "text";
+  return (job.sourceUrl && videoPlatformOf(job.sourceUrl)) || "video";
 }
 
 function systemPrompt(language: Language, kind: ImportJobKind): string {

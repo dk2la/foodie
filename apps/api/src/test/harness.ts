@@ -1,11 +1,9 @@
 import { createDb, schema } from "@foodie/db";
-import type { AnalyticsEventName, AnalyticsEvents } from "@foodie/shared";
 import { eq } from "drizzle-orm";
 import { testClient } from "hono/testing";
 import { afterAll, inject } from "vitest";
 import { createMemoryQueue } from "../ai-import/import-queue.js";
 import { VideoFetchError, type VideoInfo } from "../ai-import/video.js";
-import type { Analytics } from "../analytics.js";
 import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
@@ -64,19 +62,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
   const importQueue = createMemoryQueue();
   /** Videos AI Import can "read": link → what yt-dlp would have found. Any other link fails. */
   const videos = new Map<string, VideoInfo>();
-  /** Product events the app sent, in order, instead of PostHog. */
-  const events: { userId: string; event: AnalyticsEventName; properties: unknown }[] = [];
-  const analytics: Analytics = {
-    async track<E extends AnalyticsEventName>(
-      userId: string,
-      event: E,
-      properties: AnalyticsEvents[E],
-    ) {
-      events.push({ userId, event, properties });
-    },
-  };
   const app = createApp({
-    analytics,
     db,
     auth,
     pro,
@@ -171,6 +157,5 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     /** Queued AI Import jobs; `importQueue.runAll()` runs them. */
     importQueue,
     videos,
-    events,
   };
 }

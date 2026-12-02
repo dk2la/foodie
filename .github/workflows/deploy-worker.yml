@@ -70,7 +70,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           # Optional: the same Sentry project as the API. See docs/observability.md.
           SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
-          # Optional: import outcomes per source go to the same PostHog project as the API's.
+          # Optional: import and AI cost events, like the API's.
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
         run: |

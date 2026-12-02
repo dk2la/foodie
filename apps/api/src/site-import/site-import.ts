@@ -7,14 +7,15 @@ import {
   type Language,
   parseIngredientLine,
   recipeInputSchema,
+  videoPlatformOf,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { type AiImportDeps, aiImportRoutes } from "../ai-import/ai-import.js";
+import { analytics } from "../analytics.js";
 import type { CallerEnv } from "../caller.js";
-import { trackImport } from "../import-outcome.js";
 import { getLanguage } from "../language.js";
 import { createRecipe, UnknownProductError } from "../recipes.js";
 import { PageFetchError, type PageFetcher } from "./fetch-page.js";
@@ -44,13 +45,13 @@ export function importsRoutes(
       } catch (error) {
         if (!(error instanceof PageFetchError)) throw error;
         if (error.reason === "invalid-url") return c.json({ error: "invalid url" as const }, 400);
-        await trackImport(aiImport.analytics, userId, "site", "page_unavailable");
+        await analytics.track(userId, "import_finished", { source: "site", outcome: error.reason });
         return c.json({ error: "page unavailable" as const, reason: error.reason }, 422);
       }
       const recipe = readSchemaOrgRecipe(page.html);
       // The app then offers AI Import instead.
       if (!recipe) {
-        await trackImport(aiImport.analytics, userId, "site", "no_recipe");
+        await analytics.track(userId, "import_finished", { source: "site", outcome: "no_recipe" });
         return c.json({ error: "no recipe found" as const }, 422);
       }
 
@@ -61,7 +62,7 @@ export function importsRoutes(
         .values({ householdId, content })
         .returning();
       if (!row) throw new Error("Import Draft insert returned no row");
-      await trackImport(aiImport.analytics, userId, "site", null);
+      await analytics.track(userId, "import_finished", { source: "site", outcome: "draft" });
       return c.json(toDraft(row), 201);
     })
     .get("/drafts", async (c) => {
@@ -116,6 +117,10 @@ export function importsRoutes(
             { language: "en", photos: null },
           );
           await need(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
+          await analytics.track(c.var.caller.userId, "recipe_created", {
+            household_id: householdId,
+            source: source.url ? (videoPlatformOf(source.url) ?? "site") : "text",
+          });
           return c.json(recipe, 201);
         } catch (error) {
           if (error instanceof UnknownProductError) {

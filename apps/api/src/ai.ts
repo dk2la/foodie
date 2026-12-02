@@ -11,6 +11,7 @@ import {
 } from "ai";
 import { and, count, eq, gt, gte, lt, min, sql } from "drizzle-orm";
 import type { z } from "zod";
+import { analytics } from "./analytics.js";
 
 // The AI gateway (ADR 0008, ADR 0025, ADR 0029): every request to a language model goes through
 // `generateObject` or `streamText` here. It checks the AI Budget and the User's Quotas, picks the model for the task from server
@@ -260,6 +261,13 @@ export function createAiGateway(db: Db, config: AiConfig): AiGateway {
           },
         });
       return monthSpend(tx, at);
+    });
+    await analytics.track(userId, "ai_request", {
+      task,
+      model,
+      cost_usd: costUsd,
+      input_tokens: inputTokens,
+      output_tokens: outputTokens,
     });
     const budgetUsd = config.monthlyBudgetUsd;
     if (spentUsd >= budgetUsd && spentUsd - costUsd < budgetUsd) {

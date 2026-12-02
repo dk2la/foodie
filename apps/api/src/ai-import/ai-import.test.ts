@@ -85,21 +85,6 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     );
   }
 
-  /** The `import_finished` events sent for the User, as `[source, error]`. */
-  function outcomes(userId: string) {
-    return api.events
-      .filter((e) => e.userId === userId && e.event === "import_finished")
-      .map((e) => {
-        const { source, succeeded, error } = e.properties as {
-          source: string;
-          succeeded: boolean;
-          error: string | null;
-        };
-        expect(succeeded).toBe(error === null);
-        return [source, error];
-      });
-  }
-
   async function started(client: Client, text = PASTED) {
     const res = await start(client, text);
     expect(res.status).toBe(202);
@@ -181,7 +166,7 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
   });
 
   it("keeps the link pasted text was copied from as the draft's Source", async () => {
-    const { client, userId } = await guest({ pro: true });
+    const { client } = await guest({ pro: true });
     const res = await start(client, PASTED, "ru", "https://www.tiktok.com/@chef/video/1");
     expect(res.status).toBe(202);
     if (res.status !== 202) throw new Error("unreachable");
@@ -200,8 +185,6 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
       url: "https://www.tiktok.com/@chef/video/1",
       author: null,
     });
-    // Pasted text counts as text, wherever it was copied from.
-    expect(outcomes(userId)).toEqual([["text", null]]);
     expect((await start(client, PASTED, "ru", "javascript:alert(1)")).status).toBe(400);
   });
 
@@ -484,23 +467,6 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
         error: "video_unavailable",
       });
       expect(api.ai.calls).toEqual([]);
-    });
-
-    it("records each import's source and outcome once", async () => {
-      const { client, userId } = await guest({ pro: true });
-
-      await startedVideo(client);
-      const blocked = await startedVideo(client, "https://www.instagram.com/reel/blocked/");
-      await started(client);
-      await api.importQueue.runAll();
-      // Asking about a finished job again records nothing more.
-      await job(client, blocked.id);
-
-      expect(outcomes(userId)).toEqual([
-        ["youtube", null],
-        ["instagram", "video_unavailable"],
-        ["text", null],
-      ]);
     });
 
     it("fails with no_recipe when the video has neither description nor subtitles", async () => {

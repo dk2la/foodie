@@ -1,3 +1,5 @@
+import type { AnalyticsEvents } from "@foodie/shared";
+
 // RevenueCat webhook events and what each one does to an entitlement (ADR 0008).
 // Event reference: https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields
 
@@ -13,6 +15,10 @@ export type RevenueCatEvent = {
   cancel_reason?: string;
   transferred_from?: string[];
   transferred_to?: string[];
+  /** `TRIAL`, `INTRO`, `NORMAL`, ... */
+  period_type?: string;
+  /** On a RENEWAL: the free trial has turned into a paid period. */
+  is_trial_conversion?: boolean;
 };
 
 /** New access for one User: the entitlement is active until `expiresAt` (null: forever). */
@@ -60,6 +66,45 @@ export function entitlementUpdates(
     return [{ userId, expiresAt: expiration && expiration < at ? expiration : at }];
   }
   return [];
+}
+
+type ProAnalyticsEvent = {
+  [E in "pro_purchased" | "pro_renewed" | "pro_expired"]: {
+    userId: string;
+    event: E;
+    properties: AnalyticsEvents[E];
+  };
+}["pro_purchased" | "pro_renewed" | "pro_expired"];
+
+/**
+ * The product event the webhook event means for `entitlement`, if any: purchases, renewals and
+ * expirations, for the conversion to Pro in PostHog. Anonymous RevenueCat users are skipped.
+ */
+export function analyticsEventOf(
+  event: RevenueCatEvent,
+  entitlement: string,
+): ProAnalyticsEvent | null {
+  const userId = event.app_user_id;
+  if (!userId || userId.startsWith("$RCAnonymousID")) return null;
+  if (!event.entitlement_ids?.includes(entitlement)) return null;
+  switch (event.type) {
+    case "INITIAL_PURCHASE":
+      return {
+        userId,
+        event: "pro_purchased",
+        properties: { trial: event.period_type === "TRIAL" },
+      };
+    case "RENEWAL":
+      return {
+        userId,
+        event: "pro_renewed",
+        properties: { trial_conversion: event.is_trial_conversion === true },
+      };
+    case "EXPIRATION":
+      return { userId, event: "pro_expired", properties: {} };
+    default:
+      return null;
+  }
 }
 
 /** The event inside a webhook body, or null when the body is not a RevenueCat event. */
