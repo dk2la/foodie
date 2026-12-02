@@ -303,5 +303,23 @@
     "remove": "Quitar la foto",
     "cameraDenied": "Permite el acceso a la cámara en Ajustes para hacer una foto.",
     "uploadFailed": "La receta se ha guardado, pero la foto no se pudo subir. Inténtalo de nuevo desde Editar."
+  },
+  "plan": {
+    "today": "Hoy",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "loadFailed": "No se pudo cargar el plan de comidas.",
+    "addTo": "Añadir a {{slot}}",
+    "nothingPlanned": "Nada planificado",
+    "addTitle": "Añadir al plan de comidas",
+    "noRecipes": "Aún no hay recetas. Crea una primero en Recetas.",
+    "addToPlan": "Añadir al plan de comidas",
+    "noCatalogRecipes": "El catálogo está vacío."
+  },
+  "mealSlots": {
+    "breakfast": "Desayuno",
+    "lunch": "Almuerzo",
+    "dinner": "Cena",
+    "snack": "Tentempié"
   }
 }

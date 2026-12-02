@@ -303,5 +303,23 @@
     "remove": "写真を削除",
     "cameraDenied": "写真を撮るには、設定でカメラへのアクセスを許可してください。",
     "uploadFailed": "レシピは保存されましたが、写真をアップロードできませんでした。「編集」からもう一度お試しください。"
+  },
+  "plan": {
+    "today": "今日",
+    "previousWeek": "前の週",
+    "nextWeek": "次の週",
+    "loadFailed": "献立を読み込めませんでした。",
+    "addTo": "{{slot}}に追加",
+    "nothingPlanned": "予定なし",
+    "addTitle": "献立に追加",
+    "noRecipes": "レシピがまだありません。まず「レシピ」で作成してください。",
+    "addToPlan": "献立に追加",
+    "noCatalogRecipes": "カタログは空です。"
+  },
+  "mealSlots": {
+    "breakfast": "朝食",
+    "lunch": "昼食",
+    "dinner": "夕食",
+    "snack": "間食"
   }
 }

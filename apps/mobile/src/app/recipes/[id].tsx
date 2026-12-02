@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 import { RecipeCardScreen } from "@/components/recipe/card";
 import { TranslateRecipe } from "@/components/recipe/translate";
+import { addToPlanHref } from "@/lib/meal-plan";
 import { useRecipe } from "@/lib/recipes";
 
-/** A Personal Recipe's card, with Edit, Cooking Mode and Translate. */
+/** A Personal Recipe's card, with Edit, Cooking Mode, Add to Meal Plan and Translate. */
 export default function RecipeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function RecipeScreen() {
           params: { id, servings: String(servings) },
         })
       }
+      onAddToPlan={(r) => router.push(addToPlanHref({ ...r, isCatalog: false }))}
       footer={<TranslateRecipe recipeId={id} />}
     />
   );
