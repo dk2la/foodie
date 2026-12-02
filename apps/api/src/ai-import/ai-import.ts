@@ -15,9 +15,11 @@ import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
 import type { CallerEnv } from "../caller.js";
 import { LANGUAGE_NAMES } from "../language.js";
+import { PRO_REQUIRED } from "../pro.js";
 import { isUuid, need, requestLanguage } from "../recipes.js";
 import { matchProduct } from "../site-import/site-import.js";
 import type { ImportJobRunner, ImportQueue } from "./import-queue.js";
+import { giveBackTrialImport, type ImportAccessEnv, insertImportJob } from "./trial-imports.js";
 
 // AI Import from pasted text (ADR 0045): the route stores an import job and enqueues it; the
 // job asks the model for the Recipe in the User's UI language through the AI gateway, matches
@@ -32,8 +34,8 @@ export const MAX_IMPORT_TEXT = 20_000;
 export const IMPORT_JOB_TIMEOUT_MS = 5 * 60_000;
 
 export type AiImportDeps = {
-  /** `proGuard(...)("ai-import")`. Seam for Trial Imports (#63): a guard that also lets a User with Trial Imports left through. */
-  requireAccess: MiddlewareHandler<CallerEnv>;
+  /** `aiImportAccess(...)`: lets through Pro, or a User with Trial Imports left. */
+  requireAccess: MiddlewareHandler<ImportAccessEnv>;
   /** Null without OPENROUTER_API_KEY: starting an AI Import answers 503. */
   ai: AiGateway | null;
   queue: ImportQueue;
@@ -65,11 +67,14 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
           throw error;
         }
         const language = await requestLanguage(need(db), userId, c.req.header("accept-language"));
-        const [row] = await need(db)
-          .insert(importJobs)
-          .values({ householdId, userId, input: c.req.valid("json").text, language })
-          .returning();
-        if (!row) throw new Error("Import job insert returned no row");
+        const row = await insertImportJob(need(db), c.var.importAccess, {
+          householdId,
+          userId,
+          input: c.req.valid("json").text,
+          language,
+        });
+        // The last Trial Import went to a start running at the same time.
+        if (!row) return c.json({ error: PRO_REQUIRED, feature: "ai-import" as const }, 403);
         await queue.enqueue(row.id);
         return c.json(toJob(row), 202);
       },
@@ -83,15 +88,22 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
             .where(and(eq(importJobs.id, id), eq(importJobs.householdId, c.var.caller.householdId)))
         : [];
       if (!row) return c.json({ error: "not found" as const }, 404);
+      // A lost job is failed for good, which gives its Trial Import back.
+      if (isLost(row)) await fail(need(db), row.id, "failed");
       return c.json(toJob(row), 200);
     });
 }
 
 type JobRow = typeof importJobs.$inferSelect;
 
+function isLost(row: JobRow) {
+  return (
+    row.status === "processing" && Date.now() - row.createdAt.getTime() > IMPORT_JOB_TIMEOUT_MS
+  );
+}
+
 function toJob(row: JobRow): ImportJob {
-  const lost =
-    row.status === "processing" && Date.now() - row.createdAt.getTime() > IMPORT_JOB_TIMEOUT_MS;
+  const lost = isLost(row);
   return {
     id: row.id,
     status: lost ? "failed" : row.status,
@@ -149,11 +161,16 @@ export function importJobRunner(db: Db, ai: AiGateway | null): ImportJobRunner {
   };
 }
 
+/** Marks a `processing` job failed; a failed import does not use up a Trial Import. */
 async function fail(db: Db, jobId: string, error: ImportJobError) {
-  await db
-    .update(importJobs)
-    .set({ status: "failed", error, input: null, finishedAt: new Date() })
-    .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")));
+  await db.transaction(async (tx) => {
+    const [failed] = await tx
+      .update(importJobs)
+      .set({ status: "failed", error, input: null, finishedAt: new Date() })
+      .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")))
+      .returning({ userId: importJobs.userId, trial: importJobs.trial });
+    if (failed?.trial) await giveBackTrialImport(tx, failed.userId);
+  });
 }
 
 function systemPrompt(language: Language): string {

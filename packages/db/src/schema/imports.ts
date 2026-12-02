@@ -1,5 +1,5 @@
 import type { ImportDraftContent, ImportJobError, ImportJobStatus } from "@foodie/shared";
-import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { households } from "./households.js";
 
@@ -37,6 +37,8 @@ export const importJobs = pgTable(
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    /** Started with a Trial Import (no Pro): failing gives it back to the User. */
+    trial: boolean().notNull().default(false),
     status: text().$type<ImportJobStatus>().notNull().default("processing"),
     /** The pasted text; null once the job has finished. */
     input: text(),

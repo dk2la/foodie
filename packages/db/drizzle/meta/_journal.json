@@ -138,8 +138,15 @@
     {
       "idx": 19,
       "version": "7",
-      "when": 1796209906325,
-      "tag": "0019_shopping_list",
+      "when": 1796209738467,
+      "tag": "0019_trial_imports",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796210418816,
+      "tag": "0020_shopping_list",
       "breakpoints": true
     }
   ]

@@ -5,6 +5,7 @@ import { deleteAccount } from "./account.js";
 import { type AiConfig, createAiGateway } from "./ai.js";
 import { importJobRunner } from "./ai-import/ai-import.js";
 import { type ImportQueueFactory, inProcessQueue } from "./ai-import/import-queue.js";
+import { aiImportAccess, trialImportsLeft } from "./ai-import/trial-imports.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { catalogLinkRoutes, catalogRoutes } from "./catalog.js";
@@ -77,11 +78,19 @@ export function createApp({
     .get("/me", authed, async (c) => {
       const { userId, householdId, isGuest } = c.var.caller;
       // authed guarantees db; the guard keeps the type narrow.
-      const [isPro, language] = db
-        ? await Promise.all([hasEntitlement(db, userId), getLanguage(db, userId)])
-        : [false, null];
+      const [isPro, language, trialImports] = db
+        ? await Promise.all([
+            hasEntitlement(db, userId),
+            getLanguage(db, userId),
+            trialImportsLeft(db, userId),
+          ])
+        : [false, null, 0];
       return c.json(
-        { user: { id: userId, isGuest, isPro, language }, household: { id: householdId } },
+        {
+          // trialImportsLeft: AI Imports left without Pro (shown to free users).
+          user: { id: userId, isGuest, isPro, language, trialImportsLeft: trialImports },
+          household: { id: householdId },
+        },
         200,
       );
     })
@@ -128,8 +137,7 @@ export function createApp({
     .route(
       "/imports",
       importsRoutes(db, authed, fetchPage, {
-        // Trial Imports (#63) widen this guard to Users with Trial Imports left.
-        requireAccess: requirePro("ai-import"),
+        requireAccess: aiImportAccess(db, pro),
         ai: aiGateway,
         queue,
       }),
