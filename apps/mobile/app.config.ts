@@ -6,6 +6,11 @@ const DEFAULT_API_URL = "http://localhost:8080";
 // Privacy policy, terms and support pages (`apps/site` on Cloudflare Pages, docs/site.md).
 // Builds override it with EXPO_PUBLIC_SITE_URL, e.g. once the site has its own domain.
 const DEFAULT_SITE_URL = "https://foodie-site.pages.dev";
+const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL || DEFAULT_SITE_URL;
+
+// Recipe Links `<site>/r/<id>` open in the app (ADR 0030, docs/site.md). The site serves the
+// association files for this bundle id / package; a test in apps/site checks they match.
+const SITE_HOST = new URL(SITE_URL).host;
 
 // EAS project ID from `eas init` (expo.dev). Not a secret. Empty until the owner creates
 // the project: EAS builds need it, local `expo start` does not. See docs/mobile-builds.md.
@@ -33,9 +38,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: "com.foodie.app",
     supportsTablet: true,
     usesAppleSignIn: true,
+    associatedDomains: [`applinks:${SITE_HOST}`],
   },
   android: {
     package: "com.foodie.app",
+    intentFilters: [
+      {
+        action: "VIEW",
+        autoVerify: true,
+        data: [{ scheme: "https", host: SITE_HOST, pathPrefix: "/r/" }],
+        category: ["BROWSABLE", "DEFAULT"],
+      },
+    ],
     adaptiveIcon: {
       backgroundColor: "#E6F4FE",
       foregroundImage: "./assets/android-icon-foreground.png",
@@ -75,7 +89,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? DEFAULT_API_URL,
-    siteUrl: process.env.EXPO_PUBLIC_SITE_URL || DEFAULT_SITE_URL,
+    siteUrl: SITE_URL,
     // Public client keys; absent locally, so crash reporting and analytics stay off.
     sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
     posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY,

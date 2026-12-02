@@ -243,7 +243,8 @@
     "notCounted": "영양에 포함되지 않음: {{names}}",
     "noProduct": "식품 매칭 없음",
     "noQuantity": "분량 없음",
-    "noConversion": "그램으로 환산 불가"
+    "noConversion": "그램으로 환산 불가",
+    "shareLink": "링크 공유"
   },
   "onboarding": {
     "step": "{{total}}단계 중 {{current}}단계",

@@ -1,5 +1,6 @@
 import { type Db, schema } from "@foodie/db";
 import {
+  isLanguage,
   type Language,
   type RecipeInput,
   type RecipeSummary,
@@ -7,6 +8,7 @@ import {
 } from "@foodie/shared";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
+import { cors } from "hono/cors";
 import type { CallerEnv } from "./caller.js";
 import { getCatalogRecipe, insertRecipe, isUuid, need, requestLanguage } from "./recipes.js";
 
@@ -47,6 +49,37 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
     });
+}
+
+/**
+ * What the site's Recipe Link page shows to people without the app (ADR 0030): only the title,
+ * with no session, to any origin. Catalog Recipes are public; Personal Recipes are never served.
+ */
+export function catalogLinkRoutes(db: Db | null) {
+  return new Hono().use(cors({ origin: "*", allowMethods: ["GET"] })).get("/:id", async (c) => {
+    if (!db) return c.json({ error: "database is not configured" as const }, 503);
+    const id = c.req.param("id");
+    const requested = c.req.header("accept-language")?.split(/[,;-]/)[0]?.trim().toLowerCase();
+    const language: Language = isLanguage(requested) ? requested : "en";
+    const [found] = isUuid(id)
+      ? await db
+          .select({
+            id: recipes.id,
+            title: sql<string>`coalesce(${recipeTranslations.title}, ${recipes.title})`,
+          })
+          .from(recipes)
+          .leftJoin(
+            recipeTranslations,
+            and(
+              eq(recipeTranslations.recipeId, recipes.id),
+              eq(recipeTranslations.language, language),
+            ),
+          )
+          .where(and(eq(recipes.id, id), isNull(recipes.householdId)))
+      : [];
+    if (!found) return c.json({ error: "not found" as const }, 404);
+    return c.json(found, 200);
+  });
 }
 
 export type CatalogPage = {

@@ -243,7 +243,8 @@
     "notCounted": "Not counted in Nutrition: {{names}}",
     "noProduct": "no product match",
     "noQuantity": "no quantity",
-    "noConversion": "can't convert to grams"
+    "noConversion": "can't convert to grams",
+    "shareLink": "Share link"
   },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
