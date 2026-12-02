@@ -1,11 +1,12 @@
 import { type Db, schema } from "@foodie/db";
-import type { Language, RecipeSummary } from "@foodie/shared";
+import type { RecipeSummary } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { CallerEnv } from "./caller.js";
-import { isUuid, need, requestLanguage } from "./recipes.js";
+import { type PhotoStore, photoUrls } from "./photos.js";
+import { isUuid, need, requestLanguage, type Shown } from "./recipes.js";
 
 const { favorites, recipeTranslations, recipes } = schema;
 
@@ -18,7 +19,11 @@ const favoriteEdit = z.object({
  * The caller's Household's Favorites: Catalog Recipes it marked, which stay unchanged (ADR 0038).
  * Toggling is last-write-wins by device time, so it can be queued offline (ADR 0015).
  */
-export function favoritesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
+export function favoritesRoutes(
+  db: Db | null,
+  authed: MiddlewareHandler<CallerEnv>,
+  photos: PhotoStore | null,
+) {
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
@@ -28,7 +33,7 @@ export function favoritesRoutes(db: Db | null, authed: MiddlewareHandler<CallerE
         c.req.header("accept-language"),
       );
       return c.json(
-        { recipes: await listFavorites(need(db), c.var.caller.householdId, language) },
+        { recipes: await listFavorites(need(db), c.var.caller.householdId, { language, photos }) },
         200,
       );
     })
@@ -55,11 +60,14 @@ export function favoritesRoutes(db: Db | null, authed: MiddlewareHandler<CallerE
     );
 }
 
-/** The Household's Favorites, latest first, titled in `language` (English when untranslated). */
+/**
+ * The Household's Favorites, latest first, titled in `language` (English when untranslated),
+ * with photo URLs from `photos`.
+ */
 export async function listFavorites(
   db: Db,
   householdId: string,
-  language: Language,
+  { language, photos }: Shown,
 ): Promise<RecipeSummary[]> {
   const rows = await db
     .select({
@@ -69,6 +77,7 @@ export async function listFavorites(
       prepMinutes: recipes.prepMinutes,
       cookMinutes: recipes.cookMinutes,
       totalMinutes: recipes.totalMinutes,
+      photoKey: recipes.photoKey,
       createdAt: recipes.createdAt,
     })
     .from(favorites)
@@ -79,8 +88,11 @@ export async function listFavorites(
     )
     .where(and(eq(favorites.householdId, householdId), eq(favorites.favorite, true)))
     .orderBy(desc(favorites.changedAt), desc(recipes.id));
-  // Catalog Recipes have no uploaded photos yet.
-  return rows.map((r) => ({ ...r, photo: null, createdAt: r.createdAt.toISOString() }));
+  return rows.map(({ photoKey, ...r }) => ({
+    ...r,
+    photo: photoUrls(photos, photoKey),
+    createdAt: r.createdAt.toISOString(),
+  }));
 }
 
 /**
