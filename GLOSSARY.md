@@ -40,7 +40,7 @@ A Recipe owned by a Household: created manually, imported, or obtained through a
 _Avoid_: Custom recipe, user recipe
 
 **Fork**:
-A Personal Recipe created as a copy of a Catalog Recipe at the moment the user starts editing it.
+A Personal Recipe created as a copy of a Catalog Recipe when the user saves their edits of it.
 _Avoid_: Copy, clone
 
 **Favorite**:
