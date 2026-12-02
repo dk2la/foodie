@@ -7,7 +7,7 @@ import { ProposalError, useDecideProposal } from "@/lib/nutritionist";
 import { formatAmount } from "@/lib/recipe-card";
 
 /**
- * A Proposal in a Conversation (ADR 0059): what the Nutritionist suggests, with confirm and
+ * A Proposal in a Conversation (ADR 0060): what the Nutritionist suggests, with confirm and
  * reject. Nothing changes until the User confirms. `decidable` is false while the reply that
  * made it is still streaming (it is not saved yet).
  */
