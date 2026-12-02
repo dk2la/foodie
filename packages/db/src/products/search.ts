@@ -1,9 +1,9 @@
-import type { ProductNutrition, StoreSection } from "@foodie/shared";
+import type { Language, ProductNutrition, StoreSection } from "@foodie/shared";
 import { and, eq, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import type { Db } from "../client.js";
 import { productNames } from "../schema/product-names.js";
 import { products } from "../schema/products.js";
-import { type Language, TEXT_SEARCH_CONFIGS } from "./languages.js";
+import { TEXT_SEARCH_CONFIGS } from "./languages.js";
 
 /** A found Product: what Nutrition, unit conversion and the Shopping List need from it. */
 export interface ProductSearchResult extends ProductNutrition {

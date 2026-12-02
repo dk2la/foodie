@@ -1,16 +1,9 @@
-/** The UI languages. English Product names are the USDA names in `products`. */
-export const LANGUAGES = ["en", "ru", "fr", "es", "zh", "pt", "de", "it", "ja", "ko"] as const;
+import { LANGUAGES, type Language } from "@foodie/shared";
 
-export type Language = (typeof LANGUAGES)[number];
-
-/** Languages whose Product names are translated and live in `product_names`. */
+/** Languages whose Product names are translated and live in `product_names`; English is `products.name`. */
 export type TranslatedLanguage = Exclude<Language, "en">;
 
 export const TRANSLATED_LANGUAGES = LANGUAGES.filter((l): l is TranslatedLanguage => l !== "en");
-
-export function isLanguage(value: string): value is Language {
-  return (LANGUAGES as readonly string[]).includes(value);
-}
 
 /**
  * Postgres text search configuration per language: stemming where Postgres ships one,

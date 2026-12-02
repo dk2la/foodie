@@ -1,4 +1,5 @@
-import { type Db, isLanguage, LANGUAGES, searchProducts } from "@foodie/db";
+import { type Db, searchProducts } from "@foodie/db";
+import { isLanguage, LANGUAGES } from "@foodie/shared";
 import { Hono } from "hono";
 
 const MAX_LIMIT = 50;

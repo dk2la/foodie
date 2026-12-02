@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LANGUAGES, STORE_SECTIONS, storeSectionName } from "./store-sections.js";
+import { LANGUAGES } from "./languages.js";
+import { STORE_SECTIONS, storeSectionName } from "./store-sections.js";
 
 describe("storeSectionName", () => {
   it("names a Store Section in the UI language", () => {
