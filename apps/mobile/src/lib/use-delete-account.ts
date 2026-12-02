@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, session } from "./api";
+import { api } from "./api";
 import { forgetUser } from "./observability";
+import { session } from "./session";
 
 /**
  * Deletes the User, their Household and all their data on the server, then forgets the User in the

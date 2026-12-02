@@ -168,6 +168,35 @@
     "tbsp": "EL",
     "pcs": "Stk."
   },
+  "pro": {
+    "active": "Pro ist aktiv",
+    "inactive": "Kein Pro-Abo",
+    "getPro": "Pro holen",
+    "restore": "Käufe wiederherstellen",
+    "restoring": "Wird wiederhergestellt…",
+    "restored": "Pro wiederhergestellt",
+    "nothingToRestore": "Keine Käufe zum Wiederherstellen",
+    "restoreFailed": "Käufe konnten nicht wiederhergestellt werden. Versuche es später erneut.",
+    "unavailable": "Käufe sind in diesem Build nicht verfügbar"
+  },
+  "link": {
+    "title": "Rezepte behalten",
+    "why": "Melde dich an, um deine Daten zu behalten und auf einem anderen Gerät wiederzubekommen.",
+    "google": "Weiter mit Google",
+    "emailPlaceholder": "E-Mail",
+    "sendCode": "Code per E-Mail senden",
+    "codeSent": "Wir haben einen Code an {{email}} gesendet.",
+    "codePlaceholder": "Code",
+    "linkEmail": "E-Mail verknüpfen",
+    "invalidCode": "Der Code ist falsch oder abgelaufen.",
+    "failed": "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "taken": {
+      "title": "Bereits verwendet",
+      "message": "Diese Anmeldung gehört schon zu einem anderen Foodie-Konto. Dorthin wechseln? Was du hier als Gast hinzugefügt hast, wird gelöscht.",
+      "cancel": "Abbrechen",
+      "switch": "Wechseln"
+    }
+  },
   "recipeCard": {
     "noPhoto": "Kein Foto",
     "servings": "Portionen",
