@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 const { users } = schema;
 
 /**
- * Deletes the User and everything they own (ADR 0013): the Households they are the only Member of,
+ * Deletes the User and everything they own (ADR 0014): the Households they are the only Member of,
  * then the User. Every table holding user data references `users` or `households` (directly or
  * through another owned table) with ON DELETE CASCADE, so Postgres removes the rest, sessions
  * included. `account.test.ts` fails when a table breaks that rule.
