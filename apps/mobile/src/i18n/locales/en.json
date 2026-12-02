@@ -178,5 +178,23 @@
     "nothingToRestore": "No purchases to restore",
     "restoreFailed": "Could not restore purchases. Try again later.",
     "unavailable": "Purchases are not available in this build"
+  },
+  "link": {
+    "title": "Keep your recipes",
+    "why": "Sign in to keep your data and get it back on another device.",
+    "google": "Continue with Google",
+    "emailPlaceholder": "Email",
+    "sendCode": "Email me a code",
+    "codeSent": "We sent a code to {{email}}.",
+    "codePlaceholder": "Code",
+    "linkEmail": "Link email",
+    "invalidCode": "That code is wrong or expired.",
+    "failed": "Something went wrong. Try again.",
+    "taken": {
+      "title": "Already used",
+      "message": "This sign-in already belongs to another Foodie account. Switch to it? What you added here as a guest will be deleted.",
+      "cancel": "Cancel",
+      "switch": "Switch"
+    }
   }
 }
