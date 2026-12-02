@@ -1,4 +1,5 @@
 export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
+export { isLanguage, LANGUAGE_CODES, type Language } from "./languages.js";
 export {
   dailyNutrition,
   type Nutrition,

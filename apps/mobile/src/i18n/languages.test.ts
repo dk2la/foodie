@@ -1,7 +1,12 @@
+import { LANGUAGE_CODES } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
-import { LANGUAGES, resolveLanguage } from "./languages";
+import { LANGUAGES, resolveLanguage, syncLanguage } from "./languages";
 
 describe("LANGUAGES", () => {
+  it("are exactly the languages the API accepts", () => {
+    expect(LANGUAGES.map((l) => l.code)).toEqual([...LANGUAGE_CODES]);
+  });
+
   it("lists the 10 UI languages with English first", () => {
     expect(LANGUAGES.map((l) => l.code)).toEqual([
       "en",
@@ -34,5 +39,28 @@ describe("resolveLanguage", () => {
   it("falls back to English", () => {
     expect(resolveLanguage(undefined, ["uk", null])).toBe("en");
     expect(resolveLanguage(undefined, [])).toBe("en");
+  });
+});
+
+describe("syncLanguage", () => {
+  it("adopts the language saved on the User, as on a fresh install after sign-in", () => {
+    expect(syncLanguage({ saved: "ru", device: "en", savingOnDevice: false })).toEqual({
+      adopt: "ru",
+    });
+  });
+
+  it("saves the device language when the User has none yet", () => {
+    expect(syncLanguage({ saved: null, device: "fr", savingOnDevice: false })).toEqual({
+      save: "fr",
+    });
+  });
+
+  it("does nothing when both agree", () => {
+    expect(syncLanguage({ saved: "de", device: "de", savingOnDevice: false })).toBeNull();
+  });
+
+  it("keeps the device language while a change made on it is still being saved", () => {
+    expect(syncLanguage({ saved: "ru", device: "en", savingOnDevice: true })).toBeNull();
+    expect(syncLanguage({ saved: null, device: "en", savingOnDevice: true })).toBeNull();
   });
 });
