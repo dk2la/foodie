@@ -1,6 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { Alert, Platform } from "react-native";
 import i18n from "@/i18n";
+import { registerForPush } from "./push-notifier";
 import { NO_TIMERS, type StepTimers } from "./step-timers";
 import { storage } from "./storage";
 import {
@@ -83,6 +84,7 @@ export async function askForTimerNotifications() {
         const answer = await Notifications.requestPermissionsAsync();
         // Timers started before the answer were shown and scheduled without permission: again.
         if (!answer.granted) return;
+        void registerForPush();
         showOngoingTimers();
         await apply(NO_TIMERS, timerStore.getState().timers);
       },

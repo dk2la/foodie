@@ -96,7 +96,7 @@ export function toBuyFirst<I extends { bought: boolean }>(items: readonly I[]): 
   return [...items.filter((i) => !i.bought), ...items.filter((i) => i.bought)];
 }
 
-/** Adding, renaming or removing a manual item, as queued on the device (ADR 0057). */
+/** Adding, renaming or removing a manual item, as queued on the device (ADR 0059). */
 export type ManualEdit =
   | { type: "add"; id: string; name: string; changedAt: string }
   | { type: "rename"; id: string; name: string; changedAt: string }

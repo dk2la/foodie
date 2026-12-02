@@ -537,5 +537,12 @@
     "share": "Partager",
     "shareTitle": "Liste de courses, {{dates}}",
     "pantryStaplesShare": "Vérifiez si vous avez déjà ceci :"
+  },
+  "importNotification": {
+    "channel": "Notifications d'import",
+    "askTitle": "Être prévenu quand l'import est prêt ?",
+    "askMessage": "Foodie peut vous prévenir quand la recette est prête à être vérifiée, même si vous quittez l'app. Vous pourrez changer cela dans Réglages.",
+    "notNow": "Pas maintenant",
+    "allow": "Continuer"
   }
 }

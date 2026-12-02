@@ -537,5 +537,12 @@
     "share": "Compartilhar",
     "shareTitle": "Lista de compras, {{dates}}",
     "pantryStaplesShare": "Veja se você já tem isto em casa:"
+  },
+  "importNotification": {
+    "channel": "Notificações de importação",
+    "askTitle": "Quer ser avisado quando a importação estiver pronta?",
+    "askMessage": "O Foodie pode avisar quando a receita estiver pronta para revisar, mesmo que você saia do app. Você pode mudar isso depois em Ajustes.",
+    "notNow": "Agora não",
+    "allow": "Continuar"
   }
 }

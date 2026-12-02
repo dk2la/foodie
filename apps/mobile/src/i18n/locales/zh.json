@@ -537,5 +537,12 @@
     "share": "分享",
     "shareTitle": "购物清单，{{dates}}",
     "pantryStaplesShare": "看看家里是否已有："
+  },
+  "importNotification": {
+    "channel": "导入通知",
+    "askTitle": "导入完成时通知你？",
+    "askMessage": "即使你离开应用，Foodie 也可以在食谱可供查看时通知你。你可以稍后在“设置”中更改。",
+    "notNow": "以后再说",
+    "allow": "继续"
   }
 }

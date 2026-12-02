@@ -153,7 +153,7 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
 
 /**
  * Adds a manual item with the id made on the device at the end of the Household's Shopping List
- * (ADR 0057). Adding the same id again changes nothing, so a retried request is harmless.
+ * (ADR 0059). Adding the same id again changes nothing, so a retried request is harmless.
  * Returns the item and whether it was created, or null when the Household has no Shopping List
  * (or the id is another Household's item).
  */
@@ -293,7 +293,7 @@ export async function rebuildShoppingList(
       .insert(shoppingLists)
       .values({ householdId, ...list })
       .onConflictDoUpdate({ target: shoppingLists.householdId, set: list });
-    // Manual items stay: the user added them, the Meal Plan didn't (ADR 0057).
+    // Manual items stay: the user added them, the Meal Plan didn't (ADR 0059).
     await tx
       .delete(shoppingItems)
       .where(and(eq(shoppingItems.householdId, householdId), ne(shoppingItems.kind, "manual")));
