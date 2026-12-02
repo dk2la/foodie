@@ -469,6 +469,15 @@
     "actionFailed": "Non ha funzionato. Riprova.",
     "replyFailed": "Il nutrizionista non è riuscito a rispondere. Riprova.",
     "disclaimer": "Il Nutrizionista non fornisce consigli medici. Parla della tua salute con un medico o un dietista.",
-    "redFlags": "Con {{list}}, il Nutrizionista non crea un piano né fissa obiettivi calorici. Rivolgiti a un medico o a un dietista."
+    "redFlags": "Con {{list}}, il Nutrizionista non crea un piano né fissa obiettivi calorici. Rivolgiti a un medico o a un dietista.",
+    "proposal": {
+      "newRecipe": "Ricetta suggerita",
+      "save": "Salva ricetta",
+      "dismiss": "Ignora",
+      "saved": "Salvata nelle tue ricette.",
+      "dismissed": "Ignorata.",
+      "open": "Apri",
+      "outdated": "Questo suggerimento non è più aggiornato e non può essere salvato. Chiedi di nuovo al Nutrizionista."
+    }
   }
 }

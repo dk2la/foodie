@@ -6,6 +6,7 @@ import {
   type LanguageModel,
   type ModelMessage,
   Output,
+  stepCountIs,
   streamText,
   type ToolSet,
 } from "ai";
@@ -174,6 +175,8 @@ export type AiTextStreamRequest = {
   messages: ModelMessage[];
   /** Tools the model may call; none by default. */
   tools?: ToolSet;
+  /** Model calls in a row, so the model can reply after its tool calls; 1 by default. */
+  maxSteps?: number;
   /** Stops the model, e.g. when the app disconnects; what was used is still logged. */
   abortSignal?: AbortSignal;
 };
@@ -270,7 +273,7 @@ export function createAiGateway(db: Db, config: AiConfig): AiGateway {
   return {
     checkLimits,
     logRequest,
-    async streamText({ userId, task, system, messages, tools, abortSignal }) {
+    async streamText({ userId, task, system, messages, tools, maxSteps = 1, abortSignal }) {
       await checkLimits({ userId, task });
       const model = config.models[task];
       const result = streamText({
@@ -278,15 +281,24 @@ export function createAiGateway(db: Db, config: AiConfig): AiGateway {
         system,
         messages,
         tools,
+        stopWhen: stepCountIs(maxSteps),
         abortSignal,
       });
       return (async function* () {
         const used = { inputTokens: 0, outputTokens: 0, costUsd: 0, reached: false };
+        // Text of a step after a tool call starts a new paragraph.
+        let wroteText = false;
+        let newStep = false;
         try {
           for await (const part of result.fullStream) {
             if (part.type === "text-delta") {
               used.reached = true;
+              if (newStep && wroteText) yield "\n\n";
+              newStep = false;
+              wroteText = true;
               yield part.text;
+            } else if (part.type === "start-step") {
+              newStep = true;
             } else if (part.type === "finish-step") {
               used.reached = true;
               used.inputTokens += part.usage.inputTokens ?? 0;

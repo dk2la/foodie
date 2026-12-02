@@ -469,6 +469,15 @@
     "actionFailed": "Das hat nicht geklappt. Bitte versuch es erneut.",
     "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut.",
     "disclaimer": "Der Ernährungsberater ersetzt keine ärztliche Beratung. Sprich über deine Gesundheit mit einem Arzt oder einer Ernährungsfachkraft.",
-    "redFlags": "Bei {{list}} erstellt der Ernährungsberater keinen Plan und legt keine Kalorienziele fest. Bitte sprich mit einem Arzt oder einer Ernährungsfachkraft."
+    "redFlags": "Bei {{list}} erstellt der Ernährungsberater keinen Plan und legt keine Kalorienziele fest. Bitte sprich mit einem Arzt oder einer Ernährungsfachkraft.",
+    "proposal": {
+      "newRecipe": "Rezeptvorschlag",
+      "save": "Rezept speichern",
+      "dismiss": "Verwerfen",
+      "saved": "In deinen Rezepten gespeichert.",
+      "dismissed": "Verworfen.",
+      "open": "Öffnen",
+      "outdated": "Dieser Vorschlag ist veraltet und kann nicht gespeichert werden. Frag den Ernährungsberater noch einmal."
+    }
   }
 }

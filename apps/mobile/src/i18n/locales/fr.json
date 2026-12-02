@@ -469,6 +469,15 @@
     "actionFailed": "Cela n'a pas fonctionné. Veuillez réessayer.",
     "replyFailed": "Le nutritionniste n'a pas pu répondre. Veuillez réessayer.",
     "disclaimer": "Le Nutritionniste ne donne pas d'avis médical. Parlez de votre santé à un médecin ou à un diététicien.",
-    "redFlags": "Avec {{list}}, le Nutritionniste ne crée pas de plan et ne fixe pas d'objectifs caloriques. Consultez un médecin ou un diététicien."
+    "redFlags": "Avec {{list}}, le Nutritionniste ne crée pas de plan et ne fixe pas d'objectifs caloriques. Consultez un médecin ou un diététicien.",
+    "proposal": {
+      "newRecipe": "Recette suggérée",
+      "save": "Enregistrer la recette",
+      "dismiss": "Ignorer",
+      "saved": "Enregistrée dans vos recettes.",
+      "dismissed": "Ignorée.",
+      "open": "Ouvrir",
+      "outdated": "Cette suggestion n'est plus à jour et ne peut pas être enregistrée. Redemandez au Nutritionniste."
+    }
   }
 }

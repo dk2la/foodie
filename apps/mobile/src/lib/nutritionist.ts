@@ -1,4 +1,9 @@
-import { type Conversation, type ConversationSummary, toIsoDate } from "@foodie/shared";
+import {
+  type Conversation,
+  type ConversationSummary,
+  type Proposal,
+  toIsoDate,
+} from "@foodie/shared";
 import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -85,8 +90,8 @@ export function useDeleteConversation(id: string) {
   });
 }
 
-/** A message on its way: the User's text and the reply streamed so far. */
-export type PendingExchange = { text: string; reply: string };
+/** A message on its way: the User's text and the reply (with its Proposals) streamed so far. */
+export type PendingExchange = { text: string; reply: string; proposals: Proposal[] };
 
 /**
  * Sends messages to the Nutritionist in the Conversation `id` and follows the streamed reply.
@@ -111,7 +116,7 @@ export function useNutritionistChat(id: string) {
       }
       const controller = new AbortController();
       abort.current = controller;
-      setPending({ text, reply: "" });
+      setPending({ text, reply: "", proposals: [] });
       try {
         await sendNutritionistMessage({
           fetch: streamingFetch,
@@ -120,7 +125,9 @@ export function useNutritionistChat(id: string) {
           text,
           today: toIsoDate(),
           signal: controller.signal,
-          onDelta: (reply) => setPending({ text, reply }),
+          onDelta: (reply) => setPending((p) => p && { ...p, reply }),
+          onProposal: (proposal) =>
+            setPending((p) => p && { ...p, proposals: [...p.proposals, proposal] }),
         });
       } catch (failure) {
         if (!controller.signal.aborted) setError(failure);
@@ -137,6 +144,58 @@ export function useNutritionistChat(id: string) {
   );
 
   return { send, pending, error };
+}
+
+/**
+ * Confirms or rejects a Proposal of the Conversation `id` (ADR 0050). Only confirming changes
+ * anything; the Conversation's copy of the Proposal is updated either way.
+ */
+export function useDecideProposal(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async ({
+      proposalId,
+      action,
+    }: {
+      proposalId: string;
+      action: "confirm" | "reject";
+    }): Promise<Proposal> => {
+      const route = api.conversations[":id"].proposals[":proposalId"][action];
+      const res = await route.$post({ param: { id, proposalId } });
+      // 409 already_decided carries the Proposal as it was decided, e.g. on another device.
+      if (res.status !== 200 && res.status !== 409) throw new ProposalError(res.status);
+      const body = (await res.json()) as { proposal?: Proposal; error?: string };
+      if (!body.proposal) throw new ProposalError(res.status, body.error);
+      return body.proposal;
+    },
+    onSuccess: (proposal) => {
+      queryClient.setQueryData<Conversation | null>(one(id), (c) =>
+        c
+          ? {
+              ...c,
+              messages: c.messages.map((m) => ({
+                ...m,
+                proposals: m.proposals.map((p) => (p.id === proposal.id ? proposal : p)),
+              })),
+            }
+          : c,
+      );
+      if (proposal.kind === "create_recipe" && proposal.result) {
+        void queryClient.invalidateQueries({ queryKey: ["recipes"] });
+      }
+    },
+  });
+}
+
+/** Deciding a Proposal failed; `outdated` when its data changed and it can only be rejected. */
+export class ProposalError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(`Deciding the Proposal failed with HTTP ${status}${code ? ` (${code})` : ""}`);
+  }
 }
 
 /** The device is offline: the Nutritionist needs a connection. */
