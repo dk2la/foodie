@@ -259,6 +259,7 @@
   },
   "recipeEdit": {
     "edit": "编辑",
+    "forkFailed": "无法创建食谱副本。请检查网络连接后重试。",
     "title": "编辑食谱",
     "delete": "删除食谱",
     "deleteTitle": "删除食谱？",
@@ -487,5 +488,20 @@
       "open": "打开",
       "outdated": "此建议已过期，无法保存。请再问一次营养师。"
     }
+  },
+  "shopping": {
+    "oneDay": "1天",
+    "twoDays": "2天",
+    "threeDays": "3天",
+    "week": "一周",
+    "custom": "自定义",
+    "from": "从",
+    "to": "到",
+    "build": "生成购物清单",
+    "building": "正在生成清单…",
+    "buildFailed": "无法生成清单。请检查网络连接后重试。",
+    "loadFailed": "无法加载购物清单。",
+    "noList": "选择要采购的天数，然后生成清单。",
+    "empty": "无需购买：这些天没有计划的餐食。"
   }
 }

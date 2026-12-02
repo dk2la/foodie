@@ -26,6 +26,7 @@ import {
 } from "./pro.js";
 import { productsRoutes } from "./products.js";
 import { recipesRoutes } from "./recipes.js";
+import { shoppingListRoutes } from "./shopping-list.js";
 import { createPageFetcher, type PageFetcher } from "./site-import/fetch-page.js";
 import { importsRoutes } from "./site-import/site-import.js";
 
@@ -147,6 +148,7 @@ export function createApp({
     .route("/health-profile", healthProfileRoutes(db, authed))
     .route("/meal-plan", mealPlanRoutes(db, authed))
     .route("/meal-slots", mealSlotRoutes(db, authed))
+    .route("/shopping-list", shoppingListRoutes(db, authed))
     .route(
       "/conversations",
       conversationsRoutes(db, authed, { requirePro: requirePro("nutritionist"), ai: aiGateway }),
