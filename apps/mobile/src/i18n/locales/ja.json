@@ -245,6 +245,14 @@
     "noQuantity": "分量なし",
     "noConversion": "グラムに換算できません"
   },
+  "timerNotification": {
+    "body": "ステップ{{number}}：時間です",
+    "channel": "ステップタイマー",
+    "askTitle": "タイマー終了時に通知しますか？",
+    "askMessage": "アプリがバックグラウンドにあっても、ステップタイマーが終わったらFoodieがお知らせします。設定からあとで変更できます。",
+    "notNow": "今はしない",
+    "allow": "続ける"
+  },
   "onboarding": {
     "step": "ステップ {{current}}/{{total}}",
     "languageTitle": "言語を選択",

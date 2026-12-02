@@ -245,6 +245,14 @@
     "noQuantity": "sans quantité",
     "noConversion": "conversion en grammes impossible"
   },
+  "timerNotification": {
+    "body": "Étape {{number}} : c'est l'heure",
+    "channel": "Minuteurs d'étape",
+    "askTitle": "Être prévenu quand un minuteur se termine ?",
+    "askMessage": "Foodie peut vous prévenir quand le minuteur d'une étape se termine, même si l'app est en arrière-plan. Vous pourrez changer cela dans Réglages.",
+    "notNow": "Pas maintenant",
+    "allow": "Continuer"
+  },
   "onboarding": {
     "step": "Étape {{current}} sur {{total}}",
     "languageTitle": "Choisissez votre langue",

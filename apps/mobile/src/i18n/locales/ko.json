@@ -245,6 +245,14 @@
     "noQuantity": "분량 없음",
     "noConversion": "그램으로 환산 불가"
   },
+  "timerNotification": {
+    "body": "{{number}}단계: 시간이 다 됐어요",
+    "channel": "단계 타이머",
+    "askTitle": "타이머가 끝나면 알려 드릴까요?",
+    "askMessage": "앱이 백그라운드에 있어도 단계 타이머가 끝나면 Foodie가 알려 드려요. 나중에 설정에서 바꿀 수 있어요.",
+    "notNow": "나중에",
+    "allow": "계속"
+  },
   "onboarding": {
     "step": "{{total}}단계 중 {{current}}단계",
     "languageTitle": "언어 선택",

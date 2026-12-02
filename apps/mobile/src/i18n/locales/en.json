@@ -245,6 +245,14 @@
     "noQuantity": "no quantity",
     "noConversion": "can't convert to grams"
   },
+  "timerNotification": {
+    "body": "Step {{number}}: time's up",
+    "channel": "Step Timers",
+    "askTitle": "Get notified when a timer ends?",
+    "askMessage": "Foodie can tell you when a Step Timer ends, even if the app is in the background. You can change this later in Settings.",
+    "notNow": "Not now",
+    "allow": "Continue"
+  },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
     "languageTitle": "Choose your language",
