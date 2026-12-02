@@ -41,6 +41,7 @@ export function RecipeForm({
   onSubmit,
   saving,
   saveFailed,
+  header,
   footer,
 }: {
   /** The Recipe being edited; a new Recipe starts empty. */
@@ -48,6 +49,8 @@ export function RecipeForm({
   onSubmit: (recipe: ValidRecipeInput) => void;
   saving: boolean;
   saveFailed: boolean;
+  /** Shown above the fields, e.g. the photo. */
+  header?: ReactNode;
   /** Shown under the Save button, e.g. Delete when editing. */
   footer?: ReactNode;
 }) {
@@ -73,6 +76,7 @@ export function RecipeForm({
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-5 p-4 pb-16">
+        {header}
         <Controller
           control={control}
           name="title"

@@ -27,7 +27,7 @@ const MAX_PAGE_SIZE = 50;
 /**
  * Catalog Recipes: shared, read-only, in the caller's UI language (ADR 0027). There is no
  * route that writes them; the catalog is filled offline (`addCatalogRecipes`). A Fork copies
- * one into the caller's Household (ADR 0030).
+ * one into the caller's Household (ADR 0031).
  */
 export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
   return new Hono<CallerEnv>()
@@ -75,7 +75,7 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
 
 /**
  * Creates a Fork: a Personal Recipe of the Household copied from the Catalog Recipe as it
- * reads in `language`, remembering where it came from (ADR 0030). Null if there is no such
+ * reads in `language`, remembering where it came from (ADR 0031). Null if there is no such
  * Catalog Recipe.
  */
 export async function forkCatalogRecipe(
@@ -90,7 +90,8 @@ export async function forkCatalogRecipe(
   const { id } = await db.transaction((tx) =>
     insertRecipe(tx, householdId, input, { forkedFromId: catalogRecipeId }),
   );
-  return getRecipe(db, householdId, id, language);
+  // A new Fork has no photo: the Catalog Recipe's files stay its own.
+  return getRecipe(db, householdId, id, { language, photos: null });
 }
 
 export type CatalogPage = {
@@ -126,7 +127,10 @@ export async function listCatalog(
     // One extra row tells whether there is a next page.
     .limit(limit + 1);
   return {
-    recipes: rows.slice(0, limit).map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
+    // Catalog Recipes have no uploaded photos yet.
+    recipes: rows
+      .slice(0, limit)
+      .map((r) => ({ ...r, photo: null, createdAt: r.createdAt.toISOString() })),
     nextOffset: rows.length > limit ? offset + limit : null,
   };
 }

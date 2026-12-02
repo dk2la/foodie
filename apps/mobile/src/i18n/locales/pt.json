@@ -296,5 +296,13 @@
   "ai": {
     "quotaReached": "Você já usou muito este recurso hoje. Tente novamente mais tarde.",
     "unavailable": "Os recursos de IA estão temporariamente indisponíveis. Tente novamente mais tarde."
+  },
+  "recipePhoto": {
+    "label": "Foto da receita",
+    "takePhoto": "Tirar uma foto",
+    "chooseFromLibrary": "Escolher uma foto",
+    "remove": "Remover foto",
+    "cameraDenied": "Permita o acesso à câmera nos Ajustes para tirar uma foto.",
+    "uploadFailed": "A receita foi salva, mas não foi possível enviar a foto. Tente de novo em Editar."
   }
 }

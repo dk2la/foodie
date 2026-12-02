@@ -1,5 +1,6 @@
 import type { Recipe } from "@foodie/shared";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { Stack } from "expo-router";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -74,6 +75,17 @@ function RecipeCard({
       className="flex-1 bg-white dark:bg-black"
       contentContainerClassName="gap-8 p-4 pb-16"
     >
+      {recipe.photo ? (
+        <Image
+          source={{ uri: recipe.photo.large }}
+          placeholder={{ uri: recipe.photo.small }}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
+          style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 16 }}
+          accessibilityLabel={recipe.title}
+        />
+      ) : null}
       <RecipeHeader recipe={recipe} />
       <RecipeIngredients
         recipe={recipe}

@@ -296,5 +296,13 @@
   "ai": {
     "quotaReached": "你今天已经多次使用此功能，请稍后再试。",
     "unavailable": "AI 功能暂时不可用，请稍后再试。"
+  },
+  "recipePhoto": {
+    "label": "菜谱照片",
+    "takePhoto": "拍照",
+    "chooseFromLibrary": "选择照片",
+    "remove": "删除照片",
+    "cameraDenied": "请在设置中允许访问相机以拍照。",
+    "uploadFailed": "菜谱已保存，但照片上传失败。请在“编辑”中重试。"
   }
 }

@@ -40,8 +40,13 @@ export const recipes = pgTable(
     /** Source: link to the original and its author. */
     sourceUrl: text(),
     sourceAuthor: text(),
-    /** For a Fork: the Catalog Recipe it was copied from; null once that is gone (ADR 0030). */
+    /** For a Fork: the Catalog Recipe it was copied from; null once that is gone (ADR 0031). */
     forkedFromId: uuid().references((): AnyPgColumn => recipes.id, { onDelete: "set null" }),
+    /**
+     * Where the photo's variants live in R2: `<photoKey>-small.webp` and `<photoKey>-large.webp`.
+     * A new upload gets a new key, so stored files never change (ADR 0030). Null: no photo.
+     */
+    photoKey: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
