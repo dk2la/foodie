@@ -9,6 +9,7 @@ import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
 import { hasEntitlement, type ProConfig, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
+import { recipesRoutes } from "./recipes.js";
 
 export interface AppDeps {
   /** Null when DATABASE_URL is not set: the API still starts, database routes answer 503. */
@@ -65,6 +66,7 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
     )
     .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
+    .route("/recipes", recipesRoutes(db, authed))
     .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
 }
