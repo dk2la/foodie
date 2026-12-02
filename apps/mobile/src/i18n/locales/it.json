@@ -226,7 +226,9 @@
       "start": "Crea ricetta",
       "processing": "Lettura della ricetta… Può richiedere fino a un minuto.",
       "noRecipe": "Nessuna ricetta trovata in questo testo.",
-      "failed": "Importazione con IA non riuscita. Riprova."
+      "failed": "Importazione con IA non riuscita. Riprova.",
+      "trialsLeft": "Importazioni IA gratuite rimaste: {{count}}",
+      "trialsOver": "Hai usato tutte le importazioni IA gratuite. Con Pro puoi continuare."
     },
     "pasteText": "Incolla invece il testo di una ricetta"
   },

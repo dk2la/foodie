@@ -23,6 +23,13 @@ export function useIsPro(): boolean {
   return serverSaysPro || storeSaysPro;
 }
 
+/** AI Imports left without Pro; null for Pro or before the User has loaded. */
+export function useTrialImportsLeft(): number | null {
+  const me = useMe().data;
+  const isPro = useIsPro();
+  return me && !isPro ? me.user.trialImportsLeft : null;
+}
+
 /**
  * Starts the session on launch, identifies the User (opaque id only) to Sentry and PostHog,
  * and ties store purchases to the User.

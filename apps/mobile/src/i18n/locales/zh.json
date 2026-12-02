@@ -226,7 +226,9 @@
       "start": "创建食谱",
       "processing": "正在读取食谱……最多可能需要一分钟。",
       "noRecipe": "这段文字中没有找到食谱。",
-      "failed": "AI 导入失败，请重试。"
+      "failed": "AI 导入失败，请重试。",
+      "trialsLeft": "剩余免费 AI 导入次数：{{count}}",
+      "trialsOver": "免费 AI 导入次数已用完。升级 Pro 即可继续使用。"
     },
     "pasteText": "改为粘贴食谱文字"
   },
