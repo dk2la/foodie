@@ -5,7 +5,7 @@ import { api } from "./api";
 import { applyFavoriteToggles, type FavoriteToggle } from "./favorite-toggles";
 import { queryClient, registerOfflineMutation } from "./offline";
 
-// Favorites: Catalog Recipes the Household marked (ADR 0033). Toggling works offline: the toggle
+// Favorites: Catalog Recipes the Household marked (ADR 0034). Toggling works offline: the toggle
 // is queued, shown at once and sent when the connection returns (ADR 0015).
 
 const TOGGLE_FAVORITE = ["favorites", "toggle"];
