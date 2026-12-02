@@ -1,0 +1,36 @@
+import { sql } from "drizzle-orm";
+import {
+  customType,
+  index,
+  integer,
+  pgTable,
+  real,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+
+/** Product: a food from the reference database. Nutrition is per 100 g. */
+export const products = pgTable(
+  "products",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** USDA FoodData Central id; the import upserts by it. */
+    fdcId: integer().unique("products_fdc_id_unique"),
+    name: text().notNull(),
+    /** Where the Product comes from: "foundation" or "sr_legacy" (USDA datasets). */
+    source: text().notNull(),
+    caloriesPer100g: real("calories_per_100g").notNull(),
+    proteinPer100g: real("protein_per_100g").notNull(),
+    fatPer100g: real("fat_per_100g").notNull(),
+    carbsPer100g: real("carbs_per_100g").notNull(),
+    searchVector: tsvector().generatedAlwaysAs(sql`to_tsvector('english', name)`),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("products_search_vector_idx").using("gin", t.searchVector),
+    index("products_name_trgm_idx").using("gin", t.name.op("gin_trgm_ops")),
+  ],
+);

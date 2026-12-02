@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/*.md"]
+    "includes": ["**", "!**/*.md", "!packages/db/seed", "!packages/db/drizzle"]
   },
   "formatter": {
     "enabled": true,
