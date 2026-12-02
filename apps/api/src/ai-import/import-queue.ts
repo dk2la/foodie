@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/node";
 
-// The queue that starts import jobs (ADR 0010, ADR 0050). Routes only enqueue a job id; how and
+// The queue that starts import jobs (ADR 0010, ADR 0052). Routes only enqueue a job id; how and
 // where the job then runs is the queue's business: in production Cloud Tasks delivers it to the
 // worker (apps/worker), in dev and tests it runs in this process. pg-boss can replace Cloud
 // Tasks on a self-hosted server without changing the import logic.

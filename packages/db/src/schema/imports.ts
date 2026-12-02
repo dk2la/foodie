@@ -27,7 +27,7 @@ export const importDrafts = pgTable(
 );
 
 /**
- * An AI Import running in the background (ADR 0010, ADR 0045, ADR 0050): created
+ * An AI Import running in the background (ADR 0010, ADR 0045, ADR 0052): created
  * `processing`, then `ready` with its Import Draft or `failed` with a reason. Pasted text is
  * kept only until the job finishes. Deleted with its Household or User (ADR 0017).
  */

@@ -4,7 +4,7 @@ import { serve } from "@hono/node-server";
 import { createWorkerApp } from "./app.js";
 import { ytDlpFetcher } from "./yt-dlp.js";
 
-// The import worker on Cloud Run (ADR 0050): runs the import jobs Cloud Tasks delivers, for
+// The import worker on Cloud Run (ADR 0052): runs the import jobs Cloud Tasks delivers, for
 // text and video AI Imports alike, with yt-dlp reading video links.
 
 initSentry(process.env);

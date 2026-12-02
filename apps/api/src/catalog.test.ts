@@ -168,6 +168,96 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     expect(ids).not.toContain(id);
   });
 
+  async function fork(id: string, language = "en") {
+    return api
+      .clientFor(token)
+      .catalog[":id"].fork.$post({ param: { id } }, { headers: { "Accept-Language": language } });
+  }
+
+  it("forks a Catalog Recipe into a Personal Recipe in the UI language", async () => {
+    const original = await catalogRecipe(OATS, "ru");
+
+    const res = await fork(OATS, "ru");
+    expect(res.status).toBe(201);
+    if (res.status !== 201) throw new Error("unreachable");
+    const copy = await res.json();
+
+    expect(copy.id).not.toBe(OATS);
+    expect(copy.title).toBe("Ленивая овсянка с бананом");
+    expect(copy.steps.map((s) => s.text)).toEqual(original.steps.map((s) => s.text));
+    expect(copy.steps.map((s) => s.timerSeconds)).toEqual(
+      original.steps.map((s) => s.timerSeconds),
+    );
+    expect(copy.ingredientGroups.map((g) => g.name)).toEqual([null, "Для подачи"]);
+    const names = (r: Recipe) =>
+      r.ingredientGroups.flatMap((g) => g.ingredients.map((i) => i.name));
+    expect(names(copy)).toEqual(names(original));
+    const products = (r: Recipe) =>
+      r.ingredientGroups.flatMap((g) => g.ingredients.map((i) => i.productId));
+    expect(products(copy)).toEqual(products(original));
+    // Step links point at the copy's own Ingredients.
+    const firstGroup = copy.ingredientGroups[0]?.ingredients.map((i) => i.id);
+    expect(copy.steps[0]?.ingredientIds).toEqual(firstGroup);
+
+    // The Fork is a Personal Recipe of the caller's Household that remembers its origin.
+    const client = api.clientFor(token);
+    const list = await (await client.recipes.$get()).json();
+    expect(list.recipes.map((r) => r.id)).toContain(copy.id);
+    const [row] = await api.db
+      .select({ forkedFromId: schema.recipes.forkedFromId })
+      .from(schema.recipes)
+      .where(eq(schema.recipes.id, copy.id));
+    expect(row?.forkedFromId).toBe(OATS);
+    // Its text is its own now: it stays in the language it was forked in.
+    const english = await client.recipes[":id"].$get(
+      { param: { id: copy.id } },
+      { headers: { "Accept-Language": "en" } },
+    );
+    if (english.status !== 200) throw new Error(`read failed: ${english.status}`);
+    expect((await english.json()).title).toBe("Ленивая овсянка с бананом");
+  });
+
+  it("leaves the Catalog Recipe unchanged when its Fork is edited or deleted", async () => {
+    const before = { en: await catalogRecipe(SHAKSHUKA), ru: await catalogRecipe(SHAKSHUKA, "ru") };
+
+    const res = await fork(SHAKSHUKA);
+    if (res.status !== 201) throw new Error(`fork failed: ${res.status}`);
+    const { id } = await res.json();
+    const client = api.clientFor(token);
+    const put = await client.recipes[":id"].$put({
+      param: { id },
+      json: {
+        title: "My shakshuka",
+        servings: 1,
+        ingredientGroups: [{ ingredients: [{ key: "a", name: "Egg" }] }],
+        steps: [{ text: "Eat." }],
+      },
+    });
+    expect(put.status).toBe(200);
+    expect(await catalogRecipe(SHAKSHUKA)).toEqual(before.en);
+    expect(await catalogRecipe(SHAKSHUKA, "ru")).toEqual(before.ru);
+
+    expect((await client.recipes[":id"].$delete({ param: { id } })).status).toBe(204);
+    expect(await catalogRecipe(SHAKSHUKA)).toEqual(before.en);
+  });
+
+  it("does not fork a Personal Recipe or an unknown id", async () => {
+    const created = await api.clientFor(token).recipes.$post({
+      json: {
+        title: "My eggs",
+        servings: 1,
+        ingredientGroups: [{ ingredients: [{ key: "a", name: "Egg" }] }],
+        steps: [{ text: "Boil." }],
+      },
+    });
+    if (created.status !== 201) throw new Error(`create failed: ${created.status}`);
+    const { id } = await created.json();
+
+    expect((await fork(id)).status).toBe(404);
+    expect((await fork("c47a1000-0000-4000-8000-0000000000ff")).status).toBe(404);
+    expect((await fork("not-a-uuid")).status).toBe(404);
+  });
+
   it("tells anyone a Catalog Recipe's title for its Recipe Link page, but no Personal Recipe", async () => {
     const link = (id: string, language?: string) =>
       api.client.links.catalog[":id"].$get(
@@ -293,5 +383,6 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
 
   it("requires a session", async () => {
     expect((await api.client.catalog.$get({ query: {} })).status).toBe(401);
+    expect((await api.client.catalog[":id"].fork.$post({ param: { id: OATS } })).status).toBe(401);
   });
 });

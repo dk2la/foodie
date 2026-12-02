@@ -1,5 +1,5 @@
 {
-  "id": "6445eebf-03a6-4102-b859-dbc567b63bdd",
+  "id": "8602b1c5-988b-4d00-937b-33c399d750a9",
   "prevId": "204843a0-dd9c-4d5f-850a-6e13876c87c6",
   "version": "7",
   "dialect": "postgresql",
@@ -1245,19 +1245,6 @@
           "notNull": true,
           "default": false
         },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'text'"
-        },
-        "source_url": {
-          "name": "source_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "status": {
           "name": "status",
           "type": "text",
@@ -2349,6 +2336,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "forked_from_id": {
+          "name": "forked_from_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "photo_key": {
           "name": "photo_key",
           "type": "text",
@@ -2405,6 +2398,19 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "recipes_forked_from_id_recipes_id_fk": {
+          "name": "recipes_forked_from_id_recipes_id_fk",
+          "tableFrom": "recipes",
+          "tableTo": "recipes",
+          "columnsFrom": [
+            "forked_from_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

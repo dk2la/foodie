@@ -97,7 +97,7 @@ Optional: `SENTRY_DSN_API`, `POSTHOG_KEY`, `POSTHOG_HOST` turn on error reportin
 
 ## Import worker
 
-AI Import jobs (pasted text and video links) run in a second, private Cloud Run service, `foodie-worker` (`apps/worker`, ADR 0050). The API puts each job into the Cloud Tasks queue `import-jobs`; Cloud Tasks POSTs it to the worker with an OIDC token signed as the `import-tasks` service account, and Cloud Run lets only that account in. Every push to `master` runs `.github/workflows/deploy-worker.yml`, which builds `apps/worker/Dockerfile` (with `yt-dlp` and `ffmpeg`) and deploys it; regular CI only builds the image and checks the tools and `/health`.
+AI Import jobs (pasted text and video links) run in a second, private Cloud Run service, `foodie-worker` (`apps/worker`, ADR 0052). The API puts each job into the Cloud Tasks queue `import-jobs`; Cloud Tasks POSTs it to the worker with an OIDC token signed as the `import-tasks` service account, and Cloud Run lets only that account in. Every push to `master` runs `.github/workflows/deploy-worker.yml`, which builds `apps/worker/Dockerfile` (with `yt-dlp` and `ffmpeg`) and deploys it; regular CI only builds the image and checks the tools and `/health`.
 
 Until the setup below is done, the worker deploy is skipped and AI Import answers 503. Both services stay on request-based CPU (always-free tier); Cloud Tasks' first million operations a month are free.
 

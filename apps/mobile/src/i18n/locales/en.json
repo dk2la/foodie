@@ -270,6 +270,7 @@
   },
   "recipeEdit": {
     "edit": "Edit",
+    "forkFailed": "Couldn't make your copy of the recipe. Check your connection and try again.",
     "title": "Edit recipe",
     "delete": "Delete recipe",
     "deleteTitle": "Delete recipe?",
@@ -489,5 +490,20 @@
     "replyFailed": "The Nutritionist couldn't reply. Please try again.",
     "disclaimer": "The Nutritionist is not medical advice. Talk to a doctor or dietitian about your health.",
     "redFlags": "With {{list}}, the Nutritionist won't build a plan or set calorie targets. Please talk to a doctor or dietitian."
+  },
+  "shopping": {
+    "oneDay": "1 day",
+    "twoDays": "2 days",
+    "threeDays": "3 days",
+    "week": "Week",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "build": "Make the shopping list",
+    "building": "Making the list…",
+    "buildFailed": "Couldn't make the list. Check the connection and try again.",
+    "loadFailed": "Couldn't load the shopping list.",
+    "noList": "Pick the days to shop for and make the list.",
+    "empty": "Nothing to buy: no meals are planned for these days."
   }
 }

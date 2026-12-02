@@ -1,0 +1,50 @@
+import {
+  addDays,
+  convertQuantity,
+  type DateRange,
+  MEAL_PLAN_MAX_DAYS,
+  type Quantity,
+  roundForCooking,
+  type ShoppingListItem,
+} from "@foodie/shared";
+
+// Plain functions for the Shopping tab, so they run in tests.
+
+/** The date ranges offered: 1, 2, 3 days and a week, starting today. */
+export const RANGE_DAYS = [1, 2, 3, 7] as const;
+
+/** `days` days starting on `from`. */
+export function rangeOfDays(from: string, days: number): DateRange {
+  return { from, to: addDays(from, days - 1) };
+}
+
+/**
+ * A custom range the API accepts: `to` moved to `from` when before it, and to the last day
+ * allowed when the range is longer than MEAL_PLAN_MAX_DAYS.
+ */
+export function customRange(from: string, to: string): DateRange {
+  const last = addDays(from, MEAL_PLAN_MAX_DAYS - 1);
+  return { from, to: to < from ? from : to > last ? last : to };
+}
+
+/**
+ * What to show for a Shopping Item's quantity: rounded with `roundForCooking`, in kg or l from
+ * 1000 g or ml, "~" before a total that went through conversion, and the same in pieces after it.
+ * Empty when no quantity is known. `format` writes one quantity, e.g. "350 g".
+ */
+export function quantityText(item: ShoppingListItem, format: (quantity: Quantity) => string) {
+  if (!item.quantity) return "";
+  const total = format(roundForCooking(readable(item.quantity)));
+  const pieces =
+    item.pieces === null
+      ? ""
+      : `, ≈${format(roundForCooking({ amount: item.pieces, unit: "pcs" }))}`;
+  return `${item.approximate ? "~" : ""}${total}${pieces}`;
+}
+
+function readable(quantity: Quantity): Quantity {
+  const bigger = quantity.unit === "g" ? "kg" : quantity.unit === "ml" ? "l" : null;
+  if (!bigger || quantity.amount < 1000) return quantity;
+  const converted = convertQuantity(quantity, bigger);
+  return converted.ok ? converted.quantity : quantity;
+}

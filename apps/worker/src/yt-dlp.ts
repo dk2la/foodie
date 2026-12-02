@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { VideoFetchError, type VideoFetcher } from "@foodie/api/worker";
 import { vttToText } from "./subtitles.js";
 
-// Reads a video link with yt-dlp (ADR 0010, ADR 0050): the page's metadata first, then one
+// Reads a video link with yt-dlp (ADR 0010, ADR 0052): the page's metadata first, then one
 // subtitle track. Only text: the video, its audio and its thumbnail are never downloaded.
 
 /** Runs yt-dlp with `args`; resolves with its stdout, rejects on a failed exit or timeout. */

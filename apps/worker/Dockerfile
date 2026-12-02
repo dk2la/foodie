@@ -1,4 +1,4 @@
-# Import worker container (ADR 0050): the worker app plus yt-dlp and ffmpeg. Build context is
+# Import worker container (ADR 0052): the worker app plus yt-dlp and ffmpeg. Build context is
 # the repository root:
 #   docker build -f apps/worker/Dockerfile --build-arg GIT_COMMIT=$(git rev-parse HEAD) .
 

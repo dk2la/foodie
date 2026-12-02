@@ -270,6 +270,7 @@
   },
   "recipeEdit": {
     "edit": "Bearbeiten",
+    "forkFailed": "Deine Kopie des Rezepts konnte nicht erstellt werden. Prüfe die Verbindung und versuche es erneut.",
     "title": "Rezept bearbeiten",
     "delete": "Rezept löschen",
     "deleteTitle": "Rezept löschen?",
@@ -489,5 +490,20 @@
     "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut.",
     "disclaimer": "Der Ernährungsberater ersetzt keine ärztliche Beratung. Sprich über deine Gesundheit mit einem Arzt oder einer Ernährungsfachkraft.",
     "redFlags": "Bei {{list}} erstellt der Ernährungsberater keinen Plan und legt keine Kalorienziele fest. Bitte sprich mit einem Arzt oder einer Ernährungsfachkraft."
+  },
+  "shopping": {
+    "oneDay": "1 Tag",
+    "twoDays": "2 Tage",
+    "threeDays": "3 Tage",
+    "week": "Woche",
+    "custom": "Eigene Daten",
+    "from": "Von",
+    "to": "Bis",
+    "build": "Einkaufsliste erstellen",
+    "building": "Liste wird erstellt…",
+    "buildFailed": "Die Liste konnte nicht erstellt werden. Prüfe die Verbindung und versuche es erneut.",
+    "loadFailed": "Die Einkaufsliste konnte nicht geladen werden.",
+    "noList": "Wähle die Tage, für die du einkaufst, und erstelle die Liste.",
+    "empty": "Nichts zu kaufen: Für diese Tage ist nichts geplant."
   }
 }

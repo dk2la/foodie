@@ -200,3 +200,37 @@ export type RecipeSummary = Pick<
   | "photo"
   | "createdAt"
 >;
+
+/**
+ * A saved Recipe as input again (the edit form's starting values, a Fork's copy); its
+ * Ingredient ids serve as keys (ADR 0019).
+ */
+export function recipeToInput(recipe: Recipe): RecipeInput {
+  return {
+    title: recipe.title,
+    description: recipe.description,
+    servings: recipe.servings,
+    prepMinutes: recipe.prepMinutes,
+    cookMinutes: recipe.cookMinutes,
+    totalMinutes: recipe.totalMinutes,
+    difficulty: recipe.difficulty,
+    cuisine: recipe.cuisine,
+    tags: recipe.tags,
+    source: recipe.source ?? { url: null, author: null },
+    ingredientGroups: recipe.ingredientGroups.map((g) => ({
+      name: g.name,
+      ingredients: g.ingredients.map((i) => ({
+        key: i.id,
+        name: i.name,
+        productId: i.productId,
+        quantity: i.quantity,
+        note: i.note,
+      })),
+    })),
+    steps: recipe.steps.map((s) => ({
+      text: s.text,
+      timerSeconds: s.timerSeconds,
+      ingredientKeys: s.ingredientIds,
+    })),
+  };
+}

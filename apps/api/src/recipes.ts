@@ -437,17 +437,18 @@ export type InsertedRecipe = {
 
 /**
  * Inserts a Recipe with everything in it: a Personal Recipe of `householdId`, or a Catalog
- * Recipe when it is null. Products are not checked here.
+ * Recipe when it is null. `id` fixes its id; `forkedFromId` marks a Fork (ADR 0050).
+ * Products are not checked here.
  */
 export async function insertRecipe(
   tx: Tx,
   householdId: string | null,
   input: ValidRecipeInput,
-  id?: string,
+  { id, forkedFromId }: { id?: string; forkedFromId?: string } = {},
 ): Promise<InsertedRecipe> {
   const [recipe] = await tx
     .insert(recipes)
-    .values({ id, householdId, ...recipeColumns(input) })
+    .values({ id, householdId, forkedFromId, ...recipeColumns(input) })
     .returning({ id: recipes.id });
   if (!recipe) throw new Error("Recipe insert returned no row");
   return { id: recipe.id, ...(await insertContents(tx, recipe.id, input)) };

@@ -1,7 +1,14 @@
 import { NO_RECIPE_FILTERS, type RecipeFilters, recipeFiltersQuery } from "@foodie/shared";
-import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
+import { invalidateLists } from "./recipes";
 
 /**
  * Catalog Recipes in the UI language, a page at a time (the API falls back to English); with a
@@ -55,6 +62,31 @@ export function useCatalogFacets() {
       const res = await api.catalog.facets.$get();
       if (res.status !== 200) throw new Error(`Loading filters failed with HTTP ${res.status}`);
       return res.json();
+    },
+  });
+}
+
+/**
+ * Forks the Catalog Recipe: the API copies it, in the UI language, into a new Personal Recipe
+ * of the Household (ADR 0050). Needs a connection: the copy's id comes from the server.
+ */
+export function useForkRecipe(catalogRecipeId: string) {
+  const queryClient = useQueryClient();
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async () => {
+      const res = await api.catalog[":id"].fork.$post(
+        { param: { id: catalogRecipeId } },
+        { headers: { "Accept-Language": language } },
+      );
+      if (res.status !== 201) throw new Error(`Forking the recipe failed with HTTP ${res.status}`);
+      return res.json();
+    },
+    onSuccess: (recipe) => {
+      queryClient.setQueryData(["recipes", recipe.id, language], recipe);
+      invalidateLists(queryClient);
     },
   });
 }

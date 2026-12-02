@@ -1,7 +1,7 @@
 name: Deploy worker
 
 # Every push to master builds the import worker image (yt-dlp + ffmpeg) and deploys it to the
-# private Cloud Run service `foodie-worker`, which only Cloud Tasks may invoke (ADR 0050).
+# private Cloud Run service `foodie-worker`, which only Cloud Tasks may invoke (ADR 0052).
 # One-time GCP setup and the required secrets: docs/deploy.md ("Import worker").
 # There is no pull_request trigger, so fork PRs never reach the secrets.
 

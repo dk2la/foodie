@@ -46,7 +46,7 @@ if (db && !ai) console.warn("OPENROUTER_API_KEY is not set: AI features will ans
 const photos = readPhotoStore(process.env);
 if (db && !photos) console.warn("R2_* is not set: recipe photo uploads will answer 503");
 
-// AI Import jobs go through Cloud Tasks to the worker (ADR 0050). Only outside production may
+// AI Import jobs go through Cloud Tasks to the worker (ADR 0052). Only outside production may
 // they run in this process: Cloud Run throttles CPU after the response.
 const cloudTasks = readCloudTasksConfig(process.env);
 let importQueue: ImportQueueFactory | null = null;

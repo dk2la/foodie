@@ -24,7 +24,7 @@ import type { ImportJobRunner, ImportQueue } from "./import-queue.js";
 import { giveBackTrialImport, type ImportAccessEnv, insertImportJob } from "./trial-imports.js";
 import { VideoFetchError, type VideoFetcher, videoText } from "./video.js";
 
-// AI Import (ADR 0045, ADR 0050): the route stores an import job and enqueues it; the job
+// AI Import (ADR 0045, ADR 0052): the route stores an import job and enqueues it; the job
 // reads its text (pasted, or a video's description and subtitles), asks the model for the
 // Recipe in the User's UI language through the AI gateway, matches its Ingredients to
 // Products like Site Import, and saves an Import Draft for review.

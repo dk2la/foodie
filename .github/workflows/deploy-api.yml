@@ -88,7 +88,7 @@ jobs:
           # Optional: without it AI features (recipe translation, ...) answer 503. See docs/ai.md.
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           # Optional: AI Import jobs go through Cloud Tasks to the import worker; without it AI
-          # Import answers 503. See docs/deploy.md ("Import worker") and ADR 0050.
+          # Import answers 503. See docs/deploy.md ("Import worker") and ADR 0052.
           TASKS_SERVICE_ACCOUNT: ${{ secrets.GCP_TASKS_SERVICE_ACCOUNT }}
           WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
         run: |
