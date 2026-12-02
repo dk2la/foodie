@@ -9,3 +9,4 @@ Rejected: copy-on-save (the edit form would need a second mode that writes to a 
 - Leaving the edit form without saving keeps the Fork among Personal Recipes.
 - Forking needs a connection: the app needs the server's id of the copy to open it.
 - A Fork is a Personal Recipe in every other respect: it cascades from its Household (ADR 0017) and is edited, translated and deleted like one.
+- A Fork starts without a photo: the Catalog Recipe's photo files stay its own, so deleting a Fork can never remove them.
