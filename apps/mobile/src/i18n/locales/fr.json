@@ -246,6 +246,14 @@
     "noQuantity": "sans quantité",
     "noConversion": "conversion en grammes impossible"
   },
+  "timerNotification": {
+    "body": "Étape {{number}} : c'est l'heure",
+    "channel": "Minuteurs d'étape",
+    "askTitle": "Être prévenu quand un minuteur se termine ?",
+    "askMessage": "Foodie peut vous prévenir quand le minuteur d'une étape se termine, même si l'app est en arrière-plan. Vous pourrez changer cela dans Réglages.",
+    "notNow": "Pas maintenant",
+    "allow": "Continuer"
+  },
   "onboarding": {
     "step": "Étape {{current}} sur {{total}}",
     "languageTitle": "Choisissez votre langue",
@@ -304,5 +312,23 @@
     "remove": "Supprimer la photo",
     "cameraDenied": "Autorisez l'accès à l'appareil photo dans Réglages pour prendre une photo.",
     "uploadFailed": "La recette est enregistrée, mais la photo n'a pas pu être envoyée. Réessayez depuis Modifier."
+  },
+  "plan": {
+    "today": "Aujourd'hui",
+    "previousWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "loadFailed": "Impossible de charger le planning des repas.",
+    "addTo": "Ajouter à {{slot}}",
+    "nothingPlanned": "Rien de prévu",
+    "addTitle": "Ajouter au planning",
+    "noRecipes": "Aucune recette pour l'instant. Créez-en une dans Recettes.",
+    "addToPlan": "Ajouter au planning",
+    "noCatalogRecipes": "Le catalogue est vide."
+  },
+  "mealSlots": {
+    "breakfast": "Petit-déjeuner",
+    "lunch": "Déjeuner",
+    "dinner": "Dîner",
+    "snack": "Collation"
   }
 }

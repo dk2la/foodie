@@ -246,6 +246,14 @@
     "noQuantity": "no quantity",
     "noConversion": "can't convert to grams"
   },
+  "timerNotification": {
+    "body": "Step {{number}}: time's up",
+    "channel": "Step Timers",
+    "askTitle": "Get notified when a timer ends?",
+    "askMessage": "Foodie can tell you when a Step Timer ends, even if the app is in the background. You can change this later in Settings.",
+    "notNow": "Not now",
+    "allow": "Continue"
+  },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
     "languageTitle": "Choose your language",
@@ -304,5 +312,23 @@
     "remove": "Remove photo",
     "cameraDenied": "Allow camera access in Settings to take a photo.",
     "uploadFailed": "The recipe is saved, but the photo couldn't be uploaded. Try again from Edit."
+  },
+  "plan": {
+    "today": "Today",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "loadFailed": "Couldn't load the Meal Plan.",
+    "addTo": "Add to {{slot}}",
+    "nothingPlanned": "Nothing planned",
+    "addTitle": "Add to Meal Plan",
+    "noRecipes": "No recipes yet. Create one in Recipes first.",
+    "addToPlan": "Add to Meal Plan",
+    "noCatalogRecipes": "The catalog is empty."
+  },
+  "mealSlots": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "dinner": "Dinner",
+    "snack": "Snack"
   }
 }

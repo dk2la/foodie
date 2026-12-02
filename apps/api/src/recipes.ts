@@ -401,7 +401,7 @@ export type InsertedRecipe = {
 
 /**
  * Inserts a Recipe with everything in it: a Personal Recipe of `householdId`, or a Catalog
- * Recipe when it is null. `id` fixes its id; `forkedFromId` marks a Fork (ADR 0031).
+ * Recipe when it is null. `id` fixes its id; `forkedFromId` marks a Fork (ADR 0033).
  * Products are not checked here.
  */
 export async function insertRecipe(
