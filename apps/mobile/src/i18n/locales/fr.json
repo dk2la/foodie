@@ -182,6 +182,47 @@
     "sourceUrl": "Lien vers l'original",
     "sourceAuthor": "Auteur"
   },
+  "import": {
+    "open": "Importer",
+    "title": "Importer une recette",
+    "intro": "Collez le lien d'une page de recette. Vous vérifierez la recette avant de l'enregistrer.",
+    "link": "Lien",
+    "start": "Importer",
+    "reading": "Lecture de la page…",
+    "problem": {
+      "offline": "L'import nécessite une connexion Internet.",
+      "invalid-link": "Cela ne ressemble pas à un lien.",
+      "unavailable": "Impossible d'ouvrir cette page. Vérifiez le lien et réessayez.",
+      "failed": "L'import a échoué. Réessayez.",
+      "no-recipe": "Aucune recette trouvée sur cette page"
+    },
+    "noRecipe": {
+      "offer": "Cette page n'a pas de balisage de recette. L'import par IA peut lire la recette à la place.",
+      "tryAi": "Essayer l'import par IA"
+    },
+    "ai": {
+      "title": "Import par IA",
+      "soon": "L'import par IA arrive bientôt."
+    }
+  },
+  "importDraft": {
+    "title": "Vérifiez la recette",
+    "from": "Depuis {{url}}",
+    "confirm": "Enregistrer dans mes recettes",
+    "list": "Importées, à vérifier",
+    "untitled": "Recette sans titre",
+    "review": "Vérifier",
+    "notFound": "Impossible de charger la recette importée.",
+    "unmatched": "Ingrédients sans produit : {{count}}. Choisissez un produit pour chacun ou gardez-le en texte libre.",
+    "unmatchedHint": "Aucun produit trouvé : choisissez-en un dans la liste ou gardez le texte libre",
+    "sourceLine": "Sur la page : {{line}}",
+    "discard": "Abandonner",
+    "discarding": "Abandon…",
+    "discardTitle": "Abandonner la recette importée ?",
+    "discardMessage": "Elle ne sera pas enregistrée dans vos recettes.",
+    "discardConfirm": "Abandonner",
+    "discardFailed": "Impossible d'abandonner. Réessayez."
+  },
   "recipeEdit": {
     "edit": "Modifier",
     "title": "Modifier la recette",
@@ -324,6 +365,12 @@
     "cameraDenied": "Autorisez l'accès à l'appareil photo dans Réglages pour prendre une photo.",
     "uploadFailed": "La recette est enregistrée, mais la photo n'a pas pu être envoyée. Réessayez depuis Modifier."
   },
+  "dailyNutrition": {
+    "title": "Nutrition du jour",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "Non compté : {{names}}",
+    "notLoaded": "Non compté avant chargement en ligne : {{titles}}"
+  },
   "plan": {
     "today": "Aujourd'hui",
     "previousWeek": "Semaine précédente",
@@ -342,45 +389,17 @@
     "dinner": "Dîner",
     "snack": "Collation"
   },
-  "import": {
-    "open": "Importer",
-    "title": "Importer une recette",
-    "intro": "Collez le lien d'une page de recette. Vous vérifierez la recette avant de l'enregistrer.",
-    "link": "Lien",
-    "start": "Importer",
-    "reading": "Lecture de la page…",
-    "problem": {
-      "offline": "L'import nécessite une connexion Internet.",
-      "invalid-link": "Cela ne ressemble pas à un lien.",
-      "unavailable": "Impossible d'ouvrir cette page. Vérifiez le lien et réessayez.",
-      "failed": "L'import a échoué. Réessayez.",
-      "no-recipe": "Aucune recette trouvée sur cette page"
-    },
-    "noRecipe": {
-      "offer": "Cette page n'a pas de balisage de recette. L'import par IA peut lire la recette à la place.",
-      "tryAi": "Essayer l'import par IA"
-    },
-    "ai": {
-      "title": "Import par IA",
-      "soon": "L'import par IA arrive bientôt."
-    }
-  },
-  "importDraft": {
-    "title": "Vérifiez la recette",
-    "from": "Depuis {{url}}",
-    "confirm": "Enregistrer dans mes recettes",
-    "list": "Importées, à vérifier",
-    "untitled": "Recette sans titre",
-    "review": "Vérifier",
-    "notFound": "Impossible de charger la recette importée.",
-    "unmatched": "Ingrédients sans produit : {{count}}. Choisissez un produit pour chacun ou gardez-le en texte libre.",
-    "unmatchedHint": "Aucun produit trouvé : choisissez-en un dans la liste ou gardez le texte libre",
-    "sourceLine": "Sur la page : {{line}}",
-    "discard": "Abandonner",
-    "discarding": "Abandon…",
-    "discardTitle": "Abandonner la recette importée ?",
-    "discardMessage": "Elle ne sera pas enregistrée dans vos recettes.",
-    "discardConfirm": "Abandonner",
-    "discardFailed": "Impossible d'abandonner. Réessayez."
+  "mealSlotsEdit": {
+    "title": "Repas",
+    "name": "Nom du repas",
+    "newPlaceholder": "Nouveau repas",
+    "add": "Ajouter",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "remove": "Supprimer {{slot}}",
+    "hasPlannedMeals": "Plats planifiés dans ce repas : {{count}}. Que faire de ces plats ?",
+    "moveTo": "Déplacer vers {{slot}}",
+    "deleteThem": "Les supprimer",
+    "failed": "Échec de l’enregistrement. Vérifiez la connexion et réessayez."
   }
 }

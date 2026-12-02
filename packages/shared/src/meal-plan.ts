@@ -1,5 +1,14 @@
 import { z } from "zod";
-import { RECIPE_LIMITS } from "./recipe.js";
+import {
+  dailyNutrition,
+  type Nutrition,
+  type NutritionExclusionReason,
+  type NutritionMeal,
+  recipeNutrition,
+} from "./nutrition.js";
+import { RECIPE_LIMITS, type Recipe } from "./recipe.js";
+
+type RecipeIngredient = Recipe["ingredientGroups"][number]["ingredients"][number];
 
 // The Meal Plan: the Household's calendar of Planned Meals in Meal Slots (ADR 0031).
 // Dates are calendar dates without a time zone, as ISO strings (YYYY-MM-DD), so a Planned Meal
@@ -39,11 +48,63 @@ export type PlannedMeal = {
     servings: number;
     totalMinutes: number | null;
     isCatalog: boolean;
+    /**
+     * The Recipe's Ingredients with their Product facts, so the device computes Daily Nutrition
+     * (ADR 0024). Null only on the device, for a Planned Meal added offline whose Recipe it hasn't
+     * loaded yet; the API always sends them.
+     */
+    ingredients: PlannedMealIngredient[] | null;
   };
 };
 
+/** An Ingredient of a planned Recipe: its name in the UI language, quantity and Product. */
+export type PlannedMealIngredient = Pick<RecipeIngredient, "name" | "quantity" | "product">;
+
 /** The Meal Plan for a date range. */
 export type MealPlan = { mealSlots: MealSlot[]; plannedMeals: PlannedMeal[] };
+
+/** A day's Daily Nutrition and what it could not count. */
+export type DayNutrition = {
+  /** Unrounded; without the Ingredients and Planned Meals below. */
+  total: Nutrition;
+  /** Ingredients left out of Nutrition, each once per Recipe. */
+  excluded: {
+    recipe: PlannedMeal["recipe"];
+    ingredient: PlannedMealIngredient;
+    reason: NutritionExclusionReason;
+  }[];
+  /** Planned Meals whose Recipe the device hasn't loaded, so they aren't counted at all. */
+  notLoaded: PlannedMeal[];
+};
+
+/**
+ * Daily Nutrition of one day's Planned Meals: each Recipe's Nutrition per serving times the
+ * Planned Meal's Servings (ADR 0031: batch cooking counts on the day it is planned).
+ */
+export function plannedDayNutrition(meals: readonly PlannedMeal[]): DayNutrition {
+  const counted: NutritionMeal[] = [];
+  const excluded: DayNutrition["excluded"] = [];
+  const notLoaded: PlannedMeal[] = [];
+  const seen = new Map<string, Nutrition>();
+  for (const meal of meals) {
+    const { recipe } = meal;
+    if (recipe.ingredients === null) {
+      notLoaded.push(meal);
+      continue;
+    }
+    let perServing = seen.get(recipe.id);
+    if (!perServing) {
+      const result = recipeNutrition(recipe.ingredients, recipe.servings);
+      perServing = result.perServing;
+      seen.set(recipe.id, perServing);
+      for (const { ingredient, reason } of result.excluded) {
+        excluded.push({ recipe, ingredient, reason });
+      }
+    }
+    counted.push({ perServing, servings: meal.servings });
+  }
+  return { total: dailyNutrition(counted), excluded, notLoaded };
+}
 
 /** True for a real calendar date written as YYYY-MM-DD. */
 export function isIsoDate(value: string): boolean {
