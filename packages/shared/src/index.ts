@@ -37,6 +37,7 @@ export {
   IMPORT_JOB_ERRORS,
   IMPORT_JOB_KINDS,
   IMPORT_JOB_STATUSES,
+  IMPORT_SOURCES,
   type ImportDraft,
   type ImportDraftContent,
   type ImportDraftIngredient,
@@ -45,7 +46,9 @@ export {
   type ImportJobError,
   type ImportJobKind,
   type ImportJobStatus,
+  type ImportSource,
   importDraftToRecipeInput,
+  importSourceOf,
   type VideoPlatform,
   videoPlatformOf,
 } from "./import-draft.js";

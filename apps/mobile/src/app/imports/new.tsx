@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { Button, TextField } from "@/components/form-fields";
 import { aiErrorMessageKey } from "@/lib/ai-errors";
-import { importJobFailureKey, linkFromText } from "@/lib/import-draft";
+import { importJobFailureKey, linkFromText, pasteTextFallback } from "@/lib/import-draft";
 import { useImportJob, useSiteImport, useStartVideoImport } from "@/lib/imports";
 import { requireAiImport } from "@/lib/pro";
 
@@ -16,7 +16,8 @@ type Problem = "offline" | "invalid-link" | "unavailable" | "no-recipe" | "faile
  * Import from a link: Site Import reads the page's schema.org/Recipe into an Import Draft for
  * review. A page without one gets the AI Import offer instead. A YouTube, TikTok or Instagram
  * link starts a video AI Import (Pro or a Trial Import) that runs in the background: the user may leave, and the
- * import shows in Recipes until its draft is ready. Needs a connection.
+ * import shows in Recipes until its draft is ready. When the video can't be read, the user is
+ * offered to paste its description instead (ADR 0010). Needs a connection.
  */
 export default function ImportScreen() {
   const { t } = useTranslation();
@@ -44,6 +45,8 @@ export default function ImportScreen() {
         : job.isError
           ? t("import.ai.failed")
           : null;
+
+  const fallback = job.data ? pasteTextFallback(job.data) : null;
 
   async function start() {
     const url = linkFromText(text);
@@ -124,6 +127,12 @@ export default function ImportScreen() {
         )}
         {videoFailure && !videoProcessing ? (
           <Text className="text-base text-red-600">{videoFailure}</Text>
+        ) : null}
+        {fallback && !videoProcessing ? (
+          <Button
+            title={t("import.video.pasteDescription")}
+            onPress={() => router.push({ pathname: "/imports/ai", params: fallback })}
+          />
         ) : null}
         {problem?.kind === "no-recipe" ? (
           <AiImportOffer url={problem.url ?? ""} />

@@ -15,13 +15,14 @@ const MAX_TEXT = 20_000;
 /**
  * AI Import from pasted text (Pro, or one of 5 Trial Imports): the user pastes a recipe (a post, a chat answer, notes), a
  * model writes it in the UI language as an Import Draft, and the draft opens for review like a
- * Site Import draft. Opened from the AI Import offer with the `url` Site Import couldn't read,
- * the user is asked to paste the page's text. Needs a connection.
+ * Site Import draft. Opened with the `url` an import couldn't read (a page without recipe
+ * markup, or a video, `from: "video"`), the user is asked to paste the page's text or the
+ * video's description, and the link becomes the Recipe's Source. Needs a connection.
  */
 export default function AiImportScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { url } = useLocalSearchParams<{ url?: string }>();
+  const { url, from } = useLocalSearchParams<{ url?: string; from?: "video" }>();
   const [text, setText] = useState("");
   const [offline, setOffline] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
@@ -39,7 +40,10 @@ export default function AiImportScreen() {
     setOffline(false);
     // Pro or a Trial Import left; otherwise the paywall.
     if (!(await requireAiImport())) return;
-    startImport.mutate(text.trim(), { onSuccess: (started) => setJobId(started.id) });
+    startImport.mutate(
+      { text: text.trim(), sourceUrl: url || undefined },
+      { onSuccess: (started) => setJobId(started.id) },
+    );
   }
 
   const processing =
@@ -65,7 +69,9 @@ export default function AiImportScreen() {
         contentContainerClassName="gap-4 p-4"
       >
         <Text className="text-base text-neutral-600 dark:text-neutral-400">
-          {url ? t("import.ai.introFromPage") : t("import.ai.intro")}
+          {url
+            ? t(from === "video" ? "import.ai.introFromVideo" : "import.ai.introFromPage")
+            : t("import.ai.intro")}
         </Text>
         {url ? (
           <Text className="text-sm text-neutral-500" numberOfLines={1}>

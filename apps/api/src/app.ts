@@ -7,6 +7,7 @@ import { importJobRunner } from "./ai-import/ai-import.js";
 import type { ImportQueueFactory } from "./ai-import/import-queue.js";
 import { aiImportAccess, trialImportsLeft } from "./ai-import/trial-imports.js";
 import { noVideoFetcher, type VideoFetcher } from "./ai-import/video.js";
+import { type Analytics, analytics as defaultAnalytics } from "./analytics.js";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { catalogLinkRoutes, catalogRoutes } from "./catalog.js";
@@ -51,6 +52,8 @@ export interface AppDeps {
   importQueue?: ImportQueueFactory | null;
   /** Reads video links for jobs run in this process; the API has no yt-dlp, so by default none. */
   fetchVideo?: VideoFetcher;
+  /** Product events to PostHog; by default sent only in production with POSTHOG_KEY. */
+  analytics?: Analytics;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -68,12 +71,15 @@ export function createApp({
   fetchPage = createPageFetcher(),
   importQueue = null,
   fetchVideo = noVideoFetcher,
+  analytics = defaultAnalytics,
 }: AppDeps) {
   const authed = requireCaller(auth, db);
   const requirePro = proGuard(db, pro);
   const aiGateway = db && ai ? createAiGateway(db, ai) : null;
   // Without a database no job can be stored, so the runner is never reached.
-  const runJob = db ? importJobRunner(db, { ai: aiGateway, fetchVideo }) : async () => {};
+  const runJob = db
+    ? importJobRunner(db, { ai: aiGateway, fetchVideo, analytics })
+    : async () => {};
   const queue = importQueue ? importQueue(runJob) : null;
 
   return new Hono()
@@ -148,6 +154,7 @@ export function createApp({
         requireAccess: aiImportAccess(db, pro),
         ai: aiGateway,
         queue,
+        analytics,
       }),
     )
     .route("/catalog", catalogRoutes(db, authed, photos))

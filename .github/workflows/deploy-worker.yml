@@ -70,9 +70,13 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           # Optional: the same Sentry project as the API. See docs/observability.md.
           SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
+          # Optional: import outcomes per source go to the same PostHog project as the API's.
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
         run: |
           # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
           ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@SENTRY_ENVIRONMENT=worker"
+          ENV_VARS="$ENV_VARS@@POSTHOG_KEY=$POSTHOG_KEY@@POSTHOG_HOST=$POSTHOG_HOST"
           if [ -n "$DATABASE_URL" ]; then ENV_VARS="$ENV_VARS@@DATABASE_URL=$DATABASE_URL"; fi
           if [ -n "$OPENROUTER_API_KEY" ]; then
             ENV_VARS="$ENV_VARS@@OPENROUTER_API_KEY=$OPENROUTER_API_KEY"

@@ -142,7 +142,10 @@ export type ImportJobError = (typeof IMPORT_JOB_ERRORS)[number];
 export type ImportJob = {
   id: string;
   kind: ImportJobKind;
-  /** The video link of a video import; null for pasted text. */
+  /**
+   * The video link of a video import; for pasted text, the link the text was copied from when
+   * the user came from a failed import of it (else null).
+   */
   sourceUrl: string | null;
   status: ImportJobStatus;
   /** Set when ready; null again once the draft is confirmed or discarded. */
@@ -173,4 +176,22 @@ export function videoPlatformOf(link: string): VideoPlatform | null {
     if (hosts.some((h) => host === h || host.endsWith(`.${h}`))) return platform as VideoPlatform;
   }
   return null;
+}
+
+/**
+ * Where an Import read its Recipe from, for its success rate (ADR 0010): a page (Site Import),
+ * a video platform, or pasted text. Pasted text counts as text even when it names its link.
+ */
+export const IMPORT_SOURCES = ["site", "youtube", "tiktok", "instagram", "text"] as const;
+export type ImportSource = (typeof IMPORT_SOURCES)[number];
+
+/** The source of an AI Import job; a video link of no known platform cannot be stored. */
+export function importSourceOf(job: {
+  kind: ImportJobKind;
+  sourceUrl: string | null;
+}): ImportSource {
+  if (job.kind === "text") return "text";
+  const platform = job.sourceUrl ? videoPlatformOf(job.sourceUrl) : null;
+  if (!platform) throw new Error(`A video import job without a video link: ${job.sourceUrl}`);
+  return platform;
 }

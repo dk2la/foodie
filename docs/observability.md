@@ -14,7 +14,7 @@ Crashes and errors go to Sentry; product events go to PostHog. Both are tied to 
 | | Mobile app | API |
 | --- | --- | --- |
 | Sentry | release build (`!__DEV__`) with `EXPO_PUBLIC_SENTRY_DSN` | `NODE_ENV=production` with `SENTRY_DSN` |
-| PostHog | release build with `EXPO_PUBLIC_POSTHOG_KEY` | `NODE_ENV=production` with `POSTHOG_KEY` |
+| PostHog | release build with `EXPO_PUBLIC_POSTHOG_KEY` | `NODE_ENV=production` with `POSTHOG_KEY` (API and import worker) |
 
 So tests, local development, CI and forks send nothing: there are no keys there.
 
@@ -25,6 +25,10 @@ Release: the API reports the git commit (`GIT_COMMIT`, baked into the image). Th
 - API: `initSentry` runs in `server.ts`; `reportError` is the Hono error handler (reports, then answers 500 without details); `analytics.track(userId, event, properties)` sends server-side events.
 - App: `src/lib/observability.ts` starts both SDKs; the root layout is wrapped with `withErrorReporting`. Use `track(event, properties)` for events, `identifyUser(userId)` once the User is known (Guest session), `forgetUser()` on sign-out.
 
+## Import success rate
+
+Every Import sends `import_finished { source, succeeded, error }` with `source` one of `site`, `youtube`, `tiktok`, `instagram`, `text` (ADR 0053). To watch for a platform that stopped working, create a PostHog Trends insight on `import_finished` broken down by `source`, with formula `A / B` where A counts events with `succeeded = true` and B counts all; optionally add an alert when a source drops.
+
 ## Owner setup
 
 1. Sentry (free Developer plan): create an organization and two projects, `foodie-mobile` (React Native) and `foodie-api` (Node.js). Copy each DSN. Create an organization auth token (Settings → Auth Tokens) for source map upload.
@@ -34,8 +38,8 @@ Release: the API reports the git commit (`GIT_COMMIT`, baked into the image). Th
 | Secret | Used by | Value |
 | --- | --- | --- |
 | `SENTRY_DSN_API` | `deploy-api.yml` → Cloud Run `SENTRY_DSN` | DSN of `foodie-api` |
-| `POSTHOG_KEY` | `deploy-api.yml` → Cloud Run; EAS build → `EXPO_PUBLIC_POSTHOG_KEY` | `phc_...` |
-| `POSTHOG_HOST` | `deploy-api.yml` → Cloud Run; EAS build → `EXPO_PUBLIC_POSTHOG_HOST` | e.g. `https://eu.i.posthog.com` (optional, defaults to US) |
+| `POSTHOG_KEY` | `deploy-api.yml`, `deploy-worker.yml` → Cloud Run; EAS build → `EXPO_PUBLIC_POSTHOG_KEY` | `phc_...` |
+| `POSTHOG_HOST` | `deploy-api.yml`, `deploy-worker.yml` → Cloud Run; EAS build → `EXPO_PUBLIC_POSTHOG_HOST` | e.g. `https://eu.i.posthog.com` (optional, defaults to US) |
 | `SENTRY_DSN_MOBILE` | EAS build → `EXPO_PUBLIC_SENTRY_DSN` | DSN of `foodie-mobile` |
 | `SENTRY_AUTH_TOKEN` | EAS build (source map upload) | organization auth token |
 | `SENTRY_ORG` | EAS build → `SENTRY_ORG` | organization slug |

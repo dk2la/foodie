@@ -183,6 +183,35 @@ describe.skipIf(!testDatabaseUrl)("Site Import (real Postgres, saved pages)", ()
     expect(await down.json()).toEqual({ error: "page unavailable", reason: "unreachable" });
   });
 
+  it("records each Site Import's outcome, without the link", async () => {
+    const token = await api.signInAsGuest();
+    const client = api.clientFor(token);
+    const userId = (await (await client.me.$get()).json()).user.id;
+    await importSite(token, MAC);
+    await client.imports.site.$post({ json: { url: NEWS } });
+    await client.imports.site.$post({ json: { url: "https://down.example/" } });
+    // Not a link at all: nothing was imported, so nothing to count.
+    await client.imports.site.$post({ json: { url: "not a link" } });
+
+    expect(api.events.filter((e) => e.userId === userId)).toEqual([
+      {
+        userId,
+        event: "import_finished",
+        properties: { source: "site", succeeded: true, error: null },
+      },
+      {
+        userId,
+        event: "import_finished",
+        properties: { source: "site", succeeded: false, error: "no_recipe" },
+      },
+      {
+        userId,
+        event: "import_finished",
+        properties: { source: "site", succeeded: false, error: "page_unavailable" },
+      },
+    ]);
+  });
+
   it("needs a session", async () => {
     const res = await api.client.imports.site.$post({ json: { url: MAC } });
     expect(res.status).toBe(401);

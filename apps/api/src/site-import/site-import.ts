@@ -14,6 +14,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { type AiImportDeps, aiImportRoutes } from "../ai-import/ai-import.js";
 import type { CallerEnv } from "../caller.js";
+import { trackImport } from "../import-outcome.js";
 import { getLanguage } from "../language.js";
 import { createRecipe, UnknownProductError } from "../recipes.js";
 import { PageFetchError, type PageFetcher } from "./fetch-page.js";
@@ -43,11 +44,15 @@ export function importsRoutes(
       } catch (error) {
         if (!(error instanceof PageFetchError)) throw error;
         if (error.reason === "invalid-url") return c.json({ error: "invalid url" as const }, 400);
+        await trackImport(aiImport.analytics, userId, "site", "page_unavailable");
         return c.json({ error: "page unavailable" as const, reason: error.reason }, 422);
       }
       const recipe = readSchemaOrgRecipe(page.html);
       // The app then offers AI Import instead.
-      if (!recipe) return c.json({ error: "no recipe found" as const }, 422);
+      if (!recipe) {
+        await trackImport(aiImport.analytics, userId, "site", "no_recipe");
+        return c.json({ error: "no recipe found" as const }, 422);
+      }
 
       const language = recipe.language ?? (await getLanguage(need(db), userId)) ?? "en";
       const content = await draftFrom(need(db), recipe, page.url, language);
@@ -56,6 +61,7 @@ export function importsRoutes(
         .values({ householdId, content })
         .returning();
       if (!row) throw new Error("Import Draft insert returned no row");
+      await trackImport(aiImport.analytics, userId, "site", null);
       return c.json(toDraft(row), 201);
     })
     .get("/drafts", async (c) => {

@@ -227,6 +227,7 @@
       "title": "Import par IA",
       "intro": "Collez une recette : un post, une réponse de chatbot ou vos notes. L'IA en fera une recette dans votre langue, à vérifier.",
       "introFromPage": "Ouvrez la page, copiez le texte de la recette et collez-le ici. L'IA en fera une recette dans votre langue, à vérifier.",
+      "introFromVideo": "Les plateformes bloquent parfois la lecture des vidéos. Ouvrez la vidéo, copiez sa description (où se trouve souvent la recette) et collez-la ici. L'IA en fera une recette dans votre langue, à vérifier.",
       "placeholder": "Collez le texte de la recette ici",
       "textLabel": "Texte de la recette",
       "start": "Créer la recette",
@@ -241,7 +242,8 @@
     "pasteText": "Coller le texte d'une recette",
     "video": {
       "processing": "Lecture de la description et des sous-titres de la vidéo… Cela peut prendre une minute.",
-      "background": "Tu peux quitter cet écran : l'import continue et apparaîtra dans Recettes."
+      "background": "Tu peux quitter cet écran : l'import continue et apparaîtra dans Recettes.",
+      "pasteDescription": "Coller le texte de la description"
     },
     "jobs": {
       "processing": "Import en cours…",

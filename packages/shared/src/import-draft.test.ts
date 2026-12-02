@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { videoPlatformOf } from "./import-draft.js";
+import { importSourceOf, videoPlatformOf } from "./import-draft.js";
 
 describe("videoPlatformOf", () => {
   it.each([
@@ -22,5 +22,20 @@ describe("videoPlatformOf", () => {
     "not a link",
   ])("is null for %s", (link) => {
     expect(videoPlatformOf(link)).toBeNull();
+  });
+});
+
+describe("importSourceOf", () => {
+  it("is the platform of a video import", () => {
+    expect(importSourceOf({ kind: "video", sourceUrl: "https://youtu.be/1" })).toBe("youtube");
+    expect(importSourceOf({ kind: "video", sourceUrl: "https://vm.tiktok.com/Z/" })).toBe("tiktok");
+    expect(importSourceOf({ kind: "video", sourceUrl: "https://instagram.com/reel/1/" })).toBe(
+      "instagram",
+    );
+  });
+
+  it("is text for pasted text, even when it names the link it came from", () => {
+    expect(importSourceOf({ kind: "text", sourceUrl: null })).toBe("text");
+    expect(importSourceOf({ kind: "text", sourceUrl: "https://youtu.be/1" })).toBe("text");
   });
 });
