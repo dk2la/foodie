@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Delete",
     "cancel": "Cancel",
     "deletingAccount": "Deleting…",
-    "deleteAccountFailed": "Could not delete the account. Please try again."
+    "deleteAccountFailed": "Could not delete the account. Please try again.",
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "support": "Support"
   },
   "health": {
     "profileLink": "Health Profile",
@@ -196,6 +199,13 @@
       "cancel": "Cancel",
       "switch": "Switch"
     }
+  },
+  "recipeCard": {
+    "startTimer": "Start timer {{duration}}",
+    "stopTimer": "Stop",
+    "timerDone": "Time's up",
+    "sourceBy": "By {{author}}",
+    "openSource": "Open the original"
   },
   "targets": {
     "title": "Daily Targets",

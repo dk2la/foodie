@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "删除",
     "cancel": "取消",
     "deletingAccount": "正在删除…",
-    "deleteAccountFailed": "无法删除账户，请重试。"
+    "deleteAccountFailed": "无法删除账户，请重试。",
+    "privacyPolicy": "隐私政策",
+    "terms": "使用条款",
+    "support": "支持"
   },
   "health": {
     "profileLink": "健康档案",
@@ -196,6 +199,13 @@
       "cancel": "取消",
       "switch": "切换"
     }
+  },
+  "recipeCard": {
+    "startTimer": "开始计时 {{duration}}",
+    "stopTimer": "停止",
+    "timerDone": "时间到",
+    "sourceBy": "作者：{{author}}",
+    "openSource": "打开原文"
   },
   "targets": {
     "title": "每日目标",

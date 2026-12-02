@@ -34,6 +34,7 @@ jobs:
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_SITE_URL: ${{ vars.EXPO_PUBLIC_SITE_URL }}
       PROFILE: ${{ inputs.profile || 'production' }}
       PLATFORM: ${{ inputs.platform || 'all' }}
       REF_NAME: ${{ github.ref_name }}
@@ -86,6 +87,11 @@ jobs:
         run: |
           eas env:set "$PROFILE" --name EXPO_PUBLIC_API_URL --value "$EXPO_PUBLIC_API_URL" \
             --visibility plaintext --non-interactive
+          # Optional: without it the app links to the default site URL in app.config.ts.
+          if [ -n "$EXPO_PUBLIC_SITE_URL" ]; then
+            eas env:set "$PROFILE" --name EXPO_PUBLIC_SITE_URL --value "$EXPO_PUBLIC_SITE_URL" \
+              --visibility plaintext --non-interactive
+          fi
 
       # Optional Sentry, PostHog and RevenueCat keys (docs/observability.md, docs/pro.md).
       # A missing secret is skipped, and the build then has crash reporting, analytics or

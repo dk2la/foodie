@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Elimina",
     "cancel": "Annulla",
     "deletingAccount": "Eliminazione…",
-    "deleteAccountFailed": "Impossibile eliminare l'account. Riprova."
+    "deleteAccountFailed": "Impossibile eliminare l'account. Riprova.",
+    "privacyPolicy": "Informativa sulla privacy",
+    "terms": "Termini d'uso",
+    "support": "Assistenza"
   },
   "health": {
     "profileLink": "Profilo salute",
@@ -196,6 +199,13 @@
       "cancel": "Annulla",
       "switch": "Passa"
     }
+  },
+  "recipeCard": {
+    "startTimer": "Avvia timer {{duration}}",
+    "stopTimer": "Ferma",
+    "timerDone": "Tempo scaduto",
+    "sourceBy": "Di {{author}}",
+    "openSource": "Apri l'originale"
   },
   "targets": {
     "title": "Obiettivi giornalieri",

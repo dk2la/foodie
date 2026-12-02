@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "삭제",
     "cancel": "취소",
     "deletingAccount": "삭제 중…",
-    "deleteAccountFailed": "계정을 삭제하지 못했습니다. 다시 시도해 주세요."
+    "deleteAccountFailed": "계정을 삭제하지 못했습니다. 다시 시도해 주세요.",
+    "privacyPolicy": "개인정보 처리방침",
+    "terms": "이용약관",
+    "support": "고객 지원"
   },
   "health": {
     "profileLink": "건강 프로필",
@@ -196,6 +199,13 @@
       "cancel": "취소",
       "switch": "전환"
     }
+  },
+  "recipeCard": {
+    "startTimer": "타이머 시작 {{duration}}",
+    "stopTimer": "정지",
+    "timerDone": "시간이 다 됐어요",
+    "sourceBy": "작성자: {{author}}",
+    "openSource": "원본 열기"
   },
   "targets": {
     "title": "일일 목표",
