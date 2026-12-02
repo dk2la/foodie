@@ -1,0 +1,23 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api, session } from "./api";
+import { forgetUser } from "./observability";
+
+/**
+ * Deletes the User, their Household and all their data on the server, then forgets the User in the
+ * app and starts over as a fresh Guest. The caller confirms with the user first.
+ */
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await api.me.$delete();
+      if (!res.ok) throw new Error(`Deleting the account failed with HTTP ${res.status}`);
+    },
+    onSuccess: async () => {
+      forgetUser();
+      await session.reset();
+      // Cached data belonged to the deleted User; refetching `me` signs in as a new Guest.
+      await queryClient.resetQueries();
+    },
+  });
+}
