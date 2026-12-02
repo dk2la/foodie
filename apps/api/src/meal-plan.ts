@@ -215,7 +215,7 @@ type ChangeResult =
 
 /**
  * Applies an edit made on the device at `changedAt`, unless the Planned Meal already has a later
- * one (last-write-wins per row, ADR 0015, ADR 0032); either way it answers with the stored Planned
+ * one (last-write-wins per row, ADR 0015, ADR 0037); either way it answers with the stored Planned
  * Meal. A move to another date or Meal Slot puts it at the end there. A `changedAt` in the future
  * (wrong device clock) counts as now.
  */
