@@ -474,6 +474,25 @@
     "deleteThem": "删除它们",
     "failed": "保存失败。请检查网络后重试。"
   },
+  "planTemplates": {
+    "title": "计划模板",
+    "saveTitle": "将这些天保存为模板",
+    "name": "模板名称",
+    "save": "保存模板",
+    "nothingPlanned": "这些天没有任何计划。",
+    "empty": "还没有模板。将膳食计划中的几天保存为模板吧。",
+    "loadFailed": "无法加载模板。",
+    "days": "天数：{{count}}",
+    "meals": "餐数：{{count}}",
+    "start": "第一天",
+    "modeAdd": "添加到已有计划",
+    "modeReplace": "替换已有计划",
+    "apply": "应用",
+    "applied": "已添加的餐：{{count}}",
+    "delete": "删除",
+    "deleteTitle": "删除此模板？",
+    "failed": "无法保存。请检查网络连接后重试。"
+  },
   "nutritionist": {
     "new": "新建",
     "newTitle": "新对话",

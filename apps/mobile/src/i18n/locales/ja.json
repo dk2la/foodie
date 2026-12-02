@@ -474,6 +474,25 @@
     "deleteThem": "削除する",
     "failed": "保存できませんでした。接続を確認して、もう一度お試しください。"
   },
+  "planTemplates": {
+    "title": "プランテンプレート",
+    "saveTitle": "日をテンプレートとして保存",
+    "name": "テンプレート名",
+    "save": "テンプレートを保存",
+    "nothingPlanned": "この期間には何も予定されていません。",
+    "empty": "テンプレートはまだありません。献立の数日分をテンプレートとして保存しましょう。",
+    "loadFailed": "テンプレートを読み込めませんでした。",
+    "days": "日数: {{count}}",
+    "meals": "食事数: {{count}}",
+    "start": "開始日",
+    "modeAdd": "予定に追加",
+    "modeReplace": "予定を置き換え",
+    "apply": "適用",
+    "applied": "追加された食事: {{count}}",
+    "delete": "削除",
+    "deleteTitle": "このテンプレートを削除しますか？",
+    "failed": "保存できませんでした。接続を確認してもう一度お試しください。"
+  },
   "nutritionist": {
     "new": "新規",
     "newTitle": "新しい会話",

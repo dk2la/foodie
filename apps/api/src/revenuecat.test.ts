@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  analyticsEventOf,
   entitlementUpdates,
   parseWebhookEvent,
   type RevenueCatEvent,
@@ -85,6 +86,41 @@ describe("entitlementUpdates", () => {
   it("ignores events that do not change access", () => {
     expect(entitlementUpdates(event({ type: "BILLING_ISSUE" }), "pro")).toEqual([]);
     expect(entitlementUpdates(event({ type: "TEST" }), "pro")).toEqual([]);
+  });
+});
+
+describe("analyticsEventOf", () => {
+  it("reports a first purchase, telling a trial apart", () => {
+    expect(analyticsEventOf(event({ period_type: "TRIAL" }), "pro")).toEqual({
+      userId: "user-1",
+      event: "pro_purchased",
+      properties: { trial: true },
+    });
+    expect(analyticsEventOf(event({ period_type: "NORMAL" }), "pro")?.properties).toEqual({
+      trial: false,
+    });
+  });
+
+  it("reports renewals, telling a trial conversion apart", () => {
+    expect(analyticsEventOf(event({ type: "RENEWAL", is_trial_conversion: true }), "pro")).toEqual({
+      userId: "user-1",
+      event: "pro_renewed",
+      properties: { trial_conversion: true },
+    });
+    expect(analyticsEventOf(event({ type: "RENEWAL" }), "pro")?.properties).toEqual({
+      trial_conversion: false,
+    });
+  });
+
+  it("reports an expiration", () => {
+    expect(analyticsEventOf(event({ type: "EXPIRATION" }), "pro")?.event).toBe("pro_expired");
+  });
+
+  it("ignores other events, other entitlements and anonymous RevenueCat users", () => {
+    expect(analyticsEventOf(event({ type: "CANCELLATION" }), "pro")).toBeNull();
+    expect(analyticsEventOf(event({ entitlement_ids: ["other"] }), "pro")).toBeNull();
+    expect(analyticsEventOf(event({ app_user_id: "$RCAnonymousID:abc" }), "pro")).toBeNull();
+    expect(analyticsEventOf(event({ app_user_id: undefined }), "pro")).toBeNull();
   });
 });
 

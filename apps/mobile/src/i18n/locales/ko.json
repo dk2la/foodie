@@ -474,6 +474,25 @@
     "deleteThem": "삭제하기",
     "failed": "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
   },
+  "planTemplates": {
+    "title": "플랜 템플릿",
+    "saveTitle": "날짜를 템플릿으로 저장",
+    "name": "템플릿 이름",
+    "save": "템플릿 저장",
+    "nothingPlanned": "이 기간에는 계획된 식사가 없습니다.",
+    "empty": "아직 템플릿이 없습니다. 식단의 며칠을 템플릿으로 저장해 보세요.",
+    "loadFailed": "템플릿을 불러오지 못했습니다.",
+    "days": "일수: {{count}}",
+    "meals": "식사 수: {{count}}",
+    "start": "시작일",
+    "modeAdd": "계획에 추가",
+    "modeReplace": "계획 대체",
+    "apply": "적용",
+    "applied": "추가된 식사: {{count}}",
+    "delete": "삭제",
+    "deleteTitle": "이 템플릿을 삭제할까요?",
+    "failed": "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
+  },
   "nutritionist": {
     "new": "새 대화",
     "newTitle": "새 대화",

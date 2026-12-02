@@ -1,3 +1,4 @@
+import { track } from "./observability";
 import { queryClient } from "./offline";
 import { createProGate } from "./pro-gate";
 import { getStoreSaysPro, presentPaywall, restorePurchases } from "./purchases";
@@ -27,7 +28,12 @@ async function refreshPro(): Promise<void> {
 
 const gate = createProGate({
   isPro,
-  presentPaywall: () => presentPaywall(),
+  presentPaywall: async (feature) => {
+    track("paywall_shown", { feature });
+    const outcome = await presentPaywall();
+    track("paywall_closed", { feature, outcome });
+    return outcome;
+  },
   refresh: refreshPro,
 });
 

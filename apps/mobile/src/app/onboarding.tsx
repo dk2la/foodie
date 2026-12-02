@@ -16,6 +16,7 @@ import {
   inputFromForm,
   mergeAnswers,
 } from "@/lib/health-form";
+import { track } from "@/lib/observability";
 import { finishOnboarding } from "@/lib/onboarding";
 import {
   hasCurrentConsent,
@@ -59,6 +60,7 @@ export default function OnboardingScreen() {
   };
   const done = () => {
     finishOnboarding();
+    track("onboarding_completed", {});
     router.replace("/");
   };
 

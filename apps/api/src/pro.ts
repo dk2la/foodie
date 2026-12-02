@@ -3,8 +3,10 @@ import { type Db, schema } from "@foodie/db";
 import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
+import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
 import {
+  analyticsEventOf,
   entitlementUpdates,
   parseWebhookEvent,
   type RevenueCatEvent,
@@ -167,6 +169,8 @@ export function revenueCatWebhook(db: Db | null, config: ProConfig) {
     if (!event) return c.json({ error: "not a RevenueCat event" }, 400);
 
     await applyRevenueCatEvent(db, event);
+    const tracked = analyticsEventOf(event, PRO_ENTITLEMENT);
+    if (tracked) await analytics.track(tracked.userId, tracked.event, tracked.properties);
     return c.json({ ok: true }, 200);
   });
 }

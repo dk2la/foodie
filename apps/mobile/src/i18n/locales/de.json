@@ -474,6 +474,25 @@
     "deleteThem": "Löschen",
     "failed": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
   },
+  "planTemplates": {
+    "title": "Planvorlagen",
+    "saveTitle": "Tage als Vorlage speichern",
+    "name": "Name der Vorlage",
+    "save": "Vorlage speichern",
+    "nothingPlanned": "Für diese Tage ist nichts geplant.",
+    "empty": "Noch keine Vorlagen. Speichere einige Tage des Essensplans als Vorlage.",
+    "loadFailed": "Vorlagen konnten nicht geladen werden.",
+    "days": "Tage: {{count}}",
+    "meals": "Mahlzeiten: {{count}}",
+    "start": "Erster Tag",
+    "modeAdd": "Zum Geplanten hinzufügen",
+    "modeReplace": "Geplantes ersetzen",
+    "apply": "Anwenden",
+    "applied": "Geplante Mahlzeiten hinzugefügt: {{count}}",
+    "delete": "Löschen",
+    "deleteTitle": "Diese Vorlage löschen?",
+    "failed": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
   "nutritionist": {
     "new": "Neu",
     "newTitle": "Neues Gespräch",
