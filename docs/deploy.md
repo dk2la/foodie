@@ -83,14 +83,17 @@ Add them under Settings → Secrets and variables → Actions → Repository sec
 | `GCP_PROJECT_ID` | `foodie-xxxxx` |
 | `GCP_REGION` | `us-central1` |
 | `DATABASE_URL` | `postgres://user:password@ep-xxx.us-east-2.aws.neon.tech/foodie?sslmode=require` |
+| `BETTER_AUTH_SECRET` | 32+ random characters: `openssl rand -base64 32`. Required once `DATABASE_URL` is set. Changing it signs everyone out, and a signed-out Guest loses their data |
 
 ## Database
 
-The API reads Postgres (Neon or any Postgres 16+) from `DATABASE_URL`. While the secret is missing the deploy still works: `/health` answers and database routes answer 503.
+The API reads Postgres (Neon or any Postgres 16+) from `DATABASE_URL`. While the secret is missing the deploy still works: `/health` answers and database routes (including sign-in) answer 503.
 
-When `DATABASE_URL` is set, every deploy first runs `pnpm --filter @foodie/db products:import`, which applies the drizzle-kit migrations in `packages/db/drizzle` and upserts the curated USDA Products from `packages/db/seed/usda-products.json`. Both steps are idempotent. The deploy then passes `DATABASE_URL` to Cloud Run as an environment variable.
+When `DATABASE_URL` is set, every deploy first runs `pnpm --filter @foodie/db products:import`, which applies the drizzle-kit migrations in `packages/db/drizzle` and upserts the curated USDA Products from `packages/db/seed/usda-products.json`. Both steps are idempotent. The deploy then passes `DATABASE_URL` and `BETTER_AUTH_SECRET` to Cloud Run as environment variables.
 
 The same command works locally against any database: `DATABASE_URL=... pnpm --filter @foodie/db products:import`. To refresh the seed from a newer USDA FoodData Central release, update the dataset URLs in `packages/db/src/cli/curate-usda.ts` and run `pnpm --filter @foodie/db usda:curate`.
+
+Optional: `SENTRY_DSN_API`, `POSTHOG_KEY`, `POSTHOG_HOST` turn on error reporting and analytics in the deployed API (see `docs/observability.md`).
 
 ## Check a deploy
 

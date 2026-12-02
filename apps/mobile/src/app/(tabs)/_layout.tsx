@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
 import type { ColorValue } from "react-native";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -13,16 +14,30 @@ const tabIcon =
   );
 
 export default function TabsLayout() {
+  const { t } = useTranslation();
+
   return (
     <Tabs>
-      <Tabs.Screen name="index" options={{ title: "Catalog", tabBarIcon: tabIcon("book") }} />
+      <Tabs.Screen
+        name="index"
+        options={{ title: t("tabs.catalog"), tabBarIcon: tabIcon("book") }}
+      />
       <Tabs.Screen
         name="recipes"
-        options={{ title: "Recipes", tabBarIcon: tabIcon("restaurant") }}
+        options={{ title: t("tabs.recipes"), tabBarIcon: tabIcon("restaurant") }}
       />
-      <Tabs.Screen name="plan" options={{ title: "Plan", tabBarIcon: tabIcon("calendar") }} />
-      <Tabs.Screen name="shopping" options={{ title: "Shopping", tabBarIcon: tabIcon("cart") }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: tabIcon("person") }} />
+      <Tabs.Screen
+        name="plan"
+        options={{ title: t("tabs.plan"), tabBarIcon: tabIcon("calendar") }}
+      />
+      <Tabs.Screen
+        name="shopping"
+        options={{ title: t("tabs.shopping"), tabBarIcon: tabIcon("cart") }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{ title: t("tabs.profile"), tabBarIcon: tabIcon("person") }}
+      />
     </Tabs>
   );
 }

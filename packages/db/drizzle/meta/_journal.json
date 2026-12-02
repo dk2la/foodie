@@ -12,8 +12,15 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1796179090273,
-      "tag": "0001_product_names",
+      "when": 1796178871133,
+      "tag": "0001_guest_households",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796179541678,
+      "tag": "0002_product_names",
       "breakpoints": true
     }
   ]

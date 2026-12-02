@@ -1,0 +1,19 @@
+{
+  "tabs": {
+    "catalog": "Catalog",
+    "recipes": "Recipes",
+    "plan": "Plan",
+    "shopping": "Shopping",
+    "profile": "Profile"
+  },
+  "profile": {
+    "language": "Language",
+    "apiStatus": "API: {{status}}",
+    "apiChecking": "checking…",
+    "apiUnreachable": "unreachable",
+    "signingIn": "Signing in…",
+    "guest": "Guest",
+    "signedIn": "Signed in",
+    "notSignedIn": "Not signed in"
+  }
+}
