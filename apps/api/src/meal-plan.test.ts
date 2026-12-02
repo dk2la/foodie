@@ -1,4 +1,10 @@
-import { schema } from "@foodie/db";
+import {
+  importProductNames,
+  importProducts,
+  readProductNames,
+  readProductSeed,
+  schema,
+} from "@foodie/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { addCatalogRecipes } from "./catalog.js";
@@ -7,14 +13,18 @@ import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
 
+/** The same four hand-written Catalog Recipes catalog.test.ts adds to the shared test database. */
+const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
+
 /**
- * The first hand-written Catalog Recipe under an id of its own: test files share one database and
- * run in parallel, and adding the seed's own id here, before catalog.test.ts imports Products,
- * would leave its Ingredients unmatched there.
+ * Adds the Catalog Recipes as catalog.test.ts does: test files share one database and run in
+ * parallel, and Recipes added before the Products would stay unmatched for every file.
  */
-const [seedShakshuka] = await readCatalogSeed();
-if (!seedShakshuka) throw new Error("the catalog seed is empty");
-const CATALOG_SEED = [{ ...seedShakshuka, id: crypto.randomUUID() }];
+async function addCatalog() {
+  await importProducts(api.db, await readProductSeed());
+  await importProductNames(api.db, await readProductNames());
+  await addCatalogRecipes(api.db, CATALOG_SEED);
+}
 
 describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
   async function newHousehold() {
@@ -225,7 +235,7 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
   it("plans a Catalog Recipe, titled in the UI language", async () => {
     const [shakshuka] = CATALOG_SEED;
     if (!shakshuka) throw new Error("the catalog seed is empty");
-    await addCatalogRecipes(api.db, CATALOG_SEED);
+    await addCatalog();
     const { client } = await newHousehold();
     const mealSlots = await slots(client);
 
@@ -248,7 +258,7 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
     );
     if (inRussian.status !== 200) throw new Error(`Listing failed: ${inRussian.status}`);
     expect((await inRussian.json()).plannedMeals.map((m) => m.recipe.title)).toEqual(["Шакшука"]);
-  });
+  }, 120_000);
 
   it("drops a Planned Meal when its Recipe is deleted", async () => {
     const { client } = await newHousehold();
