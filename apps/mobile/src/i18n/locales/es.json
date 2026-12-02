@@ -14,7 +14,14 @@
     "signingIn": "Iniciando sesión…",
     "guest": "Invitado",
     "signedIn": "Sesión iniciada",
-    "notSignedIn": "Sin sesión"
+    "notSignedIn": "Sin sesión",
+    "deleteAccount": "Eliminar cuenta",
+    "deleteAccountTitle": "¿Eliminar la cuenta?",
+    "deleteAccountMessage": "Tus recetas, tu plan de comidas, tu lista de la compra, tu perfil de salud y todos los demás datos se eliminarán para siempre. No se puede deshacer.",
+    "deleteAccountConfirm": "Eliminar",
+    "cancel": "Cancelar",
+    "deletingAccount": "Eliminando…",
+    "deleteAccountFailed": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
   },
   "recipes": {
     "empty": "Aún no hay recetas. Añade la primera.",

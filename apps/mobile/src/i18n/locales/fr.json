@@ -14,7 +14,14 @@
     "signingIn": "Connexion…",
     "guest": "Invité",
     "signedIn": "Connecté",
-    "notSignedIn": "Non connecté"
+    "notSignedIn": "Non connecté",
+    "deleteAccount": "Supprimer le compte",
+    "deleteAccountTitle": "Supprimer le compte ?",
+    "deleteAccountMessage": "Vos recettes, votre plan de repas, votre liste de courses, votre profil santé et toutes les autres données seront supprimés définitivement. Cette action est irréversible.",
+    "deleteAccountConfirm": "Supprimer",
+    "cancel": "Annuler",
+    "deletingAccount": "Suppression…",
+    "deleteAccountFailed": "Impossible de supprimer le compte. Veuillez réessayer."
   },
   "recipes": {
     "empty": "Aucune recette pour l'instant. Ajoutez la première.",

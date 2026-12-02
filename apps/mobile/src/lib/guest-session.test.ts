@@ -109,4 +109,18 @@ describe("createGuestSession", () => {
     expect(store.value).toBe("token-1");
     expect(server.seenAuth).toEqual(["Bearer token-gone", "Bearer token-1"]);
   });
+
+  it("after a reset, the next call starts a fresh Guest", async () => {
+    const server = fakeApi();
+    const store = memoryStore();
+    const session = createGuestSession({ apiUrl: API, store, fetch: server.fetch });
+    await session.fetch(`${API}/me`);
+
+    await session.reset();
+    await session.fetch(`${API}/me`);
+
+    expect(server.guests).toBe(2);
+    expect(store.value).toBe("token-2");
+    expect(server.seenAuth).toEqual(["Bearer token-1", "Bearer token-2"]);
+  });
 });

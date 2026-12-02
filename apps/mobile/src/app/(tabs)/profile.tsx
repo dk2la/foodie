@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
+import { DeleteAccountButton } from "@/components/delete-account-button";
 import { LanguagePicker } from "@/components/language-picker";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
 import { useApiHealth } from "@/lib/use-api-health";
@@ -29,6 +30,7 @@ export default function ProfileScreen() {
         {t("profile.apiStatus", { status })}
       </Text>
       <LanguagePicker />
+      <DeleteAccountButton />
     </PlaceholderScreen>
   );
 }

@@ -14,7 +14,14 @@
     "signingIn": "サインイン中…",
     "guest": "ゲスト",
     "signedIn": "サインイン済み",
-    "notSignedIn": "未サインイン"
+    "notSignedIn": "未サインイン",
+    "deleteAccount": "アカウントを削除",
+    "deleteAccountTitle": "アカウントを削除しますか？",
+    "deleteAccountMessage": "レシピ、献立、買い物リスト、健康プロフィールなどすべてのデータが完全に削除されます。この操作は取り消せません。",
+    "deleteAccountConfirm": "削除",
+    "cancel": "キャンセル",
+    "deletingAccount": "削除中…",
+    "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。"
   },
   "recipes": {
     "empty": "まだレシピがありません。最初のレシピを追加しましょう。",
