@@ -4,6 +4,7 @@ import { Text } from "react-native";
 import { DeleteAccountButton } from "@/components/delete-account-button";
 import { LanguagePicker } from "@/components/language-picker";
 import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { ProSection } from "@/components/pro-section";
 import { SiteLinks } from "@/components/site-links";
 import { useApiHealth } from "@/lib/use-api-health";
 import { useMe } from "@/lib/use-me";
@@ -31,6 +32,7 @@ export default function ProfileScreen() {
       <Text className="text-base text-neutral-600 dark:text-neutral-400">
         {t("profile.apiStatus", { status })}
       </Text>
+      <ProSection />
       <Link
         href="/health-profile"
         className="text-base font-medium text-black underline dark:text-white"

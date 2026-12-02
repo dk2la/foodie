@@ -8,7 +8,7 @@
 | Privacy Policy | `/privacy` |
 | Terms of Use | `/terms` |
 | Support | `/support` |
-| Delete your account (web request, ADR 0020) | `/delete-account` |
+| Delete your account (web request, ADR 0021) | `/delete-account` |
 
 ## How it is built
 
@@ -42,4 +42,4 @@ No framework: `src/build.ts` wraps each body in `pages/<slug>.html` in one layou
 
 ## Handling a deletion request
 
-Requests arrive by email (ADR 0020). Reply only to the email address linked to the account (or the Apple private relay address); find the User by that email, delete them with the same code as the app (`deleteAccount` in `apps/api/src/account.ts`), confirm by email, all within 30 days.
+Requests arrive by email (ADR 0021). Reply only to the email address linked to the account (or the Apple private relay address); find the User by that email, delete them with the same code as the app (`deleteAccount` in `apps/api/src/account.ts`), confirm by email, all within 30 days.

@@ -170,5 +170,16 @@
     "tsp": "c. chá",
     "tbsp": "c. sopa",
     "pcs": "un"
+  },
+  "pro": {
+    "active": "Pro está ativo",
+    "inactive": "Sem assinatura Pro",
+    "getPro": "Assinar Pro",
+    "restore": "Restaurar compras",
+    "restoring": "Restaurando…",
+    "restored": "Pro restaurado",
+    "nothingToRestore": "Nenhuma compra para restaurar",
+    "restoreFailed": "Não foi possível restaurar as compras. Tente novamente mais tarde.",
+    "unavailable": "Compras não estão disponíveis nesta versão"
   }
 }
