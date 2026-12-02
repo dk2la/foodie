@@ -78,6 +78,13 @@ jobs:
           REVENUECAT_WEBHOOK_AUTH: ${{ secrets.REVENUECAT_WEBHOOK_AUTH }}
           # Optional: without it `POST /me/pro/refresh` answers 503 and Pro waits for the webhook.
           REVENUECAT_SECRET_API_KEY: ${{ secrets.REVENUECAT_SECRET_API_KEY }}
+          # Optional: Recipe photos in Cloudflare R2; uploads answer 503 until all five are set.
+          # See docs/photos.md.
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           # Optional: without it AI features (recipe translation, ...) answer 503. See docs/ai.md.
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
@@ -96,6 +103,10 @@ jobs:
           if [ -n "$REVENUECAT_SECRET_API_KEY" ]; then
             ENV_VARS="$ENV_VARS@@REVENUECAT_SECRET_API_KEY=$REVENUECAT_SECRET_API_KEY"
           fi
+          if [ -n "$R2_SECRET_ACCESS_KEY" ]; then
+            ENV_VARS="$ENV_VARS@@R2_ACCOUNT_ID=$R2_ACCOUNT_ID@@R2_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID"
+            ENV_VARS="$ENV_VARS@@R2_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY@@R2_BUCKET=$R2_BUCKET"
+            ENV_VARS="$ENV_VARS@@R2_PUBLIC_URL=$R2_PUBLIC_URL"
           if [ -n "$OPENROUTER_API_KEY" ]; then
             ENV_VARS="$ENV_VARS@@OPENROUTER_API_KEY=$OPENROUTER_API_KEY"
           fi

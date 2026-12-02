@@ -6,6 +6,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 import { SingleChoice } from "@/components/chips";
 import { Button } from "@/components/form-fields";
 import { LANGUAGES, type Language } from "@/i18n/languages";
+import { aiErrorMessageKey } from "@/lib/ai-errors";
 import { requirePro } from "@/lib/pro";
 import { useTranslateRecipe } from "@/lib/recipes";
 
@@ -68,7 +69,9 @@ export function TranslateRecipe({ recipeId }: { recipeId: string }) {
       {offline ? (
         <Text className="text-sm text-neutral-500">{t("recipes.translateOffline")}</Text>
       ) : translate.isError ? (
-        <Text className="text-sm text-red-600">{t("recipes.translateFailed")}</Text>
+        <Text className="text-sm text-red-600">
+          {t(aiErrorMessageKey(translate.error, "recipes.translateFailed"))}
+        </Text>
       ) : null}
     </View>
   );
