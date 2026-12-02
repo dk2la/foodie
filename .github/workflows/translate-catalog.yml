@@ -1,7 +1,7 @@
 name: Translate Catalog
 
 # Fills missing or outdated Catalog Recipe translations with a model through OpenRouter and
-# opens a PR into develop for the owner to review (ADR 0040).
+# opens a PR into develop for the owner to review (ADR 0043).
 # Started by hand only, so the OPENROUTER_API_KEY secret never reaches PRs or forks.
 on:
   workflow_dispatch:

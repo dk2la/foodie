@@ -1,7 +1,7 @@
 name: Generate Catalog
 
 # Generates new Catalog Recipes with a model through OpenRouter, matches their Ingredients to
-# Products, verifies Nutrition, translates them (ADR 0040) and opens a PR into develop for the
+# Products, verifies Nutrition, translates them (ADR 0043) and opens a PR into develop for the
 # owner to review (ADR 0036).
 # Started by hand only, so the OPENROUTER_API_KEY secret never reaches PRs or forks.
 on:
@@ -63,7 +63,7 @@ jobs:
           args=(--count "$COUNT" --summary "$RUNNER_TEMP/summary.md")
           if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
           pnpm --filter @foodie/api catalog:generate "${args[@]}"
-      # New Recipes arrive translated into every UI language (ADR 0040).
+      # New Recipes arrive translated into every UI language (ADR 0043).
       - name: Translate the new Recipes
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

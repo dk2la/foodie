@@ -1,6 +1,6 @@
 // Adds the committed Catalog Recipes (seed/catalog-recipes.json) to the database at
 // DATABASE_URL and links their photos (seed/catalog-photos.json, ADR 0039). Idempotent: Recipes
-// already there keep their rows and get the seed's current translations (ADR 0040), and only
+// already there keep their rows and get the seed's current translations (ADR 0043), and only
 // changed photos are relinked, so it runs on every deploy.
 // Run after migrations and `products:import`, so Ingredients match their Products:
 //   DATABASE_URL=... pnpm --filter @foodie/api catalog:seed
