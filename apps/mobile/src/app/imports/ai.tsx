@@ -7,12 +7,13 @@ import { Button } from "@/components/form-fields";
 import { aiErrorMessageKey } from "@/lib/ai-errors";
 import { importJobFailureKey } from "@/lib/import-draft";
 import { useImportJob, useStartAiImport } from "@/lib/imports";
-import { requirePro } from "@/lib/pro";
+import { requireAiImport } from "@/lib/pro";
+import { useTrialImportsLeft } from "@/lib/use-me";
 
 const MAX_TEXT = 20_000;
 
 /**
- * AI Import from pasted text (Pro): the user pastes a recipe (a post, a chat answer, notes), a
+ * AI Import from pasted text (Pro, or one of 5 Trial Imports): the user pastes a recipe (a post, a chat answer, notes), a
  * model writes it in the UI language as an Import Draft, and the draft opens for review like a
  * Site Import draft. Opened from the AI Import offer with the `url` Site Import couldn't read,
  * the user is asked to paste the page's text. Needs a connection.
@@ -26,6 +27,7 @@ export default function AiImportScreen() {
   const [jobId, setJobId] = useState<string | null>(null);
   const startImport = useStartAiImport();
   const job = useImportJob(jobId);
+  const trialImportsLeft = useTrialImportsLeft();
 
   const draftId = job.data?.status === "ready" ? job.data.draftId : null;
   useEffect(() => {
@@ -35,8 +37,8 @@ export default function AiImportScreen() {
   async function start() {
     if (!onlineManager.isOnline()) return setOffline(true);
     setOffline(false);
-    // Seam for Trial Imports (#63): a User without Pro but with Trial Imports left goes on.
-    if (!(await requirePro("ai-import"))) return;
+    // Pro or a Trial Import left; otherwise the paywall.
+    if (!(await requireAiImport())) return;
     startImport.mutate(text.trim(), { onSuccess: (started) => setJobId(started.id) });
   }
 
@@ -68,6 +70,13 @@ export default function AiImportScreen() {
         {url ? (
           <Text className="text-sm text-neutral-500" numberOfLines={1}>
             {url}
+          </Text>
+        ) : null}
+        {trialImportsLeft !== null ? (
+          <Text className="text-sm text-neutral-500">
+            {trialImportsLeft > 0
+              ? t("import.ai.trialsLeft", { count: trialImportsLeft })
+              : t("import.ai.trialsOver")}
           </Text>
         ) : null}
         <TextInput

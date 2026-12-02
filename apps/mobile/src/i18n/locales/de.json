@@ -25,7 +25,13 @@
     "dietNote": "Ernährungs- und Allergenfilter richten sich nach dem Produkt jeder Zutat und blenden Rezepte mit nicht erkannten Zutaten aus. Prüfe immer die Etiketten.",
     "cuisine": "Küche",
     "tags": "Tags",
-    "noMatch": "Keine Rezepte passen zu diesen Filtern."
+    "noMatch": "Keine Rezepte passen zu diesen Filtern.",
+    "healthChip": "Gesundheitsprofil: {{list}}",
+    "healthOff": "Gesundheitsprofil-Filter aus",
+    "healthTurnOff": "Zeigt Rezepte, die dein Gesundheitsprofil ausschließt",
+    "healthTurnOn": "Blendet Rezepte, die dein Gesundheitsprofil ausschließt, wieder aus",
+    "healthTitle": "Mein Gesundheitsprofil",
+    "healthNote": "Rezepte ausblenden, die nicht zu meiner Ernährung und meinen Allergien passen. Ausgeschaltet bleibt es bis zum Neustart der App."
   },
   "favorites": {
     "title": "Favoriten",
@@ -226,7 +232,9 @@
       "start": "Rezept erstellen",
       "processing": "Rezept wird gelesen … Das kann bis zu einer Minute dauern.",
       "noRecipe": "In diesem Text wurde kein Rezept gefunden.",
-      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal."
+      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal.",
+      "trialsLeft": "Kostenlose KI-Importe übrig: {{count}}",
+      "trialsOver": "Alle kostenlosen KI-Importe sind aufgebraucht. Mit Pro geht der KI-Import weiter."
     },
     "pasteText": "Stattdessen Rezepttext einfügen"
   },

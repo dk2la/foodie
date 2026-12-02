@@ -49,12 +49,13 @@ export function useSiteImport() {
 }
 
 /**
- * AI Import from pasted text (Pro): starts an import job written in the UI language. A 403
- * `pro_required` shows the paywall in the API client; a Quota or AI Budget refusal throws
- * `AiRefusedError`.
+ * AI Import from pasted text (Pro or a Trial Import): starts an import job written in the UI
+ * language. A 403 `pro_required` shows the paywall in the API client; a Quota or AI Budget
+ * refusal throws `AiRefusedError`.
  */
 export function useStartAiImport() {
   const { i18n } = useTranslation();
+  const queryClient = useQueryClient();
   return useMutation({
     networkMode: "always",
     mutationFn: async (text: string) => {
@@ -67,6 +68,8 @@ export function useStartAiImport() {
       }
       return res.json();
     },
+    // A Trial Import may have been taken.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["me"] }),
   });
 }
 
@@ -85,6 +88,8 @@ export function useImportJob(id: string | null) {
       if (job.status === "ready") {
         void queryClient.invalidateQueries({ queryKey: ["import-drafts"], exact: true });
       }
+      // A failed import gives its Trial Import back.
+      if (job.status === "failed") void queryClient.invalidateQueries({ queryKey: ["me"] });
       return job;
     },
     refetchInterval: (query) =>

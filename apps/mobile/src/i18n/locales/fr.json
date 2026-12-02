@@ -25,7 +25,13 @@
     "dietNote": "Les filtres de régime et d'allergènes se fondent sur le produit de chaque ingrédient et masquent les recettes aux ingrédients non reconnus. Vérifiez toujours les étiquettes.",
     "cuisine": "Cuisine",
     "tags": "Tags",
-    "noMatch": "Aucune recette ne correspond à ces filtres."
+    "noMatch": "Aucune recette ne correspond à ces filtres.",
+    "healthChip": "Profil santé : {{list}}",
+    "healthOff": "Filtre du profil santé désactivé",
+    "healthTurnOff": "Affiche les recettes exclues par ton profil santé",
+    "healthTurnOn": "Masque de nouveau les recettes exclues par ton profil santé",
+    "healthTitle": "Mon profil santé",
+    "healthNote": "Masquer les recettes qui ne conviennent pas à mon régime et à mes allergies. Désactivé, il le reste jusqu'au redémarrage de l'app."
   },
   "favorites": {
     "title": "Favoris",
@@ -226,7 +232,9 @@
       "start": "Créer la recette",
       "processing": "Lecture de la recette… Cela peut prendre jusqu'à une minute.",
       "noRecipe": "Aucune recette trouvée dans ce texte.",
-      "failed": "L'import IA a échoué. Réessayez."
+      "failed": "L'import IA a échoué. Réessayez.",
+      "trialsLeft": "Imports IA gratuits restants : {{count}}",
+      "trialsOver": "Vous avez utilisé tous les imports IA gratuits. Continuez avec Pro."
     },
     "pasteText": "Coller le texte d'une recette"
   },
