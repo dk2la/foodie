@@ -13,7 +13,7 @@ import { type ToolSet, tool } from "ai";
 import { z } from "zod";
 import type { ProposalDraft } from "./proposals.js";
 
-// The tools the Nutritionist's model may call. Each one only makes a Proposal (ADR 0060): it is
+// The tools the Nutritionist's model may call. Each one only makes a Proposal (ADR 0061): it is
 // shown to the User and changes nothing until they confirm it. Tools that build a plan
 // (#74 build a Meal Plan) must not be offered on a Red Flag (ADR 0047).
 

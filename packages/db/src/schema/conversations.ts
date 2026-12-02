@@ -39,7 +39,7 @@ export const conversationMessages = pgTable(
 );
 
 /**
- * A Proposal the Nutritionist made in a message (ADR 0060): `content` is what the change is,
+ * A Proposal the Nutritionist made in a message (ADR 0061): `content` is what the change is,
  * `result` what confirming it made. Nothing outside this row changes until the User confirms.
  */
 export const proposals = pgTable(
