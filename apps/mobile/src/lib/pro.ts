@@ -38,7 +38,7 @@ const gate = createProGate({
 export const requirePro = gate.requirePro;
 
 /**
- * Resolves true when the User may start an AI Import: Pro, or a Trial Import left (ADR 0048).
+ * Resolves true when the User may start an AI Import: Pro, or a Trial Import left (ADR 0049).
  * Before `GET /me` has loaded it lets the API decide; its 403 opens the paywall anyway.
  */
 export async function requireAiImport(): Promise<boolean> {

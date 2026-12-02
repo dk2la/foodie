@@ -4,7 +4,7 @@ import { createMiddleware } from "hono/factory";
 import type { CallerEnv } from "../caller.js";
 import { hasEntitlement, PRO_REQUIRED, type ProConfig } from "../pro.js";
 
-// Trial Imports (ADR 0008, ADR 0048): AI Import needs Pro, except for 5 lifetime Trial Imports
+// Trial Imports (ADR 0008, ADR 0049): AI Import needs Pro, except for 5 lifetime Trial Imports
 // per User. Every kind of AI Import (text, video link) starts its job through `insertImportJob`
 // behind `aiImportAccess`, so they share one count.
 
