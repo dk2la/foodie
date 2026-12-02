@@ -422,7 +422,17 @@
     "addTitle": "Добавить в план",
     "noRecipes": "Рецептов пока нет. Сначала создайте рецепт в разделе «Рецепты».",
     "addToPlan": "Добавить в план",
-    "noCatalogRecipes": "Каталог пуст."
+    "noCatalogRecipes": "Каталог пуст.",
+    "editTitle": "Блюдо в плане",
+    "openRecipe": "Открыть рецепт",
+    "servings": "Порции",
+    "fewerServings": "Меньше порций",
+    "moreServings": "Больше порций",
+    "date": "Дата",
+    "mealSlot": "Приём пищи",
+    "save": "Сохранить",
+    "remove": "Убрать",
+    "removeTitle": "Убрать из плана?"
   },
   "mealSlots": {
     "breakfast": "Завтрак",
