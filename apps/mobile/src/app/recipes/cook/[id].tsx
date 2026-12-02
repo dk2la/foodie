@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
-import { StepTimer, useStepTimers } from "@/components/recipe/step-timer";
+import { RunningTimers, StepTimer } from "@/components/recipe/step-timer";
 import { servingsFromParam } from "@/lib/cooking-mode";
 import { formatAmount, ingredientName } from "@/lib/recipe-card";
 import { linkedIngredients } from "@/lib/recipe-steps";
@@ -47,7 +47,6 @@ export default function CookingModeScreen() {
 function CookingSteps({ recipe, servings }: { recipe: Recipe; servings: number }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const timers = useStepTimers();
   const [index, setIndex] = useState(0);
   const total = recipe.steps.length;
   const step = recipe.steps[Math.min(index, total - 1)];
@@ -101,12 +100,20 @@ function CookingSteps({ recipe, servings }: { recipe: Recipe; servings: number }
         {step.timerSeconds ? (
           <StepTimer
             large
+            stepId={step.id}
             seconds={step.timerSeconds}
-            endsAt={timers.timers[step.id]}
-            onStart={() => timers.start(step.id, step.timerSeconds ?? 0)}
-            onStop={() => timers.stop(step.id)}
+            label={{ recipeId: recipe.id, recipeTitle: recipe.title, stepNumber: index + 1 }}
           />
         ) : null}
+
+        <RunningTimers
+          recipeId={recipe.id}
+          exceptStepId={step.id}
+          onOpen={(stepId) => {
+            const at = recipe.steps.findIndex((s) => s.id === stepId);
+            if (at >= 0) setIndex(at);
+          }}
+        />
       </ScrollView>
 
       <View className="flex-row gap-3 px-5 pb-4">
