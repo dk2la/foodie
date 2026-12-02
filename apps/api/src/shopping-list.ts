@@ -2,21 +2,24 @@ import { type Db, schema } from "@foodie/db";
 import {
   buildShoppingList,
   type DateRange,
+  isLanguage,
   type Language,
   mealPlanRangeSchema,
+  mergeShoppingItems,
   type ShoppingList,
   type ShoppingListItem,
+  type StoredShoppingItem,
   type StoreSection,
   type Unit,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { and, asc, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
 import { getMealPlan } from "./meal-plan.js";
-import { isUuid, need, requestLanguage } from "./recipes.js";
+import { isUuid, need, requestLanguage, type Tx } from "./recipes.js";
 
 const { pantryStaples, productNames, products, shoppingItems, shoppingLists } = schema;
 
@@ -269,7 +272,8 @@ export async function saveCheckmark(
 
 /**
  * Builds the Shopping List for the Household's Planned Meals from `range.from` to `range.to` and
- * stores it in place of the previous one.
+ * stores it in place of the previous one. Built again for the same range, items that are still
+ * there keep their ids and checkmarks (ADR 0065); for another range they start unchecked.
  */
 export async function rebuildShoppingList(
   db: Db,
@@ -277,8 +281,75 @@ export async function rebuildShoppingList(
   range: DateRange,
   language: Language = "en",
 ): Promise<ShoppingList> {
-  const { plannedMeals } = await getMealPlan(db, householdId, range, language);
-  const items = buildShoppingList(
+  await db.transaction(async (tx) => {
+    // Creates the list or, if there is one, waits for and holds its row lock.
+    await tx
+      .insert(shoppingLists)
+      .values({ householdId, fromDate: range.from, toDate: range.to, language })
+      .onConflictDoNothing({ target: shoppingLists.householdId });
+    const [list] = await lockShoppingList(tx, householdId);
+    const sameRange = list?.fromDate === range.from && list.toDate === range.to;
+    await storeBuiltItems(tx, householdId, range, language, sameRange);
+  });
+
+  const stored = await getShoppingList(db, householdId, language);
+  if (!stored) throw new Error("A just built Shopping List was not found");
+  return stored;
+}
+
+/**
+ * Builds the Household's stored Shopping List again when a Meal Plan change on one of `dates`
+ * (ISO, YYYY-MM-DD) falls in its range, keeping manual items and checkmarks (ADR 0065). Call it
+ * after every change to Planned Meals, with the dates they had before and after, in the same
+ * transaction as the change when there is one.
+ */
+export async function rebuildShoppingListIfAffected(
+  db: Db | Tx,
+  householdId: string,
+  dates: readonly string[],
+): Promise<void> {
+  if (!dates.length) return;
+  await db.transaction(async (tx) => {
+    const [list] = await lockShoppingList(tx, householdId);
+    if (!list || !dates.some((date) => date >= list.fromDate && date <= list.toDate)) return;
+    const language = isLanguage(list.language) ? list.language : "en";
+    await storeBuiltItems(
+      tx,
+      householdId,
+      { from: list.fromDate, to: list.toDate },
+      language,
+      true,
+    );
+  });
+}
+
+/** The Household's Shopping List row, locked so rebuilds of it happen one at a time. */
+function lockShoppingList(tx: Tx, householdId: string) {
+  return tx
+    .select({
+      fromDate: shoppingLists.fromDate,
+      toDate: shoppingLists.toDate,
+      language: shoppingLists.language,
+    })
+    .from(shoppingLists)
+    .where(eq(shoppingLists.householdId, householdId))
+    .for("update");
+}
+
+/**
+ * Builds the items for the range and stores them in place of the built ones, carrying matched
+ * items' ids and checkmarks over when `keep`. Manual items stay: the user added them, the Meal
+ * Plan didn't (ADR 0062). The caller holds the list's row lock.
+ */
+async function storeBuiltItems(
+  tx: Tx,
+  householdId: string,
+  range: DateRange,
+  language: Language,
+  keep: boolean,
+): Promise<void> {
+  const { plannedMeals } = await getMealPlan(tx, householdId, range, language);
+  const built = buildShoppingList(
     plannedMeals.map((meal) => ({
       date: meal.date,
       servings: meal.servings,
@@ -287,47 +358,87 @@ export async function rebuildShoppingList(
     range,
   );
 
-  await db.transaction(async (tx) => {
-    const list = { fromDate: range.from, toDate: range.to, builtAt: new Date() };
+  const builtRows = (
     await tx
-      .insert(shoppingLists)
-      .values({ householdId, ...list })
-      .onConflictDoUpdate({ target: shoppingLists.householdId, set: list });
-    // Manual items stay: the user added them, the Meal Plan didn't (ADR 0062).
-    await tx
-      .delete(shoppingItems)
-      .where(and(eq(shoppingItems.householdId, householdId), ne(shoppingItems.kind, "manual")));
-    if (!items.length) return;
-    await tx.insert(shoppingItems).values(
-      items.map((item, position) =>
-        item.kind === "product"
-          ? {
-              householdId,
-              position,
-              kind: item.kind,
-              productId: item.product.id,
-              name: item.product.name,
-              amount: item.quantity?.amount ?? null,
-              unit: item.quantity?.unit ?? null,
-              approximate: item.approximate,
-              pieces: item.pieces ?? null,
-            }
-          : {
-              householdId,
-              position,
-              kind: item.kind,
-              productId: null,
-              name: item.ingredient.name,
-              amount: item.quantity?.amount ?? null,
-              unit: item.quantity?.unit ?? null,
-            },
-      ),
-    );
-  });
+      .select({
+        id: shoppingItems.id,
+        kind: shoppingItems.kind,
+        productId: shoppingItems.productId,
+        name: shoppingItems.name,
+        amount: shoppingItems.amount,
+        unit: shoppingItems.unit,
+        bought: shoppingItems.bought,
+        changedAt: shoppingItems.changedAt,
+      })
+      .from(shoppingItems)
+      .where(and(eq(shoppingItems.householdId, householdId), ne(shoppingItems.kind, "manual")))
+      // A checkmark arriving meanwhile waits, then applies to the stored item (ADR 0053).
+      .for("update")
+  ).map(
+    ({ kind, amount, unit, ...item }): StoredShoppingItem => ({
+      ...item,
+      kind: kind === "product" ? "product" : "unmatched",
+      quantity: amount !== null && unit !== null ? { amount, unit: unit as Unit } : null,
+    }),
+  );
 
-  const stored = await getShoppingList(db, householdId, language);
-  if (!stored) throw new Error("A just built Shopping List was not found");
-  return stored;
+  const merged = mergeShoppingItems(
+    keep ? builtRows : [],
+    built.map((item) =>
+      item.kind === "product"
+        ? {
+            kind: item.kind,
+            productId: item.product.id,
+            name: item.product.name,
+            quantity: item.quantity,
+            approximate: item.approximate,
+            pieces: item.pieces ?? null,
+          }
+        : {
+            kind: item.kind,
+            productId: null,
+            name: item.ingredient.name,
+            quantity: item.quantity,
+            approximate: false,
+            pieces: null,
+          },
+    ),
+    new Date(),
+  );
+
+  await tx
+    .update(shoppingLists)
+    .set({ fromDate: range.from, toDate: range.to, language, builtAt: new Date() })
+    .where(eq(shoppingLists.householdId, householdId));
+  const kept = new Set(merged.flatMap((item) => (item.id === null ? [] : [item.id])));
+  const gone = builtRows.filter((row) => !kept.has(row.id)).map((row) => row.id);
+  if (gone.length) await tx.delete(shoppingItems).where(inArray(shoppingItems.id, gone));
+  if (!merged.length) return;
+  await tx
+    .insert(shoppingItems)
+    .values(
+      merged.map(({ id, quantity, ...item }, position) => ({
+        ...item,
+        id: id ?? crypto.randomUUID(),
+        householdId,
+        position,
+        amount: quantity?.amount ?? null,
+        unit: quantity?.unit ?? null,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: shoppingItems.id,
+      set: {
+        position: sql`excluded.position`,
+        name: sql`excluded.name`,
+        amount: sql`excluded.amount`,
+        unit: sql`excluded.unit`,
+        approximate: sql`excluded.approximate`,
+        pieces: sql`excluded.pieces`,
+        bought: sql`excluded.bought`,
+        changedAt: sql`excluded.changed_at`,
+      },
+    });
 }
 
 /** The Household's stored Shopping List, or null if it never built one. */

@@ -196,8 +196,11 @@ export {
   type DateRange,
   type GroupedShoppingList,
   groupShoppingList,
+  type MatchableShoppingItem,
+  mergeShoppingItems,
   type ProductShoppingItem,
   SHOPPING_ITEM_KINDS,
+  type ShoppingCheckmark,
   type ShoppingIngredient,
   type ShoppingItem,
   type ShoppingItemKind,
@@ -205,6 +208,7 @@ export {
   type ShoppingListItem,
   type ShoppingMeal,
   type ShoppingProduct,
+  type StoredShoppingItem,
 } from "./shopping-list.js";
 export {
   STORE_SECTIONS,

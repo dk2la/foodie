@@ -23,6 +23,11 @@ export const shoppingLists = pgTable("shopping_lists", {
   /** First and last date of the range, inclusive, without a time zone. */
   fromDate: date({ mode: "string" }).notNull(),
   toDate: date({ mode: "string" }).notNull(),
+  /**
+   * The UI language it was last built in, so an automatic rebuild after a Meal Plan change names
+   * unmatched Ingredients the same way and matches them (ADR 0065).
+   */
+  language: text().notNull().default("en"),
   builtAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 

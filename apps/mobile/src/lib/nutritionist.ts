@@ -193,6 +193,8 @@ export function useDecideProposal(id: string) {
       void queryClient.invalidateQueries({ queryKey: ["recipes"] });
       if (proposal.kind !== "create_recipe") {
         void queryClient.invalidateQueries({ queryKey: ["meal-plan"] });
+        // The server rebuilt the Shopping List if the meal is in its range (ADR 0065).
+        void queryClient.invalidateQueries({ queryKey: ["shopping-list"] });
       }
     },
   });

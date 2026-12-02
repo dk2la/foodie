@@ -18,6 +18,7 @@ import {
   withPlannedMeal,
 } from "./meal-plan-cache";
 import { queryClient, registerOfflineMutation } from "./offline";
+import { refreshShoppingList } from "./shopping-list";
 
 // The Household's Meal Plan, cached by week so the weeks the user opened stay viewable offline
 // (ADR 0004). Adding, editing and removing a Planned Meal shows at once and is sent now or once
@@ -85,12 +86,14 @@ registerOfflineMutation<{ id: string }>(queryClient, REMOVE_PLANNED_MEAL, {
 });
 
 /**
- * Reloads the cached weeks once the last queued Planned Meal edit is sent (the one finishing still
- * counts), so a reload doesn't undo edits shown ahead of the server.
+ * Reloads the cached weeks and the Shopping List (rebuilt on the server, ADR 0065) once the last
+ * queued Planned Meal edit is sent (the one finishing still counts), so a reload doesn't undo edits
+ * shown ahead of the server.
  */
 function refreshWhenSynced() {
   if (queryClient.isMutating({ mutationKey: ["meal-plan"] }) <= 1) {
     void queryClient.invalidateQueries({ queryKey: ["meal-plan"] });
+    refreshShoppingList();
   }
 }
 
