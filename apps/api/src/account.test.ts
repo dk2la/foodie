@@ -9,7 +9,13 @@ const api = createTestApi();
  * Every other table must be owned (see below). A new table that holds shared data goes here;
  * one that holds user data references `users` or `households` with ON DELETE CASCADE instead.
  */
-const SHARED_TABLES = ["products", "product_names", "verifications"];
+const SHARED_TABLES = [
+  "products",
+  "product_names",
+  "verifications",
+  // Catalog Recipes are rows of `recipes` without a Household; their translations are shared.
+  "recipe_translations",
+];
 
 type ForeignKey = { child: string; parent: string; column: string; cascade: boolean };
 

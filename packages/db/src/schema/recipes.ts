@@ -1,5 +1,15 @@
 import { sql } from "drizzle-orm";
-import { index, integer, pgTable, real, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { households } from "./households.js";
 import { products } from "./products.js";
 
@@ -7,14 +17,15 @@ import { products } from "./products.js";
 // ordered by `position`. Ingredients are rows (not JSON) so Nutrition, the Shopping List and
 // search can join them to Products (ADR 0005, ADR 0019).
 
-/** Recipe. A Personal Recipe belongs to a Household (ADR 0007). */
+/**
+ * Recipe. A Personal Recipe belongs to a Household (ADR 0007); a Catalog Recipe has no
+ * Household (`householdId` null) and is shared by everyone (ADR 0027).
+ */
 export const recipes = pgTable(
   "recipes",
   {
     id: uuid().primaryKey().defaultRandom(),
-    householdId: uuid()
-      .notNull()
-      .references(() => households.id, { onDelete: "cascade" }),
+    householdId: uuid().references(() => households.id, { onDelete: "cascade" }),
     title: text().notNull(),
     description: text().notNull().default(""),
     servings: integer().notNull(),
@@ -37,6 +48,33 @@ export const recipes = pgTable(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("recipes_household_id_created_at_idx").on(t.householdId, t.createdAt)],
+);
+
+/**
+ * A Catalog Recipe's text in one UI language other than English (English is the Recipe's own
+ * rows). Parts are keyed by the id of their row; a part missing here shows in English (ADR 0027).
+ */
+export const recipeTranslations = pgTable(
+  "recipe_translations",
+  {
+    recipeId: uuid()
+      .notNull()
+      .references(() => recipes.id, { onDelete: "cascade" }),
+    /** UI language code: ru, fr, es, zh, pt, de, it, ja, ko. */
+    language: text().notNull(),
+    title: text().notNull(),
+    description: text().notNull().default(""),
+    /** Ingredient Group id → name. */
+    groupNames: jsonb().$type<Record<string, string>>().notNull().default({}),
+    /** Ingredient id → name and prep note. */
+    ingredients: jsonb()
+      .$type<Record<string, { name: string; note: string | null }>>()
+      .notNull()
+      .default({}),
+    /** Step id → text. */
+    steps: jsonb().$type<Record<string, string>>().notNull().default({}),
+  },
+  (t) => [primaryKey({ columns: [t.recipeId, t.language] })],
 );
 
 /** Ingredient Group. `name` is null for the unnamed group of a simple Recipe. */

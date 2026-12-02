@@ -1,5 +1,5 @@
 {
-  "id": "213785f2-6706-49d4-a36b-e8edc825ae98",
+  "id": "8f00f613-3bb4-45d8-857b-13820c4f470a",
   "prevId": "029fa863-f888-40f3-b43a-ad453901a136",
   "version": "7",
   "dialect": "postgresql",
@@ -1462,6 +1462,87 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.recipe_translations": {
+      "name": "recipe_translations",
+      "schema": "",
+      "columns": {
+        "recipe_id": {
+          "name": "recipe_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "group_names": {
+          "name": "group_names",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "ingredients": {
+          "name": "ingredients",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "steps": {
+          "name": "steps",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "recipe_translations_recipe_id_recipes_id_fk": {
+          "name": "recipe_translations_recipe_id_recipes_id_fk",
+          "tableFrom": "recipe_translations",
+          "tableTo": "recipes",
+          "columnsFrom": [
+            "recipe_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "recipe_translations_recipe_id_language_pk": {
+          "name": "recipe_translations_recipe_id_language_pk",
+          "columns": [
+            "recipe_id",
+            "language"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.recipes": {
       "name": "recipes",
       "schema": "",
@@ -1477,7 +1558,7 @@
           "name": "household_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "title": {
           "name": "title",
@@ -1543,12 +1624,6 @@
         },
         "source_author": {
           "name": "source_author",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "photo_key": {
-          "name": "photo_key",
           "type": "text",
           "primaryKey": false,
           "notNull": false

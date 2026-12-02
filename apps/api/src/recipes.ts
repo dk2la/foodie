@@ -13,7 +13,7 @@ import {
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import * as Sentry from "@sentry/node";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
@@ -30,8 +30,15 @@ import {
 } from "./photos.js";
 import { translateRecipe } from "./recipe-translation.js";
 
-const { productNames, products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } =
-  schema;
+const {
+  productNames,
+  products,
+  recipeIngredientGroups,
+  recipeIngredients,
+  recipeSteps,
+  recipeTranslations,
+  recipes,
+} = schema;
 
 /** A Recipe names a Product that does not exist. */
 export class UnknownProductError extends Error {}
@@ -58,7 +65,7 @@ export function recipesRoutes(
   photos: PhotoStore | null,
 ) {
   const shownAs = async (c: Context<CallerEnv>): Promise<Shown> => ({
-    language: await productLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
+    language: await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
     photos,
   });
 
@@ -195,15 +202,16 @@ const validLanguage = zValidator("json", z.object({ language: z.enum(LANGUAGES) 
   if (!result.success) return c.json({ error: "invalid language" as const }, 400);
 });
 
-function isUuid(id: string): boolean {
+export function isUuid(id: string): boolean {
   return z.uuid().safeParse(id).success;
 }
 
 /**
- * The language to name Products in: the app's UI language from `Accept-Language` when it is
- * supported ("ru", "pt-BR"; only the first tag counts), else the User's saved language, else English.
+ * The language to answer in (Product names, Catalog Recipe text): the app's UI language from
+ * `Accept-Language` when it is supported ("ru", "pt-BR"; only the first tag counts), else the
+ * User's saved language, else English.
  */
-async function productLanguage(
+export async function requestLanguage(
   db: Db,
   userId: string,
   acceptLanguage: string | undefined,
@@ -214,7 +222,7 @@ async function productLanguage(
 }
 
 /** `authed` answers 503 before any handler runs when there is no database. */
-function need(db: Db | null): Db {
+export function need(db: Db | null): Db {
   if (!db) throw new Error("database is not configured");
   return db;
 }
@@ -254,13 +262,7 @@ export async function createRecipe(
 ): Promise<Recipe> {
   const recipeId = await db.transaction(async (tx) => {
     await checkProducts(tx, input);
-    const [recipe] = await tx
-      .insert(recipes)
-      .values({ householdId, ...recipeColumns(input) })
-      .returning({ id: recipes.id });
-    if (!recipe) throw new Error("Recipe insert returned no row");
-    await insertContents(tx, recipe.id, input);
-    return recipe.id;
+    return (await insertRecipe(tx, householdId, input)).id;
   });
 
   const recipe = await getRecipe(db, householdId, recipeId, shown);
@@ -376,7 +378,36 @@ async function currentPhotoKey(
   return row ? row.photoKey : undefined;
 }
 
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/** Row ids of a just inserted Recipe's parts, for attaching translations (ADR 0027). */
+export type InsertedRecipe = {
+  id: string;
+  /** Ingredient Group ids by position. */
+  groupIds: string[];
+  /** Ingredient ids by the input's keys. */
+  ingredientIds: Map<string, string>;
+  /** Step ids by position. */
+  stepIds: string[];
+};
+
+/**
+ * Inserts a Recipe with everything in it: a Personal Recipe of `householdId`, or a Catalog
+ * Recipe when it is null. Products are not checked here.
+ */
+export async function insertRecipe(
+  tx: Tx,
+  householdId: string | null,
+  input: ValidRecipeInput,
+  id?: string,
+): Promise<InsertedRecipe> {
+  const [recipe] = await tx
+    .insert(recipes)
+    .values({ id, householdId, ...recipeColumns(input) })
+    .returning({ id: recipes.id });
+  if (!recipe) throw new Error("Recipe insert returned no row");
+  return { id: recipe.id, ...(await insertContents(tx, recipe.id, input)) };
+}
 
 async function checkProducts(tx: Tx, input: ValidRecipeInput): Promise<void> {
   const productIds = [
@@ -410,8 +441,12 @@ function recipeColumns(input: ValidRecipeInput) {
   };
 }
 
-/** Inserts the Recipe's Ingredient Groups, Ingredients and Steps. */
-async function insertContents(tx: Tx, recipeId: string, input: ValidRecipeInput): Promise<void> {
+/** Inserts the Recipe's Ingredient Groups, Ingredients and Steps; returns their ids. */
+async function insertContents(
+  tx: Tx,
+  recipeId: string,
+  input: ValidRecipeInput,
+): Promise<Omit<InsertedRecipe, "id">> {
   const groups = await tx
     .insert(recipeIngredientGroups)
     .values(
@@ -445,16 +480,25 @@ async function insertContents(tx: Tx, recipeId: string, input: ValidRecipeInput)
   );
   await tx.insert(recipeIngredients).values(ingredientRows);
 
-  await tx.insert(recipeSteps).values(
-    input.steps.map((s, position) => ({
-      recipeId,
-      position,
-      text: s.text,
-      timerSeconds: s.timerSeconds,
-      // The schema guarantees every key names an Ingredient of this Recipe.
-      ingredientIds: s.ingredientKeys.map((key) => ingredientIds.get(key) as string),
-    })),
-  );
+  const steps = await tx
+    .insert(recipeSteps)
+    .values(
+      input.steps.map((s, position) => ({
+        recipeId,
+        position,
+        text: s.text,
+        timerSeconds: s.timerSeconds,
+        // The schema guarantees every key names an Ingredient of this Recipe.
+        ingredientIds: s.ingredientKeys.map((key) => ingredientIds.get(key) as string),
+      })),
+    )
+    .returning({ id: recipeSteps.id, position: recipeSteps.position });
+
+  return { groupIds: byPosition(groups), ingredientIds, stepIds: byPosition(steps) };
+}
+
+function byPosition(rows: { id: string; position: number }[]): string[] {
+  return [...rows].sort((a, b) => a.position - b.position).map((r) => r.id);
 }
 
 /**
@@ -462,17 +506,47 @@ async function insertContents(tx: Tx, recipeId: string, input: ValidRecipeInput)
  * Matched Products come with their facts and their name in `shown.language`; the photo's
  * URLs come from `shown.photos`.
  */
-export async function getRecipe(
+export function getRecipe(
   db: Db,
   householdId: string,
   id: string,
   shown: Shown,
 ): Promise<Recipe | null> {
-  const [recipe] = await db
-    .select()
+  return readRecipe(db, and(eq(recipes.id, id), eq(recipes.householdId, householdId)), shown);
+}
+
+/** The Catalog Recipe in `language` (English where it has no translation), or null. */
+export function getCatalogRecipe(
+  db: Db,
+  id: string,
+  language: Language = "en",
+): Promise<Recipe | null> {
+  // Catalog Recipes have no uploaded photos yet.
+  return readRecipe(db, and(eq(recipes.id, id), isNull(recipes.householdId)), {
+    language,
+    photos: null,
+  });
+}
+
+/**
+ * The one Recipe matching `where`, with its text in `shown.language` where it has a translation
+ * (only Catalog Recipes do) and its matched Products named in `shown.language`.
+ */
+async function readRecipe(db: Db, where: SQL | undefined, shown: Shown): Promise<Recipe | null> {
+  const [found] = await db
+    .select({ recipe: recipes, translation: recipeTranslations })
     .from(recipes)
-    .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)));
-  if (!recipe) return null;
+    .leftJoin(
+      recipeTranslations,
+      and(
+        eq(recipeTranslations.recipeId, recipes.id),
+        eq(recipeTranslations.language, shown.language),
+      ),
+    )
+    .where(where);
+  if (!found) return null;
+  const { recipe, translation } = found;
+  const id = recipe.id;
 
   const [groups, ingredients, steps] = await Promise.all([
     db
@@ -511,8 +585,8 @@ export async function getRecipe(
 
   return {
     id: recipe.id,
-    title: recipe.title,
-    description: recipe.description,
+    title: translation?.title ?? recipe.title,
+    description: translation?.description ?? recipe.description,
     servings: recipe.servings,
     prepMinutes: recipe.prepMinutes,
     cookMinutes: recipe.cookMinutes,
@@ -526,24 +600,27 @@ export async function getRecipe(
         : null,
     ingredientGroups: groups.map((g) => ({
       id: g.id,
-      name: g.name,
+      name: translation?.groupNames[g.id] ?? g.name,
       ingredients: ingredients
         .filter(({ ingredient: i }) => i.groupId === g.id)
-        .map(({ ingredient: i, product }) => ({
-          id: i.id,
-          name: i.name,
-          productId: i.productId,
-          product: productOf(product),
-          quantity:
-            i.amount !== null && i.unit !== null
-              ? { amount: i.amount, unit: i.unit as Unit }
-              : null,
-          note: i.note,
-        })),
+        .map(({ ingredient: i, product }) => {
+          const translated = translation?.ingredients[i.id];
+          return {
+            id: i.id,
+            name: translated?.name ?? i.name,
+            productId: i.productId,
+            product: productOf(product),
+            quantity:
+              i.amount !== null && i.unit !== null
+                ? { amount: i.amount, unit: i.unit as Unit }
+                : null,
+            note: translated ? translated.note : i.note,
+          };
+        }),
     })),
     steps: steps.map((s) => ({
       id: s.id,
-      text: s.text,
+      text: translation?.steps[s.id] ?? s.text,
       timerSeconds: s.timerSeconds,
       ingredientIds: s.ingredientIds,
     })),
