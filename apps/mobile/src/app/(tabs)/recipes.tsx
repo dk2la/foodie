@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
+import { minutesOf } from "@/lib/recipe-card";
 import { useRecipes } from "@/lib/recipes";
 
 /** The Household's Personal Recipes. */
@@ -43,7 +44,7 @@ export default function RecipesScreen() {
             </Text>
           }
           renderItem={({ item }) => {
-            const minutes = item.totalMinutes ?? sumOrNull(item.prepMinutes, item.cookMinutes);
+            const minutes = minutesOf(item);
             return (
               <Link href={{ pathname: "/recipes/[id]", params: { id: item.id } }} asChild>
                 <Pressable className="gap-1 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
@@ -66,8 +67,4 @@ export default function RecipesScreen() {
       )}
     </SafeAreaView>
   );
-}
-
-function sumOrNull(a: number | null, b: number | null): number | null {
-  return a === null && b === null ? null : (a ?? 0) + (b ?? 0);
 }

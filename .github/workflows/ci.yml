@@ -24,6 +24,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: ADR numbers are unique
+        run: |
+          dups=$(ls docs/adr | cut -c1-4 | sort | uniq -d)
+          if [ -n "$dups" ]; then echo "Duplicate ADR numbers: $dups"; exit 1; fi
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

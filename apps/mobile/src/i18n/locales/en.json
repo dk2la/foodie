@@ -6,6 +6,10 @@
     "shopping": "Shopping",
     "profile": "Profile"
   },
+  "catalog": {
+    "empty": "The catalog is empty for now.",
+    "loadFailed": "Couldn't load the catalog."
+  },
   "profile": {
     "language": "Language",
     "apiStatus": "API: {{status}}",

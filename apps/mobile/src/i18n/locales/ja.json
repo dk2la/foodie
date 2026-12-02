@@ -6,6 +6,10 @@
     "shopping": "買い物",
     "profile": "プロフィール"
   },
+  "catalog": {
+    "empty": "カタログはまだ空です。",
+    "loadFailed": "カタログを読み込めませんでした。"
+  },
   "profile": {
     "language": "言語",
     "apiStatus": "API：{{status}}",
