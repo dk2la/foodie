@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
 
-const app = createApp({ db: null });
+const app = createApp({ db: null, auth: null });
 
 describe("GET /health", () => {
   afterEach(() => {
@@ -28,6 +28,12 @@ describe("GET /health", () => {
 });
 
 describe("without a database", () => {
+  it("answers 503 to Guest sign-in and to authenticated routes", async () => {
+    const signIn = await app.request("/api/auth/sign-in/anonymous", { method: "POST" });
+    expect(signIn.status).toBe(503);
+    expect((await app.request("/me")).status).toBe(503);
+  });
+
   it("answers 503 to Product search", async () => {
     const res = await app.request("/products/search?q=onion");
     expect(res.status).toBe(503);

@@ -1,3 +1,4 @@
+export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
 export {
   dailyNutrition,
   type Nutrition,
