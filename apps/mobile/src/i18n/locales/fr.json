@@ -209,9 +209,9 @@
     "open": "Importer",
     "title": "Importer une recette",
     "intro": "Colle un lien vers une page de recette ou vers une vidéo YouTube, TikTok ou Instagram. Tu vérifieras la recette avant qu'elle soit enregistrée.",
-    "shared": "Reçu depuis le menu Partager. Vous vérifierez la recette avant qu'elle soit enregistrée.",
     "link": "Lien",
     "start": "Importer",
+    "shared": "Reçu depuis une autre app.",
     "reading": "Lecture de la page…",
     "problem": {
       "offline": "L'import nécessite une connexion Internet.",
@@ -271,7 +271,6 @@
   },
   "recipeEdit": {
     "edit": "Modifier",
-    "forkFailed": "Impossible de créer votre copie de la recette. Vérifiez la connexion et réessayez.",
     "title": "Modifier la recette",
     "delete": "Supprimer la recette",
     "deleteTitle": "Supprimer la recette ?",
@@ -473,6 +472,25 @@
     "moveTo": "Déplacer vers {{slot}}",
     "deleteThem": "Les supprimer",
     "failed": "Échec de l’enregistrement. Vérifiez la connexion et réessayez."
+  },
+  "planTemplates": {
+    "title": "Modèles de plan",
+    "saveTitle": "Enregistrer des jours comme modèle",
+    "name": "Nom du modèle",
+    "save": "Enregistrer le modèle",
+    "nothingPlanned": "Rien n'est prévu ces jours-là.",
+    "empty": "Aucun modèle pour l'instant. Enregistrez quelques jours du plan de repas comme modèle.",
+    "loadFailed": "Impossible de charger les modèles.",
+    "days": "Jours : {{count}}",
+    "meals": "Repas : {{count}}",
+    "start": "Premier jour",
+    "modeAdd": "Ajouter au plan existant",
+    "modeReplace": "Remplacer le plan existant",
+    "apply": "Appliquer",
+    "applied": "Repas planifiés ajoutés : {{count}}",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer ce modèle ?",
+    "failed": "Échec de l'enregistrement. Vérifiez la connexion et réessayez."
   },
   "nutritionist": {
     "new": "Nouvelle",

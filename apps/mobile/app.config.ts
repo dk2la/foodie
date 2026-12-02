@@ -77,12 +77,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         widgets: [],
       },
     ],
-    // Share extension: Foodie in the iOS share sheet for links and text (ADR 0053). It opens the
-    // app with what was shared, and `src/lib/share-intent.ts` routes it to Import. The extension
-    // shares the widgets' App Group. Android is off here until the Android share target (#69).
+    // Sharing to the app opens Import (ADR 0054, 0056); `src/lib/share-intent.ts` routes it.
+    // Android: an ACTION_SEND text/* intent filter. iOS: a share extension for links and text
+    // that opens the app; it shares the widgets' App Group. One entry: the plugin runs once.
     [
       "expo-share-intent",
       {
+        androidIntentFilters: ["text/*"],
         iosActivationRules: {
           NSExtensionActivationSupportsWebURLWithMaxCount: 1,
           NSExtensionActivationSupportsWebPageWithMaxCount: 1,
@@ -91,7 +92,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         iosShareExtensionName: "Foodie Share",
         iosShareExtensionBundleIdentifier: "com.foodie.app.ShareExtension",
         iosAppGroupIdentifier: "group.com.foodie.app",
-        disableAndroid: true,
       },
     ],
     [
