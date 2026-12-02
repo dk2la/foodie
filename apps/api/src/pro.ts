@@ -4,7 +4,13 @@ import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { CallerEnv } from "./caller.js";
-import { entitlementUpdates, parseWebhookEvent, type RevenueCatEvent } from "./revenuecat.js";
+import {
+  entitlementUpdates,
+  parseWebhookEvent,
+  type RevenueCatEvent,
+  revenueCatSubscriberLookup,
+  type SubscriberLookup,
+} from "./revenuecat.js";
 
 const { entitlements, users } = schema;
 
@@ -23,6 +29,8 @@ export type ProConfig = {
   webhookAuth: string | null;
   /** FREE_FEATURES: features opened to everyone, without a release (ADR 0008). */
   freeFeatures: ReadonlySet<Feature>;
+  /** From REVENUECAT_SECRET_API_KEY: asks RevenueCat directly. Null: `POST /me/pro/refresh` answers 503. */
+  subscriberLookup: SubscriberLookup | null;
 };
 
 /** Reads the Pro config from the environment; fails on an unknown feature name so a typo can't lock or open things. */
@@ -41,6 +49,9 @@ export function readProConfig(env: Record<string, string | undefined>): ProConfi
   return {
     webhookAuth: env.REVENUECAT_WEBHOOK_AUTH || null,
     freeFeatures: new Set(names as Feature[]),
+    subscriberLookup: env.REVENUECAT_SECRET_API_KEY
+      ? revenueCatSubscriberLookup(env.REVENUECAT_SECRET_API_KEY)
+      : null,
   };
 }
 
@@ -96,28 +107,44 @@ export async function applyRevenueCatEvent(db: Db, event: RevenueCatEvent) {
   const eventAt = new Date(event.event_timestamp_ms);
 
   for (const { userId, expiresAt } of updates) {
-    if (!knownIds.has(userId)) continue;
-    await db
-      .insert(entitlements)
-      .values({
-        userId,
-        entitlement: PRO_ENTITLEMENT,
-        expiresAt,
-        lastEventAt: eventAt,
-        lastEventId: event.id,
-      })
-      .onConflictDoUpdate({
-        target: [entitlements.userId, entitlements.entitlement],
-        set: {
-          expiresAt,
-          lastEventAt: eventAt,
-          lastEventId: event.id,
-          updatedAt: sql`now()`,
-        },
-        // Webhooks can arrive out of order or be retried: never let an older event win.
-        setWhere: sql`${entitlements.lastEventAt} <= excluded.last_event_at`,
-      });
+    if (knownIds.has(userId)) await storeEntitlement(db, userId, expiresAt, eventAt, event.id);
   }
+}
+
+/**
+ * Asks RevenueCat for the User's `pro` entitlement and stores it, for when no webhook has told
+ * us yet: right after a purchase, or after a restore moved purchases to this User (ADR 0015).
+ * Returns whether the User has Pro now.
+ */
+export async function refreshEntitlement(db: Db, lookup: SubscriberLookup, userId: string) {
+  const found = await lookup(userId, PRO_ENTITLEMENT);
+  // Never had it: nothing to store; whatever is stored came from RevenueCat too.
+  if (found) await storeEntitlement(db, userId, found.expiresAt, new Date(), "refresh");
+  return hasEntitlement(db, userId);
+}
+
+async function storeEntitlement(
+  db: Db,
+  userId: string,
+  expiresAt: Date | null,
+  at: Date,
+  eventId: string,
+) {
+  await db
+    .insert(entitlements)
+    .values({
+      userId,
+      entitlement: PRO_ENTITLEMENT,
+      expiresAt,
+      lastEventAt: at,
+      lastEventId: eventId,
+    })
+    .onConflictDoUpdate({
+      target: [entitlements.userId, entitlements.entitlement],
+      set: { expiresAt, lastEventAt: at, lastEventId: eventId, updatedAt: sql`now()` },
+      // Webhooks can arrive out of order or be retried: never let an older state win.
+      setWhere: sql`${entitlements.lastEventAt} <= excluded.last_event_at`,
+    });
 }
 
 function sameSecret(a: string, b: string) {

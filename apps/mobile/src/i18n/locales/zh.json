@@ -15,5 +15,16 @@
     "guest": "访客",
     "signedIn": "已登录",
     "notSignedIn": "未登录"
+  },
+  "pro": {
+    "active": "Pro 已激活",
+    "inactive": "未订阅 Pro",
+    "getPro": "升级到 Pro",
+    "restore": "恢复购买",
+    "restoring": "正在恢复…",
+    "restored": "已恢复 Pro",
+    "nothingToRestore": "没有可恢复的购买",
+    "restoreFailed": "无法恢复购买，请稍后再试。",
+    "unavailable": "此版本无法购买"
   }
 }

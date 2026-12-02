@@ -10,7 +10,11 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /** A Pro-only route as a later AI feature would declare it. */
 function featureApp(freeFeatures: Feature[] = []) {
-  const requirePro = proGuard(api.db, { webhookAuth: null, freeFeatures: new Set(freeFeatures) });
+  const requirePro = proGuard(api.db, {
+    webhookAuth: null,
+    freeFeatures: new Set(freeFeatures),
+    subscriberLookup: null,
+  });
   return new Hono().post(
     "/ai-import",
     requireCaller(api.auth, api.db),
@@ -180,11 +184,81 @@ describe.skipIf(!testDatabaseUrl)("Pro entitlement (real Postgres)", () => {
     const { token } = await newGuest();
     expect((await callFeature(token, featureApp(["ai-import"]))).status).toBe(200);
   });
+
+  async function refresh(token: string) {
+    return api.clientFor(token).me.pro.refresh.$post();
+  }
+
+  it("a refresh grants Pro that RevenueCat knows before any webhook", async () => {
+    const { token, userId } = await newGuest();
+    api.revenueCatSubscribers.set(userId, new Date(Date.now() + 365 * DAY));
+
+    const res = await refresh(token);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ isPro: true });
+    expect((await callFeature(token)).status).toBe(200);
+  });
+
+  it("a refresh of a User RevenueCat has no Pro for changes nothing", async () => {
+    const { token } = await newGuest();
+
+    expect(await (await refresh(token)).json()).toEqual({ isPro: false });
+    expect(await isPro(token)).toBe(false);
+  });
+
+  it("a refresh after a restore on a new device moves Pro to the new Guest", async () => {
+    const old = await newGuest();
+    const yearEnd = Date.now() + 365 * DAY;
+    await api.sendRevenueCatEvent(rcEvent(old.userId, { expiration_at_ms: yearEnd }));
+    const fresh = await newGuest();
+
+    // RevenueCat moves the purchase on restore and tells us about the old owner only.
+    api.revenueCatSubscribers.set(fresh.userId, new Date(yearEnd));
+    await api.sendRevenueCatEvent(
+      rcEvent(fresh.userId, {
+        type: "TRANSFER",
+        entitlement_ids: null,
+        transferred_from: [old.userId],
+        transferred_to: [fresh.userId],
+      }),
+    );
+    await refresh(fresh.token);
+
+    expect(await isPro(old.token)).toBe(false);
+    expect(await isPro(fresh.token)).toBe(true);
+  });
+
+  it("a later webhook still wins over a refresh", async () => {
+    const { token, userId } = await newGuest();
+    api.revenueCatSubscribers.set(userId, new Date(Date.now() + 30 * DAY));
+    await refresh(token);
+
+    await api.sendRevenueCatEvent(
+      rcEvent(userId, {
+        type: "EXPIRATION",
+        event_timestamp_ms: Date.now() + 1000,
+        expiration_at_ms: Date.now() - 1000,
+      }),
+    );
+
+    expect(await isPro(token)).toBe(false);
+  });
 });
 
 describe("readProConfig", () => {
   it("makes every feature Pro only by default", () => {
-    expect(readProConfig({})).toEqual({ webhookAuth: null, freeFeatures: new Set() });
+    expect(readProConfig({})).toEqual({
+      webhookAuth: null,
+      freeFeatures: new Set(),
+      subscriberLookup: null,
+    });
+  });
+
+  it("turns on the RevenueCat lookup with the secret API key", () => {
+    expect(readProConfig({ REVENUECAT_SECRET_API_KEY: "sk_x" }).subscriberLookup).toBeTypeOf(
+      "function",
+    );
   });
 
   it("reads the webhook secret and free features", () => {

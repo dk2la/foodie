@@ -15,5 +15,16 @@
     "guest": "ゲスト",
     "signedIn": "サインイン済み",
     "notSignedIn": "未サインイン"
+  },
+  "pro": {
+    "active": "Proは有効です",
+    "inactive": "Proに登録していません",
+    "getPro": "Proに登録",
+    "restore": "購入を復元",
+    "restoring": "復元中…",
+    "restored": "Proを復元しました",
+    "nothingToRestore": "復元できる購入はありません",
+    "restoreFailed": "購入を復元できませんでした。後でもう一度お試しください。",
+    "unavailable": "このビルドでは購入できません"
   }
 }
