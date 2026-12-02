@@ -10,7 +10,7 @@ describe.skipIf(!testDatabaseUrl)("Personal Recipes (real Postgres)", () => {
 
   beforeAll(async () => {
     await importProducts(api.db, await readProductSeed());
-    const [onion] = await searchProducts(api.db, "onion", 1);
+    const [onion] = await searchProducts(api.db, "onion", { limit: 1 });
     if (!onion) throw new Error("the seed has no onion");
     onionId = onion.id;
   }, 120_000);
