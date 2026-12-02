@@ -22,10 +22,12 @@ export function RecipeHeader({ recipe }: { recipe: Recipe }) {
 
   return (
     <View className="gap-3">
-      {/* Recipes have no photos yet; the placeholder keeps the card's shape. */}
-      <View className="aspect-[4/3] items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-900">
-        <Text className="text-sm text-neutral-400">{t("recipeCard.noPhoto")}</Text>
-      </View>
+      {/* The card shows the photo above the header; without one the placeholder keeps its shape. */}
+      {recipe.photo ? null : (
+        <View className="aspect-[4/3] items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-900">
+          <Text className="text-sm text-neutral-400">{t("recipeCard.noPhoto")}</Text>
+        </View>
+      )}
       <Text className="text-3xl font-semibold text-black dark:text-white">{recipe.title}</Text>
       {recipe.description ? (
         <Text className="text-base text-neutral-700 dark:text-neutral-300">

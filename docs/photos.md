@@ -31,3 +31,5 @@ The next deploy to `master` passes them to Cloud Run (`.github/workflows/deploy-
 ## Check
 
 After a deploy, add a photo to a recipe in the app; it should appear on the card and in the list. In the bucket you should see two `.webp` objects under `recipes/<id>/`. Deleting the photo or the recipe removes them.
+
+Catalog Recipes get their photos from the `catalog:photos` script instead of uploads: see `docs/catalog-photos.md`.
