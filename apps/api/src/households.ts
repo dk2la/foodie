@@ -19,7 +19,7 @@ export async function ensureHousehold(db: Db, userId: string): Promise<{ househo
     const [household] = await tx.insert(households).values({}).returning({ id: households.id });
     if (!household) throw new Error("Household insert returned no row");
     await tx.insert(members).values({ householdId: household.id, userId });
-    // The default Meal Slots; the app names them in the UI language (ADR 0030).
+    // The default Meal Slots; the app names them in the UI language (ADR 0031).
     await tx.insert(mealSlots).values(
       DEFAULT_MEAL_SLOTS.map((defaultName, position) => ({
         householdId: household.id,

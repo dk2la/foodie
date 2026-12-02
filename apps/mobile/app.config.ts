@@ -51,6 +51,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-status-bar",
     "expo-localization",
     "expo-apple-authentication",
+    [
+      "expo-image-picker",
+      {
+        photosPermission: "Foodie uses your photos to add a picture to a recipe.",
+        cameraPermission: "Foodie uses the camera to take a picture of a recipe.",
+        microphonePermission: false,
+      },
+    ],
     // The Google plugin needs the iOS client ID; without it Google sign-in is off.
     ...(GOOGLE_IOS_CLIENT_ID
       ? [
