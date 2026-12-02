@@ -6,6 +6,7 @@ import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
+import { PageFetchError, type PageFetcher } from "../site-import/fetch-page.js";
 
 /** The Authorization header the test API expects on RevenueCat webhooks. */
 export const TEST_WEBHOOK_AUTH = "Bearer test-revenuecat-webhook-secret";
@@ -45,7 +46,14 @@ export function createTestApi() {
         ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
         : null,
   };
-  const app = createApp({ db, auth, pro });
+  /** Pages Site Import can "fetch": URL → saved HTML. Any other URL fails as unreachable. */
+  const pages = new Map<string, string>();
+  const fetchPage: PageFetcher = async (url) => {
+    const html = pages.get(url);
+    if (html === undefined) throw new PageFetchError("unreachable");
+    return { url, html };
+  };
+  const app = createApp({ db, auth, pro, fetchPage });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
   async function signInAsGuest(): Promise<string> {
@@ -119,5 +127,6 @@ export function createTestApi() {
     userExists,
     householdExists,
     revenueCatSubscribers,
+    pages,
   };
 }

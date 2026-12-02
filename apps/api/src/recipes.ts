@@ -15,7 +15,8 @@ import type { CallerEnv } from "./caller.js";
 
 const { products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } = schema;
 
-class UnknownProductError extends Error {}
+/** A Recipe names a Product that does not exist. */
+export class UnknownProductError extends Error {}
 
 /** Personal Recipes of the caller's Household. Every query is scoped by `householdId`. */
 export function recipesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {

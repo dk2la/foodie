@@ -10,6 +10,8 @@ import { reportError } from "./observability.js";
 import { hasEntitlement, type ProConfig, refreshEntitlement, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
 import { recipesRoutes } from "./recipes.js";
+import { createPageFetcher, type PageFetcher } from "./site-import/fetch-page.js";
+import { importsRoutes } from "./site-import/site-import.js";
 
 export interface AppDeps {
   /** Null when DATABASE_URL is not set: the API still starts, database routes answer 503. */
@@ -18,6 +20,8 @@ export interface AppDeps {
   auth: Auth | null;
   /** Webhook secret and free features; by default the webhook is off and every feature is Pro only. */
   pro?: ProConfig;
+  /** Fetches pages for Site Import; tests serve saved HTML instead of the network. */
+  fetchPage?: PageFetcher;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -26,7 +30,12 @@ const PRO_DEFAULTS: ProConfig = {
   subscriberLookup: null,
 };
 
-export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
+export function createApp({
+  db,
+  auth,
+  pro = PRO_DEFAULTS,
+  fetchPage = createPageFetcher(),
+}: AppDeps) {
   const authed = requireCaller(auth, db);
 
   return new Hono()
@@ -79,6 +88,7 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
     .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
     .route("/recipes", recipesRoutes(db, authed))
+    .route("/imports", importsRoutes(db, authed, fetchPage))
     .route("/health-profile", healthProfileRoutes(db, authed))
     .onError(reportError);
 }

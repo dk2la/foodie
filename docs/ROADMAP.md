@@ -78,7 +78,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 ## Stage 7 — Import
 
-- [ ] Site Import: read schema.org/Recipe, ingredient line parser, matching to Products, Import Draft.
+- [x] Site Import: read schema.org/Recipe, ingredient line parser, matching to Products, Import Draft.
 - [ ] AI Import from text: structured output via Zod schema, recipe in the UI language.
 - [ ] Trial Imports (5), Pro check.
 - [ ] Share extension (iOS and Android).
