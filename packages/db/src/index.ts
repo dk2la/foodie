@@ -15,6 +15,6 @@ export {
   type ProductSearchResult,
   searchProducts,
 } from "./products/search.js";
-export { readProductSeed } from "./products/seed.js";
+export { type ProductRow, readProductSeed } from "./products/seed.js";
 export type { ProductSeed } from "./products/usda.js";
 export * as schema from "./schema/index.js";
