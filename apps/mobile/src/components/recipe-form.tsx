@@ -35,6 +35,9 @@ import {
 
 type Form = Control<RecipeInput, unknown, ValidRecipeInput>;
 
+/** Each Ingredient's line as the source wrote it, by key, when reviewing an Import Draft. */
+type SourceLines = Record<string, string>;
+
 /** The Recipe form, validated with the same shared schema as the API. */
 export function RecipeForm({
   initial,
@@ -43,6 +46,8 @@ export function RecipeForm({
   saveFailed,
   header,
   footer,
+  submitTitle,
+  sourceLines,
 }: {
   /** The Recipe being edited; a new Recipe starts empty. */
   initial?: RecipeInput;
@@ -53,6 +58,13 @@ export function RecipeForm({
   header?: ReactNode;
   /** Shown under the Save button, e.g. Delete when editing. */
   footer?: ReactNode;
+  /** The Save button's title; "Save" by default. */
+  submitTitle?: string;
+  /**
+   * Reviewing an Import Draft: Ingredients without a Product are highlighted with the line
+   * they came from, and a notice counts them.
+   */
+  sourceLines?: SourceLines;
 }) {
   const { t } = useTranslation();
   const { control, handleSubmit, getValues, setValue, formState } = useForm<
@@ -77,6 +89,7 @@ export function RecipeForm({
     >
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-5 p-4 pb-16">
         {header}
+        {sourceLines ? <UnmatchedNotice control={control} /> : null}
         <Controller
           control={control}
           name="title"
@@ -193,6 +206,7 @@ export function RecipeForm({
                 : undefined
             }
             onRemoveIngredient={(key) => unlinkIngredients([key])}
+            sourceLines={sourceLines}
           />
         ))}
         <Button
@@ -257,7 +271,7 @@ export function RecipeForm({
           <Text className="text-base text-red-600">{t("recipeForm.saveFailed")}</Text>
         ) : null}
         <Button
-          title={saving ? t("recipeForm.saving") : t("recipeForm.save")}
+          title={saving ? t("recipeForm.saving") : (submitTitle ?? t("recipeForm.save"))}
           disabled={saving}
           onPress={handleSubmit(onSubmit)}
         />
@@ -298,12 +312,14 @@ function IngredientGroupEditor({
   showName,
   onRemove,
   onRemoveIngredient,
+  sourceLines,
 }: {
   control: Form;
   index: number;
   showName: boolean;
   onRemove?: () => void;
   onRemoveIngredient: (key: string) => void;
+  sourceLines?: SourceLines;
 }) {
   const { t } = useTranslation();
   const ingredients = useFieldArray({ control, name: `ingredientGroups.${index}.ingredients` });
@@ -329,7 +345,12 @@ function IngredientGroupEditor({
         const path = `ingredientGroups.${index}.ingredients.${i}` as const;
         return (
           <View key={ingredient.id} className="gap-2">
-            <IngredientNameField control={control} path={path} />
+            <IngredientNameField
+              control={control}
+              path={path}
+              sourceLine={sourceLines?.[ingredient.key]}
+              highlightUnmatched={!!sourceLines}
+            />
             <Controller
               control={control}
               name={`${path}.quantity`}
@@ -379,13 +400,21 @@ function IngredientGroupEditor({
 function IngredientNameField({
   control,
   path,
+  sourceLine,
+  highlightUnmatched,
 }: {
   control: Form;
   path: `ingredientGroups.${number}.ingredients.${number}`;
+  /** The line this Ingredient was imported from. */
+  sourceLine?: string;
+  /** Mark it while it has no Product, so the user fixes it (Import Draft review). */
+  highlightUnmatched: boolean;
 }) {
+  const { t } = useTranslation();
   const name = useController({ control, name: `${path}.name` });
   const productId = useController({ control, name: `${path}.productId` });
-  return (
+  const unmatched = highlightUnmatched && !productId.field.value && name.field.value.trim() !== "";
+  const field = (
     <ProductField
       name={name.field.value}
       productId={productId.field.value ?? null}
@@ -395,6 +424,39 @@ function IngredientNameField({
         productId.field.onChange(v.productId);
       }}
     />
+  );
+  if (!unmatched && !sourceLine) return field;
+  return (
+    <View className={`gap-1 ${unmatched ? "rounded-xl bg-amber-50 p-2 dark:bg-amber-950" : ""}`}>
+      {sourceLine ? (
+        <Text className="text-xs text-neutral-500">
+          {t("importDraft.sourceLine", { line: sourceLine })}
+        </Text>
+      ) : null}
+      {field}
+      {unmatched ? (
+        <Text className="text-xs text-amber-700 dark:text-amber-400">
+          {t("importDraft.unmatchedHint")}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** How many Ingredients still have no Product, while reviewing an Import Draft. */
+function UnmatchedNotice({ control }: { control: Form }) {
+  const { t } = useTranslation();
+  const groups = useWatch({ control, name: "ingredientGroups" });
+  const count = groups
+    .flatMap((g) => g.ingredients)
+    .filter((i) => !i.productId && i.name.trim() !== "").length;
+  if (count === 0) return null;
+  return (
+    <View className="rounded-2xl bg-amber-50 p-3 dark:bg-amber-950">
+      <Text className="text-base text-amber-800 dark:text-amber-300">
+        {t("importDraft.unmatched", { count })}
+      </Text>
+    </View>
   );
 }
 

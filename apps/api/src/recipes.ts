@@ -583,23 +583,11 @@ async function readRecipe(db: Db, where: SQL | undefined, shown: Shown): Promise
     db
       .select({
         ingredient: recipeIngredients,
-        product: {
-          id: products.id,
-          name: sql<string>`coalesce(${productNames.name}, ${products.name})`,
-          caloriesPer100g: products.caloriesPer100g,
-          proteinPer100g: products.proteinPer100g,
-          fatPer100g: products.fatPer100g,
-          carbsPer100g: products.carbsPer100g,
-          pieceWeightG: products.pieceWeightG,
-          densityGPerMl: products.densityGPerMl,
-        },
+        product: productColumns,
       })
       .from(recipeIngredients)
       .leftJoin(products, eq(products.id, recipeIngredients.productId))
-      .leftJoin(
-        productNames,
-        and(eq(productNames.productId, products.id), eq(productNames.language, shown.language)),
-      )
+      .leftJoin(productNames, productNameIn(shown.language))
       .where(eq(recipeIngredients.recipeId, id))
       .orderBy(asc(recipeIngredients.position)),
     db
@@ -656,9 +644,29 @@ async function readRecipe(db: Db, where: SQL | undefined, shown: Shown): Promise
   };
 }
 
+/**
+ * An Ingredient's Product as RecipeProduct columns, for a query that left-joins `products` and
+ * `productNames` (on `productNameIn`); read the row with `productOf`.
+ */
+export const productColumns = {
+  id: products.id,
+  name: sql<string>`coalesce(${productNames.name}, ${products.name})`,
+  caloriesPer100g: products.caloriesPer100g,
+  proteinPer100g: products.proteinPer100g,
+  fatPer100g: products.fatPer100g,
+  carbsPer100g: products.carbsPer100g,
+  pieceWeightG: products.pieceWeightG,
+  densityGPerMl: products.densityGPerMl,
+};
+
+/** Joins a Product's name in `language` (English `products.name` when untranslated). */
+export function productNameIn(language: Language): SQL | undefined {
+  return and(eq(productNames.productId, products.id), eq(productNames.language, language));
+}
+
 type JoinedProduct = { [K in keyof RecipeProduct]: RecipeProduct[K] | null } | null;
 
 /** A left-joined Product row, or null when the Ingredient has none. */
-function productOf(row: JoinedProduct): RecipeProduct | null {
+export function productOf(row: JoinedProduct): RecipeProduct | null {
   return row?.id ? (row as RecipeProduct) : null;
 }
