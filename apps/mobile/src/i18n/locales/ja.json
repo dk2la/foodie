@@ -103,5 +103,20 @@
       "kidney_disease": "腎臓病",
       "eating_disorder": "摂食障害"
     }
+  },
+  "onboarding": {
+    "step": "ステップ {{current}}/{{total}}",
+    "languageTitle": "言語を選択",
+    "goalTitle": "あなたの目標は？",
+    "dietTitle": "どんな食事をしていますか？",
+    "dietHint": "食事スタイルやアレルギーに合わないレシピは表示しません。",
+    "measurementsTitle": "体の測定値",
+    "measurementsHint": "任意。1日の目標の計算に使います。",
+    "consentNeeded": "回答は同意した場合にのみヘルスプロフィールに保存されます。同意しない場合は、後でプロフィールから入力できます。",
+    "next": "次へ",
+    "skip": "スキップ",
+    "finish": "完了",
+    "notNow": "今はしない",
+    "continueWithoutSaving": "保存せずに続ける"
   }
 }

@@ -63,3 +63,30 @@ export function inputFromForm(
     },
   };
 }
+
+/** A form with nothing filled in. */
+export const EMPTY_FORM: HealthForm = {
+  sex: null,
+  age: "",
+  heightCm: "",
+  weightKg: "",
+  activityLevel: null,
+  goal: null,
+  pace: null,
+  bodyFatPercent: "",
+  dietType: null,
+  allergies: [],
+  redFlags: [],
+  dislikedProducts: [],
+};
+
+const answered = (value: unknown) =>
+  value !== null &&
+  !(typeof value === "string" && !value.trim()) &&
+  !(Array.isArray(value) && !value.length);
+
+/** The stored form with every field the answers fill in (onboarding) taking their value. */
+export function mergeAnswers(stored: HealthForm, answers: HealthForm): HealthForm {
+  const given = Object.entries(answers).filter(([, value]) => answered(value));
+  return { ...stored, ...Object.fromEntries(given) };
+}

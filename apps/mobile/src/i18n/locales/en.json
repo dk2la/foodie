@@ -103,5 +103,20 @@
       "kidney_disease": "Kidney disease",
       "eating_disorder": "Eating disorder"
     }
+  },
+  "onboarding": {
+    "step": "Step {{current}} of {{total}}",
+    "languageTitle": "Choose your language",
+    "goalTitle": "What is your Goal?",
+    "dietTitle": "What do you eat?",
+    "dietHint": "We will hide recipes that don't fit your diet and allergies.",
+    "measurementsTitle": "Your body measurements",
+    "measurementsHint": "Optional. Used to calculate your Daily Targets.",
+    "consentNeeded": "Your answers are saved to your Health Profile only with your consent. Without it, you can fill them in later in Profile.",
+    "next": "Next",
+    "skip": "Skip",
+    "finish": "Finish",
+    "notNow": "Not now",
+    "continueWithoutSaving": "Continue without saving"
   }
 }

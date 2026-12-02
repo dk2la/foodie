@@ -103,5 +103,20 @@
       "kidney_disease": "肾病",
       "eating_disorder": "进食障碍"
     }
+  },
+  "onboarding": {
+    "step": "第 {{current}} 步，共 {{total}} 步",
+    "languageTitle": "选择语言",
+    "goalTitle": "你的目标是什么？",
+    "dietTitle": "你吃什么？",
+    "dietHint": "我们会隐藏不符合你饮食和过敏情况的食谱。",
+    "measurementsTitle": "你的身体数据",
+    "measurementsHint": "可选。用于计算你的每日目标。",
+    "consentNeeded": "只有在你同意后，你的回答才会保存到健康档案。如不同意，你可以稍后在个人资料中填写。",
+    "next": "下一步",
+    "skip": "跳过",
+    "finish": "完成",
+    "notNow": "暂不",
+    "continueWithoutSaving": "不保存并继续"
   }
 }

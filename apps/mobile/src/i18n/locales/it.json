@@ -103,5 +103,20 @@
       "kidney_disease": "Malattia renale",
       "eating_disorder": "Disturbo alimentare"
     }
+  },
+  "onboarding": {
+    "step": "Passo {{current}} di {{total}}",
+    "languageTitle": "Scegli la lingua",
+    "goalTitle": "Qual è il tuo obiettivo?",
+    "dietTitle": "Cosa mangi?",
+    "dietHint": "Nasconderemo le ricette non adatte alla tua dieta e alle tue allergie.",
+    "measurementsTitle": "Le tue misure corporee",
+    "measurementsHint": "Facoltativo. Servono a calcolare i tuoi obiettivi giornalieri.",
+    "consentNeeded": "Le tue risposte vengono salvate nel profilo salute solo con il tuo consenso. Senza, potrai compilarle più tardi nel Profilo.",
+    "next": "Avanti",
+    "skip": "Salta",
+    "finish": "Fine",
+    "notNow": "Non ora",
+    "continueWithoutSaving": "Continua senza salvare"
   }
 }
