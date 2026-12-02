@@ -2,6 +2,7 @@ import { createDb, schema } from "@foodie/db";
 import { eq } from "drizzle-orm";
 import { testClient } from "hono/testing";
 import { afterAll, inject } from "vitest";
+import { createMemoryQueue } from "../ai-import/import-queue.js";
 import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
@@ -57,6 +58,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     return { url, html };
   };
   const ai = createMockAi();
+  const importQueue = createMemoryQueue();
   const app = createApp({
     db,
     auth,
@@ -64,6 +66,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     ai: ai.config,
     fetchPage,
     photos: withPhotos ? photos : null,
+    importQueue: importQueue.factory,
   });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
@@ -143,5 +146,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     pages,
     /** The mock models behind the AI gateway (no network). */
     ai,
+    /** Queued AI Import jobs; `importQueue.runAll()` runs them. */
+    importQueue,
   };
 }

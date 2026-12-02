@@ -68,7 +68,7 @@ export function useCatalogFacets() {
 
 /**
  * Forks the Catalog Recipe: the API copies it, in the UI language, into a new Personal Recipe
- * of the Household (ADR 0045). Needs a connection: the copy's id comes from the server.
+ * of the Household (ADR 0046). Needs a connection: the copy's id comes from the server.
  */
 export function useForkRecipe(catalogRecipeId: string) {
   const queryClient = useQueryClient();

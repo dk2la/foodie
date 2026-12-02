@@ -40,7 +40,7 @@ export const recipes = pgTable(
     /** Source: link to the original and its author. */
     sourceUrl: text(),
     sourceAuthor: text(),
-    /** For a Fork: the Catalog Recipe it was copied from; null once that is gone (ADR 0045). */
+    /** For a Fork: the Catalog Recipe it was copied from; null once that is gone (ADR 0046). */
     forkedFromId: uuid().references((): AnyPgColumn => recipes.id, { onDelete: "set null" }),
     /**
      * Where the photo's variants live in R2: `<photoKey>-small.webp` and `<photoKey>-large.webp`.
