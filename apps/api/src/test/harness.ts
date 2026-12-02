@@ -3,6 +3,11 @@ import { testClient } from "hono/testing";
 import { afterAll, inject } from "vitest";
 import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
+import type { ProConfig } from "../pro.js";
+import type { RevenueCatEvent } from "../revenuecat.js";
+
+/** The Authorization header the test API expects on RevenueCat webhooks. */
+export const TEST_WEBHOOK_AUTH = "Bearer test-revenuecat-webhook-secret";
 
 /** The migrated test database URL, or null when DB tests must skip. */
 export const testDatabaseUrl = inject("databaseUrl");
@@ -21,7 +26,8 @@ export function createTestApi() {
     secret: "test-secret-not-used-anywhere-else-0123456789",
     baseURL: "http://localhost",
   });
-  const app = createApp({ db, auth });
+  const pro: ProConfig = { webhookAuth: TEST_WEBHOOK_AUTH, freeFeatures: new Set() };
+  const app = createApp({ db, auth, pro });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
   async function signInAsGuest(): Promise<string> {
@@ -41,5 +47,14 @@ export function createTestApi() {
     });
   }
 
-  return { app, db, client: testClient(app), clientFor, signInAsGuest };
+  /** Delivers a RevenueCat webhook event as RevenueCat does, with the configured Authorization header. */
+  function sendRevenueCatEvent(event: RevenueCatEvent, authorization = TEST_WEBHOOK_AUTH) {
+    return app.request("/webhooks/revenuecat", {
+      method: "POST",
+      headers: { Authorization: authorization, "Content-Type": "application/json" },
+      body: JSON.stringify({ api_version: "1.0", event }),
+    });
+  }
+
+  return { app, db, auth, client: testClient(app), clientFor, signInAsGuest, sendRevenueCatEvent };
 }

@@ -37,7 +37,7 @@ export type HealthProfile = {
 
 /**
  * The caller's own Health Profile (ADR 0007: personal data of the User, not the Household).
- * Nothing is stored before consent; withdrawing consent deletes everything (ADR 0013).
+ * Nothing is stored before consent; withdrawing consent deletes everything (ADR 0015).
  */
 export function healthProfileRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
   return new Hono<CallerEnv>()

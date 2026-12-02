@@ -19,8 +19,22 @@
     {
       "idx": 2,
       "version": "7",
-      "when": 1796179437747,
-      "tag": "0002_health_profiles",
+      "when": 1796179440117,
+      "tag": "0002_product_facts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796179662392,
+      "tag": "0003_entitlements",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796179904227,
+      "tag": "0004_health_profiles",
       "breakpoints": true
     }
   ]
