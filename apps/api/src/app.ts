@@ -1,7 +1,18 @@
+import type { Db } from "@foodie/db";
 import { Hono } from "hono";
+import { productsRoutes } from "./products.js";
 
-export const app = new Hono().get("/health", (c) =>
-  c.json({ status: "ok" as const, commit: process.env.GIT_COMMIT ?? "unknown" }),
-);
+export interface AppDeps {
+  /** Null when DATABASE_URL is not set: the API still starts, database routes answer 503. */
+  db: Db | null;
+}
 
-export type AppType = typeof app;
+export function createApp({ db }: AppDeps) {
+  return new Hono()
+    .get("/health", (c) =>
+      c.json({ status: "ok" as const, commit: process.env.GIT_COMMIT ?? "unknown" }),
+    )
+    .route("/products", productsRoutes(db));
+}
+
+export type AppType = ReturnType<typeof createApp>;
