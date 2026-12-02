@@ -219,8 +219,16 @@
     },
     "ai": {
       "title": "AI 导入",
-      "soon": "AI 导入即将推出。"
-    }
+      "intro": "粘贴一份食谱：帖子、聊天回答或你的笔记。AI 会把它整理成你所用语言的食谱，供你检查。",
+      "introFromPage": "打开该页面，复制食谱文字并粘贴到这里。AI 会把它整理成你所用语言的食谱，供你检查。",
+      "placeholder": "在此粘贴食谱文字",
+      "textLabel": "食谱文字",
+      "start": "创建食谱",
+      "processing": "正在读取食谱……最多可能需要一分钟。",
+      "noRecipe": "这段文字中没有找到食谱。",
+      "failed": "AI 导入失败，请重试。"
+    },
+    "pasteText": "改为粘贴食谱文字"
   },
   "importDraft": {
     "title": "检查食谱",
@@ -238,7 +246,8 @@
     "discardTitle": "放弃导入的食谱?",
     "discardMessage": "它不会保存到你的食谱中。",
     "discardConfirm": "放弃",
-    "discardFailed": "无法放弃,请重试。"
+    "discardFailed": "无法放弃,请重试。",
+    "fromText": "来自粘贴的文字"
   },
   "recipeEdit": {
     "edit": "编辑",

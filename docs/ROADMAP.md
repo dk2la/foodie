@@ -80,7 +80,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 - [x] Site Import: read schema.org/Recipe, ingredient line parser, matching to Products, Import Draft.
 - [x] Import Draft review in the recipe form (unmatched Ingredients highlighted), drafts list, discard; AI Import offered when a page has no recipe markup.
-- [ ] AI Import from text: structured output via Zod schema, recipe in the UI language.
+- [x] AI Import from text: structured output via Zod schema, recipe in the UI language.
 - [ ] Trial Imports (5), Pro check.
 - [ ] Share extension (iOS and Android).
 - [ ] `apps/worker`: description and subtitles → audio → multimodal model; job statuses, Cloud Tasks, ready notification.

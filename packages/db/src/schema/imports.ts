@@ -1,5 +1,6 @@
-import type { ImportDraftContent } from "@foodie/shared";
-import { index, jsonb, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { ImportDraftContent, ImportJobError, ImportJobStatus } from "@foodie/shared";
+import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { users } from "./auth.js";
 import { households } from "./households.js";
 
 /**
@@ -18,4 +19,37 @@ export const importDrafts = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("import_drafts_household_id_idx").on(t.householdId)],
+);
+
+/**
+ * An AI Import running in the background (ADR 0010, ADR 0045): created `processing`, then
+ * `ready` with its Import Draft or `failed` with a reason. The pasted text is kept only until
+ * the job finishes. Deleted with its Household or User (ADR 0017).
+ */
+export const importJobs = pgTable(
+  "import_jobs",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    householdId: uuid()
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    /** Who started it: the AI cost and Quotas count against them. */
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text().$type<ImportJobStatus>().notNull().default("processing"),
+    /** The pasted text; null once the job has finished. */
+    input: text(),
+    /** The UI language the Recipe is written in. */
+    language: text().notNull(),
+    /** The Import Draft of a ready job, until it is confirmed or discarded. */
+    draftId: uuid().references(() => importDrafts.id, { onDelete: "set null" }),
+    error: text().$type<ImportJobError>(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    index("import_jobs_household_id_idx").on(t.householdId),
+    index("import_jobs_user_id_idx").on(t.userId),
+  ],
 );
