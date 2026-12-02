@@ -1,3 +1,4 @@
+export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
   type ConversionFacts,

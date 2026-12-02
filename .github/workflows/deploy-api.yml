@@ -43,11 +43,16 @@ jobs:
       - name: Deploy to Cloud Run
         env:
           IMAGE: ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.REPOSITORY }}/api:${{ github.sha }}
+          # Optional: when empty, the API runs without Sentry or PostHog. See docs/observability.md.
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
         run: |
           gcloud run deploy "$SERVICE" \
             --project "${{ secrets.GCP_PROJECT_ID }}" \
             --region "${{ secrets.GCP_REGION }}" \
             --image "$IMAGE" \
+            --update-env-vars "SENTRY_DSN=$SENTRY_DSN,POSTHOG_KEY=$POSTHOG_KEY,POSTHOG_HOST=$POSTHOG_HOST" \
             --allow-unauthenticated \
             --min-instances 0 \
             --max-instances 2 \

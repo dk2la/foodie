@@ -28,11 +28,28 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   web: {
     favicon: "./assets/favicon.png",
   },
-  plugins: ["expo-router", "expo-status-bar"],
+  plugins: [
+    "expo-router",
+    "expo-status-bar",
+    "expo-localization",
+    [
+      "@sentry/react-native/expo",
+      {
+        organization: process.env.SENTRY_ORG,
+        project: process.env.SENTRY_PROJECT,
+        // Source maps upload only when the build has a token; otherwise the build still passes.
+        disableAutoUpload: !process.env.SENTRY_AUTH_TOKEN,
+      },
+    ],
+  ],
   experiments: {
     typedRoutes: true,
   },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? DEFAULT_API_URL,
+    // Public client keys; absent locally, so crash reporting and analytics stay off.
+    sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+    posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY,
+    posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST,
   },
 });

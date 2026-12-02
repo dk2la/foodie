@@ -83,6 +83,8 @@ Add them under Settings → Secrets and variables → Actions → Repository sec
 | `GCP_PROJECT_ID` | `foodie-xxxxx` |
 | `GCP_REGION` | `us-central1` |
 
+Optional: `SENTRY_DSN_API`, `POSTHOG_KEY`, `POSTHOG_HOST` turn on error reporting and analytics in the deployed API (see `docs/observability.md`).
+
 ## Check a deploy
 
 ```sh
