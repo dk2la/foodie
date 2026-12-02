@@ -21,7 +21,22 @@ export default function PlanScreen() {
     <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-black">
       <View className="flex-row items-center justify-between px-4 py-3">
         <Text className="text-3xl font-semibold text-black dark:text-white">{t("tabs.plan")}</Text>
-        <Button variant="secondary" title={t("plan.today")} onPress={() => setDate(toIsoDate())} />
+        <View className="flex-row items-center gap-4">
+          <Link href="/plan/slots" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("mealSlotsEdit.title")}
+              hitSlop={12}
+            >
+              <Ionicons name="options-outline" size={24} color="#737373" />
+            </Pressable>
+          </Link>
+          <Button
+            variant="secondary"
+            title={t("plan.today")}
+            onPress={() => setDate(toIsoDate())}
+          />
+        </View>
       </View>
       <View className="px-4 pb-2">
         <WeekStrip selected={date} onSelect={setDate} />

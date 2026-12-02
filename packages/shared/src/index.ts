@@ -57,6 +57,15 @@ export {
   weekStart,
 } from "./meal-plan.js";
 export {
+  MEAL_SLOT_NAME_MAX,
+  type MealSlotInput,
+  mealSlotInputSchema,
+  mealSlotNameSchema,
+  mealSlotOrderSchema,
+  type RemoveMealSlot,
+  removeMealSlotSchema,
+} from "./meal-slots.js";
+export {
   dailyNutrition,
   type Nutrition,
   type NutritionExclusionReason,

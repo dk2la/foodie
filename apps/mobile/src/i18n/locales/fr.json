@@ -341,5 +341,18 @@
     "lunch": "Déjeuner",
     "dinner": "Dîner",
     "snack": "Collation"
+  },
+  "mealSlotsEdit": {
+    "title": "Repas",
+    "name": "Nom du repas",
+    "newPlaceholder": "Nouveau repas",
+    "add": "Ajouter",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "remove": "Supprimer {{slot}}",
+    "hasPlannedMeals": "Plats planifiés dans ce repas : {{count}}. Que faire de ces plats ?",
+    "moveTo": "Déplacer vers {{slot}}",
+    "deleteThem": "Les supprimer",
+    "failed": "Échec de l’enregistrement. Vérifiez la connexion et réessayez."
   }
 }
