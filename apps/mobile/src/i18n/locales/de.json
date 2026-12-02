@@ -519,7 +519,12 @@
       "saved": "In deinen Rezepten gespeichert.",
       "dismissed": "Verworfen.",
       "open": "Öffnen",
-      "outdated": "Dieser Vorschlag ist veraltet und kann nicht gespeichert werden. Frag den Ernährungsberater noch einmal."
+      "outdated": "Dieser Vorschlag ist veraltet und kann nicht gespeichert werden. Frag den Ernährungsberater noch einmal.",
+      "replaceMeal": "Gericht tauschen",
+      "replace": "Ersetzen",
+      "replaced": "Im Essensplan ersetzt.",
+      "savedAsNewRecipe": "Wird beim Bestätigen in deinen Rezepten gespeichert.",
+      "uncounted": "Nicht gezählte Zutaten: {{count}}"
     }
   },
   "shopping": {

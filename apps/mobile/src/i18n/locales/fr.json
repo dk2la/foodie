@@ -519,7 +519,12 @@
       "saved": "Enregistrée dans vos recettes.",
       "dismissed": "Ignorée.",
       "open": "Ouvrir",
-      "outdated": "Cette suggestion n'est plus à jour et ne peut pas être enregistrée. Redemandez au Nutritionniste."
+      "outdated": "Cette suggestion n'est plus à jour et ne peut pas être enregistrée. Redemandez au Nutritionniste.",
+      "replaceMeal": "Échange de plat",
+      "replace": "Remplacer",
+      "replaced": "Remplacé dans votre planning de repas.",
+      "savedAsNewRecipe": "Sera enregistrée dans vos recettes quand vous confirmerez.",
+      "uncounted": "Ingrédients non comptés : {{count}}"
     }
   },
   "shopping": {

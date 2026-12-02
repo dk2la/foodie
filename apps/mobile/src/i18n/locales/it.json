@@ -519,7 +519,12 @@
       "saved": "Salvata nelle tue ricette.",
       "dismissed": "Ignorata.",
       "open": "Apri",
-      "outdated": "Questo suggerimento non è più aggiornato e non può essere salvato. Chiedi di nuovo al Nutrizionista."
+      "outdated": "Questo suggerimento non è più aggiornato e non può essere salvato. Chiedi di nuovo al Nutrizionista.",
+      "replaceMeal": "Cambio piatto",
+      "replace": "Sostituisci",
+      "replaced": "Sostituito nel piano pasti.",
+      "savedAsNewRecipe": "Verrà salvata nelle tue ricette quando confermi.",
+      "uncounted": "Ingredienti non conteggiati: {{count}}"
     }
   },
   "shopping": {

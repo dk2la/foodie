@@ -519,7 +519,12 @@
       "saved": "Guardada en tus recetas.",
       "dismissed": "Descartada.",
       "open": "Abrir",
-      "outdated": "Esta sugerencia está desactualizada y no se puede guardar. Vuelve a preguntar al Nutricionista."
+      "outdated": "Esta sugerencia está desactualizada y no se puede guardar. Vuelve a preguntar al Nutricionista.",
+      "replaceMeal": "Cambio de plato",
+      "replace": "Reemplazar",
+      "replaced": "Reemplazado en tu plan de comidas.",
+      "savedAsNewRecipe": "Se guardará en tus recetas al confirmar.",
+      "uncounted": "Ingredientes sin contar: {{count}}"
     }
   },
   "shopping": {

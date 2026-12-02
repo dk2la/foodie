@@ -44,6 +44,7 @@ export type NutritionistContext = {
   recipes: {
     total: number;
     shown: {
+      id: string;
       title: string;
       servings: number;
       totalMinutes: number | null;
@@ -52,10 +53,12 @@ export type NutritionistContext = {
       uncounted: number;
     }[];
   };
+  /** The Household's Meal Slots in order, named as the User sees them. */
+  mealSlots: { id: string; name: string }[];
   /** The days from today that have Planned Meals, with their Daily Nutrition. */
   mealPlan: {
     date: string;
-    meals: { slot: string; title: string; servings: number }[];
+    meals: { id: string; slot: string; title: string; servings: number }[];
     total: Nutrition;
     uncounted: number;
   }[];
@@ -80,6 +83,7 @@ export async function loadNutritionistContext(
     return {
       date,
       meals: planned.map((m) => ({
+        id: m.id,
         slot: slotNames.get(m.mealSlotId) ?? "",
         title: m.recipe.title,
         servings: m.servings,
@@ -108,6 +112,7 @@ export async function loadNutritionistContext(
       dailyTargets: profile.dailyTargets,
     },
     recipes,
+    mealSlots: mealPlan.mealSlots.map((s) => ({ id: s.id, name: slotNames.get(s.id) ?? "" })),
     mealPlan: days,
   };
 }
@@ -139,6 +144,7 @@ async function loadRecipes(
     shown: shown.map(({ id, title, servings, totalMinutes }) => {
       const nutrition = recipeNutrition(ingredients.get(id) ?? [], servings);
       return {
+        id,
         title,
         servings,
         totalMinutes,
@@ -257,7 +263,7 @@ function recipesSection({ total, shown }: NutritionistContext["recipes"]): strin
       : `The Household's Personal Recipes (${total}):`,
     ...shown.map(
       (r) =>
-        `- ${r.title}: ${r.servings} servings${r.totalMinutes !== null ? `, ${r.totalMinutes} min` : ""}; per serving ${nutritionText(r.perServing)}${uncountedText(r.uncounted)}`,
+        `- ${r.title}: ${r.servings} servings${r.totalMinutes !== null ? `, ${r.totalMinutes} min` : ""}; per serving ${nutritionText(r.perServing)}${uncountedText(r.uncounted)} [Recipe id ${r.id}]`,
     ),
   ];
 }
@@ -266,15 +272,19 @@ function mealPlanSection(context: NutritionistContext, flags: RedFlag[]): string
   const { mealPlan, today } = context;
   const result = context.health?.dailyTargets;
   const targets = !flags.length && result?.status === "ok" ? result.targets : null;
+  const slots = `Meal Slots: ${context.mealSlots.map((s) => `${s.name} [Meal Slot id ${s.id}]`).join(", ") || "none"}`;
   if (!mealPlan.length)
-    return [`Meal Plan: nothing planned for the ${CONTEXT_DAYS} days from today.`];
+    return [slots, `Meal Plan: nothing planned for the ${CONTEXT_DAYS} days from today.`];
   return [
+    slots,
     `Meal Plan for the ${CONTEXT_DAYS} days from today (days without Planned Meals are left out):`,
     ...mealPlan.flatMap((day) => {
       const progress = targets ? targetProgress(day.total, targets).day : null;
       return [
         `${day.date}${day.date === today ? " (today)" : ""}:`,
-        ...day.meals.map((m) => `  ${m.slot}: ${m.title} × ${m.servings} servings`),
+        ...day.meals.map(
+          (m) => `  ${m.slot}: ${m.title} × ${m.servings} servings [Planned Meal id ${m.id}]`,
+        ),
         `  Daily Nutrition: total ${nutritionText(day.total)}${uncountedText(day.uncounted)}${
           progress ? `; ${PROGRESS_TEXT[progress]}` : ""
         }`,

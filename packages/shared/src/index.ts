@@ -126,13 +126,18 @@ export {
   savePlanTemplateSchema,
 } from "./plan-templates.js";
 export {
+  MEAL_PLAN_PROPOSAL_KINDS,
   PROPOSAL_KINDS,
   PROPOSAL_STATUSES,
   type Proposal,
+  type ProposalDayNutrition,
   type ProposalKind,
   type ProposalStatus,
+  type ProposedMealRecipe,
   type RecipeProposal,
   type RecipeProposalContent,
+  type ReplacementProposal,
+  type ReplacementProposalContent,
 } from "./proposal.js";
 export {
   DIFFICULTIES,
@@ -154,11 +159,14 @@ export {
 } from "./recipe.js";
 export {
   activeFilterCount,
+  type DietaryConflict,
   type DietaryRestrictions,
+  dietaryConflict,
   dietsWithin,
   healthProfileFilters,
   MAX_FILTER_MINUTES,
   NO_RECIPE_FILTERS,
+  type ProductDietFacts,
   type RecipeFilters,
   recipeFiltersQuery,
   recipeFiltersQuerySchema,
