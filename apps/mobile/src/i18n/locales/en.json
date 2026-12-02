@@ -328,7 +328,14 @@
     "title": "Daily Nutrition",
     "inRecipe": "{{name}} ({{recipe}})",
     "notCounted": "Not counted: {{names}}",
-    "notLoaded": "Not counted until loaded online: {{titles}}"
+    "notLoaded": "Not counted until loaded online: {{titles}}",
+    "ofTarget": "of {{target}}",
+    "fillInProfile": "Fill in your Health Profile to compare with Daily Targets",
+    "status": {
+      "under": "Under target",
+      "on_target": "On target",
+      "over": "Over target"
+    }
   },
   "plan": {
     "today": "Today",

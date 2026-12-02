@@ -328,7 +328,14 @@
     "title": "每日营养",
     "inRecipe": "{{name}}（{{recipe}}）",
     "notCounted": "未计入：{{names}}",
-    "notLoaded": "联网加载前未计入：{{titles}}"
+    "notLoaded": "联网加载前未计入：{{titles}}",
+    "ofTarget": "目标 {{target}}",
+    "fillInProfile": "填写健康档案，即可与每日目标对比",
+    "status": {
+      "under": "低于目标",
+      "on_target": "达到目标",
+      "over": "超出目标"
+    }
   },
   "plan": {
     "today": "今天",

@@ -111,6 +111,11 @@ export {
   storeSectionName,
 } from "./store-sections.js";
 export {
+  type NutrientProgress,
+  type TargetStatus,
+  targetProgress,
+} from "./target-progress.js";
+export {
   type ConversionFacts,
   type ConversionFailure,
   type ConversionResult,
