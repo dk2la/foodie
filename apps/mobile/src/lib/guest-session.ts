@@ -60,11 +60,17 @@ export function createGuestSession({
     return send(input, init, await token());
   }
 
+  /** Continues as another User, e.g. after the person chose to switch to their linked account. */
+  async function adopt(newToken: string): Promise<void> {
+    await store.set(newToken);
+    pending = Promise.resolve(newToken);
+  }
+
   /** Forgets the current User's token, e.g. after account deletion; the next call starts a new Guest. */
   async function reset(): Promise<void> {
     pending = null;
     await store.clear();
   }
 
-  return { token, fetch: sessionFetch, reset };
+  return { token, adopt, fetch: sessionFetch, reset };
 }

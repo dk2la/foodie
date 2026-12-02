@@ -1,4 +1,5 @@
-import { createDb } from "@foodie/db";
+import { createDb, schema } from "@foodie/db";
+import { eq } from "drizzle-orm";
 import { testClient } from "hono/testing";
 import { afterAll, inject } from "vitest";
 import { createApp } from "../app.js";
@@ -21,12 +22,29 @@ export function createTestApi() {
   const db = createDb(testDatabaseUrl ?? "postgres://skipped@localhost/skipped", { max: 2 });
   afterAll(() => db.close());
 
+  const sentCodes = new Map<string, string>();
   const auth = createAuth({
     db,
     secret: "test-secret-not-used-anywhere-else-0123456789",
     baseURL: "http://localhost",
+    appleClientIds: ["com.foodie.test"],
+    googleClientIds: ["test.apps.googleusercontent.com"],
+    // Fake ID tokens are unsigned; everything after the signature check runs for real.
+    verifyIdToken: async () => true,
+    sendEmailCode: async (email, code) => {
+      sentCodes.set(email, code);
+    },
   });
-  const pro: ProConfig = { webhookAuth: TEST_WEBHOOK_AUTH, freeFeatures: new Set() };
+  /** What the fake RevenueCat REST API knows: User id → when `pro` ends (null: never). */
+  const revenueCatSubscribers = new Map<string, Date | null>();
+  const pro: ProConfig = {
+    webhookAuth: TEST_WEBHOOK_AUTH,
+    freeFeatures: new Set(),
+    subscriberLookup: async (userId) =>
+      revenueCatSubscribers.has(userId)
+        ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
+        : null,
+  };
   const app = createApp({ db, auth, pro });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
@@ -47,6 +65,36 @@ export function createTestApi() {
     });
   }
 
+  /** POSTs JSON to a Better Auth endpoint under /api/auth, with the session token if given. */
+  function authPost(path: string, { token, body }: { token?: string; body: unknown }) {
+    const headers = new Headers({ "content-type": "application/json" });
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    return app.request(`/api/auth${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+  }
+
+  /** An unsigned ID token shaped like Apple's and Google's (accepted thanks to `verifyIdToken`). */
+  function fakeIdToken(claims: { sub: string; email: string }) {
+    const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const now = Math.floor(Date.now() / 1000);
+    return `${part({ alg: "RS256", kid: "test" })}.${part({ ...claims, email_verified: true, iat: now, exp: now + 600 })}.c2ln`;
+  }
+
+  function lastEmailCode(email: string): string {
+    const code = sentCodes.get(email);
+    if (!code) throw new Error(`No code was emailed to ${email}`);
+    return code;
+  }
+
+  async function userExists(id: string) {
+    const rows = await db.select().from(schema.users).where(eq(schema.users.id, id));
+    return rows.length > 0;
+  }
+
+  async function householdExists(id: string) {
+    const rows = await db.select().from(schema.households).where(eq(schema.households.id, id));
+    return rows.length > 0;
+  }
+
   /** Delivers a RevenueCat webhook event as RevenueCat does, with the configured Authorization header. */
   function sendRevenueCatEvent(event: RevenueCatEvent, authorization = TEST_WEBHOOK_AUTH) {
     return app.request("/webhooks/revenuecat", {
@@ -56,5 +104,20 @@ export function createTestApi() {
     });
   }
 
-  return { app, db, auth, client: testClient(app), clientFor, signInAsGuest, sendRevenueCatEvent };
+  return {
+    app,
+    db,
+    auth,
+    client: testClient(app),
+    clientFor,
+    signInAsGuest,
+    sendRevenueCatEvent,
+    authPost,
+    fakeIdToken,
+    lastEmailCode,
+    emailCodeSent: (email: string) => sentCodes.has(email),
+    userExists,
+    householdExists,
+    revenueCatSubscribers,
+  };
 }

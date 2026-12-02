@@ -64,17 +64,32 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          # Optional: sign-in methods a Guest can link; each is off while its secret is empty.
+          # See docs/sign-in.md.
+          APPLE_BUNDLE_ID: ${{ secrets.APPLE_BUNDLE_ID }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           # Optional until Pro launches: without it the RevenueCat webhook answers 503. See docs/pro.md.
           REVENUECAT_WEBHOOK_AUTH: ${{ secrets.REVENUECAT_WEBHOOK_AUTH }}
+          # Optional: without it `POST /me/pro/refresh` answers 503 and Pro waits for the webhook.
+          REVENUECAT_SECRET_API_KEY: ${{ secrets.REVENUECAT_SECRET_API_KEY }}
         run: |
           # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
           ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@POSTHOG_KEY=$POSTHOG_KEY@@POSTHOG_HOST=$POSTHOG_HOST"
+          ENV_VARS="$ENV_VARS@@APPLE_BUNDLE_ID=$APPLE_BUNDLE_ID@@GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID"
+          ENV_VARS="$ENV_VARS@@GOOGLE_IOS_CLIENT_ID=$GOOGLE_IOS_CLIENT_ID@@RESEND_API_KEY=$RESEND_API_KEY"
+          ENV_VARS="$ENV_VARS@@EMAIL_FROM=$EMAIL_FROM"
           if [ -n "$DATABASE_URL" ]; then
             if [ -z "$BETTER_AUTH_SECRET" ]; then echo "BETTER_AUTH_SECRET secret not set"; exit 1; fi
             ENV_VARS="$ENV_VARS@@DATABASE_URL=$DATABASE_URL@@BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET"
           fi
           if [ -n "$REVENUECAT_WEBHOOK_AUTH" ]; then
             ENV_VARS="$ENV_VARS@@REVENUECAT_WEBHOOK_AUTH=$REVENUECAT_WEBHOOK_AUTH"
+          fi
+          if [ -n "$REVENUECAT_SECRET_API_KEY" ]; then
+            ENV_VARS="$ENV_VARS@@REVENUECAT_SECRET_API_KEY=$REVENUECAT_SECRET_API_KEY"
           fi
           gcloud run deploy "$SERVICE" \
             --update-env-vars "^@@^$ENV_VARS" \

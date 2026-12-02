@@ -178,5 +178,34 @@
     "tsp": "cdta",
     "tbsp": "cda",
     "pcs": "ud"
+  },
+  "pro": {
+    "active": "Pro está activo",
+    "inactive": "Sin suscripción Pro",
+    "getPro": "Obtener Pro",
+    "restore": "Restaurar compras",
+    "restoring": "Restaurando…",
+    "restored": "Pro restaurado",
+    "nothingToRestore": "No hay compras para restaurar",
+    "restoreFailed": "No se pudieron restaurar las compras. Inténtalo más tarde.",
+    "unavailable": "Las compras no están disponibles en esta versión"
+  },
+  "link": {
+    "title": "Guarda tus recetas",
+    "why": "Inicia sesión para conservar tus datos y recuperarlos en otro dispositivo.",
+    "google": "Continuar con Google",
+    "emailPlaceholder": "Correo",
+    "sendCode": "Enviarme un código",
+    "codeSent": "Enviamos un código a {{email}}.",
+    "codePlaceholder": "Código",
+    "linkEmail": "Vincular correo",
+    "invalidCode": "El código es incorrecto o ha caducado.",
+    "failed": "Algo salió mal. Inténtalo de nuevo.",
+    "taken": {
+      "title": "Ya en uso",
+      "message": "Este inicio de sesión ya pertenece a otra cuenta de Foodie. ¿Cambiar a ella? Lo que añadiste aquí como invitado se eliminará.",
+      "cancel": "Cancelar",
+      "switch": "Cambiar"
+    }
   }
 }
