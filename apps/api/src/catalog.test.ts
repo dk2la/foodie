@@ -1,19 +1,52 @@
-import { importProductNames, importProducts, readProductNames, readProductSeed } from "@foodie/db";
+import {
+  importProductNames,
+  importProducts,
+  readProductNames,
+  readProductSeed,
+  schema,
+} from "@foodie/db";
 import type { Recipe } from "@foodie/shared";
-import { beforeAll, describe, expect, it } from "vitest";
-import { addCatalogRecipes } from "./catalog.js";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { addCatalogRecipes, type CatalogRecipeSeed } from "./catalog.js";
 import { readCatalogSeed } from "./catalog-seed.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
 
 /** The four hand-written Recipes the catalog starts with; generated ones follow them. */
-const FULL_SEED = (await readCatalogSeed()).slice(0, 4);
-/** The same, seeded first without French, Japanese and Korean, to see English as fallback. */
-const CATALOG_SEED = FULL_SEED.map(({ translations: { fr, ja, ko, ...rest }, ...seed }) => ({
-  ...seed,
-  translations: rest,
-}));
+const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
+
+/**
+ * A Recipe only this file seeds (other test files seed the catalog in parallel), for translations
+ * that are missing and added later. Removed again at the end, so it never shows in their lists.
+ */
+const LATE: CatalogRecipeSeed = {
+  id: "c47a1000-0000-4000-8000-0000000000aa",
+  recipe: {
+    title: "Zzyzx porridge",
+    description: "A test dish.",
+    servings: 1,
+    ingredientGroups: [
+      { name: "Base", ingredients: [{ key: "grain", name: "Zzyzx grain", note: "rinsed" }] },
+    ],
+    steps: [{ text: "Simmer the grain for 10 minutes.", ingredientKeys: ["grain"] }],
+  },
+  translations: {
+    ru: {
+      title: "Каша зизикс",
+      groupNames: ["Основа"],
+      ingredients: { grain: { name: "Крупа зизикс", note: "промыть" } },
+      steps: ["Варите крупу 10 минут."],
+    },
+  },
+};
+const LATE_JA = {
+  title: "ジジクス粥",
+  groupNames: ["ベース"],
+  ingredients: { grain: { name: "ジジクス穀物", note: "洗う" } },
+  steps: ["穀物を10分煮ます。"],
+};
 
 const SHAKSHUKA = "c47a1000-0000-4000-8000-000000000001";
 const OATS = "c47a1000-0000-4000-8000-000000000002";
@@ -63,13 +96,11 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     expect(new Set(ids).size).toBe(CATALOG_SEED.length);
   });
 
-  it("titles the list in the UI language, falling back to English", async () => {
+  it("titles the list in the UI language", async () => {
     const titles = async (language: string) =>
       (await page({ limit: "50" }, language)).recipes.map((r) => r.title);
     expect(await titles("ru")).toContain("Шакшука");
     expect(await titles("ru")).toContain("Ленивая овсянка с бананом");
-    // No French translation seeded yet.
-    expect(await titles("fr")).toContain("Overnight oats with banana");
   });
 
   it("opens a Catalog Recipe as a Recipe in the UI language", async () => {
@@ -85,18 +116,6 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     // Step links survive: the first Step uses the oats, milk and cinnamon.
     const firstGroup = recipe.ingredientGroups[0]?.ingredients.map((i) => i.id);
     expect(recipe.steps[0]?.ingredientIds).toEqual(firstGroup);
-  });
-
-  it("shows English when the language has no translation", async () => {
-    const recipe = await catalogRecipe(SHAKSHUKA, "ja");
-    expect(recipe.title).toBe("Shakshuka");
-    expect(recipe.steps[0]?.text).toBe(
-      "Warm the oil in a frying pan and cook the onion until soft.",
-    );
-    expect(recipe.ingredientGroups[0]?.ingredients[1]).toMatchObject({
-      name: "Onion",
-      note: "finely chopped",
-    });
   });
 
   it("matches seed Ingredients to Products and leaves the rest unmatched", async () => {
@@ -184,33 +203,56 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     expect((await link("not-a-uuid")).status).toBe(404);
   });
 
-  it("adds translations to Recipes seeded before, keeping their rows", async () => {
-    const before = await catalogRecipe(OATS);
-    const ko = FULL_SEED[1]?.translations.ko;
+  describe("translated later", () => {
+    afterAll(async () => {
+      await api.db.delete(schema.recipes).where(eq(schema.recipes.id, LATE.id));
+    });
 
-    expect(await addCatalogRecipes(api.db, FULL_SEED)).toBe(0);
+    it("shows English where a language has no translation", async () => {
+      expect(await addCatalogRecipes(api.db, [LATE])).toBe(1);
 
-    const recipe = await catalogRecipe(OATS, "ko");
-    expect(recipe.title).toBe(ko?.title);
-    expect(recipe.steps.map((s) => s.text)).toEqual(ko?.steps);
-    expect(recipe.ingredientGroups[1]?.ingredients[0]?.name).toBe(ko?.ingredients?.banana?.name);
-    expect(await catalogRecipe(OATS)).toEqual(before);
-    expect((await catalogRecipe(SHAKSHUKA, "fr")).title).toBe(FULL_SEED[0]?.translations.fr?.title);
-  });
+      const titles = async (language: string) =>
+        (await page({ limit: "50" }, language)).recipes.map((r) => r.title);
+      expect(await titles("ru")).toContain("Каша зизикс");
+      expect(await titles("ja")).toContain("Zzyzx porridge");
+      const recipe = await catalogRecipe(LATE.id, "ja");
+      expect(recipe.ingredientGroups[0]?.name).toBe("Base");
+      expect(recipe.ingredientGroups[0]?.ingredients[0]).toMatchObject({
+        name: "Zzyzx grain",
+        note: "rinsed",
+      });
+      expect(recipe.steps[0]?.text).toBe("Simmer the grain for 10 minutes.");
+    });
 
-  it("leaves translations alone when the seeded Recipe's English differs", async () => {
-    const [shakshuka] = FULL_SEED;
-    if (!shakshuka) throw new Error("no seed");
-    const changed = {
-      ...shakshuka,
-      recipe: { ...shakshuka.recipe, title: "Baked eggs in tomato sauce" },
-      translations: { ko: { title: "Changed" } },
-    };
+    it("adds translations to a Recipe seeded before, keeping its rows", async () => {
+      const before = await catalogRecipe(LATE.id);
 
-    expect(await addCatalogRecipes(api.db, [changed])).toBe(0);
+      const translated = { ...LATE, translations: { ...LATE.translations, ja: LATE_JA } };
+      expect(await addCatalogRecipes(api.db, [translated])).toBe(0);
 
-    expect((await catalogRecipe(SHAKSHUKA, "ko")).title).toBe(shakshuka.translations.ko?.title);
-    expect((await catalogRecipe(SHAKSHUKA)).title).toBe("Shakshuka");
+      const recipe = await catalogRecipe(LATE.id, "ja");
+      expect(recipe.title).toBe("ジジクス粥");
+      expect(recipe.ingredientGroups[0]?.name).toBe("ベース");
+      expect(recipe.ingredientGroups[0]?.ingredients[0]).toMatchObject({
+        name: "ジジクス穀物",
+        note: "洗う",
+      });
+      expect(recipe.steps[0]?.text).toBe("穀物を10分煮ます。");
+      expect(await catalogRecipe(LATE.id)).toEqual(before);
+      expect((await catalogRecipe(LATE.id, "ru")).title).toBe("Каша зизикс");
+    });
+
+    it("leaves translations alone when the seeded Recipe's English differs", async () => {
+      const changed = {
+        ...LATE,
+        recipe: { ...LATE.recipe, title: "Zzyzx gruel" },
+        translations: { ja: { ...LATE_JA, title: "Changed" }, ko: { title: "Changed" } },
+      };
+      expect(await addCatalogRecipes(api.db, [changed])).toBe(0);
+
+      expect((await catalogRecipe(LATE.id, "ja")).title).toBe("ジジクス粥");
+      expect((await catalogRecipe(LATE.id, "ko")).title).toBe("Zzyzx porridge");
+    });
   });
 
   it("requires a session", async () => {
