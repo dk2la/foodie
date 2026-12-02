@@ -208,7 +208,7 @@
   "import": {
     "open": "Import",
     "title": "Import a recipe",
-    "intro": "Paste a link to a recipe page. You'll check the recipe before it's saved.",
+    "intro": "Paste a link to a recipe page or to a YouTube, TikTok or Instagram video. You'll check the recipe before it's saved.",
     "link": "Link",
     "start": "Import",
     "reading": "Reading the page…",
@@ -234,9 +234,20 @@
       "noRecipe": "Couldn't find a recipe in this text.",
       "failed": "AI Import failed. Try again.",
       "trialsLeft": "Free AI Imports left: {{count}}",
-      "trialsOver": "You've used all free AI Imports. AI Import continues with Pro."
+      "trialsOver": "You've used all free AI Imports. AI Import continues with Pro.",
+      "videoUnavailable": "Couldn't read this video: it may be private, removed or blocked. Paste the recipe text instead.",
+      "noRecipeVideo": "Couldn't find a recipe in this video's description or subtitles."
     },
-    "pasteText": "Paste recipe text instead"
+    "pasteText": "Paste recipe text instead",
+    "video": {
+      "processing": "Reading the video's description and subtitles… This can take a minute.",
+      "background": "You can leave this screen: the import keeps going and shows up in Recipes."
+    },
+    "jobs": {
+      "processing": "Importing…",
+      "failed": "Import failed",
+      "dismiss": "Dismiss"
+    }
   },
   "importDraft": {
     "title": "Check the recipe",

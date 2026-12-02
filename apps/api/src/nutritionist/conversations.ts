@@ -215,7 +215,7 @@ export function conversationsRoutes(
       },
     )
     .post("/:id/proposals/:proposalId/confirm", validProposalId, async (c) => {
-      // Applies the Proposal: the only way one changes anything (ADR 0050). Needs no Pro: the
+      // Applies the Proposal: the only way one changes anything (ADR 0053). Needs no Pro: the
       // model is not called, and a Proposal exists only because the User had Pro.
       const { id, proposalId } = c.req.valid("param");
       const { userId, householdId } = c.var.caller;
