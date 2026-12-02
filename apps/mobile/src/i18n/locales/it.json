@@ -10,6 +10,11 @@
     "empty": "Il catalogo per ora è vuoto.",
     "loadFailed": "Impossibile caricare il catalogo."
   },
+  "favorites": {
+    "title": "Preferiti",
+    "add": "Aggiungi ai preferiti",
+    "remove": "Rimuovi dai preferiti"
+  },
   "profile": {
     "language": "Lingua",
     "apiStatus": "API: {{status}}",
@@ -134,7 +139,8 @@
       "easy": "Facile",
       "medium": "Media",
       "hard": "Difficile"
-    }
+    },
+    "personal": "Le mie ricette"
   },
   "recipeForm": {
     "title": "Nuova ricetta",

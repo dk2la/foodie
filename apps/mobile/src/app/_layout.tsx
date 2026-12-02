@@ -1,5 +1,7 @@
 import "../global.css";
 import "@/i18n";
+// Registers the Favorite toggle before the offline queue is restored.
+import "@/lib/favorites";
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";

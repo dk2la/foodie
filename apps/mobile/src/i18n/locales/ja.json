@@ -10,6 +10,11 @@
     "empty": "カタログはまだ空です。",
     "loadFailed": "カタログを読み込めませんでした。"
   },
+  "favorites": {
+    "title": "お気に入り",
+    "add": "お気に入りに追加",
+    "remove": "お気に入りから削除"
+  },
   "profile": {
     "language": "言語",
     "apiStatus": "API：{{status}}",
@@ -134,7 +139,8 @@
       "easy": "かんたん",
       "medium": "ふつう",
       "hard": "むずかしい"
-    }
+    },
+    "personal": "マイレシピ"
   },
   "recipeForm": {
     "title": "新しいレシピ",

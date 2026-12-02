@@ -10,6 +10,11 @@
     "empty": "The catalog is empty for now.",
     "loadFailed": "Couldn't load the catalog."
   },
+  "favorites": {
+    "title": "Favorites",
+    "add": "Add to favorites",
+    "remove": "Remove from favorites"
+  },
   "profile": {
     "language": "Language",
     "apiStatus": "API: {{status}}",
@@ -134,7 +139,8 @@
       "easy": "Easy",
       "medium": "Medium",
       "hard": "Hard"
-    }
+    },
+    "personal": "My recipes"
   },
   "recipeForm": {
     "title": "New recipe",

@@ -10,6 +10,11 @@
     "empty": "目录暂时为空。",
     "loadFailed": "无法加载目录。"
   },
+  "favorites": {
+    "title": "收藏",
+    "add": "添加到收藏",
+    "remove": "取消收藏"
+  },
   "profile": {
     "language": "语言",
     "apiStatus": "API：{{status}}",
@@ -134,7 +139,8 @@
       "easy": "简单",
       "medium": "中等",
       "hard": "困难"
-    }
+    },
+    "personal": "我的食谱"
   },
   "recipeForm": {
     "title": "新食谱",

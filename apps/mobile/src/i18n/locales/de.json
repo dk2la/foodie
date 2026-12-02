@@ -10,6 +10,11 @@
     "empty": "Der Katalog ist noch leer.",
     "loadFailed": "Der Katalog konnte nicht geladen werden."
   },
+  "favorites": {
+    "title": "Favoriten",
+    "add": "Zu Favoriten hinzufügen",
+    "remove": "Aus Favoriten entfernen"
+  },
   "profile": {
     "language": "Sprache",
     "apiStatus": "API: {{status}}",
@@ -134,7 +139,8 @@
       "easy": "Einfach",
       "medium": "Mittel",
       "hard": "Schwer"
-    }
+    },
+    "personal": "Meine Rezepte"
   },
   "recipeForm": {
     "title": "Neues Rezept",
