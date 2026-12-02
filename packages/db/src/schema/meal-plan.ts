@@ -43,6 +43,11 @@ export const plannedMeals = pgTable(
     servings: integer().notNull(),
     /** Order among the Planned Meals of the same Meal Slot and date. */
     position: integer().notNull(),
+    /**
+     * When the latest applied edit (Servings, move) was made on the device; null until edited.
+     * Older edits are ignored (ADR 0015, ADR 0044).
+     */
+    changedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

@@ -6,6 +6,7 @@ import {
   mealPlanRangeSchema,
   type PlannedMeal,
   plannedDayNutrition,
+  plannedMealChangeSchema,
   plannedMealInputSchema,
   toIsoDate,
   weekDates,
@@ -104,6 +105,36 @@ describe("mealPlanRangeSchema", () => {
         to: addDays("2026-11-30", MEAL_PLAN_MAX_DAYS),
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("plannedMealChangeSchema", () => {
+  const changedAt = "2026-12-02T10:00:00.000Z";
+
+  it("accepts new Servings, a date, a Meal Slot or several at once", () => {
+    for (const change of [
+      { servings: 6, changedAt },
+      { date: "2026-12-03", changedAt },
+      { mealSlotId: crypto.randomUUID(), changedAt },
+      { servings: 1, date: "2026-12-03", mealSlotId: crypto.randomUUID(), changedAt },
+      { servings: 2, changedAt: "2026-12-02T13:00:00+03:00" },
+    ]) {
+      expect(plannedMealChangeSchema.safeParse(change).success, JSON.stringify(change)).toBe(true);
+    }
+  });
+
+  it("rejects an empty change, bad values and a missing changedAt", () => {
+    for (const change of [
+      { changedAt },
+      { servings: 0, changedAt },
+      { servings: 1.5, changedAt },
+      { date: "2026-02-30", changedAt },
+      { mealSlotId: "breakfast", changedAt },
+      { servings: 2 },
+      { servings: 2, changedAt: "yesterday" },
+    ]) {
+      expect(plannedMealChangeSchema.safeParse(change).success, JSON.stringify(change)).toBe(false);
+    }
   });
 });
 
