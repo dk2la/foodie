@@ -556,5 +556,30 @@
     "askMessage": "Foodie kann dir Bescheid geben, wenn das Rezept zur Prüfung bereit ist, auch wenn du die App verlässt. Du kannst das später in den Einstellungen ändern.",
     "notNow": "Nicht jetzt",
     "allow": "Weiter"
+  },
+  "notificationSettings": {
+    "title": "Mitteilungen",
+    "stepTimer": "Schritt-Timer abgelaufen",
+    "planStartsTomorrow": "Essensplan beginnt morgen",
+    "planStartsTomorrowHint": "Am Abend vor geplanten Tagen, damit du deine Einkaufsliste prüfen kannst.",
+    "importReady": "KI-Import fertig",
+    "mealReminder": "Mahlzeiten-Erinnerungen",
+    "mealReminderHint": "Für jede Mahlzeit, für die etwas geplant ist.",
+    "nextWeekPlan": "Kein Essensplan für nächste Woche",
+    "nextWeekPlanHint": "Am Sonntag, wenn für die kommende Woche nichts geplant ist.",
+    "at": "Um",
+    "sundayAt": "Sonntag um",
+    "earlier": "{{label}}: früher",
+    "later": "{{label}}: später",
+    "quietHours": "Erinnerungen kommen nur zwischen {{from}} und {{to}} Ortszeit.",
+    "systemOff": "Mitteilungen für Foodie sind in den Geräteeinstellungen ausgeschaltet.",
+    "openSystemSettings": "Einstellungen öffnen"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "Dein Essensplan beginnt morgen",
+    "startsTomorrowBody": "Ist deine Einkaufsliste fertig?",
+    "nextWeekTitle": "Der Essensplan für nächste Woche fehlt noch",
+    "nextWeekBody": "Plane jetzt ein paar Mahlzeiten, dann ist der Einkauf leicht.",
+    "channel": "Essensplan-Erinnerungen"
   }
 }

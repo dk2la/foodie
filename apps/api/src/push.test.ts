@@ -11,6 +11,7 @@ const MESSAGE: PushMessage = {
   body: "“Pancakes” is ready to review.",
   url: "/imports/drafts/1",
   channelId: "imports",
+  type: "importReady",
 };
 
 describe("expoPushSender", () => {
@@ -143,6 +144,7 @@ describe.skipIf(!testDatabaseUrl)("Push notifications for AI Import (real Postgr
         body: "«Блины» готов к проверке.",
         url: `/imports/drafts/${job.draftId}`,
         channelId: "imports",
+        type: "importReady",
       },
     ]);
   });
@@ -160,8 +162,20 @@ describe.skipIf(!testDatabaseUrl)("Push notifications for AI Import (real Postgr
         body: "We couldn't get a recipe from it. Open Foodie to see why.",
         url: "/recipes",
         channelId: "imports",
+        type: "importReady",
       },
     ]);
+  });
+
+  it("pushes nothing when the User turned import notifications off", async () => {
+    const { client, device } = await proGuestWithDevice();
+    const settings = await (await client["notification-settings"].$get()).json();
+    await client["notification-settings"].$put({ json: { ...settings, importReady: false } });
+
+    const job = await importText(client);
+
+    expect(job.status).toBe("ready");
+    expect(pushesTo(device)).toEqual([]);
   });
 
   it("pushes once, even when the job is delivered again", async () => {

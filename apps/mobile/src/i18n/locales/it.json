@@ -556,5 +556,30 @@
     "askMessage": "Foodie può avvisarti quando la ricetta è pronta da rivedere, anche se esci dall'app. Puoi cambiarlo più tardi in Impostazioni.",
     "notNow": "Non ora",
     "allow": "Continua"
+  },
+  "notificationSettings": {
+    "title": "Notifiche",
+    "stepTimer": "Timer del passaggio terminato",
+    "planStartsTomorrow": "Il piano dei pasti inizia domani",
+    "planStartsTomorrowHint": "La sera prima dei giorni pianificati, per controllare la lista della spesa.",
+    "importReady": "Importazione IA pronta",
+    "mealReminder": "Promemoria dei pasti",
+    "mealReminderHint": "Per ogni pasto con qualcosa in programma.",
+    "nextWeekPlan": "Nessun piano per la prossima settimana",
+    "nextWeekPlanHint": "La domenica, se non c'è niente in programma per la settimana successiva.",
+    "at": "Alle",
+    "sundayAt": "Domenica alle",
+    "earlier": "{{label}}: prima",
+    "later": "{{label}}: dopo",
+    "quietHours": "I promemoria arrivano solo tra le {{from}} e le {{to}}, nella tua ora locale.",
+    "systemOff": "Le notifiche di Foodie sono disattivate nelle impostazioni del dispositivo.",
+    "openSystemSettings": "Apri impostazioni"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "Il tuo piano dei pasti inizia domani",
+    "startsTomorrowBody": "La lista della spesa è pronta?",
+    "nextWeekTitle": "Il piano della prossima settimana non c'è ancora",
+    "nextWeekBody": "Pianifica qualche pasto ora e la spesa sarà più facile.",
+    "channel": "Promemoria del piano dei pasti"
   }
 }

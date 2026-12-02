@@ -556,5 +556,30 @@
     "askMessage": "Foodie can tell you when the recipe is ready to review, even if you leave the app. You can change this later in Settings.",
     "notNow": "Not now",
     "allow": "Continue"
+  },
+  "notificationSettings": {
+    "title": "Notifications",
+    "stepTimer": "Step Timer finished",
+    "planStartsTomorrow": "Meal Plan starts tomorrow",
+    "planStartsTomorrowHint": "The evening before planned days begin, so you can check your Shopping List.",
+    "importReady": "AI Import ready",
+    "mealReminder": "Meal reminders",
+    "mealReminderHint": "For each meal that has something planned.",
+    "nextWeekPlan": "No Meal Plan for next week",
+    "nextWeekPlanHint": "On Sunday, if nothing is planned for the coming week.",
+    "at": "At",
+    "sundayAt": "Sunday at",
+    "earlier": "{{label}}: earlier",
+    "later": "{{label}}: later",
+    "quietHours": "Reminders are sent only between {{from}} and {{to}}, in your local time.",
+    "systemOff": "Notifications for Foodie are turned off in your device settings.",
+    "openSystemSettings": "Open settings"
+  },
+  "planReminder": {
+    "startsTomorrowTitle": "Your Meal Plan starts tomorrow",
+    "startsTomorrowBody": "Is your shopping list ready?",
+    "nextWeekTitle": "Next week's Meal Plan isn't set up yet",
+    "nextWeekBody": "Plan a few meals now and shopping will be easy.",
+    "channel": "Meal Plan reminders"
   }
 }
