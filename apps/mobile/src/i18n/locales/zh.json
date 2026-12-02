@@ -216,7 +216,22 @@
     "stopTimer": "停止",
     "timerDone": "时间到",
     "sourceBy": "作者：{{author}}",
-    "openSource": "打开原文"
+    "openSource": "打开原文",
+    "noPhoto": "暂无照片",
+    "servings": "份数",
+    "fewerServings": "减少份数",
+    "moreServings": "增加份数",
+    "nutrition": "每份营养",
+    "calories": "热量",
+    "protein": "蛋白质",
+    "fat": "脂肪",
+    "carbs": "碳水化合物",
+    "kcal": "{{value}} 千卡",
+    "grams": "{{value}} 克",
+    "notCounted": "未计入营养：{{names}}",
+    "noProduct": "未匹配食材",
+    "noQuantity": "无用量",
+    "noConversion": "无法换算为克"
   },
   "onboarding": {
     "step": "第 {{current}} 步，共 {{total}} 步",

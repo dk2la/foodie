@@ -216,7 +216,22 @@
     "stopTimer": "정지",
     "timerDone": "시간이 다 됐어요",
     "sourceBy": "작성자: {{author}}",
-    "openSource": "원본 열기"
+    "openSource": "원본 열기",
+    "noPhoto": "사진 없음",
+    "servings": "인분",
+    "fewerServings": "인분 줄이기",
+    "moreServings": "인분 늘리기",
+    "nutrition": "1인분 영양",
+    "calories": "칼로리",
+    "protein": "단백질",
+    "fat": "지방",
+    "carbs": "탄수화물",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "영양에 포함되지 않음: {{names}}",
+    "noProduct": "식품 매칭 없음",
+    "noQuantity": "분량 없음",
+    "noConversion": "그램으로 환산 불가"
   },
   "onboarding": {
     "step": "{{total}}단계 중 {{current}}단계",

@@ -1,5 +1,6 @@
 import type { RecipeInput, RecipeSummary } from "@foodie/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { api } from "./api";
 
 /** The Household's Personal Recipes, newest first. */
@@ -14,11 +15,17 @@ export function useRecipes() {
   });
 }
 
+/** A Recipe with its Products named in the UI language. */
 export function useRecipe(id: string) {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
   return useQuery({
-    queryKey: ["recipes", id],
+    queryKey: ["recipes", id, language],
     queryFn: async () => {
-      const res = await api.recipes[":id"].$get({ param: { id } });
+      const res = await api.recipes[":id"].$get(
+        { param: { id } },
+        { headers: { "Accept-Language": language } },
+      );
       if (res.status !== 200) throw new Error(`Loading the recipe failed with HTTP ${res.status}`);
       return res.json();
     },
@@ -27,14 +34,19 @@ export function useRecipe(id: string) {
 
 export function useCreateRecipe() {
   const queryClient = useQueryClient();
+  const { i18n } = useTranslation();
+  const language = i18n.language;
   return useMutation({
     mutationFn: async (input: RecipeInput) => {
-      const res = await api.recipes.$post({ json: input });
+      const res = await api.recipes.$post(
+        { json: input },
+        { headers: { "Accept-Language": language } },
+      );
       if (res.status !== 201) throw new Error(`Saving the recipe failed with HTTP ${res.status}`);
       return res.json();
     },
     onSuccess: (recipe) => {
-      queryClient.setQueryData(["recipes", recipe.id], recipe);
+      queryClient.setQueryData(["recipes", recipe.id, language], recipe);
       void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
     },
   });
@@ -42,14 +54,21 @@ export function useCreateRecipe() {
 
 export function useUpdateRecipe(id: string) {
   const queryClient = useQueryClient();
+  const { i18n } = useTranslation();
+  const language = i18n.language;
   return useMutation({
     mutationFn: async (input: RecipeInput) => {
-      const res = await api.recipes[":id"].$put({ param: { id }, json: input });
+      const res = await api.recipes[":id"].$put(
+        { param: { id }, json: input },
+        { headers: { "Accept-Language": language } },
+      );
       if (res.status !== 200) throw new Error(`Saving the recipe failed with HTTP ${res.status}`);
       return res.json();
     },
     onSuccess: (recipe) => {
-      queryClient.setQueryData(["recipes", recipe.id], recipe);
+      // Copies cached in other UI languages are stale now.
+      queryClient.removeQueries({ queryKey: ["recipes", recipe.id] });
+      queryClient.setQueryData(["recipes", recipe.id, language], recipe);
       void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
     },
   });

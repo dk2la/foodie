@@ -216,7 +216,22 @@
     "stopTimer": "Stop",
     "timerDone": "Time's up",
     "sourceBy": "By {{author}}",
-    "openSource": "Open the original"
+    "openSource": "Open the original",
+    "noPhoto": "No photo",
+    "servings": "Servings",
+    "fewerServings": "Fewer servings",
+    "moreServings": "More servings",
+    "nutrition": "Nutrition per serving",
+    "calories": "Calories",
+    "protein": "Protein",
+    "fat": "Fat",
+    "carbs": "Carbs",
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}} g",
+    "notCounted": "Not counted in Nutrition: {{names}}",
+    "noProduct": "no product match",
+    "noQuantity": "no quantity",
+    "noConversion": "can't convert to grams"
   },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
