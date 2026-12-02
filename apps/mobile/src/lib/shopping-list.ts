@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "./api";
 import { queryClient } from "./offline";
 
-// The Household's Shopping List (ADR 0048). The last one loaded stays in the persisted query cache,
+// The Household's Shopping List (ADR 0049). The last one loaded stays in the persisted query cache,
 // so it can be viewed offline; building it needs a connection.
 
 /** Product names are in the UI language, so each language has its own copy. */
