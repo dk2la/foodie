@@ -30,7 +30,7 @@ export const recipes = pgTable(
     sourceAuthor: text(),
     /**
      * Where the photo's variants live in R2: `<photoKey>-small.webp` and `<photoKey>-large.webp`.
-     * A new upload gets a new key, so stored files never change (ADR 0024). Null: no photo.
+     * A new upload gets a new key, so stored files never change (ADR 0025). Null: no photo.
      */
     photoKey: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -3,7 +3,7 @@ import { AwsClient } from "aws4fetch";
 import sharp from "sharp";
 
 /**
- * Where Recipe photos are stored (Cloudflare R2 in production, ADR 0024). Objects are
+ * Where Recipe photos are stored (Cloudflare R2 in production, ADR 0025). Objects are
  * immutable: a new photo gets a new key, so they are cached forever by URL.
  */
 export interface PhotoStore {
@@ -88,19 +88,21 @@ export async function resizePhoto(
   bytes: Uint8Array,
 ): Promise<Record<keyof typeof PHOTO_SIZES, Uint8Array>> {
   try {
-    const [small, large] = await Promise.all(
-      [PHOTO_SIZES.small, PHOTO_SIZES.large].map((size) =>
-        sharp(bytes, { limitInputPixels: 100_000_000 })
-          .rotate()
-          .resize(size, size, { fit: "inside", withoutEnlargement: true })
-          .webp({ quality: 80 })
-          .toBuffer(),
-      ),
-    );
-    return { small: small as Buffer, large: large as Buffer };
+    // One after the other: a decoded camera photo takes ~150 MB and the instance has 512 MB.
+    const large = await toWebp(bytes, PHOTO_SIZES.large);
+    const small = await toWebp(large, PHOTO_SIZES.small);
+    return { small, large };
   } catch (error) {
     throw new InvalidPhotoError("not a supported image", { cause: error });
   }
+}
+
+function toWebp(bytes: Uint8Array, size: number): Promise<Buffer> {
+  return sharp(bytes, { limitInputPixels: 100_000_000 })
+    .rotate()
+    .resize(size, size, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer();
 }
 
 /** The object key of one size of the photo stored under `photoKey`. */
