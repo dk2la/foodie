@@ -20,6 +20,7 @@ import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "./ai.js";
+import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
 import { getLanguage } from "./language.js";
 import {
@@ -102,6 +103,10 @@ export function recipesRoutes(
           c.req.valid("json"),
           await shownAs(c),
         );
+        await analytics.track(c.var.caller.userId, "recipe_created", {
+          household_id: c.var.caller.householdId,
+          source: "manual",
+        });
         return c.json(recipe, 201);
       } catch (error) {
         if (error instanceof UnknownProductError) {

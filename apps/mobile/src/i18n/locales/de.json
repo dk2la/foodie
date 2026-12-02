@@ -211,6 +211,7 @@
     "intro": "Füge einen Link zu einer Rezeptseite oder zu einem YouTube-, TikTok- oder Instagram-Video ein. Du prüfst das Rezept, bevor es gespeichert wird.",
     "link": "Link",
     "start": "Importieren",
+    "shared": "Von einer anderen App empfangen.",
     "reading": "Seite wird gelesen…",
     "problem": {
       "offline": "Für den Import ist eine Internetverbindung nötig.",
@@ -472,6 +473,25 @@
     "deleteThem": "Löschen",
     "failed": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
   },
+  "planTemplates": {
+    "title": "Planvorlagen",
+    "saveTitle": "Tage als Vorlage speichern",
+    "name": "Name der Vorlage",
+    "save": "Vorlage speichern",
+    "nothingPlanned": "Für diese Tage ist nichts geplant.",
+    "empty": "Noch keine Vorlagen. Speichere einige Tage des Essensplans als Vorlage.",
+    "loadFailed": "Vorlagen konnten nicht geladen werden.",
+    "days": "Tage: {{count}}",
+    "meals": "Mahlzeiten: {{count}}",
+    "start": "Erster Tag",
+    "modeAdd": "Zum Geplanten hinzufügen",
+    "modeReplace": "Geplantes ersetzen",
+    "apply": "Anwenden",
+    "applied": "Geplante Mahlzeiten hinzugefügt: {{count}}",
+    "delete": "Löschen",
+    "deleteTitle": "Diese Vorlage löschen?",
+    "failed": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
   "nutritionist": {
     "new": "Neu",
     "newTitle": "Neues Gespräch",
@@ -512,6 +532,18 @@
     "buildFailed": "Die Liste konnte nicht erstellt werden. Prüfe die Verbindung und versuche es erneut.",
     "loadFailed": "Die Einkaufsliste konnte nicht geladen werden.",
     "noList": "Wähle die Tage, für die du einkaufst, und erstelle die Liste.",
-    "empty": "Nichts zu kaufen: Für diese Tage ist nichts geplant."
+    "empty": "Nichts zu kaufen: Für diese Tage ist nichts geplant.",
+    "pantryStaples": "Schau, ob du das schon zu Hause hast ({{count}})",
+    "pantryStapleHint": "Halte einen Eintrag gedrückt, um ihn zu dem zu verschieben, was du meist zu Hause hast, oder zurück.",
+    "haveAtHome": "Habe ich meist zu Hause",
+    "needToBuy": "Auf die Liste setzen",
+    "cancel": "Abbrechen"
+  },
+  "importNotification": {
+    "channel": "Import-Benachrichtigungen",
+    "askTitle": "Benachrichtigen, wenn der Import fertig ist?",
+    "askMessage": "Foodie kann dir Bescheid geben, wenn das Rezept zur Prüfung bereit ist, auch wenn du die App verlässt. Du kannst das später in den Einstellungen ändern.",
+    "notNow": "Nicht jetzt",
+    "allow": "Weiter"
   }
 }

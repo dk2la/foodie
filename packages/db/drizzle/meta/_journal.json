@@ -173,8 +173,29 @@
     {
       "idx": 24,
       "version": "7",
-      "when": 1796211435244,
-      "tag": "0024_proposals",
+      "when": 1796211360692,
+      "tag": "0024_plan_templates",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796211789046,
+      "tag": "0025_pantry_staples",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796212059431,
+      "tag": "0026_push_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796212357844,
+      "tag": "0027_proposals",
       "breakpoints": true
     }
   ]

@@ -6,17 +6,19 @@ import {
   mealPlanRangeSchema,
   type ShoppingList,
   type ShoppingListItem,
+  type StoreSection,
   type Unit,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import { and, asc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
+import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
 import { getMealPlan } from "./meal-plan.js";
 import { isUuid, need, requestLanguage } from "./recipes.js";
 
-const { productNames, products, shoppingItems, shoppingLists } = schema;
+const { pantryStaples, productNames, products, shoppingItems, shoppingLists } = schema;
 
 const checkmarkEdit = z.object({
   bought: z.boolean(),
@@ -52,15 +54,15 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
           c.var.caller.userId,
           c.req.header("accept-language"),
         );
-        return c.json(
-          await rebuildShoppingList(
-            need(db),
-            c.var.caller.householdId,
-            c.req.valid("json"),
-            language,
-          ),
-          200,
-        );
+        const { userId, householdId } = c.var.caller;
+        const range = c.req.valid("json");
+        const list = await rebuildShoppingList(need(db), householdId, range, language);
+        await analytics.track(userId, "shopping_list_generated", {
+          household_id: householdId,
+          days: daysIn(range),
+          items: list.items.length,
+        });
+        return c.json(list, 200);
       },
     )
     .put(
@@ -78,6 +80,11 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
         return c.json({ bought: saved }, 200);
       },
     );
+}
+
+/** How many days the range covers, both ends included. */
+function daysIn({ from, to }: DateRange): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
 }
 
 /**
@@ -185,6 +192,9 @@ export async function getShoppingList(
       unit: shoppingItems.unit,
       approximate: shoppingItems.approximate,
       pieces: shoppingItems.pieces,
+      storeSection: sql<StoreSection>`coalesce(${products.storeSection}, 'other')`,
+      // The Household's own mark first, then the Product's default (ADR 0056).
+      pantryStaple: sql<boolean>`coalesce(${pantryStaples.pantryStaple}, ${products.pantryStaple}, false)`,
       bought: shoppingItems.bought,
     })
     .from(shoppingItems)
@@ -192,6 +202,13 @@ export async function getShoppingList(
     .leftJoin(
       productNames,
       and(eq(productNames.productId, products.id), eq(productNames.language, language)),
+    )
+    .leftJoin(
+      pantryStaples,
+      and(
+        eq(pantryStaples.householdId, shoppingItems.householdId),
+        eq(pantryStaples.productId, shoppingItems.productId),
+      ),
     )
     .where(eq(shoppingItems.householdId, householdId))
     .orderBy(asc(shoppingItems.position));

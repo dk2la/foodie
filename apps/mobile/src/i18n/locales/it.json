@@ -211,6 +211,7 @@
     "intro": "Incolla un link a una pagina di ricetta o a un video di YouTube, TikTok o Instagram. Controllerai la ricetta prima di salvarla.",
     "link": "Link",
     "start": "Importa",
+    "shared": "Ricevuto da un'altra app.",
     "reading": "Lettura della pagina…",
     "problem": {
       "offline": "Per importare serve una connessione a Internet.",
@@ -472,6 +473,25 @@
     "deleteThem": "Eliminali",
     "failed": "Salvataggio non riuscito. Controlla la connessione e riprova."
   },
+  "planTemplates": {
+    "title": "Modelli di piano",
+    "saveTitle": "Salva giorni come modello",
+    "name": "Nome del modello",
+    "save": "Salva modello",
+    "nothingPlanned": "Non c'è nulla di pianificato in questi giorni.",
+    "empty": "Ancora nessun modello. Salva alcuni giorni del piano pasti come modello.",
+    "loadFailed": "Impossibile caricare i modelli.",
+    "days": "Giorni: {{count}}",
+    "meals": "Pasti: {{count}}",
+    "start": "Primo giorno",
+    "modeAdd": "Aggiungi a quanto pianificato",
+    "modeReplace": "Sostituisci quanto pianificato",
+    "apply": "Applica",
+    "applied": "Pasti pianificati aggiunti: {{count}}",
+    "delete": "Elimina",
+    "deleteTitle": "Eliminare questo modello?",
+    "failed": "Impossibile salvare. Controlla la connessione e riprova."
+  },
   "nutritionist": {
     "new": "Nuova",
     "newTitle": "Nuova conversazione",
@@ -512,6 +532,18 @@
     "buildFailed": "Impossibile creare la lista. Controlla la connessione e riprova.",
     "loadFailed": "Impossibile caricare la lista della spesa.",
     "noList": "Scegli i giorni per cui fare la spesa e crea la lista.",
-    "empty": "Niente da comprare: nessun pasto pianificato per questi giorni."
+    "empty": "Niente da comprare: nessun pasto pianificato per questi giorni.",
+    "pantryStaples": "Controlla se li hai già in casa ({{count}})",
+    "pantryStapleHint": "Tieni premuto un articolo per spostarlo tra le cose che hai di solito in casa, o toglierlo.",
+    "haveAtHome": "Di solito ce l'ho in casa",
+    "needToBuy": "Aggiungi alla lista",
+    "cancel": "Annulla"
+  },
+  "importNotification": {
+    "channel": "Notifiche di importazione",
+    "askTitle": "Vuoi un avviso quando l'importazione è pronta?",
+    "askMessage": "Foodie può avvisarti quando la ricetta è pronta da rivedere, anche se esci dall'app. Puoi cambiarlo più tardi in Impostazioni.",
+    "notNow": "Non ora",
+    "allow": "Continua"
   }
 }

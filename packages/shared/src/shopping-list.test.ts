@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildShoppingList, type ShoppingIngredient, type ShoppingMeal } from "./shopping-list.js";
+import {
+  buildShoppingList,
+  groupShoppingList,
+  type ShoppingIngredient,
+  type ShoppingListItem,
+  type ShoppingMeal,
+} from "./shopping-list.js";
+import type { StoreSection } from "./store-sections.js";
 import type { Quantity, Unit } from "./units.js";
 
 const onion = { id: "onion", pieceWeightG: 150 };
@@ -209,5 +216,57 @@ describe("buildShoppingList", () => {
       { date: range.from, servings: 0, recipe: { servings: 2, ingredients: [] } },
     ];
     expect(() => buildShoppingList(meals, range)).toThrow(RangeError);
+  });
+});
+
+describe("groupShoppingList", () => {
+  const item = (
+    name: string,
+    storeSection: StoreSection,
+    pantryStaple = false,
+  ): ShoppingListItem => ({
+    id: name,
+    kind: "product",
+    name,
+    productId: name,
+    quantity: null,
+    approximate: false,
+    pieces: null,
+    storeSection,
+    pantryStaple,
+    bought: false,
+  });
+
+  it("groups items by Store Section in store order, keeping the list order inside a section", () => {
+    const milk = item("milk", "dairy");
+    const onion = item("onion", "produce");
+    const cheese = item("cheese", "dairy");
+    const dill = item("dill", "produce");
+    const towels = item("towels", "other");
+
+    expect(groupShoppingList([milk, towels, onion, cheese, dill])).toEqual({
+      sections: [
+        { section: "produce", items: [onion, dill] },
+        { section: "dairy", items: [milk, cheese] },
+        { section: "other", items: [towels] },
+      ],
+      pantryStaples: [],
+    });
+  });
+
+  it("leaves Pantry Staples out of the sections and lists them apart, in store order", () => {
+    const salt = item("salt", "spices", true);
+    const onion = item("onion", "produce");
+    const oil = item("oil", "condiments", true);
+    const flour = item("flour", "baking", true);
+
+    expect(groupShoppingList([salt, onion, oil, flour])).toEqual({
+      sections: [{ section: "produce", items: [onion] }],
+      pantryStaples: [flour, oil, salt],
+    });
+  });
+
+  it("is empty for an empty list", () => {
+    expect(groupShoppingList([])).toEqual({ sections: [], pantryStaples: [] });
   });
 });

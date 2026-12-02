@@ -1,4 +1,11 @@
-import { createAiGateway, importJobRunner, initSentry, readAiConfig } from "@foodie/api/worker";
+import {
+  createAiGateway,
+  importJobRunner,
+  initSentry,
+  pushNotifier,
+  readAiConfig,
+  readPushSender,
+} from "@foodie/api/worker";
 import { createDb } from "@foodie/db";
 import { serve } from "@hono/node-server";
 import { createWorkerApp } from "./app.js";
@@ -18,7 +25,12 @@ const ai = readAiConfig(process.env);
 if (db && !ai) console.warn("OPENROUTER_API_KEY is not set: every import job will fail");
 
 const run = db
-  ? importJobRunner(db, { ai: ai ? createAiGateway(db, ai) : null, fetchVideo: ytDlpFetcher() })
+  ? importJobRunner(db, {
+      ai: ai ? createAiGateway(db, ai) : null,
+      fetchVideo: ytDlpFetcher(),
+      // "Recipe imported" / "Import didn't work" to the User's devices (ADR 0057).
+      notify: pushNotifier(db, readPushSender(process.env)),
+    })
   : async () => {
       throw new Error("DATABASE_URL is not set");
     };

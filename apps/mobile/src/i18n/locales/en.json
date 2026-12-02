@@ -211,6 +211,7 @@
     "intro": "Paste a link to a recipe page or to a YouTube, TikTok or Instagram video. You'll check the recipe before it's saved.",
     "link": "Link",
     "start": "Import",
+    "shared": "Received from another app.",
     "reading": "Reading the page…",
     "problem": {
       "offline": "Import needs an internet connection.",
@@ -472,6 +473,25 @@
     "deleteThem": "Delete them",
     "failed": "Couldn't save. Check the connection and try again."
   },
+  "planTemplates": {
+    "title": "Plan Templates",
+    "saveTitle": "Save days as a template",
+    "name": "Template name",
+    "save": "Save template",
+    "nothingPlanned": "Nothing is planned on these days.",
+    "empty": "No templates yet. Save some days of the Meal Plan as one.",
+    "loadFailed": "Couldn't load templates.",
+    "days": "Days: {{count}}",
+    "meals": "Meals: {{count}}",
+    "start": "First day",
+    "modeAdd": "Add to what's planned",
+    "modeReplace": "Replace what's planned",
+    "apply": "Apply",
+    "applied": "Planned Meals added: {{count}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete this template?",
+    "failed": "Couldn't save. Check the connection and try again."
+  },
   "nutritionist": {
     "new": "New",
     "newTitle": "New conversation",
@@ -512,6 +532,18 @@
     "buildFailed": "Couldn't make the list. Check the connection and try again.",
     "loadFailed": "Couldn't load the shopping list.",
     "noList": "Pick the days to shop for and make the list.",
-    "empty": "Nothing to buy: no meals are planned for these days."
+    "empty": "Nothing to buy: no meals are planned for these days.",
+    "pantryStaples": "Check if you have these at home ({{count}})",
+    "pantryStapleHint": "Long-press an item to move it to or from the things you have at home.",
+    "haveAtHome": "I usually have it at home",
+    "needToBuy": "Add to the list",
+    "cancel": "Cancel"
+  },
+  "importNotification": {
+    "channel": "Import notifications",
+    "askTitle": "Get notified when your import is ready?",
+    "askMessage": "Foodie can tell you when the recipe is ready to review, even if you leave the app. You can change this later in Settings.",
+    "notNow": "Not now",
+    "allow": "Continue"
   }
 }

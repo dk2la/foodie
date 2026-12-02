@@ -211,6 +211,7 @@
     "intro": "Cole um link para uma página de receita ou para um vídeo do YouTube, TikTok ou Instagram. Você vai conferir a receita antes de salvá-la.",
     "link": "Link",
     "start": "Importar",
+    "shared": "Recebido de outro app.",
     "reading": "Lendo a página…",
     "problem": {
       "offline": "A importação precisa de conexão com a internet.",
@@ -472,6 +473,25 @@
     "deleteThem": "Excluí-los",
     "failed": "Não foi possível salvar. Verifique a conexão e tente novamente."
   },
+  "planTemplates": {
+    "title": "Modelos de plano",
+    "saveTitle": "Salvar dias como modelo",
+    "name": "Nome do modelo",
+    "save": "Salvar modelo",
+    "nothingPlanned": "Não há nada planejado nesses dias.",
+    "empty": "Ainda não há modelos. Salve alguns dias do plano de refeições como modelo.",
+    "loadFailed": "Não foi possível carregar os modelos.",
+    "days": "Dias: {{count}}",
+    "meals": "Refeições: {{count}}",
+    "start": "Primeiro dia",
+    "modeAdd": "Adicionar ao planejado",
+    "modeReplace": "Substituir o planejado",
+    "apply": "Aplicar",
+    "applied": "Refeições planejadas adicionadas: {{count}}",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir este modelo?",
+    "failed": "Não foi possível salvar. Verifique a conexão e tente novamente."
+  },
   "nutritionist": {
     "new": "Nova",
     "newTitle": "Nova conversa",
@@ -512,6 +532,18 @@
     "buildFailed": "Não foi possível fazer a lista. Verifique a conexão e tente novamente.",
     "loadFailed": "Não foi possível carregar a lista de compras.",
     "noList": "Escolha os dias para as compras e faça a lista.",
-    "empty": "Nada para comprar: não há refeições planejadas para estes dias."
+    "empty": "Nada para comprar: não há refeições planejadas para estes dias.",
+    "pantryStaples": "Veja se você já tem isto em casa ({{count}})",
+    "pantryStapleHint": "Toque e segure um item para movê-lo para o que você costuma ter em casa, ou tirá-lo de lá.",
+    "haveAtHome": "Costumo ter em casa",
+    "needToBuy": "Adicionar à lista",
+    "cancel": "Cancelar"
+  },
+  "importNotification": {
+    "channel": "Notificações de importação",
+    "askTitle": "Quer ser avisado quando a importação estiver pronta?",
+    "askMessage": "O Foodie pode avisar quando a receita estiver pronta para revisar, mesmo que você saia do app. Você pode mudar isso depois em Ajustes.",
+    "notNow": "Agora não",
+    "allow": "Continuar"
   }
 }

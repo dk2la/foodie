@@ -1,4 +1,4 @@
-import type { Quantity, ShoppingListItem } from "@foodie/shared";
+import type { Quantity, ShoppingList, ShoppingListItem } from "@foodie/shared";
 import { describe, expect, it } from "vitest";
 import {
   customRange,
@@ -6,6 +6,7 @@ import {
   rangeOfDays,
   toBuyFirst,
   withCheckmarks,
+  withPantryStaple,
 } from "./shopping-items";
 
 describe("rangeOfDays", () => {
@@ -39,6 +40,8 @@ describe("quantityText", () => {
     quantity: null,
     approximate: false,
     pieces: null,
+    storeSection: "produce",
+    pantryStaple: false,
     bought: false,
     ...fields,
   });
@@ -61,6 +64,40 @@ describe("quantityText", () => {
   });
 });
 
+describe("withPantryStaple", () => {
+  const item = (id: string, productId: string | null): ShoppingListItem => ({
+    id,
+    kind: productId ? "product" : "unmatched",
+    name: id,
+    productId,
+    quantity: null,
+    approximate: false,
+    pieces: null,
+    storeSection: "other",
+    pantryStaple: false,
+    bought: false,
+  });
+  const list: ShoppingList = {
+    from: "2026-12-02",
+    to: "2026-12-02",
+    builtAt: "2026-12-02T10:00:00.000Z",
+    items: [item("milk g", "milk"), item("milk ml", "milk"), item("salt", "salt")],
+  };
+
+  it("marks every item of the Product", () => {
+    expect(withPantryStaple(list, "milk", true)?.items.map((i) => i.pantryStaple)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it("leaves a list without the Product, or no list, as it is", () => {
+    expect(withPantryStaple(list, "dill", true)).toBe(list);
+    expect(withPantryStaple(null, "milk", true)).toBeNull();
+  });
+});
+
 describe("withCheckmarks", () => {
   const item = (id: string, bought = false): ShoppingListItem => ({
     id,
@@ -70,6 +107,8 @@ describe("withCheckmarks", () => {
     quantity: null,
     approximate: false,
     pieces: null,
+    storeSection: "other",
+    pantryStaple: false,
     bought,
   });
   const list = { from: "2026-12-02", to: "2026-12-02", items: [item("a"), item("b", true)] };

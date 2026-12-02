@@ -211,6 +211,7 @@
     "intro": "레시피 페이지나 YouTube, TikTok, Instagram 동영상 링크를 붙여 넣으세요. 저장하기 전에 레시피를 확인할 수 있어요.",
     "link": "링크",
     "start": "가져오기",
+    "shared": "다른 앱에서 받았어요.",
     "reading": "페이지를 읽는 중…",
     "problem": {
       "offline": "가져오기에는 인터넷 연결이 필요합니다.",
@@ -472,6 +473,25 @@
     "deleteThem": "삭제하기",
     "failed": "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
   },
+  "planTemplates": {
+    "title": "플랜 템플릿",
+    "saveTitle": "날짜를 템플릿으로 저장",
+    "name": "템플릿 이름",
+    "save": "템플릿 저장",
+    "nothingPlanned": "이 기간에는 계획된 식사가 없습니다.",
+    "empty": "아직 템플릿이 없습니다. 식단의 며칠을 템플릿으로 저장해 보세요.",
+    "loadFailed": "템플릿을 불러오지 못했습니다.",
+    "days": "일수: {{count}}",
+    "meals": "식사 수: {{count}}",
+    "start": "시작일",
+    "modeAdd": "계획에 추가",
+    "modeReplace": "계획 대체",
+    "apply": "적용",
+    "applied": "추가된 식사: {{count}}",
+    "delete": "삭제",
+    "deleteTitle": "이 템플릿을 삭제할까요?",
+    "failed": "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
+  },
   "nutritionist": {
     "new": "새 대화",
     "newTitle": "새 대화",
@@ -512,6 +532,18 @@
     "buildFailed": "목록을 만들지 못했습니다. 연결을 확인하고 다시 시도하세요.",
     "loadFailed": "장보기 목록을 불러오지 못했습니다.",
     "noList": "장볼 날짜를 고르고 목록을 만드세요.",
-    "empty": "살 것이 없습니다. 이 기간에 계획된 식사가 없습니다."
+    "empty": "살 것이 없습니다. 이 기간에 계획된 식사가 없습니다.",
+    "pantryStaples": "집에 있는지 확인하세요 ({{count}})",
+    "pantryStapleHint": "항목을 길게 눌러 집에 늘 있는 것으로 옮기거나 되돌리세요.",
+    "haveAtHome": "집에 늘 있어요",
+    "needToBuy": "목록에 추가",
+    "cancel": "취소"
+  },
+  "importNotification": {
+    "channel": "가져오기 알림",
+    "askTitle": "가져오기가 끝나면 알려 드릴까요?",
+    "askMessage": "앱을 나가 있어도 레시피를 확인할 수 있게 되면 Foodie가 알려 드려요. 나중에 설정에서 바꿀 수 있어요.",
+    "notNow": "나중에",
+    "allow": "계속"
   }
 }
