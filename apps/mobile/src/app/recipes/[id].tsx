@@ -1,5 +1,5 @@
 import type { Recipe } from "@foodie/shared";
-import { Link, Stack, useLocalSearchParams } from "expo-router";
+import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
@@ -49,6 +49,8 @@ export default function RecipeScreen() {
 }
 
 function RecipeCard({ recipe }: { recipe: Recipe }) {
+  const { t } = useTranslation();
+  const router = useRouter();
   // Servings shown on the card; starts at the Recipe's own and is not saved.
   const [servings, setServings] = useState(recipe.servings);
   const nutrition = useMemo(() => nutritionOf(recipe), [recipe]);
@@ -65,6 +67,17 @@ function RecipeCard({ recipe }: { recipe: Recipe }) {
         onServingsChange={setServings}
         excluded={nutrition.excluded}
       />
+      {recipe.steps.length ? (
+        <Button
+          title={t("cookingMode.start")}
+          onPress={() =>
+            router.push({
+              pathname: "/recipes/cook/[id]",
+              params: { id: recipe.id, servings: String(servings) },
+            })
+          }
+        />
+      ) : null}
       <RecipeNutrition
         recipe={recipe}
         perServing={nutrition.perServing}
