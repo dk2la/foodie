@@ -1,4 +1,9 @@
-export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
+export type {
+  AnalyticsEventName,
+  AnalyticsEvents,
+  ImportSource,
+  PaywallOutcomeName,
+} from "./analytics.js";
 export {
   type BmrFormula,
   type DailyTargets,

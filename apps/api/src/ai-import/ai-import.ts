@@ -13,6 +13,7 @@ import { and, eq } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
+import { analytics } from "../analytics.js";
 import type { CallerEnv } from "../caller.js";
 import { LANGUAGE_NAMES } from "../language.js";
 import { PRO_REQUIRED } from "../pro.js";
@@ -144,7 +145,7 @@ export function importJobRunner(db: Db, ai: AiGateway | null): ImportJobRunner {
     if (!answer.recipe) return fail(db, jobId, "no_recipe");
 
     const content = await draftFrom(db, answer.recipe, language);
-    await db.transaction(async (tx) => {
+    const ready = await db.transaction(async (tx) => {
       const [draft] = await tx
         .insert(importDrafts)
         .values({ householdId: job.householdId, content })
@@ -157,20 +158,27 @@ export function importJobRunner(db: Db, ai: AiGateway | null): ImportJobRunner {
         .returning({ id: importJobs.id });
       // Another run of the same job finished first: keep its draft only.
       if (finished.length === 0) await tx.delete(importDrafts).where(eq(importDrafts.id, draft.id));
+      return finished.length > 0;
     });
+    if (ready) {
+      await analytics.track(job.userId, "import_finished", { source: "text", outcome: "draft" });
+    }
   };
 }
 
 /** Marks a `processing` job failed; a failed import does not use up a Trial Import. */
 async function fail(db: Db, jobId: string, error: ImportJobError) {
-  await db.transaction(async (tx) => {
-    const [failed] = await tx
+  const failed = await db.transaction(async (tx) => {
+    const [row] = await tx
       .update(importJobs)
       .set({ status: "failed", error, input: null, finishedAt: new Date() })
       .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")))
       .returning({ userId: importJobs.userId, trial: importJobs.trial });
-    if (failed?.trial) await giveBackTrialImport(tx, failed.userId);
+    if (row?.trial) await giveBackTrialImport(tx, row.userId);
+    return row;
   });
+  if (failed)
+    await analytics.track(failed.userId, "import_finished", { source: "text", outcome: error });
 }
 
 function systemPrompt(language: Language): string {

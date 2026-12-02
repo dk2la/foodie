@@ -11,6 +11,7 @@ import {
 import { zValidator } from "@hono/zod-validator";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
+import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
 import { getMealPlan } from "./meal-plan.js";
 import { need, requestLanguage } from "./recipes.js";
@@ -46,17 +47,22 @@ export function shoppingListRoutes(db: Db | null, authed: MiddlewareHandler<Call
           c.var.caller.userId,
           c.req.header("accept-language"),
         );
-        return c.json(
-          await rebuildShoppingList(
-            need(db),
-            c.var.caller.householdId,
-            c.req.valid("json"),
-            language,
-          ),
-          200,
-        );
+        const { userId, householdId } = c.var.caller;
+        const range = c.req.valid("json");
+        const list = await rebuildShoppingList(need(db), householdId, range, language);
+        await analytics.track(userId, "shopping_list_generated", {
+          household_id: householdId,
+          days: daysIn(range),
+          items: list.items.length,
+        });
+        return c.json(list, 200);
       },
     );
+}
+
+/** How many days the range covers, both ends included. */
+function daysIn({ from, to }: DateRange): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
 }
 
 /**

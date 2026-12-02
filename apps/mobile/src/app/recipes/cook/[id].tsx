@@ -1,13 +1,14 @@
 import type { Recipe } from "@foodie/shared";
 import { useKeepAwake } from "expo-keep-awake";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
 import { RunningTimers, StepTimer } from "@/components/recipe/step-timer";
 import { servingsFromParam } from "@/lib/cooking-mode";
+import { track } from "@/lib/observability";
 import { formatAmount, ingredientName } from "@/lib/recipe-card";
 import { linkedIngredients } from "@/lib/recipe-steps";
 import { useRecipe } from "@/lib/recipes";
@@ -48,6 +49,7 @@ function CookingSteps({ recipe, servings }: { recipe: Recipe; servings: number }
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const [index, setIndex] = useState(0);
+  useEffect(() => track("cooking_mode_started", {}), []);
   const total = recipe.steps.length;
   const step = recipe.steps[Math.min(index, total - 1)];
   if (!step) return null;
