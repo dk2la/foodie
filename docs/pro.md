@@ -1,6 +1,6 @@
 # Pro: RevenueCat setup and server check
 
-Pro is the RevenueCat entitlement `pro` (ADR 0008). The app buys through RevenueCat with our User id as the RevenueCat app user id; RevenueCat calls the API webhook on every subscription event; the API stores the result in the `entitlements` table and checks it on Pro features (ADR 0013).
+Pro is the RevenueCat entitlement `pro` (ADR 0008). The app buys through RevenueCat with our User id as the RevenueCat app user id; RevenueCat calls the API webhook on every subscription event; the API stores the result in the `entitlements` table and checks it on Pro features (ADR 0014).
 
 ## How the API uses it
 
