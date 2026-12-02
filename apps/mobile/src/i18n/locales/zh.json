@@ -24,7 +24,13 @@
     "dietNote": "饮食和过敏原筛选依据每种食材对应的产品，并隐藏含有无法识别食材的食谱。请务必查看标签。",
     "cuisine": "菜系",
     "tags": "标签",
-    "noMatch": "没有符合这些筛选条件的食谱。"
+    "noMatch": "没有符合这些筛选条件的食谱。",
+    "healthChip": "健康档案：{{list}}",
+    "healthOff": "健康档案筛选已关闭",
+    "healthTurnOff": "显示健康档案排除的食谱",
+    "healthTurnOn": "再次隐藏健康档案排除的食谱",
+    "healthTitle": "我的健康档案",
+    "healthNote": "隐藏不符合我的饮食和过敏情况的食谱。关闭后在重新启动应用前保持关闭。"
   },
   "favorites": {
     "title": "收藏",

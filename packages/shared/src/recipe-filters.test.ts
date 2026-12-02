@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   activeFilterCount,
   dietsWithin,
+  healthProfileFilters,
   NO_RECIPE_FILTERS,
   recipeFiltersQuery,
   recipeFiltersQuerySchema,
+  withHealthProfile,
 } from "./recipe-filters.js";
 
 const parse = (query: Record<string, string | string[]>) =>
@@ -76,5 +78,61 @@ describe("dietsWithin", () => {
     expect(dietsWithin("vegetarian")).toEqual(["vegetarian", "vegan"]);
     expect(dietsWithin("pescatarian")).toEqual(["pescatarian", "vegetarian", "vegan"]);
     expect(dietsWithin("omnivore")).toHaveLength(4);
+  });
+});
+
+describe("healthProfileFilters", () => {
+  it("filters by the Health Profile's diet type and allergies", () => {
+    expect(
+      healthProfileFilters({ dietType: "vegetarian", allergies: ["milk", "peanuts"] }),
+    ).toEqual({
+      ...NO_RECIPE_FILTERS,
+      diet: "vegetarian",
+      allergens: ["milk", "peanuts"],
+    });
+  });
+
+  it("filters nothing without a Health Profile, for an omnivore or for one left empty", () => {
+    expect(healthProfileFilters(null)).toEqual(NO_RECIPE_FILTERS);
+    expect(healthProfileFilters(undefined)).toEqual(NO_RECIPE_FILTERS);
+    expect(healthProfileFilters({ dietType: "omnivore", allergies: [] })).toEqual(
+      NO_RECIPE_FILTERS,
+    );
+    expect(healthProfileFilters({ dietType: null, allergies: [] })).toEqual(NO_RECIPE_FILTERS);
+  });
+});
+
+describe("withHealthProfile", () => {
+  const profile = { dietType: "vegetarian" as const, allergies: ["milk" as const] };
+
+  it("adds the Health Profile's diet and allergies to the filters", () => {
+    expect(
+      withHealthProfile({ ...NO_RECIPE_FILTERS, tags: ["quick"], maxMinutes: 30 }, profile),
+    ).toEqual({
+      ...NO_RECIPE_FILTERS,
+      tags: ["quick"],
+      maxMinutes: 30,
+      diet: "vegetarian",
+      allergens: ["milk"],
+    });
+  });
+
+  it("keeps the stricter diet and every allergen once", () => {
+    expect(
+      withHealthProfile(
+        { ...NO_RECIPE_FILTERS, diet: "pescatarian", allergens: ["soy", "milk"] },
+        profile,
+      ),
+    ).toEqual({ ...NO_RECIPE_FILTERS, diet: "vegetarian", allergens: ["soy", "milk"] });
+    expect(withHealthProfile({ ...NO_RECIPE_FILTERS, diet: "vegan" }, profile)).toEqual({
+      ...NO_RECIPE_FILTERS,
+      diet: "vegan",
+      allergens: ["milk"],
+    });
+  });
+
+  it("changes nothing without a Health Profile", () => {
+    const filters = { ...NO_RECIPE_FILTERS, diet: "vegan" as const, allergens: ["soy" as const] };
+    expect(withHealthProfile(filters, null)).toEqual(filters);
   });
 });

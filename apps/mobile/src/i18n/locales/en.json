@@ -24,7 +24,13 @@
     "dietNote": "Diet and allergen filters go by each ingredient's product and hide recipes with ingredients we couldn't recognize. Always check the labels.",
     "cuisine": "Cuisine",
     "tags": "Tags",
-    "noMatch": "No recipes match these filters."
+    "noMatch": "No recipes match these filters.",
+    "healthChip": "Health Profile: {{list}}",
+    "healthOff": "Health Profile filter off",
+    "healthTurnOff": "Shows recipes your Health Profile rules out",
+    "healthTurnOn": "Hides recipes your Health Profile rules out again",
+    "healthTitle": "My Health Profile",
+    "healthNote": "Hide recipes that don't fit my diet and allergies. Switching this off lasts until the app restarts."
   },
   "favorites": {
     "title": "Favorites",
