@@ -305,7 +305,9 @@
     "askTitle": "Get notified when a timer ends?",
     "askMessage": "Foodie can tell you when a Step Timer ends, even if the app is in the background. You can change this later in Settings.",
     "notNow": "Not now",
-    "allow": "Continue"
+    "allow": "Continue",
+    "running": "Step {{number}}",
+    "runningChannel": "Running Step Timers"
   },
   "onboarding": {
     "step": "Step {{current}} of {{total}}",
@@ -370,7 +372,14 @@
     "title": "Daily Nutrition",
     "inRecipe": "{{name}} ({{recipe}})",
     "notCounted": "Not counted: {{names}}",
-    "notLoaded": "Not counted until loaded online: {{titles}}"
+    "notLoaded": "Not counted until loaded online: {{titles}}",
+    "ofTarget": "of {{target}}",
+    "fillInProfile": "Fill in your Health Profile to compare with Daily Targets",
+    "status": {
+      "under": "Under target",
+      "on_target": "On target",
+      "over": "Over target"
+    }
   },
   "plan": {
     "today": "Today",

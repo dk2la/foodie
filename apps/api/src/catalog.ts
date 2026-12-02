@@ -12,6 +12,8 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import type { CallerEnv } from "./caller.js";
+import type { CatalogPhotos } from "./catalog-photos.js";
+import { type PhotoStore, photoUrls } from "./photos.js";
 import { recipeSearch } from "./recipe-search.js";
 import {
   getCatalogRecipe,
@@ -20,6 +22,7 @@ import {
   isUuid,
   need,
   requestLanguage,
+  type Shown,
 } from "./recipes.js";
 
 const { products, recipeTranslations, recipes } = schema;
@@ -29,10 +32,15 @@ const MAX_PAGE_SIZE = 50;
 
 /**
  * Catalog Recipes: shared, read-only, in the caller's UI language (ADR 0027). There is no
- * route that writes them; the catalog is filled offline (`addCatalogRecipes`). A Fork copies
- * one into the caller's Household (ADR 0042).
+ * route that writes them; the catalog is filled offline (`addCatalogRecipes`). Photo URLs come
+ * from `photos`; without it Catalog Recipes show no photo. A Fork copies one into the caller's
+ * Household (ADR 0043).
  */
-export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
+export function catalogRoutes(
+  db: Db | null,
+  authed: MiddlewareHandler<CallerEnv>,
+  photos: PhotoStore | null,
+) {
   return new Hono<CallerEnv>()
     .use(authed)
     .get("/", async (c) => {
@@ -47,16 +55,19 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
         c.req.header("accept-language"),
       );
       const q = c.req.query("q");
-      return c.json(await listCatalog(need(db), language, { offset, limit, q }), 200);
+      return c.json(await listCatalog(need(db), { language, photos }, { offset, limit, q }), 200);
     })
     .get("/:id", async (c) => {
       const id = c.req.param("id");
       const recipe = isUuid(id)
-        ? await getCatalogRecipe(
-            need(db),
-            id,
-            await requestLanguage(need(db), c.var.caller.userId, c.req.header("accept-language")),
-          )
+        ? await getCatalogRecipe(need(db), id, {
+            language: await requestLanguage(
+              need(db),
+              c.var.caller.userId,
+              c.req.header("accept-language"),
+            ),
+            photos,
+          })
         : null;
       if (!recipe) return c.json({ error: "not found" as const }, 404);
       return c.json(recipe, 200);
@@ -79,7 +90,7 @@ export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv
 
 /**
  * Creates a Fork: a Personal Recipe of the Household copied from the Catalog Recipe as it
- * reads in `language`, remembering where it came from (ADR 0042). Null if there is no such
+ * reads in `language`, remembering where it came from (ADR 0043). Null if there is no such
  * Catalog Recipe.
  */
 export async function forkCatalogRecipe(
@@ -88,7 +99,7 @@ export async function forkCatalogRecipe(
   catalogRecipeId: string,
   language: Language,
 ): Promise<Recipe | null> {
-  const original = await getCatalogRecipe(db, catalogRecipeId, language);
+  const original = await getCatalogRecipe(db, catalogRecipeId, { language, photos: null });
   if (!original) return null;
   const input = recipeInputSchema.parse(recipeToInput(original));
   const { id } = await db.transaction((tx) =>
@@ -136,12 +147,13 @@ export type CatalogPage = {
 };
 
 /**
- * One page of Catalog Recipes, newest first, titled in `language` (English when untranslated).
- * With a search query `q`, only matching Recipes, title matches first (`recipeSearch`).
+ * One page of Catalog Recipes, newest first, titled in `language` (English when untranslated),
+ * with photo URLs from `photos`. With a search query `q`, only matching Recipes, title matches
+ * first (`recipeSearch`).
  */
 export async function listCatalog(
   db: Db,
-  language: Language,
+  { language, photos }: Shown,
   { offset, limit, q }: { offset: number; limit: number; q?: string },
 ): Promise<CatalogPage> {
   const search = q ? recipeSearch(q, language) : null;
@@ -154,6 +166,7 @@ export async function listCatalog(
         prepMinutes: recipes.prepMinutes,
         cookMinutes: recipes.cookMinutes,
         totalMinutes: recipes.totalMinutes,
+        photoKey: recipes.photoKey,
         createdAt: recipes.createdAt,
       })
       .from(recipes)
@@ -172,10 +185,11 @@ export async function listCatalog(
       .limit(limit + 1),
   );
   return {
-    // Catalog Recipes have no uploaded photos yet.
-    recipes: rows
-      .slice(0, limit)
-      .map((r) => ({ ...r, photo: null, createdAt: r.createdAt.toISOString() })),
+    recipes: rows.slice(0, limit).map(({ photoKey, ...r }) => ({
+      ...r,
+      photo: photoUrls(photos, photoKey),
+      createdAt: r.createdAt.toISOString(),
+    })),
     nextOffset: rows.length > limit ? offset + limit : null,
   };
 }
@@ -276,6 +290,30 @@ export async function addCatalogRecipes(db: Db, seeds: CatalogRecipeSeed[]): Pro
     if (inserted) added++;
   }
   return added;
+}
+
+/**
+ * Points each Catalog Recipe at its photo from the manifest (ADR 0039). Idempotent: only
+ * Recipes whose photo changed are updated; ids not in the database are skipped. Returns how
+ * many were updated.
+ */
+export async function linkCatalogPhotos(db: Db, photos: CatalogPhotos): Promise<number> {
+  let linked = 0;
+  for (const [id, { photoKey }] of Object.entries(photos)) {
+    const updated = await db
+      .update(recipes)
+      .set({ photoKey })
+      .where(
+        and(
+          eq(recipes.id, id),
+          isNull(recipes.householdId),
+          sql`${recipes.photoKey} is distinct from ${photoKey}`,
+        ),
+      )
+      .returning({ id: recipes.id });
+    linked += updated.length;
+  }
+  return linked;
 }
 
 /** Pairs texts given by position with the row ids at those positions, skipping nulls. */

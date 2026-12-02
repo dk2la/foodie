@@ -420,7 +420,7 @@ export type InsertedRecipe = {
 
 /**
  * Inserts a Recipe with everything in it: a Personal Recipe of `householdId`, or a Catalog
- * Recipe when it is null. `id` fixes its id; `forkedFromId` marks a Fork (ADR 0042).
+ * Recipe when it is null. `id` fixes its id; `forkedFromId` marks a Fork (ADR 0043).
  * Products are not checked here.
  */
 export async function insertRecipe(
@@ -543,17 +543,16 @@ export function getRecipe(
   return readRecipe(db, and(eq(recipes.id, id), eq(recipes.householdId, householdId)), shown);
 }
 
-/** The Catalog Recipe in `language` (English where it has no translation), or null. */
+/**
+ * The Catalog Recipe in `shown.language` (English where it has no translation) with photo URLs
+ * from `shown.photos`, or null.
+ */
 export function getCatalogRecipe(
   db: Db,
   id: string,
-  language: Language = "en",
+  shown: Shown = { language: "en", photos: null },
 ): Promise<Recipe | null> {
-  // Catalog Recipes have no uploaded photos yet.
-  return readRecipe(db, and(eq(recipes.id, id), isNull(recipes.householdId)), {
-    language,
-    photos: null,
-  });
+  return readRecipe(db, and(eq(recipes.id, id), isNull(recipes.householdId)), shown);
 }
 
 /**
