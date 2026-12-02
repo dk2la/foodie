@@ -3,6 +3,7 @@ import { type Db, schema } from "@foodie/db";
 import { type Proposal, type ProposalKind, recipeInputSchema } from "@foodie/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { checkProducts, insertRecipe, type Tx, UnknownProductError } from "../recipes.js";
+import { rebuildShoppingListIfAffected } from "../shopping-list.js";
 import { loadSafety, recipeInputConflicts, type Safety, unplannableRecipeIds } from "./safety.js";
 
 // Proposals (ADR 0061): made by the Nutritionist's tools while a reply streams, saved with the
@@ -79,8 +80,8 @@ const apply: {
       )
       .returning({ id: plannedMeals.id });
     if (!row) throw new OutdatedProposalError();
-    // TODO(#44): call rebuildShoppingListIfAffected(tx, householdId, [plannedMeal.date]) once
-    // it lands, so the Shopping List follows the new Recipe.
+    // The Shopping List follows the new Recipe (ADR 0065).
+    await rebuildShoppingListIfAffected(tx, householdId, [plannedMeal.date]);
     return { plannedMealId: row.id, recipeId };
   },
 };

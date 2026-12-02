@@ -254,7 +254,7 @@ export type ShoppingCheckmark = { bought: boolean; changedAt: Date | null };
 export type StoredShoppingItem = MatchableShoppingItem & ShoppingCheckmark & { id: string };
 
 /**
- * Carries stored Shopping Items over into a rebuilt list (ADR 0064). A built item continues the
+ * Carries stored Shopping Items over into a rebuilt list (ADR 0065). A built item continues the
  * stored one with the same Product and unit (a Product has one item per dimension) or, for an
  * unmatched Ingredient, the same name and unit; repeated keys match in order. A match keeps its
  * id, so a checkmark queued offline for it still lands, and its checkmark, except that a bought

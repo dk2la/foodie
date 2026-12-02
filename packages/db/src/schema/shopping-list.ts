@@ -25,7 +25,7 @@ export const shoppingLists = pgTable("shopping_lists", {
   toDate: date({ mode: "string" }).notNull(),
   /**
    * The UI language it was last built in, so an automatic rebuild after a Meal Plan change names
-   * unmatched Ingredients the same way and matches them (ADR 0064).
+   * unmatched Ingredients the same way and matches them (ADR 0065).
    */
   language: text().notNull().default("en"),
   builtAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -86,7 +86,7 @@ registerOfflineMutation<{ id: string }>(queryClient, REMOVE_PLANNED_MEAL, {
 });
 
 /**
- * Reloads the cached weeks and the Shopping List (rebuilt on the server, ADR 0064) once the last
+ * Reloads the cached weeks and the Shopping List (rebuilt on the server, ADR 0065) once the last
  * queued Planned Meal edit is sent (the one finishing still counts), so a reload doesn't undo edits
  * shown ahead of the server.
  */

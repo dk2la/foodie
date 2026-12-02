@@ -242,6 +242,10 @@ describe.skipIf(!testDatabaseUrl)(
       const rejected = await proposeReplacement(token, id, input);
       expect((await decide(token, id, rejected, "reject")).status).toBe(200);
       expect(await recipeOf(client, lunchMeal)).toBe(small);
+      // 100 g for lunch, 600 g for dinner.
+      const built = await client["shopping-list"].$put({ json: { from: DAY, to: DAY } });
+      if (built.status !== 200) throw new Error(`shopping list: ${built.status}`);
+      expect((await built.json()).items.map((i) => i.quantity?.amount)).toEqual([700]);
 
       const proposal = await proposeReplacement(token, id, input);
       const res = await decide(token, id, proposal, "confirm");
@@ -254,6 +258,10 @@ describe.skipIf(!testDatabaseUrl)(
         servings: 1,
         recipe: { id: medium },
       });
+      // The Shopping List follows: 200 g for lunch now.
+      const list = await client["shopping-list"].$get();
+      if (list.status !== 200) throw new Error(`shopping list: ${list.status}`);
+      expect((await list.json()).shoppingList?.items.map((i) => i.quantity?.amount)).toEqual([800]);
       expect((await decide(token, id, proposal, "confirm")).status).toBe(409);
     });
 

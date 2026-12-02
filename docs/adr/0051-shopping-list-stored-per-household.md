@@ -10,4 +10,4 @@ The app keeps the last loaded list in the persisted query cache (per UI language
 
 ## Consequences
 
-- Changing the Meal Plan in the list's range rebuilds the stored list automatically (ADR 0064).
+- Changing the Meal Plan in the list's range rebuilds the stored list automatically (ADR 0065).

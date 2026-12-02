@@ -54,7 +54,7 @@ const listKey = (language?: string) => (language ? ["shopping-list", language] :
 
 /**
  * Reloads the cached Shopping List after a Meal Plan edit reached the server, which rebuilds the
- * list when the edit falls in its range (ADR 0064). Queued checkmarks stay applied on top.
+ * list when the edit falls in its range (ADR 0065). Queued checkmarks stay applied on top.
  */
 export function refreshShoppingList() {
   void queryClient.invalidateQueries({ queryKey: listKey() });
