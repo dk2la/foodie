@@ -144,7 +144,10 @@ export type ImportJobError = (typeof IMPORT_JOB_ERRORS)[number];
 export type ImportJob = {
   id: string;
   kind: ImportJobKind;
-  /** The video link of a video import; null for pasted text. */
+  /**
+   * The video link of a video import; for pasted text, the link the text was copied from when
+   * the user came from a failed import of it (else null).
+   */
   sourceUrl: string | null;
   status: ImportJobStatus;
   /** Set when ready; null again once the draft is confirmed or discarded. */

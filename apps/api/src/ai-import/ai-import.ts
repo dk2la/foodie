@@ -113,8 +113,22 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
     .post(
       "/text",
       requireAccess,
-      zValidator("json", z.object({ text: z.string().trim().min(1).max(MAX_IMPORT_TEXT) })),
-      (c) => start(c, { kind: "text", input: c.req.valid("json").text, sourceUrl: null }),
+      zValidator(
+        "json",
+        z.object({
+          text: z.string().trim().min(1).max(MAX_IMPORT_TEXT),
+          // The page or video the text was copied from after its own import failed: the
+          // Recipe's Source.
+          sourceUrl: z
+            .url({ protocol: /^https?$/ })
+            .max(2000)
+            .optional(),
+        }),
+      ),
+      (c) => {
+        const { text, sourceUrl } = c.req.valid("json");
+        return start(c, { kind: "text", input: text, sourceUrl: sourceUrl ?? null });
+      },
     )
     .post(
       "/video",
@@ -249,7 +263,8 @@ export function importJobRunner(
     let text: string;
     let read: ReadFrom = "text";
     let audio: VideoAudio | undefined;
-    let source: ImportDraftContent["source"] = { url: null, author: null };
+    // Pasted text keeps the link it was copied from, if the user came from a failed import.
+    let source: ImportDraftContent["source"] = { url: job.sourceUrl, author: null };
     if (job.kind === "video") {
       if (!job.sourceUrl) return fail(db, jobId, "failed");
       let video: VideoInfo;

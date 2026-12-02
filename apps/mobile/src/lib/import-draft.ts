@@ -1,6 +1,7 @@
 import {
   type ImportDraft,
   type ImportDraftContent,
+  type ImportJob,
   type ImportJobError,
   type ImportJobKind,
   importDraftToRecipeInput,
@@ -80,4 +81,17 @@ export function importJobFailureKey(error: ImportJobError | null, kind: ImportJo
   if (error === "quota_exceeded") return "ai.quotaReached" as const;
   if (error === "ai_unavailable") return "ai.unavailable" as const;
   return "import.ai.failed" as const;
+}
+
+/**
+ * The "paste the text" fallback (ADR 0010) for a failed video import: the AI Import screen's
+ * params, so the user pastes the video's description and the link stays the Recipe's Source.
+ * Null when pasting would not help (a Quota or the AI Budget stopped it) or the job did not fail.
+ */
+export function pasteTextFallback(
+  job: Pick<ImportJob, "kind" | "sourceUrl" | "status" | "error">,
+): { url: string; from: "video" } | null {
+  if (job.kind !== "video" || job.status !== "failed" || !job.sourceUrl) return null;
+  if (job.error === "quota_exceeded" || job.error === "ai_unavailable") return null;
+  return { url: job.sourceUrl, from: "video" };
 }
