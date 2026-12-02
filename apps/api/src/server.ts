@@ -13,6 +13,7 @@ import { emailCodeSender } from "./email.js";
 import { initSentry } from "./observability.js";
 import { readPhotoStore } from "./photos.js";
 import { readProConfig } from "./pro.js";
+import { readPushSender } from "./push.js";
 
 initSentry(process.env);
 
@@ -54,7 +55,10 @@ if (cloudTasks) importQueue = cloudTasksQueue(cloudTasks);
 else if (process.env.NODE_ENV !== "production") importQueue = inProcessQueue;
 else if (db && ai) console.warn("IMPORT_TASKS_* is not set: AI Import will answer 503");
 
-const app = createApp({ db, auth, pro, ai, photos, importQueue });
+// Jobs run in this process only in dev; in production the worker sends the pushes (ADR 0053).
+const push = readPushSender(process.env);
+
+const app = createApp({ db, auth, pro, ai, photos, importQueue, push });
 
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`API listening on :${info.port}`);

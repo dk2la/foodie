@@ -505,5 +505,12 @@
     "loadFailed": "Couldn't load the shopping list.",
     "noList": "Pick the days to shop for and make the list.",
     "empty": "Nothing to buy: no meals are planned for these days."
+  },
+  "importNotification": {
+    "channel": "Import notifications",
+    "askTitle": "Get notified when your import is ready?",
+    "askMessage": "Foodie can tell you when the recipe is ready to review, even if you leave the app. You can change this later in Settings.",
+    "notNow": "Not now",
+    "allow": "Continue"
   }
 }

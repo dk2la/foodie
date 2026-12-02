@@ -42,6 +42,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: "com.foodie.app",
+    // Firebase config for push (FCM, ADR 0053): a file EAS env var the build workflow sets from
+    // the GOOGLE_SERVICES_JSON secret. Absent locally: no Android push token.
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
     intentFilters: [
       {
         action: "VIEW",

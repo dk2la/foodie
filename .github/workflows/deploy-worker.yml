@@ -70,12 +70,17 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           # Optional: the same Sentry project as the API. See docs/observability.md.
           SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
+          # Optional: only needed once Expo "enhanced push security" is on (ADR 0053).
+          EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
         run: |
           # "^@@^" makes gcloud split on "@@" instead of commas, which a URL may contain.
           ENV_VARS="SENTRY_DSN=$SENTRY_DSN@@SENTRY_ENVIRONMENT=worker"
           if [ -n "$DATABASE_URL" ]; then ENV_VARS="$ENV_VARS@@DATABASE_URL=$DATABASE_URL"; fi
           if [ -n "$OPENROUTER_API_KEY" ]; then
             ENV_VARS="$ENV_VARS@@OPENROUTER_API_KEY=$OPENROUTER_API_KEY"
+          fi
+          if [ -n "$EXPO_ACCESS_TOKEN" ]; then
+            ENV_VARS="$ENV_VARS@@EXPO_ACCESS_TOKEN=$EXPO_ACCESS_TOKEN"
           fi
           gcloud run deploy "$SERVICE" \
             --update-env-vars "^@@^$ENV_VARS" \

@@ -505,5 +505,12 @@
     "loadFailed": "Não foi possível carregar a lista de compras.",
     "noList": "Escolha os dias para as compras e faça a lista.",
     "empty": "Nada para comprar: não há refeições planejadas para estes dias."
+  },
+  "importNotification": {
+    "channel": "Notificações de importação",
+    "askTitle": "Quer ser avisado quando a importação estiver pronta?",
+    "askMessage": "O Foodie pode avisar quando a receita estiver pronta para revisar, mesmo que você saia do app. Você pode mudar isso depois em Ajustes.",
+    "notNow": "Agora não",
+    "allow": "Continuar"
   }
 }

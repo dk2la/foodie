@@ -9,6 +9,7 @@ import { aiErrorMessageKey } from "@/lib/ai-errors";
 import { importJobFailureKey, linkFromText } from "@/lib/import-draft";
 import { useImportJob, useSiteImport, useStartVideoImport } from "@/lib/imports";
 import { requireAiImport } from "@/lib/pro";
+import { askForImportNotifications } from "@/lib/push-notifier";
 
 type Problem = "offline" | "invalid-link" | "unavailable" | "no-recipe" | "failed";
 
@@ -55,7 +56,13 @@ export default function ImportScreen() {
     if (videoPlatformOf(url)) {
       // Pro or a Trial Import left; otherwise the paywall.
       if (!(await requireAiImport())) return;
-      videoImport.mutate(url, { onSuccess: (started) => setJobId(started.id) });
+      videoImport.mutate(url, {
+        onSuccess: (started) => {
+          setJobId(started.id);
+          // The video takes a while: offer a push for when it is done (ADR 0053).
+          void askForImportNotifications();
+        },
+      });
       return;
     }
     siteImport.mutate(url, {

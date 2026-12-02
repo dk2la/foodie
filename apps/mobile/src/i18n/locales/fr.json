@@ -505,5 +505,12 @@
     "loadFailed": "Impossible de charger la liste de courses.",
     "noList": "Choisissez les jours pour lesquels faire les courses et créez la liste.",
     "empty": "Rien à acheter : aucun repas prévu ces jours-là."
+  },
+  "importNotification": {
+    "channel": "Notifications d'import",
+    "askTitle": "Être prévenu quand l'import est prêt ?",
+    "askMessage": "Foodie peut vous prévenir quand la recette est prête à être vérifiée, même si vous quittez l'app. Vous pourrez changer cela dans Réglages.",
+    "notNow": "Pas maintenant",
+    "allow": "Continuer"
   }
 }

@@ -505,5 +505,12 @@
     "loadFailed": "无法加载购物清单。",
     "noList": "选择要采购的天数，然后生成清单。",
     "empty": "无需购买：这些天没有计划的餐食。"
+  },
+  "importNotification": {
+    "channel": "导入通知",
+    "askTitle": "导入完成时通知你？",
+    "askMessage": "即使你离开应用，Foodie 也可以在食谱可供查看时通知你。你可以稍后在“设置”中更改。",
+    "notNow": "以后再说",
+    "allow": "继续"
   }
 }

@@ -505,5 +505,12 @@
     "loadFailed": "Die Einkaufsliste konnte nicht geladen werden.",
     "noList": "Wähle die Tage, für die du einkaufst, und erstelle die Liste.",
     "empty": "Nichts zu kaufen: Für diese Tage ist nichts geplant."
+  },
+  "importNotification": {
+    "channel": "Import-Benachrichtigungen",
+    "askTitle": "Benachrichtigen, wenn der Import fertig ist?",
+    "askMessage": "Foodie kann dir Bescheid geben, wenn das Rezept zur Prüfung bereit ist, auch wenn du die App verlässt. Du kannst das später in den Einstellungen ändern.",
+    "notNow": "Nicht jetzt",
+    "allow": "Weiter"
   }
 }
