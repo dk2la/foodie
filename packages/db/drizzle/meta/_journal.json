@@ -103,8 +103,15 @@
     {
       "idx": 14,
       "version": "7",
-      "when": 1796183455347,
-      "tag": "0014_import_jobs",
+      "when": 1796183231471,
+      "tag": "0014_favorites",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796208690229,
+      "tag": "0015_import_jobs",
       "breakpoints": true
     }
   ]

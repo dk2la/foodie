@@ -19,7 +19,7 @@ import { isUuid, need, requestLanguage } from "../recipes.js";
 import { matchProduct } from "../site-import/site-import.js";
 import type { ImportJobRunner, ImportQueue } from "./import-queue.js";
 
-// AI Import from pasted text (ADR 0035): the route stores an import job and enqueues it; the
+// AI Import from pasted text (ADR 0042): the route stores an import job and enqueues it; the
 // job asks the model for the Recipe in the User's UI language through the AI gateway, matches
 // its Ingredients to Products like Site Import, and saves an Import Draft for review.
 

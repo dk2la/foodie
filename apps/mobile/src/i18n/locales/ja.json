@@ -10,6 +10,16 @@
     "empty": "カタログはまだ空です。",
     "loadFailed": "カタログを読み込めませんでした。"
   },
+  "favorites": {
+    "title": "お気に入り",
+    "add": "お気に入りに追加",
+    "remove": "お気に入りから削除"
+  },
+  "search": {
+    "placeholder": "料理名や食材で検索",
+    "noResults": "見つかりませんでした",
+    "clear": "検索をクリア"
+  },
   "profile": {
     "language": "言語",
     "apiStatus": "API：{{status}}",
@@ -134,7 +144,8 @@
       "easy": "かんたん",
       "medium": "ふつう",
       "hard": "むずかしい"
-    }
+    },
+    "personal": "マイレシピ"
   },
   "recipeForm": {
     "title": "新しいレシピ",
@@ -170,6 +181,56 @@
     "addStep": "手順を追加",
     "sourceUrl": "元のレシピへのリンク",
     "sourceAuthor": "作者"
+  },
+  "import": {
+    "open": "インポート",
+    "title": "レシピをインポート",
+    "intro": "レシピページのリンクを貼り付けてください。保存する前にレシピを確認できます。",
+    "link": "リンク",
+    "start": "インポート",
+    "reading": "ページを読み込み中…",
+    "problem": {
+      "offline": "インポートにはインターネット接続が必要です。",
+      "invalid-link": "リンクではないようです。",
+      "unavailable": "ページを開けませんでした。リンクを確認してもう一度お試しください。",
+      "failed": "インポートに失敗しました。もう一度お試しください。",
+      "no-recipe": "このページにレシピが見つかりません"
+    },
+    "noRecipe": {
+      "offer": "このページにはレシピのマークアップがありません。AIインポートならレシピを読み取れます。",
+      "tryAi": "AIインポートを試す"
+    },
+    "ai": {
+      "title": "AIインポート",
+      "intro": "レシピを貼り付けてください：投稿、チャットの回答、メモなど。AIがあなたの言語のレシピにまとめ、確認できます。",
+      "introFromPage": "ページを開いてレシピのテキストをコピーし、ここに貼り付けてください。AIがあなたの言語のレシピにまとめ、確認できます。",
+      "placeholder": "ここにレシピのテキストを貼り付け",
+      "textLabel": "レシピのテキスト",
+      "start": "レシピを作成",
+      "processing": "レシピを読み取り中…最大1分ほどかかります。",
+      "noRecipe": "このテキストにレシピが見つかりませんでした。",
+      "failed": "AIインポートに失敗しました。もう一度お試しください。"
+    },
+    "pasteText": "レシピのテキストを貼り付ける"
+  },
+  "importDraft": {
+    "title": "レシピを確認",
+    "from": "出典: {{url}}",
+    "confirm": "マイレシピに保存",
+    "list": "インポート済み・確認待ち",
+    "untitled": "無題のレシピ",
+    "review": "確認する",
+    "notFound": "インポートしたレシピを読み込めませんでした。",
+    "unmatched": "食品が未設定の材料: {{count}}。それぞれ食品を選ぶか、自由入力のままにしてください。",
+    "unmatchedHint": "一致する食品がありません: リストから選ぶか、自由入力のままにしてください",
+    "sourceLine": "ページ上の表記: {{line}}",
+    "discard": "破棄",
+    "discarding": "破棄しています…",
+    "discardTitle": "インポートしたレシピを破棄しますか?",
+    "discardMessage": "マイレシピには保存されません。",
+    "discardConfirm": "破棄",
+    "discardFailed": "破棄できませんでした。もう一度お試しください。",
+    "fromText": "貼り付けたテキストから"
   },
   "recipeEdit": {
     "edit": "編集",
@@ -243,7 +304,8 @@
     "notCounted": "栄養に含まれていません：{{names}}",
     "noProduct": "食品が見つかりません",
     "noQuantity": "分量なし",
-    "noConversion": "グラムに換算できません"
+    "noConversion": "グラムに換算できません",
+    "shareLink": "リンクを共有"
   },
   "timerNotification": {
     "body": "ステップ{{number}}：時間です",
@@ -312,6 +374,12 @@
     "cameraDenied": "写真を撮るには、設定でカメラへのアクセスを許可してください。",
     "uploadFailed": "レシピは保存されましたが、写真をアップロードできませんでした。「編集」からもう一度お試しください。"
   },
+  "dailyNutrition": {
+    "title": "1日の栄養",
+    "inRecipe": "{{name}}（{{recipe}}）",
+    "notCounted": "計算に含まれていません：{{names}}",
+    "notLoaded": "オンラインで読み込むまで計算に含まれません：{{titles}}"
+  },
   "plan": {
     "today": "今日",
     "previousWeek": "前の週",
@@ -330,54 +398,17 @@
     "dinner": "夕食",
     "snack": "間食"
   },
-  "import": {
-    "open": "インポート",
-    "title": "レシピをインポート",
-    "intro": "レシピページのリンクを貼り付けてください。保存する前にレシピを確認できます。",
-    "link": "リンク",
-    "start": "インポート",
-    "reading": "ページを読み込み中…",
-    "problem": {
-      "offline": "インポートにはインターネット接続が必要です。",
-      "invalid-link": "リンクではないようです。",
-      "unavailable": "ページを開けませんでした。リンクを確認してもう一度お試しください。",
-      "failed": "インポートに失敗しました。もう一度お試しください。",
-      "no-recipe": "このページにレシピが見つかりません"
-    },
-    "noRecipe": {
-      "offer": "このページにはレシピのマークアップがありません。AIインポートならレシピを読み取れます。",
-      "tryAi": "AIインポートを試す"
-    },
-    "ai": {
-      "title": "AIインポート",
-      "intro": "レシピを貼り付けてください：投稿、チャットの回答、メモなど。AIがあなたの言語のレシピにまとめ、確認できます。",
-      "introFromPage": "ページを開いてレシピのテキストをコピーし、ここに貼り付けてください。AIがあなたの言語のレシピにまとめ、確認できます。",
-      "placeholder": "ここにレシピのテキストを貼り付け",
-      "textLabel": "レシピのテキスト",
-      "start": "レシピを作成",
-      "processing": "レシピを読み取り中…最大1分ほどかかります。",
-      "noRecipe": "このテキストにレシピが見つかりませんでした。",
-      "failed": "AIインポートに失敗しました。もう一度お試しください。"
-    },
-    "pasteText": "レシピのテキストを貼り付ける"
-  },
-  "importDraft": {
-    "title": "レシピを確認",
-    "from": "出典: {{url}}",
-    "confirm": "マイレシピに保存",
-    "list": "インポート済み・確認待ち",
-    "untitled": "無題のレシピ",
-    "review": "確認する",
-    "notFound": "インポートしたレシピを読み込めませんでした。",
-    "unmatched": "食品が未設定の材料: {{count}}。それぞれ食品を選ぶか、自由入力のままにしてください。",
-    "unmatchedHint": "一致する食品がありません: リストから選ぶか、自由入力のままにしてください",
-    "sourceLine": "ページ上の表記: {{line}}",
-    "discard": "破棄",
-    "discarding": "破棄しています…",
-    "discardTitle": "インポートしたレシピを破棄しますか?",
-    "discardMessage": "マイレシピには保存されません。",
-    "discardConfirm": "破棄",
-    "discardFailed": "破棄できませんでした。もう一度お試しください。",
-    "fromText": "貼り付けたテキストから"
+  "mealSlotsEdit": {
+    "title": "食事枠",
+    "name": "食事枠の名前",
+    "newPlaceholder": "新しい食事枠",
+    "add": "追加",
+    "moveUp": "上へ",
+    "moveDown": "下へ",
+    "remove": "{{slot}}を削除",
+    "hasPlannedMeals": "この食事枠の献立：{{count}}件。どうしますか？",
+    "moveTo": "{{slot}}に移動",
+    "deleteThem": "削除する",
+    "failed": "保存できませんでした。接続を確認して、もう一度お試しください。"
   }
 }

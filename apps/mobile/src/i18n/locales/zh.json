@@ -10,6 +10,16 @@
     "empty": "目录暂时为空。",
     "loadFailed": "无法加载目录。"
   },
+  "favorites": {
+    "title": "收藏",
+    "add": "添加到收藏",
+    "remove": "取消收藏"
+  },
+  "search": {
+    "placeholder": "按名称或食材搜索",
+    "noResults": "未找到结果",
+    "clear": "清除搜索"
+  },
   "profile": {
     "language": "语言",
     "apiStatus": "API：{{status}}",
@@ -134,7 +144,8 @@
       "easy": "简单",
       "medium": "中等",
       "hard": "困难"
-    }
+    },
+    "personal": "我的食谱"
   },
   "recipeForm": {
     "title": "新食谱",
@@ -170,6 +181,56 @@
     "addStep": "添加步骤",
     "sourceUrl": "原文链接",
     "sourceAuthor": "作者"
+  },
+  "import": {
+    "open": "导入",
+    "title": "导入食谱",
+    "intro": "粘贴食谱页面的链接。保存前你可以检查食谱。",
+    "link": "链接",
+    "start": "导入",
+    "reading": "正在读取页面…",
+    "problem": {
+      "offline": "导入需要网络连接。",
+      "invalid-link": "这看起来不是链接。",
+      "unavailable": "无法打开此页面。请检查链接后重试。",
+      "failed": "导入失败,请重试。",
+      "no-recipe": "此页面上未找到食谱"
+    },
+    "noRecipe": {
+      "offer": "此页面没有食谱标记。AI 导入可以改为读取其中的食谱。",
+      "tryAi": "试试 AI 导入"
+    },
+    "ai": {
+      "title": "AI 导入",
+      "intro": "粘贴一份食谱：帖子、聊天回答或你的笔记。AI 会把它整理成你所用语言的食谱，供你检查。",
+      "introFromPage": "打开该页面，复制食谱文字并粘贴到这里。AI 会把它整理成你所用语言的食谱，供你检查。",
+      "placeholder": "在此粘贴食谱文字",
+      "textLabel": "食谱文字",
+      "start": "创建食谱",
+      "processing": "正在读取食谱……最多可能需要一分钟。",
+      "noRecipe": "这段文字中没有找到食谱。",
+      "failed": "AI 导入失败，请重试。"
+    },
+    "pasteText": "改为粘贴食谱文字"
+  },
+  "importDraft": {
+    "title": "检查食谱",
+    "from": "来源:{{url}}",
+    "confirm": "保存到我的食谱",
+    "list": "已导入,等待检查",
+    "untitled": "未命名食谱",
+    "review": "检查",
+    "notFound": "无法加载导入的食谱。",
+    "unmatched": "未匹配食材的配料:{{count}} 个。请为每个选择食材,或保留为自由文本。",
+    "unmatchedHint": "没有匹配的食材:从列表中选择,或保留为自由文本",
+    "sourceLine": "页面原文:{{line}}",
+    "discard": "放弃",
+    "discarding": "正在放弃…",
+    "discardTitle": "放弃导入的食谱?",
+    "discardMessage": "它不会保存到你的食谱中。",
+    "discardConfirm": "放弃",
+    "discardFailed": "无法放弃,请重试。",
+    "fromText": "来自粘贴的文字"
   },
   "recipeEdit": {
     "edit": "编辑",
@@ -243,7 +304,8 @@
     "notCounted": "未计入营养：{{names}}",
     "noProduct": "未匹配食材",
     "noQuantity": "无用量",
-    "noConversion": "无法换算为克"
+    "noConversion": "无法换算为克",
+    "shareLink": "分享链接"
   },
   "timerNotification": {
     "body": "第 {{number}} 步：时间到",
@@ -312,6 +374,12 @@
     "cameraDenied": "请在设置中允许访问相机以拍照。",
     "uploadFailed": "菜谱已保存，但照片上传失败。请在“编辑”中重试。"
   },
+  "dailyNutrition": {
+    "title": "每日营养",
+    "inRecipe": "{{name}}（{{recipe}}）",
+    "notCounted": "未计入：{{names}}",
+    "notLoaded": "联网加载前未计入：{{titles}}"
+  },
   "plan": {
     "today": "今天",
     "previousWeek": "上一周",
@@ -330,54 +398,17 @@
     "dinner": "晚餐",
     "snack": "加餐"
   },
-  "import": {
-    "open": "导入",
-    "title": "导入食谱",
-    "intro": "粘贴食谱页面的链接。保存前你可以检查食谱。",
-    "link": "链接",
-    "start": "导入",
-    "reading": "正在读取页面…",
-    "problem": {
-      "offline": "导入需要网络连接。",
-      "invalid-link": "这看起来不是链接。",
-      "unavailable": "无法打开此页面。请检查链接后重试。",
-      "failed": "导入失败,请重试。",
-      "no-recipe": "此页面上未找到食谱"
-    },
-    "noRecipe": {
-      "offer": "此页面没有食谱标记。AI 导入可以改为读取其中的食谱。",
-      "tryAi": "试试 AI 导入"
-    },
-    "ai": {
-      "title": "AI 导入",
-      "intro": "粘贴一份食谱：帖子、聊天回答或你的笔记。AI 会把它整理成你所用语言的食谱，供你检查。",
-      "introFromPage": "打开该页面，复制食谱文字并粘贴到这里。AI 会把它整理成你所用语言的食谱，供你检查。",
-      "placeholder": "在此粘贴食谱文字",
-      "textLabel": "食谱文字",
-      "start": "创建食谱",
-      "processing": "正在读取食谱……最多可能需要一分钟。",
-      "noRecipe": "这段文字中没有找到食谱。",
-      "failed": "AI 导入失败，请重试。"
-    },
-    "pasteText": "改为粘贴食谱文字"
-  },
-  "importDraft": {
-    "title": "检查食谱",
-    "from": "来源:{{url}}",
-    "confirm": "保存到我的食谱",
-    "list": "已导入,等待检查",
-    "untitled": "未命名食谱",
-    "review": "检查",
-    "notFound": "无法加载导入的食谱。",
-    "unmatched": "未匹配食材的配料:{{count}} 个。请为每个选择食材,或保留为自由文本。",
-    "unmatchedHint": "没有匹配的食材:从列表中选择,或保留为自由文本",
-    "sourceLine": "页面原文:{{line}}",
-    "discard": "放弃",
-    "discarding": "正在放弃…",
-    "discardTitle": "放弃导入的食谱?",
-    "discardMessage": "它不会保存到你的食谱中。",
-    "discardConfirm": "放弃",
-    "discardFailed": "无法放弃,请重试。",
-    "fromText": "来自粘贴的文字"
+  "mealSlotsEdit": {
+    "title": "餐次",
+    "name": "餐次名称",
+    "newPlaceholder": "新餐次",
+    "add": "添加",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "删除{{slot}}",
+    "hasPlannedMeals": "此餐次中有 {{count}} 个计划餐。如何处理？",
+    "moveTo": "移到{{slot}}",
+    "deleteThem": "删除它们",
+    "failed": "保存失败。请检查网络后重试。"
   }
 }

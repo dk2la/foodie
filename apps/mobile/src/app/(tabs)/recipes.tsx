@@ -1,18 +1,43 @@
+import type { RecipeSummary } from "@foodie/shared";
 import { Image } from "expo-image";
 import { Link, useRouter } from "expo-router";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, SectionList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FavoriteButton } from "@/components/favorite-button";
 import { Button } from "@/components/form-fields";
+import { SearchField } from "@/components/search-field";
+import { useFavorites } from "@/lib/favorites";
 import { useImportDrafts } from "@/lib/imports";
 import { minutesOf } from "@/lib/recipe-card";
 import { useRecipes } from "@/lib/recipes";
+import { useDebounced } from "@/lib/use-debounced";
 
-/** The Household's Personal Recipes, with Import Drafts awaiting review on top. */
+const SEARCH_DEBOUNCE_MS = 300;
+
+type Section = { key: "favorites" | "personal"; data: RecipeSummary[] };
+
+/**
+ * The Household's Favorites and Personal Recipes, with Import Drafts awaiting review on top;
+ * search finds Personal Recipes by title and Product.
+ */
 export default function RecipesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const recipes = useRecipes();
+  const [search, setSearch] = useState("");
+  const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
+  const searching = query.trim() !== "";
+  const recipes = useRecipes(query);
+  const favorites = useFavorites();
+
+  // Favorites show when there are some and no search; Personal Recipes always, with a hint when empty.
+  const sections: Section[] = [
+    ...(!searching && favorites.data?.length
+      ? [{ key: "favorites" as const, data: favorites.data }]
+      : []),
+    { key: "personal", data: recipes.data ?? [] },
+  ];
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-black">
@@ -29,6 +54,7 @@ export default function RecipesScreen() {
           <Button title={t("recipes.new")} onPress={() => router.push("/recipes/new")} />
         </View>
       </View>
+      <SearchField value={search} onChange={setSearch} />
       {recipes.isPending ? (
         <ActivityIndicator className="mt-8" />
       ) : recipes.isError ? (
@@ -41,52 +67,82 @@ export default function RecipesScreen() {
           />
         </View>
       ) : (
-        <FlatList
-          data={recipes.data}
+        <SectionList
+          sections={sections}
           keyExtractor={(r) => r.id}
-          refreshing={recipes.isRefetching}
-          onRefresh={() => recipes.refetch()}
-          contentContainerClassName="gap-2 px-4 pb-8"
-          ListHeaderComponent={<ImportDrafts />}
-          ListEmptyComponent={
-            <Text className="mt-8 text-center text-base text-neutral-500">
-              {t("recipes.empty")}
-            </Text>
-          }
-          renderItem={({ item }) => {
-            const minutes = minutesOf(item);
-            return (
-              <Link href={{ pathname: "/recipes/[id]", params: { id: item.id } }} asChild>
-                <Pressable className="flex-row items-center gap-3 rounded-2xl border border-neutral-200 p-3 dark:border-neutral-800">
-                  {item.photo ? (
-                    <Image
-                      source={{ uri: item.photo.small }}
-                      contentFit="cover"
-                      cachePolicy="memory-disk"
-                      recyclingKey={item.id}
-                      style={{ width: 64, height: 64, borderRadius: 12 }}
-                    />
-                  ) : null}
-                  <View className="flex-1 gap-1">
-                    <Text className="text-lg font-medium text-black dark:text-white">
-                      {item.title}
-                    </Text>
-                    <Text className="text-sm text-neutral-500">
-                      {[
-                        t("recipes.servings", { count: item.servings }),
-                        minutes !== null ? t("recipes.minutes", { count: minutes }) : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Text>
-                  </View>
-                </Pressable>
-              </Link>
-            );
+          refreshing={recipes.isRefetching || favorites.isRefetching}
+          onRefresh={() => {
+            void recipes.refetch();
+            void favorites.refetch();
           }}
+          stickySectionHeadersEnabled={false}
+          ListHeaderComponent={searching ? undefined : <ImportDrafts />}
+          contentContainerClassName="gap-2 px-4 pb-8"
+          renderSectionHeader={({ section }) => (
+            <Text className="pt-2 text-xl font-semibold text-black dark:text-white">
+              {t(section.key === "favorites" ? "favorites.title" : "recipes.personal")}
+            </Text>
+          )}
+          renderSectionFooter={({ section }) =>
+            section.key === "personal" && !section.data.length ? (
+              <Text className="mt-4 text-center text-base text-neutral-500">
+                {searching ? t("search.noResults") : t("recipes.empty")}
+              </Text>
+            ) : null
+          }
+          renderItem={({ item, section }) =>
+            section.key === "favorites" ? (
+              <RecipeRow recipe={item} pathname="/catalog/[id]">
+                <FavoriteButton recipe={item} />
+              </RecipeRow>
+            ) : (
+              <RecipeRow recipe={item} pathname="/recipes/[id]" />
+            )
+          }
         />
       )}
     </SafeAreaView>
+  );
+}
+
+function RecipeRow({
+  recipe,
+  pathname,
+  children,
+}: {
+  recipe: RecipeSummary;
+  pathname: "/recipes/[id]" | "/catalog/[id]";
+  /** Trailing action. */
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const minutes = minutesOf(recipe);
+  return (
+    <Link href={{ pathname, params: { id: recipe.id } }} asChild>
+      <Pressable className="flex-row items-center gap-3 rounded-2xl border border-neutral-200 p-3 dark:border-neutral-800">
+        {recipe.photo ? (
+          <Image
+            source={{ uri: recipe.photo.small }}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            recyclingKey={recipe.id}
+            style={{ width: 64, height: 64, borderRadius: 12 }}
+          />
+        ) : null}
+        <View className="flex-1 gap-1">
+          <Text className="text-lg font-medium text-black dark:text-white">{recipe.title}</Text>
+          <Text className="text-sm text-neutral-500">
+            {[
+              t("recipes.servings", { count: recipe.servings }),
+              minutes !== null ? t("recipes.minutes", { count: minutes }) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
+        </View>
+        {children}
+      </Pressable>
+    </Link>
   );
 }
 

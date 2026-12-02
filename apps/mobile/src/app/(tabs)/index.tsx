@@ -2,28 +2,36 @@ import type { RecipeSummary } from "@foodie/shared";
 import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FavoriteButton } from "@/components/favorite-button";
 import { Button } from "@/components/form-fields";
+import { SearchField } from "@/components/search-field";
 import { useCatalog } from "@/lib/catalog";
 import { minutesOf } from "@/lib/recipe-card";
+import { useDebounced } from "@/lib/use-debounced";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 /** Shown until Catalog Recipes have photos: a soft neutral blur. */
 const PHOTO_PLACEHOLDER = { blurhash: "L5H2EC=PM+yV0g-mq.wG9c010J}I" };
 
-/** The Catalog tab: Catalog Recipes in the UI language, loaded a page at a time. */
+/** The Catalog tab: Catalog Recipes in the UI language, loaded a page at a time, searchable. */
 export default function CatalogScreen() {
   const { t } = useTranslation();
-  const catalog = useCatalog();
+  const [search, setSearch] = useState("");
+  const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
+  const catalog = useCatalog(query);
   const recipes = catalog.data?.pages.flatMap((p) => p.recipes) ?? [];
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-black">
-      {/* Search and filters will go here. */}
       <Text className="px-4 py-3 text-3xl font-semibold text-black dark:text-white">
         {t("tabs.catalog")}
       </Text>
+      <SearchField value={search} onChange={setSearch} />
       {catalog.isPending ? (
         <ActivityIndicator className="mt-8" />
       ) : catalog.isError ? (
@@ -49,7 +57,7 @@ export default function CatalogScreen() {
           contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 32 }}
           ListEmptyComponent={
             <Text className="mt-8 text-center text-base text-neutral-500">
-              {t("catalog.empty")}
+              {query.trim() ? t("search.noResults") : t("catalog.empty")}
             </Text>
           }
           ListFooterComponent={
@@ -68,13 +76,20 @@ function CatalogTile({ recipe }: { recipe: RecipeSummary }) {
   return (
     <Link href={{ pathname: "/catalog/[id]", params: { id: recipe.id } }} asChild>
       <Pressable className="m-1 flex-1 gap-2 pb-3">
-        <Image
-          // Photos come later; until then every tile shows the placeholder.
-          source={null}
-          placeholder={PHOTO_PLACEHOLDER}
-          contentFit="cover"
-          style={{ aspectRatio: 4 / 3, borderRadius: 16 }}
-        />
+        <View>
+          <Image
+            // Photos come later; until then every tile shows the placeholder.
+            source={null}
+            placeholder={PHOTO_PLACEHOLDER}
+            contentFit="cover"
+            style={{ aspectRatio: 4 / 3, borderRadius: 16 }}
+          />
+          <FavoriteButton
+            recipe={recipe}
+            size={20}
+            className="absolute right-2 top-2 rounded-full bg-white/80 p-1.5 dark:bg-black/60"
+          />
+        </View>
         <Text numberOfLines={2} className="text-base font-medium text-black dark:text-white">
           {recipe.title}
         </Text>

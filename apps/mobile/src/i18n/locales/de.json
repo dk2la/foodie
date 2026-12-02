@@ -10,6 +10,16 @@
     "empty": "Der Katalog ist noch leer.",
     "loadFailed": "Der Katalog konnte nicht geladen werden."
   },
+  "favorites": {
+    "title": "Favoriten",
+    "add": "Zu Favoriten hinzufügen",
+    "remove": "Aus Favoriten entfernen"
+  },
+  "search": {
+    "placeholder": "Nach Titel oder Produkt suchen",
+    "noResults": "Nichts gefunden",
+    "clear": "Suche löschen"
+  },
   "profile": {
     "language": "Sprache",
     "apiStatus": "API: {{status}}",
@@ -134,7 +144,8 @@
       "easy": "Einfach",
       "medium": "Mittel",
       "hard": "Schwer"
-    }
+    },
+    "personal": "Meine Rezepte"
   },
   "recipeForm": {
     "title": "Neues Rezept",
@@ -170,6 +181,56 @@
     "addStep": "Schritt hinzufügen",
     "sourceUrl": "Link zum Original",
     "sourceAuthor": "Autor"
+  },
+  "import": {
+    "open": "Import",
+    "title": "Rezept importieren",
+    "intro": "Füge einen Link zu einer Rezeptseite ein. Du prüfst das Rezept, bevor es gespeichert wird.",
+    "link": "Link",
+    "start": "Importieren",
+    "reading": "Seite wird gelesen…",
+    "problem": {
+      "offline": "Für den Import ist eine Internetverbindung nötig.",
+      "invalid-link": "Das sieht nicht nach einem Link aus.",
+      "unavailable": "Die Seite konnte nicht geöffnet werden. Prüfe den Link und versuche es erneut.",
+      "failed": "Import fehlgeschlagen. Versuche es erneut.",
+      "no-recipe": "Auf dieser Seite wurde kein Rezept gefunden"
+    },
+    "noRecipe": {
+      "offer": "Diese Seite hat keine Rezept-Auszeichnung. Der KI-Import kann das Rezept stattdessen lesen.",
+      "tryAi": "KI-Import ausprobieren"
+    },
+    "ai": {
+      "title": "KI-Import",
+      "intro": "Füge ein Rezept ein: einen Post, eine Chat-Antwort oder deine Notizen. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
+      "introFromPage": "Öffne die Seite, kopiere den Rezepttext und füge ihn hier ein. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
+      "placeholder": "Rezepttext hier einfügen",
+      "textLabel": "Rezepttext",
+      "start": "Rezept erstellen",
+      "processing": "Rezept wird gelesen … Das kann bis zu einer Minute dauern.",
+      "noRecipe": "In diesem Text wurde kein Rezept gefunden.",
+      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal."
+    },
+    "pasteText": "Stattdessen Rezepttext einfügen"
+  },
+  "importDraft": {
+    "title": "Rezept prüfen",
+    "from": "Von {{url}}",
+    "confirm": "In meine Rezepte speichern",
+    "list": "Importiert, wartet auf Prüfung",
+    "untitled": "Rezept ohne Titel",
+    "review": "Prüfen",
+    "notFound": "Das importierte Rezept konnte nicht geladen werden.",
+    "unmatched": "Zutaten ohne Produkt: {{count}}. Wähle für jede ein Produkt oder behalte sie als Freitext.",
+    "unmatchedHint": "Kein Produkt gefunden: wähle eines aus der Liste oder behalte den Freitext",
+    "sourceLine": "Auf der Seite: {{line}}",
+    "discard": "Verwerfen",
+    "discarding": "Wird verworfen…",
+    "discardTitle": "Importiertes Rezept verwerfen?",
+    "discardMessage": "Es wird nicht in deinen Rezepten gespeichert.",
+    "discardConfirm": "Verwerfen",
+    "discardFailed": "Verwerfen fehlgeschlagen. Versuche es erneut.",
+    "fromText": "Aus eingefügtem Text"
   },
   "recipeEdit": {
     "edit": "Bearbeiten",
@@ -243,7 +304,8 @@
     "notCounted": "Nicht in den Nährwerten: {{names}}",
     "noProduct": "kein Produkt zugeordnet",
     "noQuantity": "ohne Menge",
-    "noConversion": "nicht in Gramm umrechenbar"
+    "noConversion": "nicht in Gramm umrechenbar",
+    "shareLink": "Link teilen"
   },
   "timerNotification": {
     "body": "Schritt {{number}}: Zeit ist um",
@@ -312,6 +374,12 @@
     "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
     "uploadFailed": "Das Rezept ist gespeichert, aber das Foto konnte nicht hochgeladen werden. Versuche es über Bearbeiten erneut."
   },
+  "dailyNutrition": {
+    "title": "Tagesnährwerte",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "Nicht mitgezählt: {{names}}",
+    "notLoaded": "Nicht mitgezählt, bis online geladen: {{titles}}"
+  },
   "plan": {
     "today": "Heute",
     "previousWeek": "Vorherige Woche",
@@ -330,54 +398,17 @@
     "dinner": "Abendessen",
     "snack": "Snack"
   },
-  "import": {
-    "open": "Import",
-    "title": "Rezept importieren",
-    "intro": "Füge einen Link zu einer Rezeptseite ein. Du prüfst das Rezept, bevor es gespeichert wird.",
-    "link": "Link",
-    "start": "Importieren",
-    "reading": "Seite wird gelesen…",
-    "problem": {
-      "offline": "Für den Import ist eine Internetverbindung nötig.",
-      "invalid-link": "Das sieht nicht nach einem Link aus.",
-      "unavailable": "Die Seite konnte nicht geöffnet werden. Prüfe den Link und versuche es erneut.",
-      "failed": "Import fehlgeschlagen. Versuche es erneut.",
-      "no-recipe": "Auf dieser Seite wurde kein Rezept gefunden"
-    },
-    "noRecipe": {
-      "offer": "Diese Seite hat keine Rezept-Auszeichnung. Der KI-Import kann das Rezept stattdessen lesen.",
-      "tryAi": "KI-Import ausprobieren"
-    },
-    "ai": {
-      "title": "KI-Import",
-      "intro": "Füge ein Rezept ein: einen Post, eine Chat-Antwort oder deine Notizen. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
-      "introFromPage": "Öffne die Seite, kopiere den Rezepttext und füge ihn hier ein. Die KI macht daraus ein Rezept in deiner Sprache, das du prüfst.",
-      "placeholder": "Rezepttext hier einfügen",
-      "textLabel": "Rezepttext",
-      "start": "Rezept erstellen",
-      "processing": "Rezept wird gelesen … Das kann bis zu einer Minute dauern.",
-      "noRecipe": "In diesem Text wurde kein Rezept gefunden.",
-      "failed": "KI-Import fehlgeschlagen. Versuch es noch einmal."
-    },
-    "pasteText": "Stattdessen Rezepttext einfügen"
-  },
-  "importDraft": {
-    "title": "Rezept prüfen",
-    "from": "Von {{url}}",
-    "confirm": "In meine Rezepte speichern",
-    "list": "Importiert, wartet auf Prüfung",
-    "untitled": "Rezept ohne Titel",
-    "review": "Prüfen",
-    "notFound": "Das importierte Rezept konnte nicht geladen werden.",
-    "unmatched": "Zutaten ohne Produkt: {{count}}. Wähle für jede ein Produkt oder behalte sie als Freitext.",
-    "unmatchedHint": "Kein Produkt gefunden: wähle eines aus der Liste oder behalte den Freitext",
-    "sourceLine": "Auf der Seite: {{line}}",
-    "discard": "Verwerfen",
-    "discarding": "Wird verworfen…",
-    "discardTitle": "Importiertes Rezept verwerfen?",
-    "discardMessage": "Es wird nicht in deinen Rezepten gespeichert.",
-    "discardConfirm": "Verwerfen",
-    "discardFailed": "Verwerfen fehlgeschlagen. Versuche es erneut.",
-    "fromText": "Aus eingefügtem Text"
+  "mealSlotsEdit": {
+    "title": "Mahlzeiten",
+    "name": "Name der Mahlzeit",
+    "newPlaceholder": "Neue Mahlzeit",
+    "add": "Hinzufügen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "remove": "{{slot}} entfernen",
+    "hasPlannedMeals": "Geplante Gerichte in dieser Mahlzeit: {{count}}. Was soll mit ihnen passieren?",
+    "moveTo": "Nach „{{slot}}“ verschieben",
+    "deleteThem": "Löschen",
+    "failed": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
   }
 }

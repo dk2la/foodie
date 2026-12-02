@@ -1,11 +1,20 @@
-import { schema } from "@foodie/db";
+import {
+  importProductNames,
+  importProducts,
+  readProductNames,
+  readProductSeed,
+  schema,
+} from "@foodie/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { addCatalogRecipes } from "./catalog.js";
-import { CATALOG_SEED } from "./catalog-seed.js";
+import { readCatalogSeed } from "./catalog-seed.js";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
 const api = createTestApi();
+
+/** The same four hand-written Catalog Recipes catalog.test.ts adds to the shared test database. */
+const CATALOG_SEED = (await readCatalogSeed()).slice(0, 4);
 
 describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
   async function newHousehold() {
@@ -97,6 +106,7 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
         servings: 3,
         totalMinutes: null,
         isCatalog: false,
+        ingredients: [{ name: "Oats", quantity: null, product: null }],
       },
     });
     expect((await mealPlan(client, "2026-11-30", "2026-12-06")).plannedMeals).toEqual([created]);
@@ -216,6 +226,10 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
   it("plans a Catalog Recipe, titled in the UI language", async () => {
     const [shakshuka] = CATALOG_SEED;
     if (!shakshuka) throw new Error("the catalog seed is empty");
+    // Products first: the test files share a database, and the first add of the catalog
+    // matches its Ingredients to Products for every file.
+    await importProducts(api.db, await readProductSeed());
+    await importProductNames(api.db, await readProductNames());
     await addCatalogRecipes(api.db, CATALOG_SEED);
     const { client } = await newHousehold();
     const mealSlots = await slots(client);
@@ -239,6 +253,75 @@ describe.skipIf(!testDatabaseUrl)("Meal Plan (real Postgres)", () => {
     );
     if (inRussian.status !== 200) throw new Error(`Listing failed: ${inRussian.status}`);
     expect((await inRussian.json()).plannedMeals.map((m) => m.recipe.title)).toEqual(["Шакшука"]);
+  }, 120_000);
+
+  it("sends each planned Recipe's Ingredients with Product facts for Daily Nutrition", async () => {
+    const [oats] = await api.db
+      .insert(schema.products)
+      .values({
+        // Unique, so Product searches in other tests don't find it.
+        name: `Planned oats ${crypto.randomUUID()}`,
+        source: "foundation",
+        caloriesPer100g: 380,
+        proteinPer100g: 13,
+        fatPer100g: 7,
+        carbsPer100g: 68,
+      })
+      .returning({ id: schema.products.id });
+    if (!oats) throw new Error("inserting a Product failed");
+    await api.db
+      .insert(schema.productNames)
+      .values({ productId: oats.id, language: "ru", name: "Овсянка" });
+    const { client } = await newHousehold();
+    const created = await client.recipes.$post({
+      json: {
+        title: "Porridge",
+        servings: 2,
+        ingredientGroups: [
+          {
+            name: "Base",
+            ingredients: [
+              {
+                key: "oats",
+                name: "Rolled oats",
+                productId: oats.id,
+                quantity: { amount: 200, unit: "g" },
+              },
+            ],
+          },
+          { name: "Top", ingredients: [{ key: "salt", name: "Salt", quantity: null }] },
+        ],
+        steps: [{ text: "Cook the oats." }],
+      },
+    });
+    if (created.status !== 201) throw new Error(`Creating a recipe failed: ${created.status}`);
+    const recipeId = (await created.json()).id;
+    const mealSlots = await slots(client);
+    await addPlannedMeal(client, { date: "2026-12-02", mealSlotId: mealSlots[0].id, recipeId });
+
+    const res = await client["meal-plan"].$get(
+      { query: { from: "2026-12-02", to: "2026-12-02" } },
+      { headers: { "Accept-Language": "ru" } },
+    );
+
+    if (res.status !== 200) throw new Error(`Listing failed: ${res.status}`);
+    expect((await res.json()).plannedMeals[0]?.recipe.ingredients).toEqual([
+      {
+        name: "Rolled oats",
+        quantity: { amount: 200, unit: "g" },
+        product: {
+          id: oats.id,
+          name: "Овсянка",
+          caloriesPer100g: 380,
+          proteinPer100g: 13,
+          fatPer100g: 7,
+          carbsPer100g: 68,
+          pieceWeightG: null,
+          densityGPerMl: null,
+        },
+      },
+      { name: "Salt", quantity: null, product: null },
+    ]);
   });
 
   it("drops a Planned Meal when its Recipe is deleted", async () => {

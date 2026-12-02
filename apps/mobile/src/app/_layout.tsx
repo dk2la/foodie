@@ -1,5 +1,7 @@
 import "../global.css";
 import "@/i18n";
+// Registers the Favorite toggle before the offline queue is restored.
+import "@/lib/favorites";
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -10,6 +12,9 @@ import "@/lib/meal-plan";
 import { OfflineQueryProvider } from "@/lib/offline";
 import { withErrorReporting } from "../lib/observability";
 import { useGuestSession } from "../lib/use-me";
+
+// A screen opened from a link (a Recipe Link) sits on top of the tabs, so Back leads into the app.
+export const unstable_settings = { anchor: "(tabs)" };
 
 function RootLayout() {
   return (

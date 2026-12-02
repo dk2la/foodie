@@ -10,6 +10,16 @@
     "empty": "O catálogo está vazio por enquanto.",
     "loadFailed": "Não foi possível carregar o catálogo."
   },
+  "favorites": {
+    "title": "Favoritos",
+    "add": "Adicionar aos favoritos",
+    "remove": "Remover dos favoritos"
+  },
+  "search": {
+    "placeholder": "Pesquisar por título ou produto",
+    "noResults": "Nada encontrado",
+    "clear": "Limpar pesquisa"
+  },
   "profile": {
     "language": "Idioma",
     "apiStatus": "API: {{status}}",
@@ -134,7 +144,8 @@
       "easy": "Fácil",
       "medium": "Média",
       "hard": "Difícil"
-    }
+    },
+    "personal": "Minhas receitas"
   },
   "recipeForm": {
     "title": "Nova receita",
@@ -170,6 +181,56 @@
     "addStep": "Adicionar passo",
     "sourceUrl": "Link para o original",
     "sourceAuthor": "Autor"
+  },
+  "import": {
+    "open": "Importar",
+    "title": "Importar uma receita",
+    "intro": "Cole o link de uma página de receita. Você revisará a receita antes de salvá-la.",
+    "link": "Link",
+    "start": "Importar",
+    "reading": "Lendo a página…",
+    "problem": {
+      "offline": "A importação precisa de conexão com a internet.",
+      "invalid-link": "Isso não parece um link.",
+      "unavailable": "Não foi possível abrir a página. Verifique o link e tente novamente.",
+      "failed": "A importação falhou. Tente novamente.",
+      "no-recipe": "Nenhuma receita encontrada nesta página"
+    },
+    "noRecipe": {
+      "offer": "Esta página não tem marcação de receita. A importação com IA pode ler a receita.",
+      "tryAi": "Tentar a importação com IA"
+    },
+    "ai": {
+      "title": "Importação com IA",
+      "intro": "Cole uma receita: um post, uma resposta de chat ou suas anotações. A IA vai transformá-la em uma receita no seu idioma para você conferir.",
+      "introFromPage": "Abra a página, copie o texto da receita e cole aqui. A IA vai transformá-la em uma receita no seu idioma para você conferir.",
+      "placeholder": "Cole aqui o texto da receita",
+      "textLabel": "Texto da receita",
+      "start": "Criar receita",
+      "processing": "Lendo a receita… Isso pode levar até um minuto.",
+      "noRecipe": "Não encontramos uma receita neste texto.",
+      "failed": "A importação com IA falhou. Tente novamente."
+    },
+    "pasteText": "Colar o texto de uma receita"
+  },
+  "importDraft": {
+    "title": "Revise a receita",
+    "from": "De {{url}}",
+    "confirm": "Salvar nas minhas receitas",
+    "list": "Importadas, aguardando revisão",
+    "untitled": "Receita sem título",
+    "review": "Revisar",
+    "notFound": "Não foi possível carregar a receita importada.",
+    "unmatched": "Ingredientes sem produto: {{count}}. Escolha um produto para cada um ou mantenha como texto livre.",
+    "unmatchedHint": "Nenhum produto encontrado: escolha um da lista ou mantenha o texto livre",
+    "sourceLine": "Na página: {{line}}",
+    "discard": "Descartar",
+    "discarding": "Descartando…",
+    "discardTitle": "Descartar a receita importada?",
+    "discardMessage": "Ela não será salva nas suas receitas.",
+    "discardConfirm": "Descartar",
+    "discardFailed": "Não foi possível descartar. Tente novamente.",
+    "fromText": "De texto colado"
   },
   "recipeEdit": {
     "edit": "Editar",
@@ -243,7 +304,8 @@
     "notCounted": "Não incluído na nutrição: {{names}}",
     "noProduct": "sem produto associado",
     "noQuantity": "sem quantidade",
-    "noConversion": "não dá para converter em gramas"
+    "noConversion": "não dá para converter em gramas",
+    "shareLink": "Compartilhar link"
   },
   "timerNotification": {
     "body": "Passo {{number}}: o tempo acabou",
@@ -312,6 +374,12 @@
     "cameraDenied": "Permita o acesso à câmera nos Ajustes para tirar uma foto.",
     "uploadFailed": "A receita foi salva, mas não foi possível enviar a foto. Tente de novo em Editar."
   },
+  "dailyNutrition": {
+    "title": "Nutrição do dia",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "Não contado: {{names}}",
+    "notLoaded": "Não contado até carregar online: {{titles}}"
+  },
   "plan": {
     "today": "Hoje",
     "previousWeek": "Semana anterior",
@@ -330,54 +398,17 @@
     "dinner": "Jantar",
     "snack": "Lanche"
   },
-  "import": {
-    "open": "Importar",
-    "title": "Importar uma receita",
-    "intro": "Cole o link de uma página de receita. Você revisará a receita antes de salvá-la.",
-    "link": "Link",
-    "start": "Importar",
-    "reading": "Lendo a página…",
-    "problem": {
-      "offline": "A importação precisa de conexão com a internet.",
-      "invalid-link": "Isso não parece um link.",
-      "unavailable": "Não foi possível abrir a página. Verifique o link e tente novamente.",
-      "failed": "A importação falhou. Tente novamente.",
-      "no-recipe": "Nenhuma receita encontrada nesta página"
-    },
-    "noRecipe": {
-      "offer": "Esta página não tem marcação de receita. A importação com IA pode ler a receita.",
-      "tryAi": "Tentar a importação com IA"
-    },
-    "ai": {
-      "title": "Importação com IA",
-      "intro": "Cole uma receita: um post, uma resposta de chat ou suas anotações. A IA vai transformá-la em uma receita no seu idioma para você conferir.",
-      "introFromPage": "Abra a página, copie o texto da receita e cole aqui. A IA vai transformá-la em uma receita no seu idioma para você conferir.",
-      "placeholder": "Cole aqui o texto da receita",
-      "textLabel": "Texto da receita",
-      "start": "Criar receita",
-      "processing": "Lendo a receita… Isso pode levar até um minuto.",
-      "noRecipe": "Não encontramos uma receita neste texto.",
-      "failed": "A importação com IA falhou. Tente novamente."
-    },
-    "pasteText": "Colar o texto de uma receita"
-  },
-  "importDraft": {
-    "title": "Revise a receita",
-    "from": "De {{url}}",
-    "confirm": "Salvar nas minhas receitas",
-    "list": "Importadas, aguardando revisão",
-    "untitled": "Receita sem título",
-    "review": "Revisar",
-    "notFound": "Não foi possível carregar a receita importada.",
-    "unmatched": "Ingredientes sem produto: {{count}}. Escolha um produto para cada um ou mantenha como texto livre.",
-    "unmatchedHint": "Nenhum produto encontrado: escolha um da lista ou mantenha o texto livre",
-    "sourceLine": "Na página: {{line}}",
-    "discard": "Descartar",
-    "discarding": "Descartando…",
-    "discardTitle": "Descartar a receita importada?",
-    "discardMessage": "Ela não será salva nas suas receitas.",
-    "discardConfirm": "Descartar",
-    "discardFailed": "Não foi possível descartar. Tente novamente.",
-    "fromText": "De texto colado"
+  "mealSlotsEdit": {
+    "title": "Refeições",
+    "name": "Nome da refeição",
+    "newPlaceholder": "Nova refeição",
+    "add": "Adicionar",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "remove": "Remover {{slot}}",
+    "hasPlannedMeals": "Pratos planejados nesta refeição: {{count}}. O que fazer com eles?",
+    "moveTo": "Mover para {{slot}}",
+    "deleteThem": "Excluí-los",
+    "failed": "Não foi possível salvar. Verifique a conexão e tente novamente."
   }
 }

@@ -78,6 +78,10 @@ _Avoid_: Macros, KBZhU (in code)
 Where a Recipe came from: a link to the original and its author.
 _Avoid_: Origin, attribution
 
+**Recipe Link**:
+A web address of a Catalog Recipe that a user shares. Opens the Recipe in the app when it is installed, otherwise a page with its title and store links.
+_Avoid_: Deep link, share URL
+
 **Cooking Mode**:
 Step-by-step walkthrough of a Recipe while cooking.
 
@@ -105,7 +109,7 @@ The Household's calendar: what will be cooked and when.
 _Avoid_: Menu, diet, schedule
 
 **Meal Slot**:
-A named meal of the day, e.g. "breakfast". A Household can rename, add, and remove them.
+A named meal of the day, e.g. "breakfast". A Household can rename, add, reorder, and remove them.
 _Avoid_: Meal, meal type
 
 **Planned Meal**:
