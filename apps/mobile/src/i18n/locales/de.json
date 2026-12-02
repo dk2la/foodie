@@ -4,6 +4,7 @@
     "recipes": "Rezepte",
     "plan": "Plan",
     "shopping": "Einkauf",
+    "nutritionist": "Ernährungsberater",
     "profile": "Profil"
   },
   "catalog": {
@@ -432,5 +433,21 @@
     "moveTo": "Nach „{{slot}}“ verschieben",
     "deleteThem": "Löschen",
     "failed": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "nutritionist": {
+    "new": "Neu",
+    "newTitle": "Neues Gespräch",
+    "empty": "Noch keine Gespräche. Frag den Ernährungsberater zu Ernährung, deinem Ziel oder Mahlzeiten.",
+    "intro": "Frag zu Ernährung, deinem Ziel, Rezepten oder Ideen für Mahlzeiten.",
+    "offline": "Der Ernährungsberater braucht eine Internetverbindung.",
+    "loadFailed": "Gespräche konnten nicht geladen werden.",
+    "placeholder": "Nachricht an den Ernährungsberater",
+    "send": "Senden",
+    "rename": "Umbenennen",
+    "save": "Speichern",
+    "deleteTitle": "Dieses Gespräch löschen?",
+    "deleteMessage": "Seine Nachrichten werden endgültig gelöscht.",
+    "actionFailed": "Das hat nicht geklappt. Bitte versuch es erneut.",
+    "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut."
   }
 }

@@ -4,6 +4,7 @@
     "recipes": "Recetas",
     "plan": "Plan",
     "shopping": "Compras",
+    "nutritionist": "Nutricionista",
     "profile": "Perfil"
   },
   "catalog": {
@@ -432,5 +433,21 @@
     "moveTo": "Mover a {{slot}}",
     "deleteThem": "Eliminarlos",
     "failed": "No se pudo guardar. Comprueba la conexión e inténtalo de nuevo."
+  },
+  "nutritionist": {
+    "new": "Nueva",
+    "newTitle": "Nueva conversación",
+    "empty": "Aún no hay conversaciones. Pregunta al nutricionista sobre alimentación, tu objetivo o comidas.",
+    "intro": "Pregunta sobre alimentación, tu objetivo, recetas o ideas de comidas.",
+    "offline": "El nutricionista necesita conexión a internet.",
+    "loadFailed": "No se pudieron cargar las conversaciones.",
+    "placeholder": "Escribe al nutricionista",
+    "send": "Enviar",
+    "rename": "Renombrar",
+    "save": "Guardar",
+    "deleteTitle": "¿Eliminar esta conversación?",
+    "deleteMessage": "Sus mensajes se eliminarán para siempre.",
+    "actionFailed": "No funcionó. Inténtalo de nuevo.",
+    "replyFailed": "El nutricionista no pudo responder. Inténtalo de nuevo."
   }
 }

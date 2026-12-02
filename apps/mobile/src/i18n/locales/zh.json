@@ -4,6 +4,7 @@
     "recipes": "我的菜谱",
     "plan": "计划",
     "shopping": "购物",
+    "nutritionist": "营养师",
     "profile": "我的"
   },
   "catalog": {
@@ -432,5 +433,21 @@
     "moveTo": "移到{{slot}}",
     "deleteThem": "删除它们",
     "failed": "保存失败。请检查网络后重试。"
+  },
+  "nutritionist": {
+    "new": "新建",
+    "newTitle": "新对话",
+    "empty": "还没有对话。向营养师询问营养、你的目标或餐食。",
+    "intro": "询问营养、你的目标、食谱或餐食灵感。",
+    "offline": "营养师需要网络连接。",
+    "loadFailed": "无法加载对话。",
+    "placeholder": "给营养师发消息",
+    "send": "发送",
+    "rename": "重命名",
+    "save": "保存",
+    "deleteTitle": "删除此对话？",
+    "deleteMessage": "其中的消息将被永久删除。",
+    "actionFailed": "操作失败，请重试。",
+    "replyFailed": "营养师无法回复，请重试。"
   }
 }

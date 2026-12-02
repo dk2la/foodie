@@ -3,7 +3,7 @@ import { LANGUAGES, type Language } from "@foodie/shared";
 import { z } from "zod";
 import type { CatalogRecipeSeed, CatalogTranslationSeed } from "./catalog.js";
 import type { Ask } from "./catalog-generation.js";
-import { LANGUAGE_NAMES } from "./recipe-translation.js";
+import { LANGUAGE_NAMES } from "./language.js";
 
 // Translating Catalog Recipes offline (ADR 0043): the model sees only the Recipe's words, never
 // its quantities, units, Products or timers, which stay in the English Recipe and are shared by

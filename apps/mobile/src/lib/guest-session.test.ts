@@ -137,4 +137,23 @@ describe("createGuestSession", () => {
     expect(store.value).toBe("token-2");
     expect(server.seenAuth).toEqual(["Bearer token-1", "Bearer token-2"]);
   });
+
+  it("sends the same session through another fetch, e.g. a streaming one", async () => {
+    const server = fakeApi();
+    const store = memoryStore();
+    const session = createGuestSession({ apiUrl: API, store, fetch: server.fetch });
+    await session.fetch(`${API}/me`);
+    const streamed: string[] = [];
+    const streaming = session.fetchWith((input, init) => {
+      streamed.push(String(input));
+      return server.fetch(input, init);
+    });
+
+    const res = await streaming(`${API}/conversations`);
+
+    expect(res.status).toBe(200);
+    expect(streamed).toEqual([`${API}/conversations`]);
+    expect(server.guests).toBe(1);
+    expect(server.seenAuth).toEqual(["Bearer token-1", "Bearer token-1"]);
+  });
 });

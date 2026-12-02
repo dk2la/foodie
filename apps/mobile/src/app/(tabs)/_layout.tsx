@@ -39,6 +39,10 @@ export default function TabsLayout() {
         options={{ title: t("tabs.shopping"), tabBarIcon: tabIcon("cart") }}
       />
       <Tabs.Screen
+        name="nutritionist"
+        options={{ title: t("tabs.nutritionist"), tabBarIcon: tabIcon("chatbubbles") }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{ title: t("tabs.profile"), tabBarIcon: tabIcon("person") }}
       />
