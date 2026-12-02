@@ -1,5 +1,5 @@
 {
-  "id": "f1c3797c-b101-45e2-bbd5-534d6119a71b",
+  "id": "029fa863-f888-40f3-b43a-ad453901a136",
   "prevId": "af42ee05-578d-42c8-917b-c3b9a9315156",
   "version": "7",
   "dialect": "postgresql",
@@ -860,6 +860,75 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.import_drafts": {
+      "name": "import_drafts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "household_id": {
+          "name": "household_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "import_drafts_household_id_idx": {
+          "name": "import_drafts_household_id_idx",
+          "columns": [
+            {
+              "expression": "household_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "import_drafts_household_id_households_id_fk": {
+          "name": "import_drafts_household_id_households_id_fk",
+          "tableFrom": "import_drafts",
+          "tableTo": "households",
+          "columnsFrom": [
+            "household_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.product_names": {
       "name": "product_names",
       "schema": "",
@@ -1393,87 +1462,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.recipe_translations": {
-      "name": "recipe_translations",
-      "schema": "",
-      "columns": {
-        "recipe_id": {
-          "name": "recipe_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "language": {
-          "name": "language",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "group_names": {
-          "name": "group_names",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        },
-        "ingredients": {
-          "name": "ingredients",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        },
-        "steps": {
-          "name": "steps",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "recipe_translations_recipe_id_recipes_id_fk": {
-          "name": "recipe_translations_recipe_id_recipes_id_fk",
-          "tableFrom": "recipe_translations",
-          "tableTo": "recipes",
-          "columnsFrom": [
-            "recipe_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "recipe_translations_recipe_id_language_pk": {
-          "name": "recipe_translations_recipe_id_language_pk",
-          "columns": [
-            "recipe_id",
-            "language"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.recipes": {
       "name": "recipes",
       "schema": "",
@@ -1489,7 +1477,7 @@
           "name": "household_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "title": {
           "name": "title",

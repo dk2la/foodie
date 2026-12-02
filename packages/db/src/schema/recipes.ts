@@ -19,7 +19,7 @@ import { products } from "./products.js";
 
 /**
  * Recipe. A Personal Recipe belongs to a Household (ADR 0007); a Catalog Recipe has no
- * Household (`householdId` null) and is shared by everyone (ADR 0026).
+ * Household (`householdId` null) and is shared by everyone (ADR 0027).
  */
 export const recipes = pgTable(
   "recipes",
@@ -47,7 +47,7 @@ export const recipes = pgTable(
 
 /**
  * A Catalog Recipe's text in one UI language other than English (English is the Recipe's own
- * rows). Parts are keyed by the id of their row; a part missing here shows in English (ADR 0026).
+ * rows). Parts are keyed by the id of their row; a part missing here shows in English (ADR 0027).
  */
 export const recipeTranslations = pgTable(
   "recipe_translations",

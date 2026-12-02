@@ -2,21 +2,21 @@ import type { Recipe } from "@foodie/shared";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { linkedIngredients } from "@/lib/recipe-steps";
-import { StepTimer, useStepTimers } from "./step-timer";
+import { StepTimer } from "./step-timer";
 
 /**
  * The Recipe's Steps in order, each with its linked Ingredients and Step Timer.
- * `servings` is what the card currently shows; linked quantities follow it.
+ * `servings` is what the card currently shows; linked quantities follow it. Step Timers are the
+ * app-wide ones, so a timer started here also shows in Cooking Mode and the other way round.
  */
 export function RecipeSteps({
   recipe,
   servings,
 }: {
-  recipe: Pick<Recipe, "servings" | "ingredientGroups" | "steps">;
+  recipe: Pick<Recipe, "id" | "title" | "servings" | "ingredientGroups" | "steps">;
   servings: number;
 }) {
   const { t } = useTranslation();
-  const timers = useStepTimers();
   return (
     <View className="gap-3">
       <Text className="text-xl font-semibold text-black dark:text-white">{t("recipes.steps")}</Text>
@@ -43,10 +43,9 @@ export function RecipeSteps({
             ) : null}
             {step.timerSeconds ? (
               <StepTimer
+                stepId={step.id}
                 seconds={step.timerSeconds}
-                endsAt={timers.timers[step.id]}
-                onStart={() => timers.start(step.id, step.timerSeconds ?? 0)}
-                onStop={() => timers.stop(step.id)}
+                label={{ recipeId: recipe.id, recipeTitle: recipe.title, stepNumber: index + 1 }}
               />
             ) : null}
           </View>

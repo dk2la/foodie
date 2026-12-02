@@ -222,7 +222,10 @@
   },
   "recipeCard": {
     "startTimer": "타이머 시작 {{duration}}",
-    "stopTimer": "정지",
+    "pauseTimer": "일시정지",
+    "resumeTimer": "계속",
+    "cancelTimer": "취소",
+    "dismissTimer": "닫기",
     "timerDone": "시간이 다 됐어요",
     "sourceBy": "작성자: {{author}}",
     "openSource": "원본 열기",

@@ -1,0 +1,149 @@
+import { type Db, schema, searchProducts } from "@foodie/db";
+import {
+  type ImportDraft,
+  type ImportDraftContent,
+  type Language,
+  parseIngredientLine,
+  recipeInputSchema,
+} from "@foodie/shared";
+import { zValidator } from "@hono/zod-validator";
+import { and, eq } from "drizzle-orm";
+import { Hono, type MiddlewareHandler } from "hono";
+import { z } from "zod";
+import type { CallerEnv } from "../caller.js";
+import { getLanguage } from "../language.js";
+import { createRecipe, UnknownProductError } from "../recipes.js";
+import { PageFetchError, type PageFetcher } from "./fetch-page.js";
+import { readSchemaOrgRecipe, type SchemaOrgRecipe } from "./schema-org.js";
+
+const { importDrafts } = schema;
+
+/**
+ * Site Import (free, no Trial Import): a link becomes an Import Draft, and confirming the
+ * draft creates a Personal Recipe. Drafts belong to the caller's Household.
+ */
+export function importsRoutes(
+  db: Db | null,
+  authed: MiddlewareHandler<CallerEnv>,
+  fetchPage: PageFetcher,
+) {
+  return new Hono<CallerEnv>()
+    .use(authed)
+    .post("/site", zValidator("json", z.object({ url: z.string().max(2000) })), async (c) => {
+      const { householdId, userId } = c.var.caller;
+      let page: Awaited<ReturnType<PageFetcher>>;
+      try {
+        page = await fetchPage(c.req.valid("json").url);
+      } catch (error) {
+        if (!(error instanceof PageFetchError)) throw error;
+        if (error.reason === "invalid-url") return c.json({ error: "invalid url" as const }, 400);
+        return c.json({ error: "page unavailable" as const, reason: error.reason }, 422);
+      }
+      const recipe = readSchemaOrgRecipe(page.html);
+      // The app then offers AI Import instead.
+      if (!recipe) return c.json({ error: "no recipe found" as const }, 422);
+
+      const language = recipe.language ?? (await getLanguage(need(db), userId)) ?? "en";
+      const content = await draftFrom(need(db), recipe, page.url, language);
+      const [row] = await need(db)
+        .insert(importDrafts)
+        .values({ householdId, content })
+        .returning();
+      if (!row) throw new Error("Import Draft insert returned no row");
+      return c.json(toDraft(row), 201);
+    })
+    .get("/drafts/:id", async (c) => {
+      const row = await findDraft(need(db), c.var.caller.householdId, c.req.param("id"));
+      if (!row) return c.json({ error: "not found" as const }, 404);
+      return c.json(toDraft(row), 200);
+    })
+    .delete("/drafts/:id", async (c) => {
+      const row = await findDraft(need(db), c.var.caller.householdId, c.req.param("id"));
+      if (!row) return c.json({ error: "not found" as const }, 404);
+      await need(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
+      return c.body(null, 204);
+    })
+    .post(
+      "/drafts/:id/confirm",
+      zValidator("json", recipeInputSchema, (result, c) => {
+        if (!result.success) {
+          return c.json({ error: "invalid recipe" as const, issues: result.error.issues }, 400);
+        }
+      }),
+      async (c) => {
+        const { householdId } = c.var.caller;
+        const row = await findDraft(need(db), householdId, c.req.param("id"));
+        if (!row) return c.json({ error: "not found" as const }, 404);
+        const input = c.req.valid("json");
+        // The Source link is where the draft came from; the user may correct the author.
+        const source = {
+          url: row.content.source.url,
+          author: input.source ? input.source.author : row.content.source.author,
+        };
+        try {
+          const recipe = await createRecipe(need(db), householdId, { ...input, source });
+          await need(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
+          return c.json(recipe, 201);
+        } catch (error) {
+          if (error instanceof UnknownProductError) {
+            return c.json({ error: "unknown product" as const }, 400);
+          }
+          throw error;
+        }
+      },
+    );
+}
+
+/** `authed` answers 503 before any handler runs when there is no database. */
+function need(db: Db | null): Db {
+  if (!db) throw new Error("database is not configured");
+  return db;
+}
+
+type DraftRow = typeof importDrafts.$inferSelect;
+
+async function findDraft(db: Db, householdId: string, id: string): Promise<DraftRow | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const [row] = await db
+    .select()
+    .from(importDrafts)
+    .where(and(eq(importDrafts.id, id), eq(importDrafts.householdId, householdId)));
+  return row ?? null;
+}
+
+function toDraft(row: DraftRow): ImportDraft {
+  return { ...row.content, id: row.id, createdAt: row.createdAt.toISOString() };
+}
+
+/** Parses each Ingredient line and matches its name to a Product; unmatched lines stay free text. */
+async function draftFrom(
+  db: Db,
+  recipe: SchemaOrgRecipe,
+  url: string,
+  language: Language,
+): Promise<ImportDraftContent> {
+  const ingredients: ImportDraftContent["ingredientGroups"][number]["ingredients"] = [];
+  for (const [index, line] of recipe.ingredients.entries()) {
+    const parsed = parseIngredientLine(line);
+    const [product] = await searchProducts(db, parsed.name, { language, limit: 1 });
+    ingredients.push({
+      key: `i${index + 1}`,
+      line,
+      ...parsed,
+      productId: product?.id ?? null,
+      productName: product?.name ?? null,
+    });
+  }
+  return {
+    source: { url, author: recipe.author },
+    title: recipe.title,
+    description: recipe.description,
+    servings: recipe.servings,
+    prepMinutes: recipe.prepMinutes,
+    cookMinutes: recipe.cookMinutes,
+    totalMinutes: recipe.totalMinutes,
+    cuisine: recipe.cuisine,
+    ingredientGroups: ingredients.length ? [{ name: null, ingredients }] : [],
+    steps: recipe.steps.map((text) => ({ text, timerSeconds: null, ingredientKeys: [] })),
+  };
+}

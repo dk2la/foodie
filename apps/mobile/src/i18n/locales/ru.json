@@ -222,7 +222,10 @@
   },
   "recipeCard": {
     "startTimer": "Запустить таймер {{duration}}",
-    "stopTimer": "Стоп",
+    "pauseTimer": "Пауза",
+    "resumeTimer": "Продолжить",
+    "cancelTimer": "Отменить",
+    "dismissTimer": "Закрыть",
     "timerDone": "Время вышло",
     "sourceBy": "Автор: {{author}}",
     "openSource": "Открыть оригинал",

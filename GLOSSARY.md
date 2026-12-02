@@ -64,7 +64,7 @@ A single cooking action in a Recipe. May have a Step Timer.
 _Avoid_: Instruction, direction
 
 **Step Timer**:
-A duration stated in a Step that can be started as a timer in Cooking Mode.
+A duration stated in a Step that can be started as a timer from the Recipe card or Cooking Mode. Several can run at once; each can be paused, resumed and cancelled, and keeps running when the user leaves the screen.
 
 **Servings**:
 The number of portions the Ingredient quantities are calculated for.

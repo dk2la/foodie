@@ -16,7 +16,7 @@ export const CATALOG_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
 
 /**
- * Catalog Recipes: shared, read-only, in the caller's UI language (ADR 0026). There is no
+ * Catalog Recipes: shared, read-only, in the caller's UI language (ADR 0027). There is no
  * route that writes them; the catalog is filled offline (`addCatalogRecipes`).
  */
 export function catalogRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {

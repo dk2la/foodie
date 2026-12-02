@@ -31,7 +31,8 @@ const {
   recipes,
 } = schema;
 
-class UnknownProductError extends Error {}
+/** A Recipe names a Product that does not exist. */
+export class UnknownProductError extends Error {}
 
 /** What the Pro route `POST /recipes/:id/translation` needs. */
 export type TranslationDeps = {
@@ -237,7 +238,7 @@ export async function deleteRecipe(db: Db, householdId: string, id: string): Pro
 
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/** Row ids of a just inserted Recipe's parts, for attaching translations (ADR 0026). */
+/** Row ids of a just inserted Recipe's parts, for attaching translations (ADR 0027). */
 export type InsertedRecipe = {
   id: string;
   /** Ingredient Group ids by position. */
