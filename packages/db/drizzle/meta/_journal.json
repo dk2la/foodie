@@ -15,6 +15,34 @@
       "when": 1796178871133,
       "tag": "0001_guest_households",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796179440117,
+      "tag": "0002_product_facts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796179662392,
+      "tag": "0003_entitlements",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796179792321,
+      "tag": "0004_user_language",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796179960723,
+      "tag": "0005_product_names",
+      "breakpoints": true
     }
   ]
 }

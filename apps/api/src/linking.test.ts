@@ -34,7 +34,7 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
       const token = await api.signInAsGuest();
       const before = await me(token);
 
-      const res = await api.auth("/link-social", { token, body: newIdentity(p) });
+      const res = await api.authPost("/link-social", { token, body: newIdentity(p) });
 
       expect(res.status).toBe(200);
       const after = await me(token);
@@ -45,15 +45,15 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
     it("signing in on a new device loads the linked User instead of the fresh Guest", async () => {
       const identity = newIdentity("apple");
       const first = await api.signInAsGuest();
-      await api.auth("/link-social", { token: first, body: identity });
+      await api.authPost("/link-social", { token: first, body: identity });
       const original = await me(first);
 
       const fresh = await api.signInAsGuest();
       const freshGuest = await me(fresh);
-      const linkRes = await api.auth("/link-social", { token: fresh, body: identity });
+      const linkRes = await api.authPost("/link-social", { token: fresh, body: identity });
       expect(linkRes.status).toBe(409);
 
-      const signIn = await api.auth("/sign-in/social", { token: fresh, body: identity });
+      const signIn = await api.authPost("/sign-in/social", { token: fresh, body: identity });
       expect(signIn.status).toBe(200);
       const switched = signIn.headers.get("set-auth-token");
       expect(switched).toBeTruthy();
@@ -65,10 +65,10 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
 
     it("an identity that belongs to another User is refused, not merged", async () => {
       const identity = newIdentity("google");
-      await api.auth("/link-social", { token: await api.signInAsGuest(), body: identity });
+      await api.authPost("/link-social", { token: await api.signInAsGuest(), body: identity });
 
       const guest = await api.signInAsGuest();
-      const res = await api.auth("/link-social", { token: guest, body: identity });
+      const res = await api.authPost("/link-social", { token: guest, body: identity });
 
       expect(res.status).toBe(409);
       expect(await me(guest)).toMatchObject({ user: { isGuest: true } });
@@ -76,7 +76,10 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
 
     it("signing in with an identity nobody linked does not create a User", async () => {
       const guest = await api.signInAsGuest();
-      const res = await api.auth("/sign-in/social", { token: guest, body: newIdentity("apple") });
+      const res = await api.authPost("/sign-in/social", {
+        token: guest,
+        body: newIdentity("apple"),
+      });
 
       expect(res.status).not.toBe(200);
       expect(await me(guest)).toMatchObject({ user: { isGuest: true } });
@@ -86,11 +89,15 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
   describe("to email", () => {
     async function linkEmail(token: string, email: string) {
       expect(
-        (await api.auth("/email-otp/request-email-change", { token, body: { newEmail: email } }))
-          .status,
+        (
+          await api.authPost("/email-otp/request-email-change", {
+            token,
+            body: { newEmail: email },
+          })
+        ).status,
       ).toBe(200);
       const otp = api.lastEmailCode(email);
-      return api.auth("/email-otp/change-email", { token, body: { newEmail: email, otp } });
+      return api.authPost("/email-otp/change-email", { token, body: { newEmail: email, otp } });
     }
 
     it("keeps the same User and Household", async () => {
@@ -108,9 +115,9 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
     it("a wrong code links nothing", async () => {
       const token = await api.signInAsGuest();
       const email = newEmail();
-      await api.auth("/email-otp/request-email-change", { token, body: { newEmail: email } });
+      await api.authPost("/email-otp/request-email-change", { token, body: { newEmail: email } });
 
-      const res = await api.auth("/email-otp/change-email", {
+      const res = await api.authPost("/email-otp/change-email", {
         token,
         body: { newEmail: email, otp: "000000x" },
       });
@@ -133,7 +140,10 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
 
       // The same code then signs in to the User the email belongs to.
       const otp = api.lastEmailCode(email);
-      const signIn = await api.auth("/sign-in/email-otp", { token: fresh, body: { email, otp } });
+      const signIn = await api.authPost("/sign-in/email-otp", {
+        token: fresh,
+        body: { email, otp },
+      });
       expect(signIn.status).toBe(200);
       const switched = signIn.headers.get("set-auth-token");
       expect(await me(switched as string)).toEqual(original);
@@ -143,7 +153,7 @@ describe.skipIf(!testDatabaseUrl)("Linking a Guest (real Postgres)", () => {
 
     it("signing in with an email nobody linked sends no code", async () => {
       const email = newEmail();
-      const res = await api.auth("/email-otp/send-verification-otp", {
+      const res = await api.authPost("/email-otp/send-verification-otp", {
         body: { email, type: "sign-in" },
       });
 

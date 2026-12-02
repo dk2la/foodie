@@ -24,7 +24,7 @@ export async function ensureHousehold(db: Db, userId: string): Promise<{ househo
 
 /**
  * Deletes the Household the User is a Member of, with everything it owns.
- * Used when a Guest switches to another User and is discarded (ADR 0013).
+ * Used when a Guest switches to another User and is discarded (ADR 0017).
  */
 export async function deleteHouseholdOf(db: Db, userId: string): Promise<void> {
   const [member] = await db

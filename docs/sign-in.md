@@ -1,6 +1,6 @@
 # Sign-in methods (Apple, Google, email)
 
-Every User starts as a Guest. From Profile a Guest links Sign in with Apple (iOS), Google (iOS and Android) or an email address, keeping the same User and Household; on another device the same sign-in brings that User back. How it works: ADR 0013.
+Every User starts as a Guest. From Profile a Guest links Sign in with Apple (iOS), Google (iOS and Android) or an email address, keeping the same User and Household; on another device the same sign-in brings that User back. How it works: ADR 0017.
 
 Each method is off until its configuration exists, and nothing breaks meanwhile: the API refuses that provider, and the app hides the Google button without its client IDs. Email codes are only logged (outside production) without an email provider key.
 

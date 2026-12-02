@@ -1,8 +1,11 @@
 import type { Db } from "@foodie/db";
 import { Hono } from "hono";
+import { validator } from "hono/validator";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
+import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
+import { hasEntitlement, type ProConfig, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
 
 export interface AppDeps {
@@ -10,9 +13,13 @@ export interface AppDeps {
   db: Db | null;
   /** Null exactly when `db` is. */
   auth: Auth | null;
+  /** Webhook secret and free features; by default the webhook is off and every feature is Pro only. */
+  pro?: ProConfig;
 }
 
-export function createApp({ db, auth }: AppDeps) {
+const PRO_DEFAULTS: ProConfig = { webhookAuth: null, freeFeatures: new Set() };
+
+export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
   const authed = requireCaller(auth, db);
 
   return new Hono()
@@ -22,10 +29,33 @@ export function createApp({ db, auth }: AppDeps) {
     .on(["GET", "POST"], "/api/auth/*", (c) =>
       auth ? auth.handler(c.req.raw) : c.json({ error: "database is not configured" }, 503),
     )
-    .get("/me", authed, (c) => {
+    .get("/me", authed, async (c) => {
       const { userId, householdId, isGuest } = c.var.caller;
-      return c.json({ user: { id: userId, isGuest }, household: { id: householdId } }, 200);
+      // authed guarantees db; the guard keeps the type narrow.
+      const [isPro, language] = db
+        ? await Promise.all([hasEntitlement(db, userId), getLanguage(db, userId)])
+        : [false, null];
+      return c.json(
+        { user: { id: userId, isGuest, isPro, language }, household: { id: householdId } },
+        200,
+      );
     })
+    .put(
+      "/me/language",
+      authed,
+      validator("json", (body, c) => {
+        const edit = parseLanguageEdit(body);
+        return "error" in edit ? c.json({ error: edit.error }, 400) : edit;
+      }),
+      async (c) => {
+        if (!db) return c.json({ error: "database is not configured" as const }, 503);
+        const { language: requested, changedAt } = c.req.valid("json");
+        const { userId } = c.var.caller;
+        const language = await saveLanguage(db, userId, requested, new Date(changedAt));
+        return c.json({ language }, 200);
+      },
+    )
+    .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
     .onError(reportError);
 }
