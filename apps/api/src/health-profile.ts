@@ -12,11 +12,12 @@ import {
   type Sex,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import type { CallerEnv } from "./caller.js";
+import { getLanguage } from "./language.js";
 
-const { healthProfiles, dislikedProducts, products } = schema;
+const { healthProfiles, dislikedProducts, productNames, products } = schema;
 
 /** The Health Profile as the API returns it. */
 export type HealthProfile = {
@@ -37,7 +38,7 @@ export type HealthProfile = {
 
 /**
  * The caller's own Health Profile (ADR 0007: personal data of the User, not the Household).
- * Nothing is stored before consent; withdrawing consent deletes everything (ADR 0016).
+ * Nothing is stored before consent; withdrawing consent deletes everything (ADR 0017).
  */
 export function healthProfileRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
   return new Hono<CallerEnv>()
@@ -123,12 +124,19 @@ async function saveHealthProfile(
 async function loadHealthProfile(db: Db, userId: string): Promise<HealthProfile | null> {
   const [row] = await db.select().from(healthProfiles).where(eq(healthProfiles.userId, userId));
   if (!row) return null;
+  // Named in the User's UI language, falling back to English, as in Product search.
+  const language = (await getLanguage(db, userId)) ?? "en";
+  const name = sql<string>`coalesce(${productNames.name}, ${products.name})`;
   const disliked = await db
-    .select({ id: products.id, name: products.name })
+    .select({ id: products.id, name })
     .from(dislikedProducts)
     .innerJoin(products, eq(products.id, dislikedProducts.productId))
+    .leftJoin(
+      productNames,
+      and(eq(productNames.productId, products.id), eq(productNames.language, language)),
+    )
     .where(eq(dislikedProducts.userId, userId))
-    .orderBy(products.name);
+    .orderBy(name);
   return {
     consent: { version: row.consentVersion, givenAt: row.consentedAt.toISOString() },
     sex: row.sex as Sex | null,

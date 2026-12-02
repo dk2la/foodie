@@ -5,6 +5,7 @@ import type {
 } from "@foodie/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "./api";
 
 // Health data stays between the app and the API: never log it, track it or attach it to errors.
@@ -78,6 +79,7 @@ export function useSaveHealthProfile() {
 
 /** Product autocomplete: searches once the User pauses typing. */
 export function useProductSearch(query: string) {
+  const lang = useTranslation().i18n.language;
   const [debounced, setDebounced] = useState(query.trim());
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query.trim()), 250);
@@ -85,10 +87,10 @@ export function useProductSearch(query: string) {
   }, [query]);
 
   return useQuery({
-    queryKey: ["products", "search", debounced],
+    queryKey: ["products", "search", lang, debounced],
     enabled: debounced.length >= 2,
     queryFn: async () => {
-      const res = await api.products.search.$get({ query: { q: debounced, limit: "8" } });
+      const res = await api.products.search.$get({ query: { q: debounced, lang, limit: "8" } });
       if (!res.ok) throw new Error(`Product search failed with HTTP ${res.status}`);
       return (await res.json()).products;
     },

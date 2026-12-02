@@ -33,6 +33,15 @@ export {
 } from "./nutrition.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
+  buildShoppingList,
+  type DateRange,
+  type ProductShoppingItem,
+  type ShoppingIngredient,
+  type ShoppingItem,
+  type ShoppingMeal,
+  type ShoppingProduct,
+} from "./shopping-list.js";
+export {
   STORE_SECTIONS,
   type StoreSection,
   storeSectionName,

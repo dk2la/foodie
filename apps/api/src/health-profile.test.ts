@@ -41,6 +41,9 @@ describe.skipIf(!testDatabaseUrl)("Health Profile (real Postgres)", () => {
       )
       .returning({ id: schema.products.id });
     [broccoliId, celeryId] = rows.map((r) => r.id) as [string, string];
+    await api.db
+      .insert(schema.productNames)
+      .values({ productId: celeryId, language: "de", name: "Gesundheitstest Sellerie" });
   });
 
   /** A new Guest with a typed client for the Health Profile routes. */
@@ -48,6 +51,7 @@ describe.skipIf(!testDatabaseUrl)("Health Profile (real Postgres)", () => {
     const client = api.clientFor(await api.signInAsGuest());
     const hp = client["health-profile"];
     return {
+      client,
       get: async () => {
         const res = await hp.$get();
         expect(res.status).toBe(200);
@@ -138,6 +142,19 @@ describe.skipIf(!testDatabaseUrl)("Health Profile (real Postgres)", () => {
       "Health test broccoli",
       "Health test celery",
     ]);
+  });
+
+  it("names disliked Products in the User's language, falling back to English", async () => {
+    const user = await newUser();
+    await user.client.me.language.$put({
+      json: { language: "de", changedAt: new Date().toISOString() },
+    });
+    await user.consent();
+    await user.update(filled());
+
+    const names = (await user.get())?.dislikedProducts.map((p) => p.name).sort();
+
+    expect(names).toEqual(["Gesundheitstest Sellerie", "Health test broccoli"]);
   });
 
   it("an update replaces the previous values, including disliked Products", async () => {

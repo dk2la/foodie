@@ -3,7 +3,7 @@ import { users } from "./auth.js";
 import { products } from "./products.js";
 
 // Health Profile: the User's personal data, not the Household's (ADR 0007), and
-// GDPR special-category data (ADR 0016). A row exists only while the User consents:
+// GDPR special-category data (ADR 0017). A row exists only while the User consents:
 // it is created by giving consent and deleted, with everything below, on withdrawal.
 
 export const healthProfiles = pgTable("health_profiles", {
