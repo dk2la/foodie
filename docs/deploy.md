@@ -1,0 +1,93 @@
+# API deploy
+
+Every push to `master` runs `.github/workflows/deploy-api.yml`: it builds `apps/api/Dockerfile`, pushes the image to Artifact Registry and deploys it to the Cloud Run service `foodie-api`. The image is tagged with the git commit, and `GET /health` returns it as `commit`, so the running API is identified by its commit. Regular CI (`ci.yml`) only builds the image and smoke-tests `/health`, without pushing.
+
+GitHub authenticates to Google Cloud through Workload Identity Federation: no service account key exists anywhere.
+
+## Free tier
+
+- Cloud Run: always-free tier (2M requests, 360k GB-seconds, 180k vCPU-seconds a month). The service runs with `--min-instances 0` (no idle cost) and `--max-instances 2` (caps a traffic spike).
+- Artifact Registry: 0.5 GB of storage free. A cleanup policy keeps only the latest images.
+- Use a Tier 1 region, for example `us-central1`.
+- Workload Identity Federation and IAM are free.
+
+Set a billing budget alert (for example $1) so any charge is noticed at once.
+
+## One-time setup (owner)
+
+Run in Cloud Shell or any shell with `gcloud`, logged in as the project owner. Replace the values in the first block.
+
+```sh
+PROJECT_ID=foodie-xxxxx          # your project ID
+REGION=us-central1
+GITHUB_REPO=dk2la/foodie
+
+gcloud config set project "$PROJECT_ID"
+PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format 'value(projectNumber)')
+
+# 1. APIs
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
+  iamcredentials.googleapis.com sts.googleapis.com
+
+# 2. Image repository, keeping the 5 latest images
+gcloud artifacts repositories create foodie \
+  --repository-format docker --location "$REGION"
+cat > /tmp/cleanup.json <<'EOF'
+[
+  {"name": "keep-latest", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 5}},
+  {"name": "delete-rest", "action": {"type": "Delete"}, "condition": {"tagState": "any"}}
+]
+EOF
+gcloud artifacts repositories set-cleanup-policies foodie \
+  --location "$REGION" --policy /tmp/cleanup.json --no-dry-run
+
+# 3. Deployer service account
+gcloud iam service-accounts create github-deployer --display-name "GitHub Actions deployer"
+SA="github-deployer@$PROJECT_ID.iam.gserviceaccount.com"
+for ROLE in roles/run.admin roles/artifactregistry.writer; do
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" --role "$ROLE"
+done
+# Lets the deployer run the service as the default compute service account
+gcloud iam service-accounts add-iam-policy-binding \
+  "$PROJECT_NUMBER-compute@developer.gserviceaccount.com" \
+  --member "serviceAccount:$SA" --role roles/iam.serviceAccountUser
+
+# 4. Workload Identity Federation, trusted only for this repository
+gcloud iam workload-identity-pools create github --location global --display-name "GitHub"
+gcloud iam workload-identity-pools providers create-oidc github \
+  --location global --workload-identity-pool github \
+  --issuer-uri https://token.actions.githubusercontent.com \
+  --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
+  --attribute-condition "assertion.repository == '$GITHUB_REPO' && assertion.ref == 'refs/heads/master'"
+gcloud iam service-accounts add-iam-policy-binding "$SA" \
+  --role roles/iam.workloadIdentityUser \
+  --member "principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$GITHUB_REPO"
+
+# 5. Values for the GitHub secrets
+echo "GCP_WORKLOAD_IDENTITY_PROVIDER=projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github"
+echo "GCP_SERVICE_ACCOUNT=$SA"
+echo "GCP_PROJECT_ID=$PROJECT_ID"
+echo "GCP_REGION=$REGION"
+```
+
+The attribute condition means only workflows running on `master` of this repository can get a token: pull requests and forks cannot deploy.
+
+## GitHub Actions secrets
+
+Add them under Settings → Secrets and variables → Actions → Repository secrets (or `gh secret set NAME`):
+
+| Secret | Example |
+| --- | --- |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/123456789/locations/global/workloadIdentityPools/github/providers/github` |
+| `GCP_SERVICE_ACCOUNT` | `github-deployer@foodie-xxxxx.iam.gserviceaccount.com` |
+| `GCP_PROJECT_ID` | `foodie-xxxxx` |
+| `GCP_REGION` | `us-central1` |
+
+## Check a deploy
+
+```sh
+curl "$(gcloud run services describe foodie-api --region us-central1 --format 'value(status.url)')/health"
+# {"status":"ok","commit":"<git sha>"}
+```
+
+The workflow does this check itself as its last step.
