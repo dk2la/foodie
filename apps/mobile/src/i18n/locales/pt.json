@@ -324,6 +324,12 @@
     "cameraDenied": "Permita o acesso à câmera nos Ajustes para tirar uma foto.",
     "uploadFailed": "A receita foi salva, mas não foi possível enviar a foto. Tente de novo em Editar."
   },
+  "dailyNutrition": {
+    "title": "Nutrição do dia",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "Não contado: {{names}}",
+    "notLoaded": "Não contado até carregar online: {{titles}}"
+  },
   "plan": {
     "today": "Hoje",
     "previousWeek": "Semana anterior",

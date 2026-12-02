@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
+import { DailyNutrition } from "@/components/plan/daily-nutrition";
 import { formatDate, WeekStrip } from "@/components/week-strip";
 import { mealSlotName, useMealPlanWeek } from "@/lib/meal-plan";
 import { dayOf } from "@/lib/meal-plan-cache";
@@ -53,6 +54,7 @@ export default function PlanScreen() {
           <Text className="text-lg font-medium text-black dark:text-white">
             {formatDate(date, i18n.language, { weekday: "long", day: "numeric", month: "long" })}
           </Text>
+          <DailyNutrition meals={week.data.plannedMeals.filter((m) => m.date === date)} />
           {dayOf(week.data, date).map(({ slot, meals }) => (
             <View key={slot.id} className="gap-2">
               <View className="flex-row items-center justify-between">

@@ -324,6 +324,12 @@
     "cameraDenied": "사진을 찍으려면 설정에서 카메라 접근을 허용하세요.",
     "uploadFailed": "레시피는 저장되었지만 사진을 업로드하지 못했습니다. 편집에서 다시 시도하세요."
   },
+  "dailyNutrition": {
+    "title": "하루 영양",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "계산에서 제외됨: {{names}}",
+    "notLoaded": "온라인에서 불러오기 전까지 제외됨: {{titles}}"
+  },
   "plan": {
     "today": "오늘",
     "previousWeek": "이전 주",

@@ -41,6 +41,7 @@ export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-lin
 export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
   addDays,
+  type DayNutrition,
   DEFAULT_MEAL_SLOTS,
   type DefaultMealSlot,
   isIsoDate,
@@ -49,7 +50,9 @@ export {
   type MealSlot,
   mealPlanRangeSchema,
   type PlannedMeal,
+  type PlannedMealIngredient,
   type PlannedMealInput,
+  plannedDayNutrition,
   plannedMealInputSchema,
   toIsoDate,
   type ValidPlannedMealInput,

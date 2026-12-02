@@ -324,6 +324,12 @@
     "cameraDenied": "Permite el acceso a la cámara en Ajustes para hacer una foto.",
     "uploadFailed": "La receta se ha guardado, pero la foto no se pudo subir. Inténtalo de nuevo desde Editar."
   },
+  "dailyNutrition": {
+    "title": "Nutrición del día",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "No contado: {{names}}",
+    "notLoaded": "No contado hasta cargarse en línea: {{titles}}"
+  },
   "plan": {
     "today": "Hoy",
     "previousWeek": "Semana anterior",

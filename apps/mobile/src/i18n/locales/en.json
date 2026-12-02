@@ -324,6 +324,12 @@
     "cameraDenied": "Allow camera access in Settings to take a photo.",
     "uploadFailed": "The recipe is saved, but the photo couldn't be uploaded. Try again from Edit."
   },
+  "dailyNutrition": {
+    "title": "Daily Nutrition",
+    "inRecipe": "{{name}} ({{recipe}})",
+    "notCounted": "Not counted: {{names}}",
+    "notLoaded": "Not counted until loaded online: {{titles}}"
+  },
   "plan": {
     "today": "Today",
     "previousWeek": "Previous week",
