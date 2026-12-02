@@ -293,7 +293,8 @@
     "ingredients": "Ingredientes de este paso"
   },
   "ai": {
-    "quotaReached": "Hoy ya has usado mucho esta función. Inténtalo más tarde."
+    "quotaReached": "Hoy ya has usado mucho esta función. Inténtalo más tarde.",
+    "unavailable": "Las funciones de IA no están disponibles temporalmente. Inténtalo más tarde."
   },
   "recipePhoto": {
     "label": "Foto de la receta",

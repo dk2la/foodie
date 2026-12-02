@@ -293,7 +293,8 @@
     "ingredients": "Ingredients for this step"
   },
   "ai": {
-    "quotaReached": "You've used this a lot today. Please try again later."
+    "quotaReached": "You've used this a lot today. Please try again later.",
+    "unavailable": "AI features are temporarily unavailable. Please try again later."
   },
   "recipePhoto": {
     "label": "Recipe photo",

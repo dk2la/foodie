@@ -15,6 +15,8 @@ const SHARED_TABLES = [
   "verifications",
   // Catalog Recipes are rows of `recipes` without a Household; their translations are shared.
   "recipe_translations",
+  // AI spending per day and task, with no User in it, so the AI Budget survives deletion (ADR 0029).
+  "ai_spend_days",
 ];
 
 type ForeignKey = { child: string; parent: string; column: string; cascade: boolean };

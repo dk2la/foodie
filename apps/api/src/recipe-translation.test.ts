@@ -364,5 +364,24 @@ describe.skipIf(!testDatabaseUrl)(
       expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
       expect(api.ai.calls).toEqual([]);
     });
+
+    it("answers 503 ai_unavailable once the month's AI Budget is spent, without calling the model", async () => {
+      const { client } = await guest({ pro: true });
+      const recipe = await savedRecipe(client);
+      // A month of its own, so other tests keep their budget.
+      api.ai.setNow(new Date("2032-07-15T12:00:00Z"));
+      await api.db.insert(schema.aiSpendDays).values({
+        day: "2032-07-01",
+        task: "recipe-translation",
+        requests: 1,
+        costUsd: api.ai.config.monthlyBudgetUsd,
+      });
+
+      const res = await translate(client, recipe.id);
+
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: "ai_unavailable" });
+      expect(api.ai.calls).toEqual([]);
+    });
   },
 );

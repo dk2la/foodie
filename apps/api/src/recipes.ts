@@ -17,7 +17,7 @@ import { and, asc, desc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm"
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { AiFailedError, type AiGateway, AiQuotaError } from "./ai.js";
+import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "./ai.js";
 import type { CallerEnv } from "./caller.js";
 import { getLanguage } from "./language.js";
 import {
@@ -134,6 +134,8 @@ export function recipesRoutes(
         const input = await translateRecipe(translation.ai, userId, recipe, language);
         return c.json(await createRecipe(need(db), householdId, input, await shownAs(c)), 201);
       } catch (error) {
+        if (error instanceof AiBudgetError)
+          return c.json({ error: "ai_unavailable" as const }, 503);
         if (error instanceof AiQuotaError) {
           const retryAfterSeconds = error.retryAfterSeconds;
           return c.json({ error: "quota_exceeded" as const, retryAfterSeconds }, 429, {

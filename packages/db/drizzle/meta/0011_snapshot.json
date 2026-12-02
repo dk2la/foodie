@@ -1,5 +1,5 @@
 {
-  "id": "4aa959ec-9db8-421f-ab8c-73847a05fae4",
+  "id": "53649337-1b74-41e0-8f31-6ece5cc9ca9f",
   "prevId": "8f00f613-3bb4-45d8-857b-13820c4f470a",
   "version": "7",
   "dialect": "postgresql",
@@ -119,6 +119,51 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ai_spend_days": {
+      "name": "ai_spend_days",
+      "schema": "",
+      "columns": {
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "task": {
+          "name": "task",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "requests": {
+          "name": "requests",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cost_usd": {
+          "name": "cost_usd",
+          "type": "numeric(14, 6)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "ai_spend_days_day_task_pk": {
+          "name": "ai_spend_days_day_task_pk",
+          "columns": [
+            "day",
+            "task"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -1624,12 +1669,6 @@
         },
         "source_author": {
           "name": "source_author",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "photo_key": {
-          "name": "photo_key",
           "type": "text",
           "primaryKey": false,
           "notNull": false
