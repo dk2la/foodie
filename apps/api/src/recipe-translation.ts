@@ -11,7 +11,7 @@ import { AiFailedError, type AiGateway } from "./ai.js";
 // Recipe translation (Pro): the model sees only the Recipe's words, never its quantities,
 // units, Product references or timers, and those are copied from the original unchanged.
 
-const LANGUAGE_NAMES: Record<Language, string> = {
+export const LANGUAGE_NAMES: Record<Language, string> = {
   en: "English",
   ru: "Russian",
   fr: "French",

@@ -11,9 +11,25 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import type { CallerEnv } from "./caller.js";
 import { recipeSearch } from "./recipe-search.js";
-import { getCatalogRecipe, insertRecipe, isUuid, need, requestLanguage } from "./recipes.js";
+import { type CatalogTexts, catalogTexts, textsHash } from "./catalog-translation.js";
+import {
+  getCatalogRecipe,
+  type InsertedRecipe,
+  insertRecipe,
+  isUuid,
+  need,
+  requestLanguage,
+  type Tx,
+} from "./recipes.js";
 
-const { products, recipeTranslations, recipes } = schema;
+const {
+  products,
+  recipeIngredientGroups,
+  recipeIngredients,
+  recipeSteps,
+  recipeTranslations,
+  recipes,
+} = schema;
 
 export const CATALOG_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
@@ -152,6 +168,11 @@ export type CatalogRecipeSeed = {
 
 /** A Catalog Recipe's text in one language; anything left out shows in English. */
 export type CatalogTranslationSeed = {
+  /**
+   * Hash of the English it was translated from (`textsHash`); when the English changes, the
+   * translation is outdated and `catalog:translate` makes it again (ADR 0040).
+   */
+  source?: string;
   title: string;
   description?: string;
   /** Ingredient Group names by position. */
@@ -163,8 +184,10 @@ export type CatalogTranslationSeed = {
 };
 
 /**
- * Adds the Catalog Recipes that are not there yet, with their translations; existing ones are
- * left untouched. Returns how many were added.
+ * Adds the Catalog Recipes that are not there yet and writes the translations of all of them,
+ * so translations added to the seed later reach Recipes seeded before (ADR 0040). An existing
+ * Recipe's own rows are never changed; when its English differs from the seed, its translations
+ * are left alone too, because they are keyed by its rows. Returns how many Recipes were added.
  */
 export async function addCatalogRecipes(db: Db, seeds: CatalogRecipeSeed[]): Promise<number> {
   const fdcIds = [
@@ -199,38 +222,106 @@ export async function addCatalogRecipes(db: Db, seeds: CatalogRecipeSeed[]): Pro
     });
 
     const inserted = await db.transaction(async (tx) => {
-      const [existing] = await tx
-        .select({ id: recipes.id })
-        .from(recipes)
-        .where(eq(recipes.id, seed.id));
-      if (existing) return false;
-
-      const ids = await insertRecipe(tx, null, input, seed.id);
+      const existing = await seededRecipe(tx, seed);
+      if (existing === "different") return false;
+      const ids = existing ?? (await insertRecipe(tx, null, input, seed.id));
       const translations = Object.entries(seed.translations);
       if (translations.length) {
-        await tx.insert(recipeTranslations).values(
-          translations.map(([language, t]) => ({
-            recipeId: ids.id,
-            language,
-            title: t.title,
-            description: t.description ?? input.description,
-            groupNames: byId(ids.groupIds, t.groupNames ?? []),
-            ingredients: Object.fromEntries(
-              Object.entries(t.ingredients ?? {}).flatMap(([key, { name, note }]) => {
-                const id = ids.ingredientIds.get(key);
-                if (!id) throw new Error(`${seed.id}: ${language} translates unknown "${key}"`);
-                return [[id, { name, note: note ?? null }]];
-              }),
-            ),
-            steps: byId(ids.stepIds, t.steps ?? []),
-          })),
-        );
+        await tx
+          .insert(recipeTranslations)
+          .values(
+            translations.map(([language, t]) => ({
+              recipeId: ids.id,
+              language,
+              title: t.title,
+              description: t.description ?? input.description,
+              groupNames: byId(ids.groupIds, t.groupNames ?? []),
+              ingredients: Object.fromEntries(
+                Object.entries(t.ingredients ?? {}).flatMap(([key, { name, note }]) => {
+                  const id = ids.ingredientIds.get(key);
+                  if (!id) throw new Error(`${seed.id}: ${language} translates unknown "${key}"`);
+                  return [[id, { name, note: note ?? null }]];
+                }),
+              ),
+              steps: byId(ids.stepIds, t.steps ?? []),
+            })),
+          )
+          .onConflictDoUpdate({
+            target: [recipeTranslations.recipeId, recipeTranslations.language],
+            set: {
+              title: sql`excluded.title`,
+              description: sql`excluded.description`,
+              groupNames: sql`excluded.group_names`,
+              ingredients: sql`excluded.ingredients`,
+              steps: sql`excluded.steps`,
+            },
+          });
       }
-      return true;
+      return !existing;
     });
     if (inserted) added++;
   }
   return added;
+}
+
+/**
+ * The row ids of a seed's Recipe already in the database, with Ingredients keyed by the seed's
+ * keys; null when it is not there, "different" when its English is not the seed's.
+ */
+async function seededRecipe(
+  tx: Tx,
+  seed: CatalogRecipeSeed,
+): Promise<InsertedRecipe | "different" | null> {
+  const [recipe] = await tx
+    .select({ title: recipes.title, description: recipes.description })
+    .from(recipes)
+    .where(eq(recipes.id, seed.id));
+  if (!recipe) return null;
+
+  const groups = await tx
+    .select({ id: recipeIngredientGroups.id, name: recipeIngredientGroups.name })
+    .from(recipeIngredientGroups)
+    .where(eq(recipeIngredientGroups.recipeId, seed.id))
+    .orderBy(asc(recipeIngredientGroups.position));
+  const ingredients = await tx
+    .select({
+      id: recipeIngredients.id,
+      groupId: recipeIngredients.groupId,
+      name: recipeIngredients.name,
+      note: recipeIngredients.note,
+    })
+    .from(recipeIngredients)
+    .where(eq(recipeIngredients.recipeId, seed.id))
+    .orderBy(asc(recipeIngredients.position));
+  const steps = await tx
+    .select({ id: recipeSteps.id, text: recipeSteps.text })
+    .from(recipeSteps)
+    .where(eq(recipeSteps.recipeId, seed.id))
+    .orderBy(asc(recipeSteps.position));
+
+  const seedKeys = seed.recipe.ingredientGroups.map((g) => g.ingredients.map((i) => i.key));
+  const rows = groups.map((g, position) => ({
+    ...g,
+    ingredients: ingredients
+      .filter((i) => i.groupId === g.id)
+      .map((i, j) => ({ ...i, key: seedKeys[position]?.[j] ?? "" })),
+  }));
+  const english: CatalogTexts = {
+    title: recipe.title,
+    description: recipe.description,
+    ingredientGroups: rows.map((g) => ({
+      name: g.name,
+      ingredients: g.ingredients.map(({ key, name, note }) => ({ key, name, note })),
+    })),
+    steps: steps.map((s) => s.text),
+  };
+  if (textsHash(english) !== textsHash(catalogTexts(seed.recipe))) return "different";
+  return {
+    id: seed.id,
+    groupIds: rows.map((g) => g.id),
+    ingredientIds: new Map(rows.flatMap((g) => g.ingredients.map((i) => [i.key, i.id] as const))),
+    stepIds: steps.map((s) => s.id),
+  };
 }
 
 /** Pairs texts given by position with the row ids at those positions, skipping nulls. */
