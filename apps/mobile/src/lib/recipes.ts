@@ -1,0 +1,57 @@
+import type { RecipeInput } from "@foodie/shared";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "./api";
+
+/** The Household's Personal Recipes, newest first. */
+export function useRecipes() {
+  return useQuery({
+    queryKey: ["recipes"],
+    queryFn: async () => {
+      const res = await api.recipes.$get();
+      if (!res.ok) throw new Error(`Loading recipes failed with HTTP ${res.status}`);
+      return (await res.json()).recipes;
+    },
+  });
+}
+
+export function useRecipe(id: string) {
+  return useQuery({
+    queryKey: ["recipes", id],
+    queryFn: async () => {
+      const res = await api.recipes[":id"].$get({ param: { id } });
+      if (res.status !== 200) throw new Error(`Loading the recipe failed with HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+}
+
+export function useCreateRecipe() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: RecipeInput) => {
+      const res = await api.recipes.$post({ json: input });
+      if (res.status !== 201) throw new Error(`Saving the recipe failed with HTTP ${res.status}`);
+      return res.json();
+    },
+    onSuccess: (recipe) => {
+      queryClient.setQueryData(["recipes", recipe.id], recipe);
+      void queryClient.invalidateQueries({ queryKey: ["recipes"], exact: true });
+    },
+  });
+}
+
+/** Products matching what the user typed, named in the UI language where the database has it. */
+export function useProductSearch(query: string, language: string) {
+  const q = query.trim();
+  return useQuery({
+    queryKey: ["products", "search", language, q],
+    enabled: q.length >= 2,
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const res = await api.products.search.$get({ query: { q, lang: language, limit: "8" } });
+      if (!res.ok) throw new Error(`Product search failed with HTTP ${res.status}`);
+      return (await res.json()).products;
+    },
+  });
+}

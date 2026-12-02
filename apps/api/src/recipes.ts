@@ -1,0 +1,242 @@
+import { type Db, schema } from "@foodie/db";
+import {
+  type Difficulty,
+  type Recipe,
+  type RecipeSummary,
+  recipeInputSchema,
+  type Unit,
+  type ValidRecipeInput,
+} from "@foodie/shared";
+import { zValidator } from "@hono/zod-validator";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { Hono, type MiddlewareHandler } from "hono";
+import { z } from "zod";
+import type { CallerEnv } from "./caller.js";
+
+const { products, recipeIngredientGroups, recipeIngredients, recipeSteps, recipes } = schema;
+
+class UnknownProductError extends Error {}
+
+/** Personal Recipes of the caller's Household. Every query is scoped by `householdId`. */
+export function recipesRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
+  return new Hono<CallerEnv>()
+    .use(authed)
+    .get("/", async (c) => {
+      const list = await listRecipes(need(db), c.var.caller.householdId);
+      return c.json({ recipes: list }, 200);
+    })
+    .post(
+      "/",
+      zValidator("json", recipeInputSchema, (result, c) => {
+        if (!result.success) {
+          return c.json({ error: "invalid recipe" as const, issues: result.error.issues }, 400);
+        }
+      }),
+      async (c) => {
+        try {
+          const recipe = await createRecipe(
+            need(db),
+            c.var.caller.householdId,
+            c.req.valid("json"),
+          );
+          return c.json(recipe, 201);
+        } catch (error) {
+          if (error instanceof UnknownProductError) {
+            return c.json({ error: "unknown product" as const }, 400);
+          }
+          throw error;
+        }
+      },
+    )
+    .get("/:id", async (c) => {
+      const id = c.req.param("id");
+      const recipe = z.uuid().safeParse(id).success
+        ? await getRecipe(need(db), c.var.caller.householdId, id)
+        : null;
+      if (!recipe) return c.json({ error: "not found" as const }, 404);
+      return c.json(recipe, 200);
+    });
+}
+
+/** `authed` answers 503 before any handler runs when there is no database. */
+function need(db: Db | null): Db {
+  if (!db) throw new Error("database is not configured");
+  return db;
+}
+
+export async function listRecipes(db: Db, householdId: string): Promise<RecipeSummary[]> {
+  const rows = await db
+    .select({
+      id: recipes.id,
+      title: recipes.title,
+      servings: recipes.servings,
+      prepMinutes: recipes.prepMinutes,
+      cookMinutes: recipes.cookMinutes,
+      totalMinutes: recipes.totalMinutes,
+      createdAt: recipes.createdAt,
+    })
+    .from(recipes)
+    .where(eq(recipes.householdId, householdId))
+    .orderBy(desc(recipes.createdAt), desc(recipes.id));
+  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+}
+
+/** Saves a Personal Recipe for the Household and returns it as `getRecipe` would. */
+export async function createRecipe(
+  db: Db,
+  householdId: string,
+  input: ValidRecipeInput,
+): Promise<Recipe> {
+  const recipeId = await db.transaction(async (tx) => {
+    const productIds = [
+      ...new Set(
+        input.ingredientGroups.flatMap((g) =>
+          g.ingredients.flatMap((i) => (i.productId ? [i.productId] : [])),
+        ),
+      ),
+    ];
+    if (productIds.length) {
+      const found = await tx
+        .select({ id: products.id })
+        .from(products)
+        .where(inArray(products.id, productIds));
+      if (found.length !== productIds.length) throw new UnknownProductError();
+    }
+
+    const [recipe] = await tx
+      .insert(recipes)
+      .values({
+        householdId,
+        title: input.title,
+        description: input.description,
+        servings: input.servings,
+        prepMinutes: input.prepMinutes,
+        cookMinutes: input.cookMinutes,
+        totalMinutes: input.totalMinutes,
+        difficulty: input.difficulty,
+        cuisine: input.cuisine,
+        tags: input.tags,
+        sourceUrl: input.source?.url ?? null,
+        sourceAuthor: input.source?.author ?? null,
+      })
+      .returning({ id: recipes.id });
+    if (!recipe) throw new Error("Recipe insert returned no row");
+
+    const groups = await tx
+      .insert(recipeIngredientGroups)
+      .values(
+        input.ingredientGroups.map((g, position) => ({
+          recipeId: recipe.id,
+          position,
+          name: g.name,
+        })),
+      )
+      .returning({ id: recipeIngredientGroups.id, position: recipeIngredientGroups.position });
+    const groupIds = new Map(groups.map((g) => [g.position, g.id]));
+
+    // Steps link Ingredients by the input's keys; the rows get ids, so map keys to ids.
+    const ingredientIds = new Map<string, string>();
+    const ingredientRows = input.ingredientGroups.flatMap((g, groupPosition) =>
+      g.ingredients.map((i, position) => {
+        const id = crypto.randomUUID();
+        ingredientIds.set(i.key, id);
+        return {
+          id,
+          recipeId: recipe.id,
+          groupId: groupIds.get(groupPosition) as string,
+          position,
+          name: i.name,
+          productId: i.productId,
+          amount: i.quantity?.amount ?? null,
+          unit: i.quantity?.unit ?? null,
+          note: i.note,
+        };
+      }),
+    );
+    await tx.insert(recipeIngredients).values(ingredientRows);
+
+    await tx.insert(recipeSteps).values(
+      input.steps.map((s, position) => ({
+        recipeId: recipe.id,
+        position,
+        text: s.text,
+        timerSeconds: s.timerSeconds,
+        // The schema guarantees every key names an Ingredient of this Recipe.
+        ingredientIds: s.ingredientKeys.map((key) => ingredientIds.get(key) as string),
+      })),
+    );
+    return recipe.id;
+  });
+
+  const recipe = await getRecipe(db, householdId, recipeId);
+  if (!recipe) throw new Error("A just created Recipe was not found");
+  return recipe;
+}
+
+/** The Household's Recipe with everything in it, or null if it has no such Recipe. */
+export async function getRecipe(db: Db, householdId: string, id: string): Promise<Recipe | null> {
+  const [recipe] = await db
+    .select()
+    .from(recipes)
+    .where(and(eq(recipes.id, id), eq(recipes.householdId, householdId)));
+  if (!recipe) return null;
+
+  const [groups, ingredients, steps] = await Promise.all([
+    db
+      .select()
+      .from(recipeIngredientGroups)
+      .where(eq(recipeIngredientGroups.recipeId, id))
+      .orderBy(asc(recipeIngredientGroups.position)),
+    db
+      .select()
+      .from(recipeIngredients)
+      .where(eq(recipeIngredients.recipeId, id))
+      .orderBy(asc(recipeIngredients.position)),
+    db
+      .select()
+      .from(recipeSteps)
+      .where(eq(recipeSteps.recipeId, id))
+      .orderBy(asc(recipeSteps.position)),
+  ]);
+
+  return {
+    id: recipe.id,
+    title: recipe.title,
+    description: recipe.description,
+    servings: recipe.servings,
+    prepMinutes: recipe.prepMinutes,
+    cookMinutes: recipe.cookMinutes,
+    totalMinutes: recipe.totalMinutes,
+    difficulty: recipe.difficulty as Difficulty | null,
+    cuisine: recipe.cuisine,
+    tags: recipe.tags,
+    source:
+      recipe.sourceUrl || recipe.sourceAuthor
+        ? { url: recipe.sourceUrl, author: recipe.sourceAuthor }
+        : null,
+    ingredientGroups: groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+      ingredients: ingredients
+        .filter((i) => i.groupId === g.id)
+        .map((i) => ({
+          id: i.id,
+          name: i.name,
+          productId: i.productId,
+          quantity:
+            i.amount !== null && i.unit !== null
+              ? { amount: i.amount, unit: i.unit as Unit }
+              : null,
+          note: i.note,
+        })),
+    })),
+    steps: steps.map((s) => ({
+      id: s.id,
+      text: s.text,
+      timerSeconds: s.timerSeconds,
+      ingredientIds: s.ingredientIds,
+    })),
+    createdAt: recipe.createdAt.toISOString(),
+    updatedAt: recipe.updatedAt.toISOString(),
+  };
+}

@@ -1,4 +1,25 @@
 export type { AnalyticsEventName, AnalyticsEvents } from "./analytics.js";
+export {
+  ACTIVITY_LEVELS,
+  type ActivityLevel,
+  ALLERGIES,
+  type Allergy,
+  DIET_TYPES,
+  type DietType,
+  GOALS,
+  type Goal,
+  HEALTH_CONSENT_VERSION,
+  type HealthProfileInput,
+  healthConsentInput,
+  healthProfileInput,
+  MAX_DISLIKED_PRODUCTS,
+  PACES,
+  type Pace,
+  RED_FLAG_CONDITIONS,
+  type RedFlagCondition,
+  SEXES,
+  type Sex,
+} from "./health.js";
 export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
   dailyNutrition,
@@ -10,6 +31,21 @@ export {
   type RecipeNutrition,
   recipeNutrition,
 } from "./nutrition.js";
+export {
+  DIFFICULTIES,
+  type Difficulty,
+  ingredientGroupInputSchema,
+  ingredientInputSchema,
+  quantitySchema,
+  RECIPE_LIMITS,
+  type Recipe,
+  type RecipeInput,
+  type RecipeSummary,
+  recipeInputSchema,
+  sourceSchema,
+  stepInputSchema,
+  type ValidRecipeInput,
+} from "./recipe.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
   buildShoppingList,
