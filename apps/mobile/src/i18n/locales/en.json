@@ -295,5 +295,63 @@
   "ai": {
     "quotaReached": "You've used this a lot today. Please try again later.",
     "unavailable": "AI features are temporarily unavailable. Please try again later."
+  },
+  "recipePhoto": {
+    "label": "Recipe photo",
+    "takePhoto": "Take a photo",
+    "chooseFromLibrary": "Choose a photo",
+    "remove": "Remove photo",
+    "cameraDenied": "Allow camera access in Settings to take a photo.",
+    "uploadFailed": "The recipe is saved, but the photo couldn't be uploaded. Try again from Edit."
+  },
+  "import": {
+    "open": "Import",
+    "title": "Import a recipe",
+    "intro": "Paste a link to a recipe page. You'll check the recipe before it's saved.",
+    "link": "Link",
+    "start": "Import",
+    "reading": "Reading the page…",
+    "problem": {
+      "offline": "Import needs an internet connection.",
+      "invalid-link": "That doesn't look like a link.",
+      "unavailable": "Couldn't open this page. Check the link and try again.",
+      "failed": "Import failed. Try again.",
+      "no-recipe": "No recipe found on this page"
+    },
+    "noRecipe": {
+      "offer": "This page has no recipe markup. AI Import can read the recipe from it instead.",
+      "tryAi": "Try AI Import"
+    },
+    "ai": {
+      "title": "AI Import",
+      "intro": "Paste a recipe: a post, a chat answer or your notes. AI will turn it into a recipe in your language for you to check.",
+      "introFromPage": "Open the page, copy the recipe text and paste it here. AI will turn it into a recipe in your language for you to check.",
+      "placeholder": "Paste the recipe text here",
+      "textLabel": "Recipe text",
+      "start": "Create recipe",
+      "processing": "Reading the recipe… This can take up to a minute.",
+      "noRecipe": "Couldn't find a recipe in this text.",
+      "failed": "AI Import failed. Try again."
+    },
+    "pasteText": "Paste recipe text instead"
+  },
+  "importDraft": {
+    "title": "Check the recipe",
+    "from": "From {{url}}",
+    "confirm": "Save to my recipes",
+    "list": "Imported, waiting for review",
+    "untitled": "Untitled recipe",
+    "review": "Review",
+    "notFound": "Couldn't load the imported recipe.",
+    "unmatched": "Ingredients without a product: {{count}}. Pick a product for each, or keep it as free text.",
+    "unmatchedHint": "No product matched: pick one from the list or keep it as free text",
+    "sourceLine": "On the page: {{line}}",
+    "discard": "Discard",
+    "discarding": "Discarding…",
+    "discardTitle": "Discard the imported recipe?",
+    "discardMessage": "It won't be saved to your recipes.",
+    "discardConfirm": "Discard",
+    "discardFailed": "Couldn't discard. Try again.",
+    "fromText": "From pasted text"
   }
 }

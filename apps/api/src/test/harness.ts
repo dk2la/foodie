@@ -8,6 +8,7 @@ import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
 import { PageFetchError, type PageFetcher } from "../site-import/fetch-page.js";
+import { memoryPhotoStore } from "./memory-photo-store.js";
 import { createMockAi } from "./mock-ai.js";
 
 /** The Authorization header the test API expects on RevenueCat webhooks. */
@@ -20,7 +21,7 @@ export const testDatabaseUrl = inject("databaseUrl");
  * The API in-process over the test Postgres, with its typed client.
  * Call once per test file at module level, inside `describe.skipIf(!testDatabaseUrl)`.
  */
-export function createTestApi() {
+export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = {}) {
   // Skipped suites are still collected; the connection is lazy, so a placeholder URL is never used.
   const db = createDb(testDatabaseUrl ?? "postgres://skipped@localhost/skipped", { max: 2 });
   afterAll(() => db.close());
@@ -48,6 +49,7 @@ export function createTestApi() {
         ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
         : null,
   };
+  const photos = memoryPhotoStore();
   /** Pages Site Import can "fetch": URL → saved HTML. Any other URL fails as unreachable. */
   const pages = new Map<string, string>();
   const fetchPage: PageFetcher = async (url) => {
@@ -63,6 +65,7 @@ export function createTestApi() {
     pro,
     ai: ai.config,
     fetchPage,
+    photos: withPhotos ? photos : null,
     importQueue: importQueue.factory,
   });
 
@@ -138,6 +141,8 @@ export function createTestApi() {
     userExists,
     householdExists,
     revenueCatSubscribers,
+    /** The in-memory photo store (unused by the app when `withPhotos` is false). */
+    photos,
     pages,
     /** The mock models behind the AI gateway (no network). */
     ai,
