@@ -448,6 +448,8 @@
     "deleteTitle": "¿Eliminar esta conversación?",
     "deleteMessage": "Sus mensajes se eliminarán para siempre.",
     "actionFailed": "No funcionó. Inténtalo de nuevo.",
-    "replyFailed": "El nutricionista no pudo responder. Inténtalo de nuevo."
+    "replyFailed": "El nutricionista no pudo responder. Inténtalo de nuevo.",
+    "disclaimer": "El Nutricionista no ofrece consejo médico. Habla de tu salud con un médico o dietista.",
+    "redFlags": "Con {{list}}, el Nutricionista no crea un plan ni fija objetivos de calorías. Consulta a un médico o dietista."
   }
 }
