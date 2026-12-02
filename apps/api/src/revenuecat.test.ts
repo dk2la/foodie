@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { entitlementUpdates, parseWebhookEvent, type RevenueCatEvent } from "./revenuecat.js";
+import {
+  entitlementUpdates,
+  parseWebhookEvent,
+  type RevenueCatEvent,
+  revenueCatSubscriberLookup,
+} from "./revenuecat.js";
 
 const T0 = Date.UTC(2026, 11, 1);
 const DAY = 24 * 60 * 60 * 1000;
@@ -95,4 +100,72 @@ describe("parseWebhookEvent", () => {
       expect(parseWebhookEvent(body)).toBeNull();
     },
   );
+});
+
+describe("revenueCatSubscriberLookup", () => {
+  function lookupAnswering(status: number, body: unknown) {
+    const calls: { url: string; auth: string | null }[] = [];
+    const lookup = revenueCatSubscriberLookup("sk_test", async (input, init) => {
+      calls.push({ url: String(input), auth: new Headers(init?.headers).get("Authorization") });
+      return new Response(JSON.stringify(body), { status });
+    });
+    return { lookup, calls };
+  }
+
+  it("asks RevenueCat for the subscriber with the secret key", async () => {
+    const { lookup, calls } = lookupAnswering(200, { subscriber: { entitlements: {} } });
+
+    await lookup("user/1", "pro");
+
+    expect(calls).toEqual([
+      { url: "https://api.revenuecat.com/v1/subscribers/user%2F1", auth: "Bearer sk_test" },
+    ]);
+  });
+
+  it("returns when the entitlement ends", async () => {
+    const { lookup } = lookupAnswering(200, {
+      subscriber: { entitlements: { pro: { expires_date: "2027-01-01T00:00:00Z" } } },
+    });
+
+    expect(await lookup("user-1", "pro")).toEqual({
+      expiresAt: new Date("2027-01-01T00:00:00Z"),
+    });
+  });
+
+  it("counts a grace period as access", async () => {
+    const { lookup } = lookupAnswering(200, {
+      subscriber: {
+        entitlements: {
+          pro: {
+            expires_date: "2027-01-01T00:00:00Z",
+            grace_period_expires_date: "2027-01-17T00:00:00Z",
+          },
+        },
+      },
+    });
+
+    expect(await lookup("user-1", "pro")).toEqual({
+      expiresAt: new Date("2027-01-17T00:00:00Z"),
+    });
+  });
+
+  it("returns a null end for a lifetime entitlement", async () => {
+    const { lookup } = lookupAnswering(200, {
+      subscriber: { entitlements: { pro: { expires_date: null } } },
+    });
+
+    expect(await lookup("user-1", "pro")).toEqual({ expiresAt: null });
+  });
+
+  it("returns null when the subscriber never had the entitlement", async () => {
+    const { lookup } = lookupAnswering(200, { subscriber: { entitlements: { other: {} } } });
+
+    expect(await lookup("user-1", "pro")).toBeNull();
+  });
+
+  it("throws when RevenueCat answers with an error", async () => {
+    const { lookup } = lookupAnswering(500, {});
+
+    await expect(lookup("user-1", "pro")).rejects.toThrow(/500/);
+  });
 });

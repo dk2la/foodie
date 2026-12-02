@@ -7,7 +7,7 @@ import { requireCaller } from "./caller.js";
 import { healthProfileRoutes } from "./health-profile.js";
 import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
-import { hasEntitlement, type ProConfig, revenueCatWebhook } from "./pro.js";
+import { hasEntitlement, type ProConfig, refreshEntitlement, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
 import { recipesRoutes } from "./recipes.js";
 
@@ -20,7 +20,11 @@ export interface AppDeps {
   pro?: ProConfig;
 }
 
-const PRO_DEFAULTS: ProConfig = { webhookAuth: null, freeFeatures: new Set() };
+const PRO_DEFAULTS: ProConfig = {
+  webhookAuth: null,
+  freeFeatures: new Set(),
+  subscriberLookup: null,
+};
 
 export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
   const authed = requireCaller(auth, db);
@@ -48,6 +52,14 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
       // `authed` answers 503 without a database, so `db` is set here.
       if (db) await deleteAccount(db, c.var.caller.userId);
       return c.json({ deleted: true as const }, 200);
+    })
+    .post("/me/pro/refresh", authed, async (c) => {
+      // The app calls this after a purchase or restore, so Pro opens without waiting for the webhook.
+      if (!db || !pro.subscriberLookup) {
+        return c.json({ error: "refresh is not configured" as const }, 503);
+      }
+      const isPro = await refreshEntitlement(db, pro.subscriberLookup, c.var.caller.userId);
+      return c.json({ isPro }, 200);
     })
     .put(
       "/me/language",
