@@ -247,5 +247,29 @@
     "finish": "Fine",
     "notNow": "Non ora",
     "continueWithoutSaving": "Continua senza salvare"
+  },
+  "targets": {
+    "title": "Obiettivi giornalieri",
+    "calories": "{{calories}} kcal al giorno",
+    "macros": "Proteine {{protein}} g · Grassi {{fat}} g · Carboidrati {{carbs}} g",
+    "maxPace": "Per sicurezza, il tuo ritmo è limitato all'1% del peso corporeo a settimana: {{kg}} kg.",
+    "minCalories": "Per sicurezza, le calorie restano al minimo di {{calories}} kcal.",
+    "redFlags": "Foodie non calcola obiettivi giornalieri in caso di: {{list}}. Parla con un medico o un dietista.",
+    "incomplete": "Compila il tuo profilo salute per vedere gli obiettivi giornalieri: {{list}}.",
+    "redFlag": {
+      "pregnancy": "gravidanza o allattamento",
+      "diabetes": "diabete",
+      "kidney_disease": "malattia renale",
+      "eating_disorder": "un disturbo alimentare",
+      "under_18": "età inferiore a 18 anni"
+    },
+    "field": {
+      "sex": "sesso",
+      "age": "età",
+      "heightCm": "altezza",
+      "weightKg": "peso",
+      "activityLevel": "livello di attività",
+      "goal": "obiettivo"
+    }
   }
 }
