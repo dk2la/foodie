@@ -519,7 +519,12 @@
       "saved": "Saved to your recipes.",
       "dismissed": "Dismissed.",
       "open": "Open",
-      "outdated": "This suggestion is out of date and can't be saved. Ask the Nutritionist again."
+      "outdated": "This suggestion is out of date and can't be saved. Ask the Nutritionist again.",
+      "replaceMeal": "Meal swap",
+      "replace": "Replace",
+      "replaced": "Replaced in your Meal Plan.",
+      "savedAsNewRecipe": "Saved to your recipes when you confirm.",
+      "uncounted": "Not counted: {{count}} ingredients"
     }
   },
   "shopping": {

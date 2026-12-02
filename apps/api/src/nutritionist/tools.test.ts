@@ -1,0 +1,38 @@
+import type { Db } from "@foodie/db";
+import { describe, expect, it } from "vitest";
+import { safetyOf } from "./safety.js";
+import { nutritionistTools } from "./tools.js";
+
+const health: NonNullable<Parameters<typeof safetyOf>[0]> = {
+  age: 30,
+  redFlags: [],
+  dietType: null,
+  allergies: [],
+};
+
+const toolsFor = (h: Parameters<typeof safetyOf>[0]) =>
+  Object.keys(
+    nutritionistTools({
+      db: {} as Db,
+      householdId: "h",
+      language: "en",
+      safety: safetyOf(h),
+      dailyTargets: null,
+      propose: () => ({ id: "p" }),
+    }),
+  ).sort();
+
+describe("nutritionistTools", () => {
+  it("offers the Meal Plan tools without a Red Flag", () => {
+    expect(toolsFor(health)).toEqual(["create_recipe", "find_recipes", "replace_planned_meal"]);
+    expect(toolsFor(null)).toContain("replace_planned_meal");
+  });
+
+  it("offers no tool that changes the Meal Plan on a Red Flag, age under 18 included", () => {
+    expect(toolsFor({ ...health, redFlags: ["kidney_disease"] })).toEqual([
+      "create_recipe",
+      "find_recipes",
+    ]);
+    expect(toolsFor({ ...health, age: 16 })).not.toContain("replace_planned_meal");
+  });
+});

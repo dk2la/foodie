@@ -3,12 +3,13 @@ import { type Db, schema } from "@foodie/db";
 import { type Proposal, type ProposalKind, recipeInputSchema } from "@foodie/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { checkProducts, insertRecipe, type Tx, UnknownProductError } from "../recipes.js";
+import { loadSafety, recipeInputConflicts, type Safety, unplannableRecipeIds } from "./safety.js";
 
 // Proposals (ADR 0061): made by the Nutritionist's tools while a reply streams, saved with the
 // reply, and applied only through the confirm endpoint. A new kind adds its content and result
 // to `Proposal` in @foodie/shared and its `apply` below.
 
-const { conversations, proposals } = schema;
+const { conversations, plannedMeals, proposals } = schema;
 
 type ProposalOfKind<K extends ProposalKind> = Extract<Proposal, { kind: K }>;
 
@@ -28,27 +29,78 @@ export function newProposal(draft: ProposalDraft): Proposal {
   } as Proposal;
 }
 
+/**
+ * What it was made from has changed (a Product or Planned Meal is gone or edited, the Health
+ * Profile now rules it out): it can only be rejected.
+ */
+export class OutdatedProposalError extends Error {}
+
+/** Whom a Proposal is applied for, held to the same safety as when it was made. */
+type ApplyScope = { householdId: string; safety: Safety };
+
 /** What applying each kind of Proposal does, inside the confirming transaction. */
 const apply: {
   [K in ProposalKind]: (
     tx: Tx,
-    householdId: string,
+    scope: ApplyScope,
     proposal: ProposalOfKind<K>,
   ) => Promise<NonNullable<ProposalOfKind<K>["result"]>>;
 } = {
-  create_recipe: async (tx, householdId, { content }) => {
-    const recipe = recipeInputSchema.parse(content.recipe);
-    await checkProducts(tx, recipe);
-    return { recipeId: (await insertRecipe(tx, householdId, recipe)).id };
+  create_recipe: async (tx, scope, { content }) => ({
+    recipeId: await insertSafeRecipe(tx, scope, content.recipe),
+  }),
+  replace_planned_meal: async (tx, scope, { content }) => {
+    const { householdId, safety } = scope;
+    if (safety.redFlags.length) throw new OutdatedProposalError();
+    let recipeId = content.replacement.id;
+    if (recipeId === null) {
+      if (!content.newRecipe) throw new Error("A replacement has neither a Recipe nor a new one");
+      recipeId = await insertSafeRecipe(tx, scope, content.newRecipe.recipe);
+    } else if (
+      (await unplannableRecipeIds(tx, householdId, [recipeId], safety.restrictions)).size
+    ) {
+      throw new OutdatedProposalError();
+    }
+    // Only the Planned Meal it was proposed on: not moved, resized, re-planned or removed since.
+    const { plannedMeal } = content;
+    const now = new Date();
+    const [row] = await tx
+      .update(plannedMeals)
+      .set({ recipeId, changedAt: now, updatedAt: now })
+      .where(
+        and(
+          eq(plannedMeals.id, content.plannedMealId),
+          eq(plannedMeals.householdId, householdId),
+          eq(plannedMeals.recipeId, plannedMeal.recipe.id),
+          eq(plannedMeals.date, plannedMeal.date),
+          eq(plannedMeals.mealSlotId, plannedMeal.mealSlot.id),
+          eq(plannedMeals.servings, plannedMeal.servings),
+        ),
+      )
+      .returning({ id: plannedMeals.id });
+    if (!row) throw new OutdatedProposalError();
+    // TODO(#44): call rebuildShoppingListIfAffected(tx, householdId, [plannedMeal.date]) once
+    // it lands, so the Shopping List follows the new Recipe.
+    return { plannedMealId: row.id, recipeId };
   },
 };
+
+/** Saves a proposed Recipe as a Personal Recipe, if it still fits the User's diet and allergies. */
+async function insertSafeRecipe(tx: Tx, { householdId, safety }: ApplyScope, input: unknown) {
+  const recipe = recipeInputSchema.parse(input);
+  await checkProducts(tx, recipe);
+  if ((await recipeInputConflicts(tx, recipe, safety.restrictions)).length) {
+    throw new OutdatedProposalError();
+  }
+  return (await insertRecipe(tx, householdId, recipe)).id;
+}
 
 export type DecideResult =
   | { status: "ok"; proposal: Proposal }
   | { status: "not_found" }
   /** Confirmed or rejected before. */
   | { status: "already_decided"; proposal: Proposal }
-  /** The data it was made from changed (a Product is gone): it can only be rejected. */
+  /** The data it was made from changed (`OutdatedProposalError`): it can only be rejected. */
   | { status: "outdated" };
 
 type Target = { userId: string; householdId: string; conversationId: string; proposalId: string };
@@ -58,6 +110,7 @@ type Target = { userId: string; householdId: string; conversationId: string; pro
  * one transaction: it is applied once, even when confirmed twice at the same time.
  */
 export async function confirmProposal(db: Db, target: Target): Promise<DecideResult> {
+  const scope = { householdId: target.householdId, safety: await loadSafety(db, target.userId) };
   try {
     return await db.transaction(async (tx) => {
       const [row] = await tx
@@ -66,14 +119,28 @@ export async function confirmProposal(db: Db, target: Target): Promise<DecideRes
         .where(pendingOf(tx, target))
         .returning();
       if (!row) return undecidable(tx, target);
-      const proposal = proposalOf(row);
-      const result = await apply[proposal.kind](tx, target.householdId, proposal);
-      await tx.update(proposals).set({ result }).where(eq(proposals.id, proposal.id));
-      return { status: "ok", proposal: { ...proposal, result } };
+      const applied = await applyProposal(tx, scope, proposalOf(row));
+      await tx
+        .update(proposals)
+        .set({ result: applied.result })
+        .where(eq(proposals.id, applied.id));
+      return { status: "ok", proposal: applied };
     });
   } catch (error) {
-    if (error instanceof UnknownProductError) return { status: "outdated" };
+    if (error instanceof UnknownProductError || error instanceof OutdatedProposalError) {
+      return { status: "outdated" };
+    }
     throw error;
+  }
+}
+
+/** The Proposal applied, with its result. */
+async function applyProposal(tx: Tx, scope: ApplyScope, proposal: Proposal): Promise<Proposal> {
+  switch (proposal.kind) {
+    case "create_recipe":
+      return { ...proposal, result: await apply.create_recipe(tx, scope, proposal) };
+    case "replace_planned_meal":
+      return { ...proposal, result: await apply.replace_planned_meal(tx, scope, proposal) };
   }
 }
 
@@ -126,5 +193,9 @@ export function proposalNote(proposal: Proposal): string {
   switch (proposal.kind) {
     case "create_recipe":
       return `[Proposed Recipe "${proposal.content.recipe.title}": ${proposal.status}]`;
+    case "replace_planned_meal": {
+      const { plannedMeal, replacement } = proposal.content;
+      return `[Proposed replacing "${plannedMeal.recipe.title}" on ${plannedMeal.date} with "${replacement.title}": ${proposal.status}]`;
+    }
   }
 }

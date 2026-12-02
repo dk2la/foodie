@@ -519,7 +519,12 @@
       "saved": "已保存到你的食谱。",
       "dismissed": "已忽略。",
       "open": "打开",
-      "outdated": "此建议已过期，无法保存。请再问一次营养师。"
+      "outdated": "此建议已过期，无法保存。请再问一次营养师。",
+      "replaceMeal": "换一道菜",
+      "replace": "替换",
+      "replaced": "已在膳食计划中替换。",
+      "savedAsNewRecipe": "确认后将保存到你的食谱。",
+      "uncounted": "未计入的食材：{{count}} 种"
     }
   },
   "shopping": {

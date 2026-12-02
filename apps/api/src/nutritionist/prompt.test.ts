@@ -33,6 +33,7 @@ function contextWith(overrides: Partial<NutritionistContext> = {}): Nutritionist
       total: 1,
       shown: [
         {
+          id: "00000000-0000-4000-8000-000000000001",
           title: "Lentil soup",
           servings: 4,
           totalMinutes: 40,
@@ -41,10 +42,18 @@ function contextWith(overrides: Partial<NutritionistContext> = {}): Nutritionist
         },
       ],
     },
+    mealSlots: [{ id: "00000000-0000-4000-8000-0000000000d1", name: "dinner" }],
     mealPlan: [
       {
         date: "2026-12-02",
-        meals: [{ slot: "dinner", title: "Lentil soup", servings: 2 }],
+        meals: [
+          {
+            id: "00000000-0000-4000-8000-0000000000a1",
+            slot: "dinner",
+            title: "Lentil soup",
+            servings: 2,
+          },
+        ],
         total: { calories: 624.8, protein: 37.2, fat: 14.4, carbs: 89.8 },
         uncounted: 1,
       },
@@ -102,6 +111,17 @@ describe("nutritionistSystemPrompt", () => {
     );
     expect(prompt).toContain("no Personal Recipes yet");
     expect(prompt).toContain("nothing planned");
+  });
+
+  it("gives the ids tools take: Recipes, Meal Slots and Planned Meals", () => {
+    const prompt = nutritionistSystemPrompt(contextWith());
+    expect(prompt).toContain("[Recipe id 00000000-0000-4000-8000-000000000001]");
+    expect(prompt).toContain(
+      "Meal Slots: dinner [Meal Slot id 00000000-0000-4000-8000-0000000000d1]",
+    );
+    expect(prompt).toContain(
+      "dinner: Lentil soup × 2 servings [Planned Meal id 00000000-0000-4000-8000-0000000000a1]",
+    );
   });
 
   it("with a Red Flag, sends no Daily Targets and tells the model to refer to a doctor", () => {

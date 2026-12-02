@@ -119,6 +119,7 @@ describe.skipIf(!testDatabaseUrl)("Proposals: create a Recipe (real Postgres, mo
     const { proposal, events } = await propose(token, id);
 
     expect(proposal).toMatchObject({ kind: "create_recipe", status: "pending", result: null });
+    if (proposal.kind !== "create_recipe") throw new Error("not a Recipe");
     const { recipe, nutrition } = proposal.content;
     expect(recipe.title).toBe("Quuxberry bowl");
     expect(recipe.totalMinutes).toBe(15);
