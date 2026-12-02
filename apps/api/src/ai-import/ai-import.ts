@@ -5,12 +5,15 @@ import {
   type ImportDraftContent,
   type ImportJob,
   type ImportJobError,
+  type ImportJobKind,
+  type ImportSource,
   type Language,
+  videoPlatformOf,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import * as Sentry from "@sentry/node";
-import { and, eq } from "drizzle-orm";
-import { Hono, type MiddlewareHandler } from "hono";
+import { and, desc, eq, gt, isNotNull, ne, or } from "drizzle-orm";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
 import { analytics } from "../analytics.js";
@@ -21,78 +24,146 @@ import { isUuid, need, requestLanguage } from "../recipes.js";
 import { matchProduct } from "../site-import/site-import.js";
 import type { ImportJobRunner, ImportQueue } from "./import-queue.js";
 import { giveBackTrialImport, type ImportAccessEnv, insertImportJob } from "./trial-imports.js";
+import { VideoFetchError, type VideoFetcher, videoText } from "./video.js";
 
-// AI Import from pasted text (ADR 0045): the route stores an import job and enqueues it; the
-// job asks the model for the Recipe in the User's UI language through the AI gateway, matches
-// its Ingredients to Products like Site Import, and saves an Import Draft for review.
+// AI Import (ADR 0045, ADR 0052): the route stores an import job and enqueues it; the job
+// reads its text (pasted, or a video's description and subtitles), asks the model for the
+// Recipe in the User's UI language through the AI gateway, matches its Ingredients to
+// Products like Site Import, and saves an Import Draft for review.
 
 const { importDrafts, importJobs } = schema;
 
 /** The longest text accepted, in characters: a long recipe post with room to spare. */
 export const MAX_IMPORT_TEXT = 20_000;
 
-/** A job still `processing` after this long is shown as failed: its instance was lost. */
+/** A job still `processing` after this long is shown as failed: its run was lost. */
 export const IMPORT_JOB_TIMEOUT_MS = 5 * 60_000;
+
+/** How long finished jobs stay in the list of imports (ready ones only while their draft waits). */
+export const IMPORT_JOB_LIST_DAYS = 7;
 
 export type AiImportDeps = {
   /** `aiImportAccess(...)`: lets through Pro, or a User with Trial Imports left. */
   requireAccess: MiddlewareHandler<ImportAccessEnv>;
   /** Null without OPENROUTER_API_KEY: starting an AI Import answers 503. */
   ai: AiGateway | null;
-  queue: ImportQueue;
+  /** Null when no queue is configured (production without Cloud Tasks): starting answers 503. */
+  queue: ImportQueue | null;
 };
 
-/** `POST /imports/ai/text` starts an AI Import, `GET /imports/ai/jobs/:id` follows it. Mounted behind `authed`. */
+type NewJob = { kind: ImportJobKind; input: string | null; sourceUrl: string | null };
+
+/**
+ * `POST /imports/ai/text` and `POST /imports/ai/video` start an AI Import, `GET
+ * /imports/ai/jobs[/:id]` follow them, `DELETE /imports/ai/jobs/:id` dismisses one. Mounted
+ * behind `authed`.
+ */
 export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiImportDeps) {
+  /** Checks the limits, stores the job and enqueues it: 202 with the job, or why not. */
+  async function start(c: Context<ImportAccessEnv>, job: NewJob) {
+    if (!ai || !queue) return c.json({ error: "ai is not configured" as const }, 503);
+    const { householdId, userId } = c.var.caller;
+    // Refuse now, before a job exists, when the job would be refused anyway.
+    try {
+      await ai.checkLimits({ userId, task: "ai-import" });
+    } catch (error) {
+      if (error instanceof AiBudgetError) {
+        return c.json({ error: "ai_unavailable" as const }, 503);
+      }
+      if (error instanceof AiQuotaError) {
+        const retryAfterSeconds = error.retryAfterSeconds;
+        return c.json({ error: "quota_exceeded" as const, retryAfterSeconds }, 429, {
+          "Retry-After": String(retryAfterSeconds),
+        });
+      }
+      throw error;
+    }
+    const language = await requestLanguage(need(db), userId, c.req.header("accept-language"));
+    const row = await insertImportJob(need(db), c.var.importAccess, {
+      householdId,
+      userId,
+      language,
+      ...job,
+    });
+    // The last Trial Import went to a start running at the same time.
+    if (!row) return c.json({ error: PRO_REQUIRED, feature: "ai-import" as const }, 403);
+    try {
+      await queue.enqueue(row.id);
+    } catch (error) {
+      // A job that never reaches the queue would only time out: fail it now.
+      await fail(need(db), row.id, "failed");
+      throw error;
+    }
+    return c.json(toJob(row), 202);
+  }
+
   return new Hono<CallerEnv>()
     .post(
       "/text",
       requireAccess,
       zValidator("json", z.object({ text: z.string().trim().min(1).max(MAX_IMPORT_TEXT) })),
-      async (c) => {
-        if (!ai) return c.json({ error: "ai is not configured" as const }, 503);
-        const { householdId, userId } = c.var.caller;
-        // Refuse now, before a job exists, when the job would be refused anyway.
-        try {
-          await ai.checkLimits({ userId, task: "ai-import" });
-        } catch (error) {
-          if (error instanceof AiBudgetError) {
-            return c.json({ error: "ai_unavailable" as const }, 503);
-          }
-          if (error instanceof AiQuotaError) {
-            const retryAfterSeconds = error.retryAfterSeconds;
-            return c.json({ error: "quota_exceeded" as const, retryAfterSeconds }, 429, {
-              "Retry-After": String(retryAfterSeconds),
-            });
-          }
-          throw error;
-        }
-        const language = await requestLanguage(need(db), userId, c.req.header("accept-language"));
-        const row = await insertImportJob(need(db), c.var.importAccess, {
-          householdId,
-          userId,
-          input: c.req.valid("json").text,
-          language,
-        });
-        // The last Trial Import went to a start running at the same time.
-        if (!row) return c.json({ error: PRO_REQUIRED, feature: "ai-import" as const }, 403);
-        await queue.enqueue(row.id);
-        return c.json(toJob(row), 202);
-      },
+      (c) => start(c, { kind: "text", input: c.req.valid("json").text, sourceUrl: null }),
     )
+    .post(
+      "/video",
+      requireAccess,
+      zValidator(
+        "json",
+        z.object({
+          url: z
+            .url({ protocol: /^https?$/ })
+            .max(2000)
+            .refine(
+              (url) => videoPlatformOf(url) !== null,
+              "not a YouTube, TikTok or Instagram link",
+            ),
+        }),
+      ),
+      (c) => start(c, { kind: "video", input: null, sourceUrl: c.req.valid("json").url }),
+    )
+    .get("/jobs", async (c) => {
+      const since = new Date(Date.now() - IMPORT_JOB_LIST_DAYS * 24 * 60 * 60 * 1000);
+      const rows = await need(db)
+        .select()
+        .from(importJobs)
+        .where(
+          and(
+            eq(importJobs.householdId, c.var.caller.householdId),
+            gt(importJobs.createdAt, since),
+            // A ready job is listed while its draft waits; the draft list shows it from then on.
+            or(ne(importJobs.status, "ready"), isNotNull(importJobs.draftId)),
+          ),
+        )
+        .orderBy(desc(importJobs.createdAt))
+        .limit(50);
+      // A lost job is failed for good, which gives its Trial Import back.
+      for (const row of rows) if (isLost(row)) await fail(need(db), row.id, "failed");
+      return c.json({ jobs: rows.map(toJob) }, 200);
+    })
     .get("/jobs/:id", async (c) => {
-      const id = c.req.param("id");
-      const [row] = isUuid(id)
-        ? await need(db)
-            .select()
-            .from(importJobs)
-            .where(and(eq(importJobs.id, id), eq(importJobs.householdId, c.var.caller.householdId)))
-        : [];
+      const row = await householdJob(c);
       if (!row) return c.json({ error: "not found" as const }, 404);
       // A lost job is failed for good, which gives its Trial Import back.
       if (isLost(row)) await fail(need(db), row.id, "failed");
       return c.json(toJob(row), 200);
+    })
+    .delete("/jobs/:id", async (c) => {
+      const row = await householdJob(c);
+      if (!row) return c.json({ error: "not found" as const }, 404);
+      // Dismissing does not touch the draft of a ready job: it stays until confirmed or discarded.
+      await need(db).delete(importJobs).where(eq(importJobs.id, row.id));
+      return c.body(null, 204);
     });
+
+  async function householdJob(c: Context<CallerEnv>) {
+    const id = c.req.param("id") ?? "";
+    if (!isUuid(id)) return undefined;
+    const [row] = await need(db)
+      .select()
+      .from(importJobs)
+      .where(and(eq(importJobs.id, id), eq(importJobs.householdId, c.var.caller.householdId)));
+    return row;
+  }
 }
 
 type JobRow = typeof importJobs.$inferSelect;
@@ -107,6 +178,8 @@ function toJob(row: JobRow): ImportJob {
   const lost = isLost(row);
   return {
     id: row.id,
+    kind: row.kind,
+    sourceUrl: row.sourceUrl,
     status: lost ? "failed" : row.status,
     draftId: row.draftId,
     error: lost ? "failed" : row.error,
@@ -114,25 +187,61 @@ function toJob(row: JobRow): ImportJob {
   };
 }
 
-/** Runs import jobs: what the queue calls. A job that is not `processing` is left alone. */
-export function importJobRunner(db: Db, ai: AiGateway | null): ImportJobRunner {
+export type ImportJobRunnerDeps = {
+  /** Null without OPENROUTER_API_KEY: every job fails. */
+  ai: AiGateway | null;
+  /** yt-dlp in the worker; the API process has none (`noVideoFetcher`). */
+  fetchVideo: VideoFetcher;
+};
+
+/**
+ * Runs import jobs: what the queue calls (in the worker, or in-process in dev and tests). A
+ * job that is not `processing` is left alone, so a repeated delivery does nothing. Throws only
+ * when the database fails, so the queue retries.
+ */
+export function importJobRunner(db: Db, { ai, fetchVideo }: ImportJobRunnerDeps): ImportJobRunner {
   return async (jobId) => {
     const [job] = await db
       .select()
       .from(importJobs)
       .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")));
     if (!job) return;
+    // The app already shows it as failed; a late run must not surprise the User.
+    if (isLost(job)) return fail(db, jobId, "failed");
     const language = job.language as Language;
+
+    let text: string;
+    let source: ImportDraftContent["source"] = { url: null, author: null };
+    if (job.kind === "video") {
+      if (!job.sourceUrl) return fail(db, jobId, "failed");
+      let video: Awaited<ReturnType<VideoFetcher>>;
+      try {
+        video = await fetchVideo(job.sourceUrl);
+      } catch (error) {
+        if (!(error instanceof VideoFetchError)) {
+          console.error(`Import job ${jobId}: reading the video failed`, error);
+          Sentry.captureException(error);
+        }
+        return fail(db, jobId, "video_unavailable");
+      }
+      const read = videoText(video);
+      // #66: transcribe the audio of a video with neither description nor subtitles.
+      if (read === null) return fail(db, jobId, "no_recipe");
+      text = read;
+      source = { url: video.url, author: video.author };
+    } else {
+      text = job.input ?? "";
+    }
 
     let answer: AiImportAnswer;
     try {
-      if (!ai || !job.input) throw new AiFailedError("AI Import cannot run");
+      if (!ai || text === "") throw new AiFailedError("AI Import cannot run");
       answer = await ai.generateObject({
         userId: job.userId,
         task: "ai-import",
         schema: aiImportAnswerSchema,
-        system: systemPrompt(language),
-        prompt: job.input,
+        system: systemPrompt(language, job.kind),
+        prompt: text,
       });
     } catch (error) {
       if (error instanceof AiBudgetError) return fail(db, jobId, "ai_unavailable");
@@ -144,7 +253,7 @@ export function importJobRunner(db: Db, ai: AiGateway | null): ImportJobRunner {
     }
     if (!answer.recipe) return fail(db, jobId, "no_recipe");
 
-    const content = await draftFrom(db, answer.recipe, language);
+    const content = await draftFrom(db, answer.recipe, language, source);
     const ready = await db.transaction(async (tx) => {
       const [draft] = await tx
         .insert(importDrafts)
@@ -161,7 +270,10 @@ export function importJobRunner(db: Db, ai: AiGateway | null): ImportJobRunner {
       return finished.length > 0;
     });
     if (ready) {
-      await analytics.track(job.userId, "import_finished", { source: "text", outcome: "draft" });
+      await analytics.track(job.userId, "import_finished", {
+        source: importSourceOf(job),
+        outcome: "draft",
+      });
     }
   };
 }
@@ -173,18 +285,35 @@ async function fail(db: Db, jobId: string, error: ImportJobError) {
       .update(importJobs)
       .set({ status: "failed", error, input: null, finishedAt: new Date() })
       .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")))
-      .returning({ userId: importJobs.userId, trial: importJobs.trial });
+      .returning({
+        userId: importJobs.userId,
+        trial: importJobs.trial,
+        kind: importJobs.kind,
+        sourceUrl: importJobs.sourceUrl,
+      });
     if (row?.trial) await giveBackTrialImport(tx, row.userId);
     return row;
   });
-  if (failed)
-    await analytics.track(failed.userId, "import_finished", { source: "text", outcome: error });
+  if (failed) {
+    await analytics.track(failed.userId, "import_finished", {
+      source: importSourceOf(failed),
+      outcome: error,
+    });
+  }
 }
 
-function systemPrompt(language: Language): string {
+/** Where a job's text came from, for import success rate per source: `text` or the platform. */
+function importSourceOf(job: { kind: ImportJobKind; sourceUrl: string | null }): ImportSource {
+  if (job.kind === "text") return "text";
+  return (job.sourceUrl && videoPlatformOf(job.sourceUrl)) || "video";
+}
+
+function systemPrompt(language: Language, kind: ImportJobKind): string {
   const name = LANGUAGE_NAMES[language];
   return [
-    "You turn text a user pasted (a recipe post, a chat answer, notes) into a structured cooking recipe.",
+    kind === "video"
+      ? "You turn a cooking video's title, description and subtitles into a structured cooking recipe. Subtitles are speech, often automatic and without punctuation: gather the ingredients, amounts and steps from everything said and written."
+      : "You turn text a user pasted (a recipe post, a chat answer, notes) into a structured cooking recipe.",
     `Write every text field in ${name}, translating from the source language where needed. Keep each ingredient's "line" exactly as the text wrote it.`,
     'If the text contains no recipe, answer {"recipe": null}. Never invent a recipe the text does not contain; leave a field null when the text does not say.',
     "Use metric units only: g, kg, ml, l, tsp, tbsp, or pcs for countable items. Convert cups, ounces, pounds and other units to metric. Leave amount and unit null for amounts like 'to taste'.",
@@ -195,11 +324,15 @@ function systemPrompt(language: Language): string {
   ].join("\n");
 }
 
-/** The model's Recipe as an Import Draft, its Ingredients matched to Products in `language`. */
+/**
+ * The model's Recipe as an Import Draft, its Ingredients matched to Products in `language`.
+ * The video's link and channel, when there are, are its Source; else the author the text names.
+ */
 async function draftFrom(
   db: Db,
   recipe: NonNullable<AiImportAnswer["recipe"]>,
   language: Language,
+  source: ImportDraftContent["source"],
 ): Promise<ImportDraftContent> {
   let position = 0;
   const ingredientGroups: ImportDraftContent["ingredientGroups"] = [];
@@ -219,7 +352,7 @@ async function draftFrom(
     if (ingredients.length > 0) ingredientGroups.push({ name: group.name, ingredients });
   }
   return {
-    source: { url: null, author: recipe.author },
+    source: { url: source.url, author: source.author ?? recipe.author },
     title: recipe.title,
     description: recipe.description,
     servings: recipe.servings,

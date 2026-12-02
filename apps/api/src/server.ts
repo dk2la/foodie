@@ -1,6 +1,12 @@
 import { createDb } from "@foodie/db";
 import { serve } from "@hono/node-server";
 import { readAiConfig } from "./ai.js";
+import {
+  cloudTasksQueue,
+  type ImportQueueFactory,
+  inProcessQueue,
+  readCloudTasksConfig,
+} from "./ai-import/import-queue.js";
 import { createApp } from "./app.js";
 import { type Auth, createAuth } from "./auth.js";
 import { emailCodeSender } from "./email.js";
@@ -40,7 +46,15 @@ if (db && !ai) console.warn("OPENROUTER_API_KEY is not set: AI features will ans
 const photos = readPhotoStore(process.env);
 if (db && !photos) console.warn("R2_* is not set: recipe photo uploads will answer 503");
 
-const app = createApp({ db, auth, pro, ai, photos });
+// AI Import jobs go through Cloud Tasks to the worker (ADR 0052). Only outside production may
+// they run in this process: Cloud Run throttles CPU after the response.
+const cloudTasks = readCloudTasksConfig(process.env);
+let importQueue: ImportQueueFactory | null = null;
+if (cloudTasks) importQueue = cloudTasksQueue(cloudTasks);
+else if (process.env.NODE_ENV !== "production") importQueue = inProcessQueue;
+else if (db && ai) console.warn("IMPORT_TASKS_* is not set: AI Import will answer 503");
+
+const app = createApp({ db, auth, pro, ai, photos, importQueue });
 
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`API listening on :${info.port}`);

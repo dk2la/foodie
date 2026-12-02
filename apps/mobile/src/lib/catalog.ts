@@ -1,4 +1,9 @@
-import { NO_RECIPE_FILTERS, type RecipeFilters, recipeFiltersQuery } from "@foodie/shared";
+import {
+  NO_RECIPE_FILTERS,
+  type RecipeFilters,
+  type RecipeInput,
+  recipeFiltersQuery,
+} from "@foodie/shared";
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -67,8 +72,9 @@ export function useCatalogFacets() {
 }
 
 /**
- * Forks the Catalog Recipe: the API copies it, in the UI language, into a new Personal Recipe
- * of the Household (ADR 0050). Needs a connection: the copy's id comes from the server.
+ * Saves the edit form opened on a Catalog Recipe as a Fork: a new Personal Recipe of the
+ * Household with the edited `input` that remembers the Catalog Recipe (ADR 0050). Nothing is
+ * created until then. Needs a connection: the Fork's id comes from the server.
  */
 export function useForkRecipe(catalogRecipeId: string) {
   const queryClient = useQueryClient();
@@ -76,12 +82,12 @@ export function useForkRecipe(catalogRecipeId: string) {
   const language = i18n.language;
   return useMutation({
     networkMode: "always",
-    mutationFn: async () => {
+    mutationFn: async (input: RecipeInput) => {
       const res = await api.catalog[":id"].fork.$post(
-        { param: { id: catalogRecipeId } },
+        { param: { id: catalogRecipeId }, json: input },
         { headers: { "Accept-Language": language } },
       );
-      if (res.status !== 201) throw new Error(`Forking the recipe failed with HTTP ${res.status}`);
+      if (res.status !== 201) throw new Error(`Saving the recipe failed with HTTP ${res.status}`);
       return res.json();
     },
     onSuccess: (recipe) => {

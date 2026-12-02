@@ -11,7 +11,7 @@ Crashes and errors go to Sentry; product events go to PostHog. Both are tied to 
 
 ## Product events
 
-Sent by the API where the server knows (ADR 0052), by the app otherwise. Ids only: `household_id` is the opaque Household id.
+Sent by the API (and the import worker) where the server knows (ADR 0053), by the app otherwise. Ids only: `household_id` is the opaque Household id.
 
 | Event | From | Properties | When |
 | --- | --- | --- | --- |
@@ -20,16 +20,16 @@ Sent by the API where the server knows (ADR 0052), by the app otherwise. Ids onl
 | `cooking_mode_started` | app | — | Cooking Mode opened |
 | `paywall_shown` | app | `feature` | a Pro feature asked for the paywall (`profile`: Get Pro button) |
 | `paywall_closed` | app | `feature`, `outcome` | paywall closed: `purchased`, `restored`, `cancelled`, `error`, `unavailable`, `already-pro` |
-| `recipe_created` | API | `household_id`, `source` (`manual`, `site`, `text`) | Personal Recipe created or confirmed from an Import Draft |
+| `recipe_created` | API | `household_id`, `source` (`manual` or an import source) | Personal Recipe created or confirmed from an Import Draft |
 | `planned_meal_added` | API | `household_id` | Planned Meal added (not on offline replays of the same one) |
 | `shopping_list_generated` | API | `household_id`, `days`, `items` | `PUT /shopping-list` |
-| `import_finished` | API | `source` (`site`, `text`), `outcome` | `draft` on success, else the failure (`no_recipe`, `timeout`, `quota_exceeded`, ...) |
+| `import_finished` | API, worker | `source` (`site`, `text`, `youtube`, `tiktok`, `instagram`, `video`), `outcome` | `draft` on success, else the failure (`no_recipe`, `video_unavailable`, `quota_exceeded`, a page fetch reason, ...) |
 | `pro_purchased` | API (RevenueCat webhook) | `trial` | `INITIAL_PURCHASE` |
 | `pro_renewed` | API (RevenueCat webhook) | `trial_conversion` | `RENEWAL` |
 | `pro_expired` | API (RevenueCat webhook) | — | `EXPIRATION` |
 | `ai_request` | API (AI gateway) | `task`, `model`, `cost_usd`, `input_tokens`, `output_tokens` | every paid model call, as logged in `ai_requests` |
 
-Nutritionist use is `ai_request` with `task = 'nutritionist'`. New Import sources (YouTube, TikTok, Instagram: #67) add a value to `ImportSource`.
+Nutritionist use is `ai_request` with `task = 'nutritionist'`.
 
 ## Metrics in PostHog (owner setup)
 

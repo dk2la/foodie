@@ -5,7 +5,7 @@ import {
   readProductSeed,
   schema,
 } from "@foodie/db";
-import type { Recipe } from "@foodie/shared";
+import { type Recipe, type RecipeInput, recipeToInput } from "@foodie/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { addCatalogRecipes, type CatalogRecipeSeed, linkCatalogPhotos } from "./catalog.js";
@@ -168,16 +168,27 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     expect(ids).not.toContain(id);
   });
 
-  async function fork(id: string, language = "en") {
+  /** Saves the edit form opened on a Catalog Recipe; `json` is what the form submits. */
+  async function fork(id: string, json: RecipeInput, language = "en") {
     return api
       .clientFor(token)
-      .catalog[":id"].fork.$post({ param: { id } }, { headers: { "Accept-Language": language } });
+      .catalog[":id"].fork.$post(
+        { param: { id }, json },
+        { headers: { "Accept-Language": language } },
+      );
+  }
+
+  async function forksOf(id: string) {
+    return api.db
+      .select({ id: schema.recipes.id })
+      .from(schema.recipes)
+      .where(eq(schema.recipes.forkedFromId, id));
   }
 
   it("forks a Catalog Recipe into a Personal Recipe in the UI language", async () => {
     const original = await catalogRecipe(OATS, "ru");
 
-    const res = await fork(OATS, "ru");
+    const res = await fork(OATS, recipeToInput(original), "ru");
     expect(res.status).toBe(201);
     if (res.status !== 201) throw new Error("unreachable");
     const copy = await res.json();
@@ -217,10 +228,34 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     expect((await english.json()).title).toBe("Ленивая овсянка с бананом");
   });
 
+  it("creates nothing until the edit form is saved, then a Fork with the edits", async () => {
+    const before = await forksOf(SHAKSHUKA);
+    // Opening the edit form only reads the Catalog Recipe; leaving it saves nothing.
+    const original = await catalogRecipe(SHAKSHUKA);
+    expect(await forksOf(SHAKSHUKA)).toEqual(before);
+
+    const res = await fork(SHAKSHUKA, { ...recipeToInput(original), title: "My shakshuka" });
+    expect(res.status).toBe(201);
+    if (res.status !== 201) throw new Error("unreachable");
+    const saved = await res.json();
+    expect(saved.title).toBe("My shakshuka");
+    expect((await forksOf(SHAKSHUKA)).map((r) => r.id).sort()).toEqual(
+      [...before.map((r) => r.id), saved.id].sort(),
+    );
+    expect(await catalogRecipe(SHAKSHUKA)).toEqual(original);
+  });
+
+  it("rejects an invalid edit without forking", async () => {
+    const before = await forksOf(OATS);
+    const res = await fork(OATS, { ...recipeToInput(await catalogRecipe(OATS)), title: "" });
+    expect(res.status).toBe(400);
+    expect(await forksOf(OATS)).toEqual(before);
+  });
+
   it("leaves the Catalog Recipe unchanged when its Fork is edited or deleted", async () => {
     const before = { en: await catalogRecipe(SHAKSHUKA), ru: await catalogRecipe(SHAKSHUKA, "ru") };
 
-    const res = await fork(SHAKSHUKA);
+    const res = await fork(SHAKSHUKA, recipeToInput(before.en));
     if (res.status !== 201) throw new Error(`fork failed: ${res.status}`);
     const { id } = await res.json();
     const client = api.clientFor(token);
@@ -253,9 +288,10 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
     if (created.status !== 201) throw new Error(`create failed: ${created.status}`);
     const { id } = await created.json();
 
-    expect((await fork(id)).status).toBe(404);
-    expect((await fork("c47a1000-0000-4000-8000-0000000000ff")).status).toBe(404);
-    expect((await fork("not-a-uuid")).status).toBe(404);
+    const input = recipeToInput(await catalogRecipe(OATS));
+    expect((await fork(id, input)).status).toBe(404);
+    expect((await fork("c47a1000-0000-4000-8000-0000000000ff", input)).status).toBe(404);
+    expect((await fork("not-a-uuid", input)).status).toBe(404);
   });
 
   it("tells anyone a Catalog Recipe's title for its Recipe Link page, but no Personal Recipe", async () => {
@@ -383,6 +419,9 @@ describe.skipIf(!testDatabaseUrl)("Catalog Recipes (real Postgres)", () => {
 
   it("requires a session", async () => {
     expect((await api.client.catalog.$get({ query: {} })).status).toBe(401);
-    expect((await api.client.catalog[":id"].fork.$post({ param: { id: OATS } })).status).toBe(401);
+    const json = recipeToInput(await catalogRecipe(OATS));
+    expect((await api.client.catalog[":id"].fork.$post({ param: { id: OATS }, json })).status).toBe(
+      401,
+    );
   });
 });

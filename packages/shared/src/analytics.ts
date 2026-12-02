@@ -1,3 +1,5 @@
+import type { VideoPlatform } from "./import-draft.js";
+
 /**
  * Product events sent to PostHog, by name, with their properties.
  * Every event the app or the API sends is listed here, so names and properties stay typed.
@@ -47,8 +49,8 @@ export interface AnalyticsEvents {
   };
 }
 
-/** Where an Import came from. */
-export type ImportSource = "site" | "text";
+/** Where an Import came from: a site link, pasted text, or a video platform. */
+export type ImportSource = "site" | "text" | VideoPlatform | "video";
 
 /** How the paywall ended (mirrors `PaywallOutcome` in the app). */
 export type PaywallOutcomeName =

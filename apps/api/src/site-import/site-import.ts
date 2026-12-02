@@ -7,6 +7,7 @@ import {
   type Language,
   parseIngredientLine,
   recipeInputSchema,
+  videoPlatformOf,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import { and, desc, eq } from "drizzle-orm";
@@ -118,7 +119,7 @@ export function importsRoutes(
           await need(db).delete(importDrafts).where(eq(importDrafts.id, row.id));
           await analytics.track(c.var.caller.userId, "recipe_created", {
             household_id: householdId,
-            source: source.url ? "site" : "text",
+            source: source.url ? (videoPlatformOf(source.url) ?? "site") : "text",
           });
           return c.json(recipe, 201);
         } catch (error) {
