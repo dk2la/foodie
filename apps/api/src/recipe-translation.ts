@@ -7,22 +7,10 @@ import {
 } from "@foodie/shared";
 import { z } from "zod";
 import { AiFailedError, type AiGateway } from "./ai.js";
+import { LANGUAGE_NAMES } from "./language.js";
 
 // Recipe translation (Pro): the model sees only the Recipe's words, never its quantities,
 // units, Product references or timers, and those are copied from the original unchanged.
-
-const LANGUAGE_NAMES: Record<Language, string> = {
-  en: "English",
-  ru: "Russian",
-  fr: "French",
-  es: "Spanish",
-  zh: "Simplified Chinese",
-  pt: "Portuguese",
-  de: "German",
-  it: "Italian",
-  ja: "Japanese",
-  ko: "Korean",
-};
 
 const text = (max: number) => z.string().max(max);
 const nullableText = (max: number) => text(max).nullable();

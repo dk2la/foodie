@@ -4,6 +4,7 @@
     "recipes": "Rezepte",
     "plan": "Plan",
     "shopping": "Einkauf",
+    "nutritionist": "Ernährungsberater",
     "profile": "Profil"
   },
   "catalog": {
@@ -418,7 +419,17 @@
     "addTitle": "Zum Essensplan hinzufügen",
     "noRecipes": "Noch keine Rezepte. Erstelle zuerst eines unter Rezepte.",
     "addToPlan": "Zum Essensplan hinzufügen",
-    "noCatalogRecipes": "Der Katalog ist leer."
+    "noCatalogRecipes": "Der Katalog ist leer.",
+    "editTitle": "Geplante Mahlzeit",
+    "openRecipe": "Rezept öffnen",
+    "servings": "Portionen",
+    "fewerServings": "Weniger Portionen",
+    "moreServings": "Mehr Portionen",
+    "date": "Datum",
+    "mealSlot": "Mahlzeit",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "removeTitle": "Aus dem Essensplan entfernen?"
   },
   "mealSlots": {
     "breakfast": "Frühstück",
@@ -438,5 +449,21 @@
     "moveTo": "Nach „{{slot}}“ verschieben",
     "deleteThem": "Löschen",
     "failed": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "nutritionist": {
+    "new": "Neu",
+    "newTitle": "Neues Gespräch",
+    "empty": "Noch keine Gespräche. Frag den Ernährungsberater zu Ernährung, deinem Ziel oder Mahlzeiten.",
+    "intro": "Frag zu Ernährung, deinem Ziel, Rezepten oder Ideen für Mahlzeiten.",
+    "offline": "Der Ernährungsberater braucht eine Internetverbindung.",
+    "loadFailed": "Gespräche konnten nicht geladen werden.",
+    "placeholder": "Nachricht an den Ernährungsberater",
+    "send": "Senden",
+    "rename": "Umbenennen",
+    "save": "Speichern",
+    "deleteTitle": "Dieses Gespräch löschen?",
+    "deleteMessage": "Seine Nachrichten werden endgültig gelöscht.",
+    "actionFailed": "Das hat nicht geklappt. Bitte versuch es erneut.",
+    "replyFailed": "Der Ernährungsberater konnte nicht antworten. Bitte versuch es erneut."
   }
 }

@@ -4,6 +4,7 @@
     "recipes": "Recettes",
     "plan": "Planning",
     "shopping": "Courses",
+    "nutritionist": "Nutritionniste",
     "profile": "Profil"
   },
   "catalog": {
@@ -418,7 +419,17 @@
     "addTitle": "Ajouter au planning",
     "noRecipes": "Aucune recette pour l'instant. Créez-en une dans Recettes.",
     "addToPlan": "Ajouter au planning",
-    "noCatalogRecipes": "Le catalogue est vide."
+    "noCatalogRecipes": "Le catalogue est vide.",
+    "editTitle": "Repas prévu",
+    "openRecipe": "Ouvrir la recette",
+    "servings": "Portions",
+    "fewerServings": "Moins de portions",
+    "moreServings": "Plus de portions",
+    "date": "Date",
+    "mealSlot": "Repas",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "removeTitle": "Retirer du planning ?"
   },
   "mealSlots": {
     "breakfast": "Petit-déjeuner",
@@ -438,5 +449,21 @@
     "moveTo": "Déplacer vers {{slot}}",
     "deleteThem": "Les supprimer",
     "failed": "Échec de l’enregistrement. Vérifiez la connexion et réessayez."
+  },
+  "nutritionist": {
+    "new": "Nouvelle",
+    "newTitle": "Nouvelle conversation",
+    "empty": "Aucune conversation pour l'instant. Interrogez le nutritionniste sur l'alimentation, votre objectif ou vos repas.",
+    "intro": "Posez vos questions sur l'alimentation, votre objectif, des recettes ou des idées de repas.",
+    "offline": "Le nutritionniste a besoin d'une connexion Internet.",
+    "loadFailed": "Impossible de charger les conversations.",
+    "placeholder": "Écrire au nutritionniste",
+    "send": "Envoyer",
+    "rename": "Renommer",
+    "save": "Enregistrer",
+    "deleteTitle": "Supprimer cette conversation ?",
+    "deleteMessage": "Ses messages seront définitivement supprimés.",
+    "actionFailed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "replyFailed": "Le nutritionniste n'a pas pu répondre. Veuillez réessayer."
   }
 }

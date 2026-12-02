@@ -51,11 +51,14 @@ export {
   type MealSlot,
   mealPlanRangeSchema,
   type PlannedMeal,
+  type PlannedMealChange,
   type PlannedMealIngredient,
   type PlannedMealInput,
   plannedDayNutrition,
+  plannedMealChangeSchema,
   plannedMealInputSchema,
   toIsoDate,
+  type ValidPlannedMealChange,
   type ValidPlannedMealInput,
   weekDates,
   weekStart,
@@ -79,6 +82,18 @@ export {
   type RecipeNutrition,
   recipeNutrition,
 } from "./nutrition.js";
+export {
+  CONVERSATION_LIMITS,
+  type Conversation,
+  type ConversationMessage,
+  type ConversationSummary,
+  conversationTitle,
+  conversationTitleInput,
+  type NutritionistEvent,
+  nutritionistEventLine,
+  nutritionistMessageInput,
+  readNutritionistEvents,
+} from "./nutritionist.js";
 export {
   DIFFICULTIES,
   type Difficulty,

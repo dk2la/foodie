@@ -4,6 +4,7 @@
     "recipes": "我的菜谱",
     "plan": "计划",
     "shopping": "购物",
+    "nutritionist": "营养师",
     "profile": "我的"
   },
   "catalog": {
@@ -418,7 +419,17 @@
     "addTitle": "添加到膳食计划",
     "noRecipes": "还没有食谱。请先在“食谱”中创建。",
     "addToPlan": "添加到膳食计划",
-    "noCatalogRecipes": "目录为空。"
+    "noCatalogRecipes": "目录为空。",
+    "editTitle": "计划的餐食",
+    "openRecipe": "打开食谱",
+    "servings": "份数",
+    "fewerServings": "减少份数",
+    "moreServings": "增加份数",
+    "date": "日期",
+    "mealSlot": "餐次",
+    "save": "保存",
+    "remove": "移除",
+    "removeTitle": "从膳食计划中移除？"
   },
   "mealSlots": {
     "breakfast": "早餐",
@@ -438,5 +449,21 @@
     "moveTo": "移到{{slot}}",
     "deleteThem": "删除它们",
     "failed": "保存失败。请检查网络后重试。"
+  },
+  "nutritionist": {
+    "new": "新建",
+    "newTitle": "新对话",
+    "empty": "还没有对话。向营养师询问营养、你的目标或餐食。",
+    "intro": "询问营养、你的目标、食谱或餐食灵感。",
+    "offline": "营养师需要网络连接。",
+    "loadFailed": "无法加载对话。",
+    "placeholder": "给营养师发消息",
+    "send": "发送",
+    "rename": "重命名",
+    "save": "保存",
+    "deleteTitle": "删除此对话？",
+    "deleteMessage": "其中的消息将被永久删除。",
+    "actionFailed": "操作失败，请重试。",
+    "replyFailed": "营养师无法回复，请重试。"
   }
 }
