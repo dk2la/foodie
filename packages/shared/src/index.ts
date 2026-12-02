@@ -20,6 +20,7 @@ export {
   SEXES,
   type Sex,
 } from "./health.js";
+export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
   dailyNutrition,
   type Nutrition,
@@ -32,8 +33,6 @@ export {
 } from "./nutrition.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
-  LANGUAGES,
-  type Language,
   STORE_SECTIONS,
   type StoreSection,
   storeSectionName,

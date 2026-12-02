@@ -1,8 +1,10 @@
 import type { Db } from "@foodie/db";
 import { Hono } from "hono";
+import { validator } from "hono/validator";
 import type { Auth } from "./auth.js";
 import { requireCaller } from "./caller.js";
 import { healthProfileRoutes } from "./health-profile.js";
+import { getLanguage, parseLanguageEdit, saveLanguage } from "./language.js";
 import { reportError } from "./observability.js";
 import { hasEntitlement, type ProConfig, revenueCatWebhook } from "./pro.js";
 import { productsRoutes } from "./products.js";
@@ -31,9 +33,29 @@ export function createApp({ db, auth, pro = PRO_DEFAULTS }: AppDeps) {
     .get("/me", authed, async (c) => {
       const { userId, householdId, isGuest } = c.var.caller;
       // authed guarantees db; the guard keeps the type narrow.
-      const isPro = db ? await hasEntitlement(db, userId) : false;
-      return c.json({ user: { id: userId, isGuest, isPro }, household: { id: householdId } }, 200);
+      const [isPro, language] = db
+        ? await Promise.all([hasEntitlement(db, userId), getLanguage(db, userId)])
+        : [false, null];
+      return c.json(
+        { user: { id: userId, isGuest, isPro, language }, household: { id: householdId } },
+        200,
+      );
     })
+    .put(
+      "/me/language",
+      authed,
+      validator("json", (body, c) => {
+        const edit = parseLanguageEdit(body);
+        return "error" in edit ? c.json({ error: edit.error }, 400) : edit;
+      }),
+      async (c) => {
+        if (!db) return c.json({ error: "database is not configured" as const }, 503);
+        const { language: requested, changedAt } = c.req.valid("json");
+        const { userId } = c.var.caller;
+        const language = await saveLanguage(db, userId, requested, new Date(changedAt));
+        return c.json({ language }, 200);
+      },
+    )
     .route("/webhooks", revenueCatWebhook(db, pro))
     .route("/products", productsRoutes(db))
     .route("/health-profile", healthProfileRoutes(db, authed))

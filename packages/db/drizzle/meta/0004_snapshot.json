@@ -1,5 +1,5 @@
 {
-  "id": "6a02d132-5f07-4bb7-a073-0034fa182faf",
+  "id": "49a60222-3997-4afe-840c-c3bf525664df",
   "prevId": "c9d34b49-bd8c-4ba1-b8a8-bfe7545ae5ac",
   "version": "7",
   "dialect": "postgresql",
@@ -270,6 +270,18 @@
           "notNull": true,
           "default": false
         },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "language_changed_at": {
+          "name": "language_changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -435,186 +447,6 @@
           ]
         }
       },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.disliked_products": {
-      "name": "disliked_products",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "product_id": {
-          "name": "product_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "disliked_products_user_id_health_profiles_user_id_fk": {
-          "name": "disliked_products_user_id_health_profiles_user_id_fk",
-          "tableFrom": "disliked_products",
-          "tableTo": "health_profiles",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "disliked_products_product_id_products_id_fk": {
-          "name": "disliked_products_product_id_products_id_fk",
-          "tableFrom": "disliked_products",
-          "tableTo": "products",
-          "columnsFrom": [
-            "product_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "disliked_products_user_id_product_id_pk": {
-          "name": "disliked_products_user_id_product_id_pk",
-          "columns": [
-            "user_id",
-            "product_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.health_profiles": {
-      "name": "health_profiles",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "consent_version": {
-          "name": "consent_version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "consented_at": {
-          "name": "consented_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sex": {
-          "name": "sex",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "age": {
-          "name": "age",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "height_cm": {
-          "name": "height_cm",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "weight_kg": {
-          "name": "weight_kg",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "activity_level": {
-          "name": "activity_level",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "goal": {
-          "name": "goal",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pace": {
-          "name": "pace",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "body_fat_percent": {
-          "name": "body_fat_percent",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "diet_type": {
-          "name": "diet_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "allergies": {
-          "name": "allergies",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
-        },
-        "red_flags": {
-          "name": "red_flags",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "health_profiles_user_id_users_id_fk": {
-          "name": "health_profiles_user_id_users_id_fk",
-          "tableFrom": "health_profiles",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},

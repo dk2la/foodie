@@ -1,6 +1,4 @@
-/** UI languages, English first (the default). */
-export const LANGUAGES = ["en", "ru", "fr", "es", "zh", "pt", "de", "it", "ja", "ko"] as const;
-export type Language = (typeof LANGUAGES)[number];
+import type { Language } from "./languages.js";
 
 /**
  * Store Sections in the order a Shopping List shows them, roughly a walk through a store.
