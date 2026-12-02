@@ -7,6 +7,7 @@ import { createAuth } from "../auth.js";
 import type { ProConfig } from "../pro.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
 import { PageFetchError, type PageFetcher } from "../site-import/fetch-page.js";
+import { createMockAi } from "./mock-ai.js";
 
 /** The Authorization header the test API expects on RevenueCat webhooks. */
 export const TEST_WEBHOOK_AUTH = "Bearer test-revenuecat-webhook-secret";
@@ -53,7 +54,8 @@ export function createTestApi() {
     if (html === undefined) throw new PageFetchError("unreachable");
     return { url, html };
   };
-  const app = createApp({ db, auth, pro, fetchPage });
+  const ai = createMockAi();
+  const app = createApp({ db, auth, pro, ai: ai.config, fetchPage });
 
   /** Signs in as a new Guest, as the app does on first launch; returns the session token. */
   async function signInAsGuest(): Promise<string> {
@@ -128,5 +130,7 @@ export function createTestApi() {
     householdExists,
     revenueCatSubscribers,
     pages,
+    /** The mock models behind the AI gateway (no network). */
+    ai,
   };
 }
