@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isoDateSchema, mealPlanRangeSchema } from "./meal-plan.js";
 
 // Plan Templates: a date range of the Meal Plan saved without dates, applied to other dates
-// (ADR 0054).
+// (ADR 0055).
 
 /** The longest Plan Template name. */
 export const PLAN_TEMPLATE_NAME_MAX = 60;

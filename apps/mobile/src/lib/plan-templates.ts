@@ -8,7 +8,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import { queryClient } from "./offline";
 
-// The Household's Plan Templates (ADR 0054). Online only, like Meal Slot edits: saving reads the
+// The Household's Plan Templates (ADR 0055). Online only, like Meal Slot edits: saving reads the
 // server's Meal Plan and applying writes many Planned Meals at once. The list stays in the
 // persisted query cache for viewing offline.
 

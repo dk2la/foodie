@@ -217,7 +217,7 @@ export async function removeMealSlot(
           updatedAt: new Date(),
         })
         .where(and(eq(plannedMeals.householdId, householdId), eq(plannedMeals.mealSlotId, id)));
-      // Plan Templates' meals in it move the same way, on their day (ADR 0054).
+      // Plan Templates' meals in it move the same way, on their day (ADR 0055).
       await tx
         .update(planTemplateMeals)
         .set({
