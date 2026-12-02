@@ -21,7 +21,10 @@
     "deleteAccountConfirm": "Eliminar",
     "cancel": "Cancelar",
     "deletingAccount": "Eliminando…",
-    "deleteAccountFailed": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+    "deleteAccountFailed": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
+    "privacyPolicy": "Política de privacidad",
+    "terms": "Términos de uso",
+    "support": "Soporte"
   },
   "health": {
     "profileLink": "Perfil de salud",
@@ -198,6 +201,11 @@
     }
   },
   "recipeCard": {
+    "startTimer": "Iniciar temporizador {{duration}}",
+    "stopTimer": "Detener",
+    "timerDone": "Se acabó el tiempo",
+    "sourceBy": "Por {{author}}",
+    "openSource": "Abrir el original",
     "noPhoto": "Sin foto",
     "servings": "Raciones",
     "fewerServings": "Menos raciones",

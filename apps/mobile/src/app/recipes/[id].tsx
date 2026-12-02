@@ -4,13 +4,15 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/form-fields";
-import { RecipeHeader } from "@/components/recipe-card/header";
-import { RecipeIngredients } from "@/components/recipe-card/ingredients";
-import { RecipeNutrition } from "@/components/recipe-card/nutrition";
+import { RecipeHeader } from "@/components/recipe/header";
+import { RecipeIngredients } from "@/components/recipe/ingredients";
+import { RecipeNutrition } from "@/components/recipe/nutrition";
+import { RecipeSource } from "@/components/recipe/source";
+import { RecipeSteps } from "@/components/recipe/steps";
 import { nutritionOf } from "@/lib/recipe-card";
 import { useRecipe } from "@/lib/recipes";
 
-/** The recipe card. Its sections live in components/recipe-card/. */
+/** The recipe card. Its sections live in components/recipe/. */
 export default function RecipeScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -57,60 +59,8 @@ function RecipeCard({ recipe }: { recipe: Recipe }) {
         perServing={nutrition.perServing}
         excluded={nutrition.excluded}
       />
-      {/* Steps, Step Timers and Source (#19) go here. */}
-      <StepsAndSource recipe={recipe} />
+      <RecipeSteps recipe={recipe} servings={servings} />
+      <RecipeSource source={recipe.source} />
     </ScrollView>
-  );
-}
-
-/** The basic Steps and Source view from #17, kept until #19 replaces it. */
-function StepsAndSource({ recipe }: { recipe: Recipe }) {
-  const { t } = useTranslation();
-  const ingredientNames = new Map(
-    recipe.ingredientGroups.flatMap((g) => g.ingredients).map((i) => [i.id, i.name]),
-  );
-  return (
-    <>
-      <View className="gap-3">
-        <Text className="text-xl font-semibold text-black dark:text-white">
-          {t("recipes.steps")}
-        </Text>
-        {recipe.steps.map((step, index) => (
-          <View key={step.id} className="gap-1">
-            <Text className="text-sm font-medium text-neutral-500">
-              {t("recipeForm.step", { number: index + 1 })}
-              {step.timerSeconds
-                ? ` · ⏱ ${t("recipes.minutes", { count: Math.round(step.timerSeconds / 60) })}`
-                : ""}
-            </Text>
-            <Text className="text-base text-black dark:text-white">{step.text}</Text>
-            {step.ingredientIds.length ? (
-              <Text className="text-sm text-neutral-500">
-                {step.ingredientIds
-                  .map((id) => ingredientNames.get(id))
-                  .filter(Boolean)
-                  .join(", ")}
-              </Text>
-            ) : null}
-          </View>
-        ))}
-      </View>
-
-      {recipe.source ? (
-        <View className="gap-1">
-          <Text className="text-xl font-semibold text-black dark:text-white">
-            {t("recipes.source")}
-          </Text>
-          {recipe.source.author ? (
-            <Text className="text-base text-black dark:text-white">{recipe.source.author}</Text>
-          ) : null}
-          {recipe.source.url ? (
-            <Text className="text-base text-neutral-600 dark:text-neutral-400">
-              {recipe.source.url}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-    </>
   );
 }
