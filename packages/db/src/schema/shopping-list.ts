@@ -51,6 +51,10 @@ export const shoppingItems = pgTable(
     unit: text(),
     approximate: boolean().notNull().default(false),
     pieces: real(),
+    /** The bought checkmark (ADR 0052). */
+    bought: boolean().notNull().default(false),
+    /** When the checkmark was last set on a device (ADR 0015); null until it is first set. */
+    changedAt: timestamp({ withTimezone: true }),
   },
   (t) => [index("shopping_items_household_id_idx").on(t.householdId)],
 );

@@ -102,6 +102,7 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
         quantity: { amount: 500, unit: "g" },
         approximate: true,
         pieces: expect.closeTo(3.33, 2),
+        bought: false,
       },
       {
         id: expect.any(String),
@@ -111,6 +112,7 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
         quantity: { amount: 2, unit: "tsp" },
         approximate: false,
         pieces: null,
+        bought: false,
       },
     ]);
     expect(await stored(client)).toEqual(list);
@@ -154,6 +156,82 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
     expect(await stored(mine)).toBeNull();
     expect((await build(mine, "2026-12-02", "2026-12-02")).items).toEqual([]);
     expect((await stored(theirs))?.items).toHaveLength(1);
+  });
+
+  /** A built list with one Shopping Item ("Salt"), and that item's id. */
+  async function listWithSalt(client: Client) {
+    const recipe = await createRecipe(client, 1, [{ name: "Salt", quantity: null }]);
+    await plan(client, recipe, "2026-12-02");
+    const [item] = (await build(client, "2026-12-02", "2026-12-02")).items;
+    if (!item) throw new Error("no Shopping Item");
+    return item.id;
+  }
+
+  async function check(client: Client, id: string, bought: boolean, changedAt: string) {
+    return client["shopping-list"].items[":id"].bought.$put({
+      param: { id },
+      json: { bought, changedAt },
+    });
+  }
+
+  const boughtOf = async (client: Client) => (await stored(client))?.items.map((i) => i.bought);
+
+  it("checks an item off as bought and unchecks it", async () => {
+    const client = await newHousehold();
+    const id = await listWithSalt(client);
+
+    const checked = await check(client, id, true, "2026-12-02T10:00:00Z");
+    expect(checked.status).toBe(200);
+    expect(await checked.json()).toEqual({ bought: true });
+    expect(await boughtOf(client)).toEqual([true]);
+
+    await check(client, id, false, "2026-12-02T10:01:00Z");
+    expect(await boughtOf(client)).toEqual([false]);
+  });
+
+  it("keeps the latest checkmark by device time, whatever order the edits arrive in", async () => {
+    const client = await newHousehold();
+    const id = await listWithSalt(client);
+
+    await check(client, id, true, "2026-12-02T10:05:00Z");
+    // Queued offline on another device earlier, arriving later: ignored, the winner is returned.
+    const older = await check(client, id, false, "2026-12-02T10:00:00Z");
+    expect(await older.json()).toEqual({ bought: true });
+    expect(await boughtOf(client)).toEqual([true]);
+  });
+
+  it("counts a checkmark from the future as now", async () => {
+    const client = await newHousehold();
+    const id = await listWithSalt(client);
+
+    await check(client, id, true, "2999-01-01T00:00:00Z");
+    await check(client, id, false, new Date().toISOString());
+
+    expect(await boughtOf(client)).toEqual([false]);
+  });
+
+  it("answers 404 for an item of another Household or of a list built again", async () => {
+    const mine = await newHousehold();
+    const theirs = await newHousehold();
+    const id = await listWithSalt(theirs);
+
+    expect((await check(mine, id, true, "2026-12-02T10:00:00Z")).status).toBe(404);
+    expect((await check(mine, "not-a-uuid", true, "2026-12-02T10:00:00Z")).status).toBe(404);
+    expect(await boughtOf(theirs)).toEqual([false]);
+
+    await build(theirs, "2026-12-02", "2026-12-02");
+    expect((await check(theirs, id, true, "2026-12-02T10:00:00Z")).status).toBe(404);
+  });
+
+  it("rejects a checkmark without a valid changedAt", async () => {
+    const client = await newHousehold();
+    const id = await listWithSalt(client);
+
+    const res = await client["shopping-list"].items[":id"].bought.$put({
+      param: { id },
+      json: { bought: true, changedAt: "yesterday" },
+    });
+    expect(res.status).toBe(400);
   });
 
   it("rejects a bad range and requires a session", async () => {

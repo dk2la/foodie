@@ -48,3 +48,32 @@ function readable(quantity: Quantity): Quantity {
   const converted = convertQuantity(quantity, bigger);
   return converted.ok ? converted.quantity : quantity;
 }
+
+/** Checking a Shopping Item off as bought, or unchecking it, as queued on the device. */
+export type Checkmark = {
+  id: string;
+  bought: boolean;
+  /** When the user tapped it; the server keeps the latest (ADR 0015). */
+  changedAt: string;
+};
+
+/** The list as the user expects it: checkmarks not sent yet applied in order (latest wins). */
+export function withCheckmarks<L extends { items: ShoppingListItem[] }>(
+  list: L,
+  checkmarks: readonly Checkmark[],
+): L {
+  if (!checkmarks.length) return list;
+  const bought = new Map(checkmarks.map((c) => [c.id, c.bought]));
+  return {
+    ...list,
+    items: list.items.map((item) => {
+      const value = bought.get(item.id);
+      return value === undefined || value === item.bought ? item : { ...item, bought: value };
+    }),
+  };
+}
+
+/** Items still to buy first, bought ones after them, each in their own order. */
+export function toBuyFirst<I extends { bought: boolean }>(items: readonly I[]): I[] {
+  return [...items.filter((i) => !i.bought), ...items.filter((i) => i.bought)];
+}
