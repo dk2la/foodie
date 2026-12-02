@@ -159,6 +159,8 @@ export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
   buildShoppingList,
   type DateRange,
+  type GroupedShoppingList,
+  groupShoppingList,
   type ProductShoppingItem,
   SHOPPING_ITEM_KINDS,
   type ShoppingIngredient,

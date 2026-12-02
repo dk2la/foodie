@@ -525,6 +525,11 @@
     "buildFailed": "Die Liste konnte nicht erstellt werden. Prüfe die Verbindung und versuche es erneut.",
     "loadFailed": "Die Einkaufsliste konnte nicht geladen werden.",
     "noList": "Wähle die Tage, für die du einkaufst, und erstelle die Liste.",
-    "empty": "Nichts zu kaufen: Für diese Tage ist nichts geplant."
+    "empty": "Nichts zu kaufen: Für diese Tage ist nichts geplant.",
+    "pantryStaples": "Schau, ob du das schon zu Hause hast ({{count}})",
+    "pantryStapleHint": "Halte einen Eintrag gedrückt, um ihn zu dem zu verschieben, was du meist zu Hause hast, oder zurück.",
+    "haveAtHome": "Habe ich meist zu Hause",
+    "needToBuy": "Auf die Liste setzen",
+    "cancel": "Abbrechen"
   }
 }
