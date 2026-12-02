@@ -16,4 +16,4 @@ The model answers with `aiImportAnswerSchema` from `@foodie/shared`: the Recipe 
 - With `--no-cpu-throttling` Cloud Run bills an instance for as long as it is up (it still scales to zero when idle), not only while it serves requests.
 - A job lost with its instance (deploy, crash) stays `processing` in the table; it is shown as `failed` once it is 5 minutes old, and the user can start again.
 - The pasted text is stored only until the job finishes. A job keeps its draft's id until the draft is confirmed or discarded; jobs cascade from their Household and User (ADR 0017).
-- Trial Imports (#63) replace the route's Pro guard with one that also counts Trial Imports (ADR 0046).
+- Trial Imports (#63) replace the route's Pro guard with one that also counts Trial Imports (ADR 0048).
