@@ -5,7 +5,7 @@ import {
   type ValidRecipeInput,
 } from "@foodie/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   type Control,
   Controller,
@@ -37,20 +37,26 @@ type Form = Control<RecipeInput, unknown, ValidRecipeInput>;
 
 /** The Recipe form, validated with the same shared schema as the API. */
 export function RecipeForm({
+  initial,
   onSubmit,
   saving,
   saveFailed,
+  footer,
 }: {
+  /** The Recipe being edited; a new Recipe starts empty. */
+  initial?: RecipeInput;
   onSubmit: (recipe: ValidRecipeInput) => void;
   saving: boolean;
   saveFailed: boolean;
+  /** Shown under the Save button, e.g. Delete when editing. */
+  footer?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { control, handleSubmit, getValues, setValue, formState } = useForm<
     RecipeInput,
     unknown,
     ValidRecipeInput
-  >({ resolver: zodResolver(recipeInputSchema), defaultValues: emptyRecipe() });
+  >({ resolver: zodResolver(recipeInputSchema), defaultValues: initial ?? emptyRecipe() });
   const groups = useFieldArray({ control, name: "ingredientGroups" });
   const steps = useFieldArray({ control, name: "steps" });
 
@@ -251,6 +257,7 @@ export function RecipeForm({
           disabled={saving}
           onPress={handleSubmit(onSubmit)}
         />
+        {footer}
       </ScrollView>
     </KeyboardAvoidingView>
   );
