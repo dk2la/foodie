@@ -479,5 +479,20 @@
     "replyFailed": "Le nutritionniste n'a pas pu répondre. Veuillez réessayer.",
     "disclaimer": "Le Nutritionniste ne donne pas d'avis médical. Parlez de votre santé à un médecin ou à un diététicien.",
     "redFlags": "Avec {{list}}, le Nutritionniste ne crée pas de plan et ne fixe pas d'objectifs caloriques. Consultez un médecin ou un diététicien."
+  },
+  "shopping": {
+    "oneDay": "1 jour",
+    "twoDays": "2 jours",
+    "threeDays": "3 jours",
+    "week": "Semaine",
+    "custom": "Personnalisé",
+    "from": "Du",
+    "to": "Au",
+    "build": "Faire la liste de courses",
+    "building": "Création de la liste…",
+    "buildFailed": "Impossible de créer la liste. Vérifiez la connexion et réessayez.",
+    "loadFailed": "Impossible de charger la liste de courses.",
+    "noList": "Choisissez les jours pour lesquels faire les courses et créez la liste.",
+    "empty": "Rien à acheter : aucun repas prévu ces jours-là."
   }
 }

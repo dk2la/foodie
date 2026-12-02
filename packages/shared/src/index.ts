@@ -136,8 +136,12 @@ export {
   buildShoppingList,
   type DateRange,
   type ProductShoppingItem,
+  SHOPPING_ITEM_KINDS,
   type ShoppingIngredient,
   type ShoppingItem,
+  type ShoppingItemKind,
+  type ShoppingList,
+  type ShoppingListItem,
   type ShoppingMeal,
   type ShoppingProduct,
 } from "./shopping-list.js";
