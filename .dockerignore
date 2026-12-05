@@ -6,3 +6,4 @@
 **/.env.*
 .git
 .claude
+**/cdk.out
