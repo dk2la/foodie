@@ -19,7 +19,6 @@ So the running API is identified by its git commit: `GET /health` returns it as 
 
 Pull requests and forks cannot deploy: the workflow has no `pull_request` trigger, and the deploy role trusts only workflows running on `master` of this repository.
 
-
 ## One-time setup (owner)
 
 Do these in order, in one sitting. Commands with `aws` run in **AWS CloudShell** (the `>_` icon in the top bar of the AWS Management Console, with the Region set to Europe (Stockholm) `eu-north-1`): it is already signed in as you, so no access key is needed. Commands with `gh` run on your machine in this repository.
