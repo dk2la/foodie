@@ -13,5 +13,5 @@ export {
   type VideoInfo,
   VideoTooLongError,
 } from "./ai-import/video.js";
-export { initSentry, reportError } from "./observability.js";
+export { captureError, initSentry, reportError } from "./observability.js";
 export { pushNotifier, readPushSender } from "./push.js";
