@@ -43,7 +43,7 @@ Nothing above goes into the repository except the project ID.
 
 ## Bundle identifier
 
-`ios.bundleIdentifier` and `android.package` in `app.config.ts` are placeholders (`com.foodie.app`). The final identifier is chosen in issue #78; set it before creating the Apple App ID and the Play Console app, since it cannot change after the first store upload.
+`ios.bundleIdentifier` and `android.package` in `app.config.ts` are placeholders (`com.dk2la.foodie`). The final identifier is chosen in issue #78; set it before creating the Apple App ID and the Play Console app, since it cannot change after the first store upload.
 
 ## Check a build
 
@@ -53,7 +53,7 @@ On Android, also check the ongoing Step Timer notification listed in ADR 0042 (i
 
 ## Live Activity (iOS, ADR 0035)
 
-The iOS build has a second target, the WidgetKit extension `ExpoWidgetsTarget` (bundle ID `com.foodie.app.ExpoWidgetsTarget`), and both targets use the App Group `group.com.foodie.app`. `expo-widgets` adds them at prebuild and lists the extension in `extra.eas.build.experimental.ios.appExtensions`, so EAS creates the extension's App ID, App Group and provisioning profile along with the app's. If a non-interactive CI build fails on credentials, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or `npx eas-cli build -p ios` interactively) so EAS can set up the new target.
+The iOS build has a second target, the WidgetKit extension `ExpoWidgetsTarget` (bundle ID `com.dk2la.foodie.ExpoWidgetsTarget`), and both targets use the App Group `group.com.dk2la.foodie`. `expo-widgets` adds them at prebuild and lists the extension in `extra.eas.build.experimental.ios.appExtensions`, so EAS creates the extension's App ID, App Group and provisioning profile along with the app's. If a non-interactive CI build fails on credentials, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or `npx eas-cli build -p ios` interactively) so EAS can set up the new target.
 
 Check on the first iOS EAS build (it cannot be checked locally; there are no native builds on the owner's Mac):
 
@@ -81,7 +81,7 @@ Check on a `preview` build: start a video AI Import, allow notifications when as
 
 ## Share extension (iOS, ADR 0060)
 
-The iOS build has a third target, the share extension `FoodieShare` (bundle ID `com.foodie.app.ShareExtension`, display name "Foodie Share"), on the same App Group `group.com.foodie.app`. `expo-share-intent` adds it at prebuild and lists it in `extra.eas.build.experimental.ios.appExtensions` next to `ExpoWidgetsTarget`, so EAS creates its App ID and provisioning profile like the widget's. A non-interactive CI build cannot create them: after this target lands, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or one interactive `npx eas-cli build -p ios`) so EAS sets up the new target, then CI builds work again.
+The iOS build has a third target, the share extension `FoodieShare` (bundle ID `com.dk2la.foodie.ShareExtension`, display name "Foodie Share"), on the same App Group `group.com.dk2la.foodie`. `expo-share-intent` adds it at prebuild and lists it in `extra.eas.build.experimental.ios.appExtensions` next to `ExpoWidgetsTarget`, so EAS creates its App ID and provisioning profile like the widget's. A non-interactive CI build cannot create them: after this target lands, run `npx eas-cli credentials -p ios` once in `apps/mobile` (or one interactive `npx eas-cli build -p ios`) so EAS sets up the new target, then CI builds work again.
 
 Check on the first iOS EAS build with the share extension:
 

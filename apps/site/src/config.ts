@@ -32,10 +32,10 @@ export const PAGES = [
  * the app's id from App Store Connect (`https://apps.apple.com/app/id<number>`).
  */
 export const APP = {
-  iosBundleId: "com.foodie.app",
-  androidPackage: "com.foodie.app",
+  iosBundleId: "com.dk2la.foodie",
+  androidPackage: "com.dk2la.foodie",
   appStoreUrl: "https://www.apple.com/app-store/",
-  playStoreUrl: "https://play.google.com/store/apps/details?id=com.foodie.app",
+  playStoreUrl: "https://play.google.com/store/apps/details?id=com.dk2la.foodie",
 } as const;
 
 /** A Recipe Link is `<site>/r/<Catalog Recipe id>`; the app opens it as that recipe's card. */

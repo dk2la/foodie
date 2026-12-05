@@ -3,7 +3,7 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-group = 'com.foodie.app'
+group = 'com.dk2la.foodie'
 version = '0.1.0'
 
 android {
