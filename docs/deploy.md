@@ -53,6 +53,9 @@ In CloudShell (replace the repository if it ever moves; `gh repo view --json nam
 ```sh
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 REPO=dk2la/foodie
+# GitHub signs this repository's tokens with an immutable subject that carries the owner's and
+# the repository's ids (`repo:dk2la@61742114/foodie@1479884205:...`). Read the prefix from GitHub:
+SUB_PREFIX=$(gh api repos/$REPO/actions/oidc/customization/sub --jq .sub_claim_prefix)
 
 # The identity provider for GitHub Actions tokens (once per AWS account)
 aws iam create-open-id-connect-provider \
@@ -73,7 +76,7 @@ cat > trust.json <<EOF
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:$REPO:ref:refs/heads/master"
+          "token.actions.githubusercontent.com:sub": "$SUB_PREFIX:ref:refs/heads/master"
         }
       }
     }
