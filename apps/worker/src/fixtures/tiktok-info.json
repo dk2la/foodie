@@ -1,0 +1,14 @@
+{
+  "id": "7300000000000000000",
+  "title": "Quick syrniki 🥞",
+  "description": "",
+  "uploader": "chef.anna",
+  "channel": "Anna Cooks",
+  "webpage_url": "https://www.tiktok.com/@chef.anna/video/7300000000000000000",
+  "thumbnail": "https://p16-sign.tiktokcdn.com/obj/cover.jpeg",
+  "subtitles": {
+    "eng-US": [{ "ext": "vtt", "url": "https://v16.tiktokcdn.com/caption.vtt" }],
+    "rus-RU": [{ "ext": "vtt", "url": "https://v16.tiktokcdn.com/caption-ru.vtt" }]
+  },
+  "formats": []
+}

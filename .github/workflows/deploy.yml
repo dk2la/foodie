@@ -1,0 +1,135 @@
+name: Deploy
+
+# Every push to master deploys the backend (API Lambda behind CloudFront, import worker Lambda,
+# SQS queues) to AWS in eu-north-1 with CDK (`infra/`, ADR 0067). GitHub authenticates to AWS
+# through OIDC: no AWS key is stored anywhere. One-time owner setup: docs/deploy.md.
+# There is no pull_request trigger, so PRs and forks never reach the secrets or the role.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm turbo run build --filter=@foodie/api... --filter=@foodie/worker... --filter=@foodie/infra...
+
+      # Migrations, the Products import and the Catalog seed are idempotent, so they run on
+      # every deploy, before the Lambdas update. The Catalog seed only adds Catalog Recipes that
+      # are not there yet. Skipped until the DATABASE_URL secret exists.
+      - name: Migrate the database, import Products and seed the Catalog
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL secret not set, skipping"; exit 0; fi
+          if [ -z "$BETTER_AUTH_SECRET" ]; then echo "BETTER_AUTH_SECRET secret not set"; exit 1; fi
+          pnpm --filter @foodie/db products:import
+          pnpm --filter @foodie/api catalog:seed
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-north-1
+
+      # The CDK app reads these at synth time and sets each non-empty one on the function(s)
+      # that need it (infra/src/env.ts); an empty value leaves the code default, as before.
+      - name: Deploy with CDK
+        env:
+          GIT_COMMIT: ${{ github.sha }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          # The API's public address (CloudFront), set after the first deploy. See docs/deploy.md.
+          BETTER_AUTH_URL: ${{ vars.BETTER_AUTH_URL }}
+          # CloudFront sends it as `x-origin-secret`; the API rejects requests without it.
+          ORIGIN_SECRET: ${{ secrets.CLOUDFRONT_ORIGIN_SECRET }}
+          # Optional: when empty, the Lambdas run without Sentry or PostHog. See docs/observability.md.
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN_API }}
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          # Optional: sign-in methods a Guest can link; each is off while its secret is empty.
+          # See docs/sign-in.md.
+          APPLE_BUNDLE_ID: ${{ secrets.APPLE_BUNDLE_ID }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          # Optional until Pro launches: without it the RevenueCat webhook answers 503. See docs/pro.md.
+          REVENUECAT_WEBHOOK_AUTH: ${{ secrets.REVENUECAT_WEBHOOK_AUTH }}
+          # Optional: without it `POST /me/pro/refresh` answers 503 and Pro waits for the webhook.
+          REVENUECAT_SECRET_API_KEY: ${{ secrets.REVENUECAT_SECRET_API_KEY }}
+          # Optional: Recipe photos in Cloudflare R2; uploads answer 503 until all five are set.
+          # See docs/photos.md.
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+          # Optional: without it AI features answer 503. See docs/ai.md.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # Optional: only needed once Expo "enhanced push security" is on (ADR 0057).
+          EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
+          # Hand-tuned settings (GitHub variables): empty means the code default. To change one,
+          # edit the variable and re-run this workflow. See docs/deploy.md and docs/ai.md.
+          AI_MODELS: ${{ vars.AI_MODELS }}
+          AI_QUOTAS: ${{ vars.AI_QUOTAS }}
+          AI_MONTHLY_BUDGET_USD: ${{ vars.AI_MONTHLY_BUDGET_USD }}
+          FREE_FEATURES: ${{ vars.FREE_FEATURES }}
+        run: |
+          # Without the origin secret the Function URL would be open to anyone, bypassing CloudFront.
+          if [ -z "$ORIGIN_SECRET" ]; then
+            echo "::error::CLOUDFRONT_ORIGIN_SECRET is not set. See docs/deploy.md."
+            exit 1
+          fi
+          pnpm --filter @foodie/infra run deploy
+
+      - name: Print the API address
+        id: outputs
+        run: |
+          API_URL=$(jq -r '.FoodieStack.ApiUrl' infra/cdk-outputs.json)
+          if [ -z "$API_URL" ] || [ "$API_URL" = "null" ]; then
+            echo "ApiUrl missing in infra/cdk-outputs.json"; exit 1
+          fi
+          echo "API address: $API_URL"
+          echo "api_url=$API_URL" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deployed ${{ github.sha }}"
+            echo ""
+            echo "API address (\`EXPO_PUBLIC_API_URL\`, \`BETTER_AUTH_URL\`): $API_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # CloudFront adds the origin secret itself, so a plain request through it must reach the
+      # API. Polls until /health returns this commit (a new distribution may take minutes).
+      - name: Check the deployed commit
+        env:
+          API_URL: ${{ steps.outputs.outputs.api_url }}
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 10 "$API_URL/health" -o health.json; then
+              cat health.json; echo
+              if [ "$(jq -r '.commit' health.json 2>/dev/null)" = "${{ github.sha }}" ]; then
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::$API_URL/health did not return commit ${{ github.sha }} within 5 minutes"
+          exit 1

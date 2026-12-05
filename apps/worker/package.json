@@ -1,0 +1,21 @@
+{
+  "name": "@foodie/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@foodie/api": "workspace:^",
+    "@foodie/db": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

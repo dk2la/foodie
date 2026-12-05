@@ -40,7 +40,7 @@ A Recipe owned by a Household: created manually, imported, or obtained through a
 _Avoid_: Custom recipe, user recipe
 
 **Fork**:
-A Personal Recipe created as a copy of a Catalog Recipe at the moment the user starts editing it.
+A Personal Recipe created as a copy of a Catalog Recipe when the user saves their edits of it.
 _Avoid_: Copy, clone
 
 **Favorite**:
@@ -64,7 +64,7 @@ A single cooking action in a Recipe. May have a Step Timer.
 _Avoid_: Instruction, direction
 
 **Step Timer**:
-A duration stated in a Step that can be started as a timer in Cooking Mode.
+A duration stated in a Step that can be started as a timer from the Recipe card or Cooking Mode. Several can run at once; each can be paused, resumed and cancelled, and keeps running when the user leaves the screen.
 
 **Servings**:
 The number of portions the Ingredient quantities are calculated for.
@@ -77,6 +77,10 @@ _Avoid_: Macros, KBZhU (in code)
 **Source**:
 Where a Recipe came from: a link to the original and its author.
 _Avoid_: Origin, attribution
+
+**Recipe Link**:
+A web address of a Catalog Recipe that a user shares. Opens the Recipe in the app when it is installed, otherwise a page with its title and store links.
+_Avoid_: Deep link, share URL
 
 **Cooking Mode**:
 Step-by-step walkthrough of a Recipe while cooking.
@@ -105,7 +109,7 @@ The Household's calendar: what will be cooked and when.
 _Avoid_: Menu, diet, schedule
 
 **Meal Slot**:
-A named meal of the day, e.g. "breakfast". A Household can rename, add, and remove them.
+A named meal of the day, e.g. "breakfast". A Household can rename, add, reorder, and remove them.
 _Avoid_: Meal, meal type
 
 **Planned Meal**:
