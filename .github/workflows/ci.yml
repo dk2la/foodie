@@ -66,26 +66,32 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build the import worker image (no push)
         run: docker build -f apps/worker/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} -t foodie-worker:ci .
+      # The Lambda base image's entrypoint is the runtime bootstrap, so tools run via --entrypoint.
       - name: Check yt-dlp and ffmpeg in the image
         run: |
-          docker run --rm foodie-worker:ci yt-dlp --version
-          docker run --rm foodie-worker:ci sh -c 'yt-dlp --help | grep -q -- --js-runtimes'
-          docker run --rm foodie-worker:ci ffmpeg -hide_banner -version | head -1
+          docker run --rm --entrypoint yt-dlp foodie-worker:ci --version
+          docker run --rm --entrypoint sh foodie-worker:ci -c 'yt-dlp --help | grep -q -- --js-runtimes'
+          docker run --rm --entrypoint ffmpeg foodie-worker:ci -hide_banner -version | head -1
       # The audio of videos without text becomes mono mp3 for the model (ADR 0059).
       - name: Transcode the audio fixture with the image's ffmpeg
         run: |
-          docker run --rm -v "$PWD/apps/worker/src/fixtures:/fixtures:ro" foodie-worker:ci \
-            ffmpeg -nostdin -loglevel error -i /fixtures/tone.webm -vn -ac 1 -ar 16000 \
+          docker run --rm --entrypoint ffmpeg -v "$PWD/apps/worker/src/fixtures:/fixtures:ro" foodie-worker:ci \
+            -nostdin -loglevel error -i /fixtures/tone.webm -vn -ac 1 -ar 16000 \
             -c:a libmp3lame -b:a 32k -f mp3 - > tone.mp3
           test "$(wc -c < tone.mp3)" -gt 1000
-      - name: Smoke-test the health check
+      # The image's Lambda runtime interface emulator runs the handler: a non-job message is
+      # dropped without failures, and the init log carries the commit.
+      - name: Invoke the SQS handler through the runtime interface emulator
         run: |
-          docker run -d --name worker -p 8080:8080 foodie-worker:ci
+          docker run -d --name worker -p 9000:8080 foodie-worker:ci
+          event='{"Records":[{"messageId":"m1","body":"not-a-job","eventSource":"aws:sqs"}]}'
           for i in $(seq 1 20); do
-            if curl -fsS http://localhost:8080/health > health.json; then break; fi
+            if curl -fsS -X POST -d "$event" \
+              http://localhost:9000/2015-03-31/functions/function/invocations > response.json; then break; fi
             sleep 1
           done
-          cat health.json
-          grep -q '"commit":"${{ github.sha }}"' health.json
+          cat response.json
+          test "$(tr -d '[:space:]' < response.json)" = '{"batchItemFailures":[]}'
+          docker logs worker 2>&1 | grep -q "commit ${{ github.sha }}"
       - if: failure()
         run: docker logs worker || true
