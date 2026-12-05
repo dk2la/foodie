@@ -1,7 +1,6 @@
 import { type ImportJobRunner, reportError } from "@foodie/api/worker";
 import { Hono } from "hono";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isJobId } from "./sqs.js";
 
 /**
  * The import worker's HTTP face (ADR 0052). Cloud Tasks POSTs `/jobs/<id>` with an OIDC token
@@ -17,7 +16,7 @@ export function createWorkerApp({ run }: { run: ImportJobRunner }) {
     .post("/jobs/:id", async (c) => {
       const id = c.req.param("id");
       // Not a job id: retrying would not help.
-      if (!UUID.test(id)) return c.body(null, 204);
+      if (!isJobId(id)) return c.body(null, 204);
       await run(id);
       return c.body(null, 204);
     })
