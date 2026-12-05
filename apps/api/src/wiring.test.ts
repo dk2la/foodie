@@ -1,13 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type ImportQueueFactory, inProcessQueue } from "./ai-import/import-queue.js";
+import { inProcessQueue } from "./ai-import/import-queue.js";
 import { createApp } from "./app.js";
 import { chooseImportQueue, wireAppDeps } from "./wiring.js";
-
-const CLOUD_TASKS = {
-  IMPORT_TASKS_QUEUE: "projects/foodie-test/locations/us-central1/queues/import-jobs",
-  IMPORT_WORKER_URL: "https://foodie-worker-123.us-central1.run.app",
-  IMPORT_TASKS_SERVICE_ACCOUNT: "import-tasks@foodie-test.iam.gserviceaccount.com",
-};
 
 const SQS = {
   IMPORT_QUEUE_URL: "https://sqs.eu-north-1.amazonaws.com/123456789012/import-jobs",
@@ -23,12 +17,6 @@ describe("chooseImportQueue", () => {
     expect(queue).not.toBe(inProcessQueue);
   });
 
-  it("sends jobs through Cloud Tasks when it is configured, in production too", () => {
-    const queue = chooseImportQueue({ ...CLOUD_TASKS, NODE_ENV: "production" });
-    expect(queue).not.toBeNull();
-    expect(queue).not.toBe(inProcessQueue);
-  });
-
   it("runs jobs in this process outside production when no queue is configured", () => {
     expect(chooseImportQueue({})).toBe(inProcessQueue);
     expect(chooseImportQueue({ NODE_ENV: "development" })).toBe(inProcessQueue);
@@ -36,12 +24,6 @@ describe("chooseImportQueue", () => {
 
   it("has no queue in production when none is configured", () => {
     expect(chooseImportQueue({ NODE_ENV: "production" })).toBeNull();
-  });
-
-  it("takes the first configured remote queue", () => {
-    const other: ImportQueueFactory = () => ({ enqueue: async () => {} });
-    const queue = chooseImportQueue({ NODE_ENV: "production" }, [() => null, () => other]);
-    expect(queue).toBe(other);
   });
 });
 

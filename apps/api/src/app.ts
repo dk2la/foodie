@@ -55,7 +55,7 @@ export interface AppDeps {
   /** Fetches pages for Site Import; tests serve saved HTML instead of the network. */
   fetchPage?: PageFetcher;
   /**
-   * Starts AI Import jobs: Cloud Tasks to the worker in production, in this process in dev, a
+   * Starts AI Import jobs: SQS to the worker Lambda in production, in this process in dev, a
    * queue the test drains in tests. Null (the default): starting an AI Import answers 503.
    */
   importQueue?: ImportQueueFactory | null;

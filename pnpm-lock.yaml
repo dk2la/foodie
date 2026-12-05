@@ -259,19 +259,10 @@ importers:
       '@foodie/db':
         specifier: workspace:^
         version: link:../../packages/db
-      '@hono/node-server':
-        specifier: ^2.1.11
-        version: 2.1.11(hono@4.13.23)
-      hono:
-        specifier: ^4.13.23
-        version: 4.13.23
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
-      tsx:
-        specifier: ^4.20.0
-        version: 4.23.15
 
   packages/db:
     dependencies:

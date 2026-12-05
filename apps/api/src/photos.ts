@@ -77,7 +77,7 @@ export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 
 export class InvalidPhotoError extends Error {}
 
-// Lower memory on a small Cloud Run instance; photos are resized once, never re-read.
+// Lower memory on a small Lambda instance; photos are resized once, never re-read.
 sharp.cache(false);
 
 /**

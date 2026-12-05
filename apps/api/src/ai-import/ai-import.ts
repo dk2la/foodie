@@ -60,7 +60,7 @@ export type AiImportDeps = {
   requireAccess: MiddlewareHandler<ImportAccessEnv>;
   /** Null without OPENROUTER_API_KEY: starting an AI Import answers 503. */
   ai: AiGateway | null;
-  /** Null when no queue is configured (production without Cloud Tasks): starting answers 503. */
+  /** Null when no queue is configured (production without SQS): starting answers 503. */
   queue: ImportQueue | null;
 };
 
