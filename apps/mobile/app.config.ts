@@ -35,13 +35,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
   ios: {
-    bundleIdentifier: "com.foodie.app",
+    bundleIdentifier: "com.dk2la.foodie",
     supportsTablet: true,
     usesAppleSignIn: true,
     associatedDomains: [`applinks:${SITE_HOST}`],
   },
   android: {
-    package: "com.foodie.app",
+    package: "com.dk2la.foodie",
     // Firebase config for push (FCM, ADR 0057): a file EAS env var the build workflow sets from
     // the GOOGLE_SERVICES_JSON secret. Absent locally: no Android push token.
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
@@ -74,8 +74,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-widgets",
       {
-        bundleIdentifier: "com.foodie.app.ExpoWidgetsTarget",
-        groupIdentifier: "group.com.foodie.app",
+        bundleIdentifier: "com.dk2la.foodie.ExpoWidgetsTarget",
+        groupIdentifier: "group.com.dk2la.foodie",
         enableAndroid: false,
         widgets: [],
       },
@@ -93,8 +93,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           NSExtensionActivationSupportsText: true,
         },
         iosShareExtensionName: "Foodie Share",
-        iosShareExtensionBundleIdentifier: "com.foodie.app.ShareExtension",
-        iosAppGroupIdentifier: "group.com.foodie.app",
+        iosShareExtensionBundleIdentifier: "com.dk2la.foodie.ShareExtension",
+        iosAppGroupIdentifier: "group.com.dk2la.foodie",
       },
     ],
     [

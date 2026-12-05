@@ -8,7 +8,7 @@ Each method is off until its configuration exists, and nothing breaks meanwhile:
 
 | Secret | Used by | What |
 | --- | --- | --- |
-| `APPLE_BUNDLE_ID` | API | The iOS bundle identifier, e.g. `com.foodie.app` (`ios.bundleIdentifier` in `apps/mobile/app.config.ts`). Apple ID tokens from the app carry it as audience. |
+| `APPLE_BUNDLE_ID` | API | The iOS bundle identifier, e.g. `com.dk2la.foodie` (`ios.bundleIdentifier` in `apps/mobile/app.config.ts`). Apple ID tokens from the app carry it as audience. |
 | `GOOGLE_WEB_CLIENT_ID` | API, app build | Google OAuth client of type *Web application*: `….apps.googleusercontent.com`. |
 | `GOOGLE_IOS_CLIENT_ID` | API, app build | Google OAuth client of type *iOS*. |
 | `RESEND_API_KEY` | API | Resend API key (sending access) for the sign-in code emails. |
@@ -21,7 +21,7 @@ Each method is off until its configuration exists, and nothing breaks meanwhile:
 ### Apple
 
 1. Apple Developer → Certificates, Identifiers & Profiles → Identifiers → the app's App ID → enable **Sign in with Apple**. (EAS also turns it on from `ios.usesAppleSignIn` when it manages the credentials.)
-2. `gh secret set APPLE_BUNDLE_ID --body com.foodie.app` (the final bundle identifier, see issue #78).
+2. `gh secret set APPLE_BUNDLE_ID --body com.dk2la.foodie` (the final bundle identifier, see issue #78).
 
 No Services ID, key or client secret is needed: the app signs in natively and the API only checks the ID token. A Services ID becomes necessary only if a web sign-in is added later.
 
@@ -33,7 +33,7 @@ In Google Cloud Console → APIs & Services (any Google Cloud project; create on
 2. **Credentials → Create OAuth client ID**, three times:
    - *Web application* (no redirect URIs needed) → `gh secret set GOOGLE_WEB_CLIENT_ID`.
    - *iOS*, bundle ID as above → `gh secret set GOOGLE_IOS_CLIENT_ID`.
-   - *Android*, package `com.foodie.app` and the SHA-1 of the EAS upload keystore (`npx eas-cli credentials -p android` shows it). Not used in code, but Google sign-in on Android fails without it. For Play Store builds add a second Android client with the SHA-1 of Play's app signing key.
+   - *Android*, package `com.dk2la.foodie` and the SHA-1 of the EAS upload keystore (`npx eas-cli credentials -p android` shows it). Not used in code, but Google sign-in on Android fails without it. For Play Store builds add a second Android client with the SHA-1 of Play's app signing key.
 
 ### Email (Resend)
 
