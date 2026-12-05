@@ -8,8 +8,8 @@ The order is set so that each stage produces a working app I can use myself. Req
 |---|---|
 | Monorepo | pnpm workspaces, Turborepo, TypeScript strict, Biome |
 | `apps/mobile` | Expo (New Architecture), Expo Router, TanStack Query + MMKV persist, Zustand, NativeWind, Reanimated, FlashList, expo-image, react-hook-form + Zod, i18next, expo-notifications, RevenueCat, EAS Build / Update |
-| `apps/api` | Hono (Node) on Cloud Run, Hono RPC, Drizzle, Better Auth, Vercel AI SDK + OpenRouter |
-| `apps/worker` | AI Import worker: `yt-dlp`, `ffmpeg`, Cloud Tasks |
+| `apps/api` | Hono (Node) on AWS Lambda (Function URL + CloudFront, CDK in `infra/`), Hono RPC, Drizzle, Better Auth, Vercel AI SDK + OpenRouter |
+| `apps/worker` | AI Import worker: `yt-dlp`, `ffmpeg`, a Lambda consuming an SQS queue |
 | `apps/site` | Static pages on Cloudflare Pages |
 | `packages/shared` | Zod schemas, Nutrition / Daily Targets calculations, Servings scaling, Shopping List aggregation |
 | `packages/db` | Drizzle schema and migrations |
@@ -20,7 +20,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 
 - [ ] Monorepo: pnpm, Turborepo, Biome, shared tsconfig, Vitest.
 - [ ] `apps/mobile`: Expo + Expo Router, NativeWind, i18next (10 languages, en by default), navigation skeleton (Catalog, Recipes, Plan, Shopping, Profile).
-- [ ] `apps/api`: Hono, health check, Hono RPC client in the mobile app, Dockerfile, deploy to Cloud Run.
+- [ ] `apps/api`: Hono, health check, Hono RPC client in the mobile app, deploy to AWS Lambda (ADR 0067, `docs/deploy.md`).
 - [ ] `packages/db`: Drizzle, Neon connection, first migrations (User, Household, Member).
 - [ ] Better Auth: Guest session on first launch.
 - [ ] TanStack Query + MMKV persist, offline mutation queue.
@@ -83,7 +83,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 - [x] AI Import from text: structured output via Zod schema, recipe in the UI language.
 - [ ] Trial Imports (5), Pro check.
 - [ ] Share extension (iOS and Android).
-- [ ] `apps/worker`: description and subtitles → audio → multimodal model; job statuses, Cloud Tasks, ready notification.
+- [ ] `apps/worker`: description and subtitles → audio → multimodal model; job statuses, SQS queue, ready notification.
 - [ ] "Paste the text" fallback, success rate metric per source.
 
 ## Stage 8 — Nutritionist

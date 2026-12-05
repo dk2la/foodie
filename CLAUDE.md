@@ -1,6 +1,6 @@
 # Foodie App
 
-A recipe app for iOS and Android: catalog, personal recipes, cooking mode, meal plan, shopping list, AI features behind a subscription (RevenueCat entitlement `pro`). TypeScript monorepo (pnpm + Turborepo): Expo app, Hono API on Cloud Run, Postgres via Drizzle.
+A recipe app for iOS and Android: catalog, personal recipes, cooking mode, meal plan, shopping list, AI features behind a subscription (RevenueCat entitlement `pro`). TypeScript monorepo (pnpm + Turborepo): Expo app, Hono API and import worker on AWS Lambda (CDK in `infra/`, deploy: `docs/deploy.md`), Postgres (Neon) via Drizzle.
 
 Requirements: `docs/PRD.md`. Plan: `docs/ROADMAP.md`. Decisions: `docs/adr/`. Terms: `GLOSSARY.md` — use its terms in code and talk. A new architectural decision gets a new ADR.
 

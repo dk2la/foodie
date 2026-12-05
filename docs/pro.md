@@ -10,14 +10,15 @@ Pro is the RevenueCat entitlement `pro` (ADR 0008). The app buys through Revenue
 - `GET /me` returns `user.isPro`.
 - `POST /me/pro/refresh` reads the caller's `pro` entitlement from the RevenueCat REST API (`REVENUECAT_SECRET_API_KEY`) and stores it, answering `{ isPro }`; 503 while the key is not set. The app calls it after a purchase or restore, so Pro opens at once and follows a restore to a new device (ADR 0020).
 - A Pro feature route uses `proGuard(db, config)("<feature>")` after `requireCaller`. Without Pro it answers **403 `{ "error": "pro_required", "feature": "<feature>" }`**; the app shows the paywall on that error.
-- Features are listed in `FEATURES` in `apps/api/src/pro.ts`. Every one is Pro only unless listed in the `FREE_FEATURES` environment variable (comma separated), so a feature can be opened or closed without an app release:
+- Features are listed in `FEATURES` in `apps/api/src/pro.ts`. Every one is Pro only unless listed in the `FREE_FEATURES` environment variable (comma separated), so a feature can be opened or closed without an app release. It is a GitHub variable that every deploy passes to the API (docs/deploy.md, "Hand-tuned settings"):
 
   ```sh
-  gcloud run services update foodie-api --region us-central1 --update-env-vars FREE_FEATURES=recipe-translation
-  gcloud run services update foodie-api --region us-central1 --remove-env-vars FREE_FEATURES
+  gh variable set FREE_FEATURES --body recipe-translation   # open
+  gh variable delete FREE_FEATURES                          # close again
+  gh workflow run deploy.yml --ref master                   # apply
   ```
 
-  Deploys keep this value. An unknown feature name stops the API from starting, so a typo can't silently open or lock a feature.
+   An unknown feature name stops the API from starting, so a typo can't silently open or lock a feature.
 
 ## How the app uses it
 
@@ -61,7 +62,7 @@ Google Play Console (app `com.foodie.app`), Monetize → Subscriptions:
 3. Entitlements: create **`pro`** (identifier exactly `pro`) and attach all four products.
 4. Offerings: create `default` (mark it Current) with packages **Monthly** (`$rc_monthly`: both monthly products) and **Annual** (`$rc_annual`: both yearly products).
 5. Integrations → Webhooks → Add:
-   - URL: `https://<cloud-run-url>/webhooks/revenuecat` (the URL `gcloud run services describe foodie-api --format 'value(status.url)'` prints).
+   - URL: `https://<id>.cloudfront.net/webhooks/revenuecat`, the API address the Deploy workflow prints (`ApiUrl`, docs/deploy.md step 6).
    - Authorization header value: generate one with `echo "Bearer $(openssl rand -hex 32)"` and paste it exactly.
    - Environment: both production and sandbox (TestFlight and App Review buy in sandbox).
    - Events: all.
@@ -74,8 +75,8 @@ Google Play Console (app `com.foodie.app`), Monetize → Subscriptions:
 
 | Secret | Used by | Value |
 | --- | --- | --- |
-| `REVENUECAT_WEBHOOK_AUTH` | `deploy-api.yml` → Cloud Run | The exact Authorization header value from step 2.5, including `Bearer ` |
-| `REVENUECAT_SECRET_API_KEY` | `deploy-api.yml` → Cloud Run | The secret API key from step 2.9 (`sk_…`) |
+| `REVENUECAT_WEBHOOK_AUTH` | `deploy.yml` → API Lambda | The exact Authorization header value from step 2.5, including `Bearer ` |
+| `REVENUECAT_SECRET_API_KEY` | `deploy.yml` → API Lambda | The secret API key from step 2.9 (`sk_…`) |
 | `REVENUECAT_APPLE_KEY` | EAS build → `EXPO_PUBLIC_REVENUECAT_APPLE_KEY` | The Apple public key (`appl_…`) |
 | `REVENUECAT_GOOGLE_KEY` | EAS build → `EXPO_PUBLIC_REVENUECAT_GOOGLE_KEY` | The Google public key (`goog_…`) |
 
@@ -86,7 +87,7 @@ gh secret set REVENUECAT_APPLE_KEY
 gh secret set REVENUECAT_GOOGLE_KEY
 ```
 
-The next API deploy (push to `master`) passes the first two to Cloud Run; the next EAS build passes the public keys to the app. All are optional: without them deploys and builds pass, with the webhook, the refresh or the paywall off.
+The next API deploy (push to `master`) passes the first two to the API Lambda; the next EAS build passes the public keys to the app. All are optional: without them deploys and builds pass, with the webhook, the refresh or the paywall off.
 
 ### 4. Testing purchases
 

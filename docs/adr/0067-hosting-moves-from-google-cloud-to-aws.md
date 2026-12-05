@@ -1,6 +1,6 @@
 # Hosting moves from Google Cloud to AWS Lambda and SQS
 
-Status: proposed (2026-12-05). Supersedes the hosting parts of ADR 0001, ADR 0010 and ADR 0052.
+Status: accepted (2026-12-05). Supersedes the hosting parts of ADR 0001, ADR 0010 and ADR 0052.
 
 The app is not launched yet, so the move needs no zero-downtime cutover and no data migration. Everything outside Google Cloud stays: Postgres on Neon, files on R2, AI through OpenRouter, push through Expo, email through Resend, the site on Cloudflare Pages.
 
