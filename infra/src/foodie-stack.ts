@@ -149,7 +149,6 @@ export class FoodieStack extends Stack {
     );
 
     new CfnOutput(this, "ApiUrl", { value: `https://${distribution.distributionDomainName}` });
-    new CfnOutput(this, "FunctionUrl", { value: functionUrl.url });
     new CfnOutput(this, "ImportQueueUrl", { value: importQueue.queueUrl });
     new CfnOutput(this, "DeadLetterQueueUrl", { value: deadLetterQueue.queueUrl });
   }

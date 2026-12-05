@@ -1,14 +1,8 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { createMiddleware } from "hono/factory";
+import { sameSecret } from "./secrets.js";
 
 /** The header CloudFront adds to every request it forwards to the API (ADR 0067). */
 export const ORIGIN_SECRET_HEADER = "x-origin-secret";
-
-/** Compares two secrets in constant time, whatever their lengths. */
-export function sameSecret(a: string, b: string) {
-  const digest = (s: string) => createHash("sha256").update(s).digest();
-  return timingSafeEqual(digest(a), digest(b));
-}
 
 /**
  * Answers 403 to every request that does not carry the origin secret, so only CloudFront can

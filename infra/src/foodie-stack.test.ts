@@ -176,7 +176,7 @@ describe("FoodieStack", () => {
     template.hasOutput("ApiUrl", {
       Value: { "Fn::Join": ["", ["https://", Match.anyValue()]] },
     });
-    for (const name of ["FunctionUrl", "ImportQueueUrl", "DeadLetterQueueUrl"]) {
+    for (const name of ["ImportQueueUrl", "DeadLetterQueueUrl"]) {
       template.hasOutput(name, {});
     }
   });

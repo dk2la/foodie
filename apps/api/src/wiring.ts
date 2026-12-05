@@ -9,7 +9,7 @@ import { readPhotoStore } from "./photos.js";
 import { readProConfig } from "./pro.js";
 import { readPushSender } from "./push.js";
 
-// Builds the API's dependencies from env, the one place every entry (the Node server, later the
+// Builds the API's dependencies from env, the one place every entry (the Node server, the
 // Lambda) wires them, so the entries cannot drift. Unset optional integrations stay off with a
 // warning; DATABASE_URL without BETTER_AUTH_SECRET is a startup error.
 

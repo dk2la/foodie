@@ -4,7 +4,6 @@ import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
-import { sameSecret } from "./origin-secret.js";
 import {
   analyticsEventOf,
   entitlementUpdates,
@@ -13,6 +12,7 @@ import {
   revenueCatSubscriberLookup,
   type SubscriberLookup,
 } from "./revenuecat.js";
+import { sameSecret } from "./secrets.js";
 
 const { entitlements, users } = schema;
 

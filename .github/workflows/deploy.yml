@@ -93,7 +93,13 @@ jobs:
           AI_QUOTAS: ${{ vars.AI_QUOTAS }}
           AI_MONTHLY_BUDGET_USD: ${{ vars.AI_MONTHLY_BUDGET_USD }}
           FREE_FEATURES: ${{ vars.FREE_FEATURES }}
-        run: pnpm --filter @foodie/infra run deploy
+        run: |
+          # Without the origin secret the Function URL would be open to anyone, bypassing CloudFront.
+          if [ -z "$ORIGIN_SECRET" ]; then
+            echo "::error::CLOUDFRONT_ORIGIN_SECRET is not set. See docs/deploy.md."
+            exit 1
+          fi
+          pnpm --filter @foodie/infra run deploy
 
       - name: Print the API address
         id: outputs
