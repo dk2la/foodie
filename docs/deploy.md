@@ -19,7 +19,6 @@ So the running API is identified by its git commit: `GET /health` returns it as 
 
 Pull requests and forks cannot deploy: the workflow has no `pull_request` trigger, and the deploy role trusts only workflows running on `master` of this repository.
 
-Note: until the GCP cleanup ticket removes them, `deploy-api.yml` and `deploy-worker.yml` (Cloud Run) still run on every push to `master` too. Once the `GCP_*` secrets are deleted they fail or skip; that does not affect the AWS deploy.
 
 ## One-time setup (owner)
 
