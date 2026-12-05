@@ -6,6 +6,7 @@ import {
   inProcessQueue,
   readCloudTasksConfig,
 } from "./ai-import/import-queue.js";
+import { readSqsConfig, sqsQueue } from "./ai-import/sqs-queue.js";
 import type { AppDeps } from "./app.js";
 import { type Auth, createAuth } from "./auth.js";
 import { emailCodeSender } from "./email.js";
@@ -28,8 +29,14 @@ export const cloudTasksFromEnv: RemoteImportQueue = (env) => {
   return config ? cloudTasksQueue(config) : null;
 };
 
+/** SQS to the worker Lambda (ADR 0067), when `IMPORT_QUEUE_URL` and the AWS credentials are set. */
+export const sqsFromEnv: RemoteImportQueue = (env) => {
+  const config = readSqsConfig(env);
+  return config ? sqsQueue(config) : null;
+};
+
 /** The remote queues in order of preference; the first one configured wins. */
-export const REMOTE_IMPORT_QUEUES: readonly RemoteImportQueue[] = [cloudTasksFromEnv];
+export const REMOTE_IMPORT_QUEUES: readonly RemoteImportQueue[] = [sqsFromEnv, cloudTasksFromEnv];
 
 /**
  * The queue AI Import jobs start through: the first configured remote queue; otherwise, only
@@ -87,7 +94,7 @@ export function wireAppDeps(env: Env, options: WiringOptions = {}): AppDeps {
 
   const importQueue = chooseImportQueue(env, options.remoteImportQueues);
   if (!importQueue && db && ai)
-    console.warn("IMPORT_TASKS_* is not set: AI Import will answer 503");
+    console.warn("IMPORT_QUEUE_URL is not set: AI Import will answer 503");
 
   // Jobs run in this process only in dev; in production the worker sends the pushes (ADR 0057).
   const push = readPushSender(env);

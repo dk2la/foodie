@@ -8,7 +8,20 @@ const CLOUD_TASKS = {
   IMPORT_TASKS_SERVICE_ACCOUNT: "import-tasks@foodie-test.iam.gserviceaccount.com",
 };
 
+const SQS = {
+  IMPORT_QUEUE_URL: "https://sqs.eu-north-1.amazonaws.com/123456789012/import-jobs",
+  AWS_REGION: "eu-north-1",
+  AWS_ACCESS_KEY_ID: "AKIATEST",
+  AWS_SECRET_ACCESS_KEY: "secret",
+};
+
 describe("chooseImportQueue", () => {
+  it("sends jobs through SQS when it is configured, in production too", () => {
+    const queue = chooseImportQueue({ ...SQS, NODE_ENV: "production" });
+    expect(queue).not.toBeNull();
+    expect(queue).not.toBe(inProcessQueue);
+  });
+
   it("sends jobs through Cloud Tasks when it is configured, in production too", () => {
     const queue = chooseImportQueue({ ...CLOUD_TASKS, NODE_ENV: "production" });
     expect(queue).not.toBeNull();
