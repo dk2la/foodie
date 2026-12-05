@@ -1,143 +1,221 @@
-# API deploy
+# Backend deploy
 
-Every push to `master` runs `.github/workflows/deploy-api.yml`: it builds `apps/api/Dockerfile`, pushes the image to Artifact Registry and deploys it to the Cloud Run service `foodie-api`. The image is tagged with the git commit, and `GET /health` returns it as `commit`, so the running API is identified by its commit. Regular CI (`ci.yml`) only builds the image and smoke-tests `/health`, without pushing.
+Every push to `master` runs `.github/workflows/deploy.yml`, which deploys the whole backend to the AWS project in `eu-north-1` with AWS CDK (`infra/`, ADR 0067):
 
-GitHub authenticates to Google Cloud through Workload Identity Federation: no service account key exists anywhere.
+- **API**: a Lambda function (Node 24, arm64) behind a Function URL with response streaming, so Nutritionist replies still arrive in parts (ADR 0043). CloudFront sits in front of it; until there is a domain, the API's address is the distribution's own `https://<id>.cloudfront.net`.
+- **Import worker**: a second Lambda, built from `apps/worker/Dockerfile` (with `yt-dlp` and `ffmpeg`), consuming the SQS import queue (see "Import worker" below).
+- Logs go to CloudWatch with a bounded retention; errors go to Sentry as before (`docs/observability.md`).
 
-## Free tier
+The workflow:
 
-- Cloud Run: always-free tier (2M requests, 360k GB-seconds, 180k vCPU-seconds a month). The service runs with `--min-instances 0` (no idle cost), `--max-instances 2` (caps a traffic spike) and request-based CPU (`--cpu-throttling`): it is billed only while serving requests. Background work goes to the import worker (below), never to the API process.
-- Artifact Registry: 0.5 GB of storage free. A cleanup policy keeps only the latest images.
-- Use a Tier 1 region, for example `us-central1`.
-- Workload Identity Federation and IAM are free.
+1. installs and builds;
+2. when the `DATABASE_URL` secret is set, runs the migrations and the Products import (`pnpm --filter @foodie/db products:import`) and the Catalog seed (`pnpm --filter @foodie/api catalog:seed`); all three are idempotent;
+3. assumes the deploy role through GitHub OIDC (no AWS key is stored anywhere);
+4. runs `pnpm --filter @foodie/infra run deploy` (`cdk deploy`) with `GIT_COMMIT` and every runtime setting in its environment; the CDK app sets each non-empty one on the function(s) that need it (`infra/src/env.ts`);
+5. prints the API address (`ApiUrl` from `infra/cdk-outputs.json`, also in the run's summary);
+6. polls `$ApiUrl/health` until it returns this commit, or fails after about 5 minutes.
 
-Set a billing budget alert (for example $1) so any charge is noticed at once.
+So the running API is identified by its git commit: `GET /health` returns it as `commit`. Regular CI (`ci.yml`) never touches AWS.
+
+Pull requests and forks cannot deploy: the workflow has no `pull_request` trigger, and the deploy role trusts only workflows running on `master` of this repository.
+
+Note: until the GCP cleanup ticket removes them, `deploy-api.yml` and `deploy-worker.yml` (Cloud Run) still run on every push to `master` too. Once the `GCP_*` secrets are deleted they fail or skip; that does not affect the AWS deploy.
 
 ## One-time setup (owner)
 
-Run in Cloud Shell or any shell with `gcloud`, logged in as the project owner. Replace the values in the first block.
+Do these in order, in one sitting. Commands with `aws` run in **AWS CloudShell** (the `>_` icon in the top bar of the AWS Management Console, with the Region set to Europe (Stockholm) `eu-north-1`): it is already signed in as you, so no access key is needed. Commands with `gh` run on your machine in this repository.
+
+### 1. Confirm the Region
+
+In AWS Settings → View all projects → your project → Overview → Additional info → Region, check that it says `eu-north-1`. Every AWS resource of the app lives there; only CloudFront's global parts are in `us-east-1`.
+
+### 2. Database: a new Neon project in Frankfurt
+
+1. In the Neon console, create a new project with the Region **AWS Europe Central 1 (Frankfurt), `eu-central-1`**, Postgres 17.
+2. On its dashboard, Connect → turn on **Connection pooling** → copy the connection string. The pooled host has `-pooler` in its name, for example `postgres://user:password@ep-xxx-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require`. Lambdas open one connection per instance, so they must go through the pooler.
+3. `gh secret set DATABASE_URL` and paste it.
+
+The old Neon project (`us-east-2`) holds no data worth keeping (the app is not launched); delete it once the new one works. While `DATABASE_URL` is empty the deploy still works: `/health` answers and database routes (including sign-in) answer 503.
+
+### 3. CDK bootstrap
+
+In CloudShell:
 
 ```sh
-PROJECT_ID=foodie-xxxxx          # your project ID
-REGION=us-central1
-GITHUB_REPO=dk2la/foodie
-
-gcloud config set project "$PROJECT_ID"
-PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format 'value(projectNumber)')
-
-# 1. APIs
-gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
-  iamcredentials.googleapis.com sts.googleapis.com
-
-# 2. Image repository, keeping the 5 latest images
-gcloud artifacts repositories create foodie \
-  --repository-format docker --location "$REGION"
-cat > /tmp/cleanup.json <<'EOF'
-[
-  {"name": "keep-latest", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 5}},
-  {"name": "delete-rest", "action": {"type": "Delete"}, "condition": {"tagState": "any"}}
-]
-EOF
-gcloud artifacts repositories set-cleanup-policies foodie \
-  --location "$REGION" --policy /tmp/cleanup.json --no-dry-run
-
-# 3. Deployer service account
-gcloud iam service-accounts create github-deployer --display-name "GitHub Actions deployer"
-SA="github-deployer@$PROJECT_ID.iam.gserviceaccount.com"
-for ROLE in roles/run.admin roles/artifactregistry.writer; do
-  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" --role "$ROLE"
-done
-# Lets the deployer run the service as the default compute service account
-gcloud iam service-accounts add-iam-policy-binding \
-  "$PROJECT_NUMBER-compute@developer.gserviceaccount.com" \
-  --member "serviceAccount:$SA" --role roles/iam.serviceAccountUser
-
-# 4. Workload Identity Federation, trusted only for this repository
-gcloud iam workload-identity-pools create github --location global --display-name "GitHub"
-gcloud iam workload-identity-pools providers create-oidc github \
-  --location global --workload-identity-pool github \
-  --issuer-uri https://token.actions.githubusercontent.com \
-  --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-  --attribute-condition "assertion.repository == '$GITHUB_REPO' && assertion.ref == 'refs/heads/master'"
-gcloud iam service-accounts add-iam-policy-binding "$SA" \
-  --role roles/iam.workloadIdentityUser \
-  --member "principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$GITHUB_REPO"
-
-# 5. Values for the GitHub secrets
-echo "GCP_WORKLOAD_IDENTITY_PROVIDER=projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github"
-echo "GCP_SERVICE_ACCOUNT=$SA"
-echo "GCP_PROJECT_ID=$PROJECT_ID"
-echo "GCP_REGION=$REGION"
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+npx --yes aws-cdk@2 bootstrap "aws://$ACCOUNT/eu-north-1"
 ```
 
-The attribute condition means only workflows running on `master` of this repository can get a token: pull requests and forks cannot deploy.
+This creates the `CDKToolkit` stack: an S3 bucket and an ECR repository for deploy assets (the API bundle, the worker image) and the `cdk-*` roles that deployments use. `us-east-1` does not need a bootstrap until a custom domain needs a CloudFront certificate there.
 
-## GitHub Actions secrets
+### 4. GitHub OIDC provider and deploy role
 
-Add them under Settings → Secrets and variables → Actions → Repository secrets (or `gh secret set NAME`):
+In CloudShell (replace the repository if it ever moves; `gh repo view --json nameWithOwner` prints it):
 
-| Secret | Example |
+```sh
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+REPO=dk2la/foodie
+
+# The identity provider for GitHub Actions tokens (once per AWS account)
+aws iam create-open-id-connect-provider \
+  --url https://token.actions.githubusercontent.com \
+  --client-id-list sts.amazonaws.com
+
+# Trust: only workflows on master of this repository
+cat > trust.json <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::$ACCOUNT:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:$REPO:ref:refs/heads/master"
+        }
+      }
+    }
+  ]
+}
+EOF
+
+# Permissions: only assuming the CDK bootstrap roles, which do the actual deploy
+cat > permissions.json <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::$ACCOUNT:role/cdk-*"
+    }
+  ]
+}
+EOF
+
+aws iam create-role --role-name github-deploy \
+  --assume-role-policy-document file://trust.json \
+  --description "GitHub Actions deploy (master of $REPO)"
+aws iam put-role-policy --role-name github-deploy \
+  --policy-name assume-cdk-roles --policy-document file://permissions.json
+
+aws iam get-role --role-name github-deploy --query Role.Arn --output text
+```
+
+The last command prints the role ARN (`arn:aws:iam::<account>:role/github-deploy`). If `create-open-id-connect-provider` says the provider already exists, skip it.
+
+### 5. GitHub secrets
+
+On your machine:
+
+```sh
+gh secret set AWS_DEPLOY_ROLE_ARN --body "arn:aws:iam::<account>:role/github-deploy"
+gh secret set CLOUDFRONT_ORIGIN_SECRET --body "$(openssl rand -hex 32)"
+gh secret set BETTER_AUTH_SECRET --body "$(openssl rand -base64 32)"   # if not set yet
+```
+
+`CLOUDFRONT_ORIGIN_SECRET`: CloudFront adds it to every request as the header `x-origin-secret`, and the API answers 403 without it, so nobody can bypass CloudFront by calling the Function URL directly. Rotate it by setting a new value and redeploying.
+
+`BETTER_AUTH_SECRET` is required once `DATABASE_URL` is set. Changing it signs everyone out, and a signed-out Guest loses their data.
+
+The optional secrets stay as they were; each integration is off while its secret is empty:
+
+| Secret | Turns on |
 | --- | --- |
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/123456789/locations/global/workloadIdentityPools/github/providers/github` |
-| `GCP_SERVICE_ACCOUNT` | `github-deployer@foodie-xxxxx.iam.gserviceaccount.com` |
-| `GCP_PROJECT_ID` | `foodie-xxxxx` |
-| `GCP_REGION` | `us-central1` |
-| `DATABASE_URL` | `postgres://user:password@ep-xxx.us-east-2.aws.neon.tech/foodie?sslmode=require` |
-| `BETTER_AUTH_SECRET` | 32+ random characters: `openssl rand -base64 32`. Required once `DATABASE_URL` is set. Changing it signs everyone out, and a signed-out Guest loses their data |
+| `SENTRY_DSN_API` | Sentry for the API and the worker (as `SENTRY_DSN`), `docs/observability.md` |
+| `POSTHOG_KEY`, `POSTHOG_HOST` | PostHog analytics, `docs/observability.md` |
+| `APPLE_BUNDLE_ID`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `RESEND_API_KEY`, `EMAIL_FROM` | linking Apple, Google and email, `docs/sign-in.md` |
+| `REVENUECAT_WEBHOOK_AUTH`, `REVENUECAT_SECRET_API_KEY` | Pro sync, `docs/pro.md` |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | Recipe photos, `docs/photos.md` |
+| `OPENROUTER_API_KEY` | AI features, `docs/ai.md` |
+| `EXPO_ACCESS_TOKEN` | push with Expo's enhanced push security (ADR 0057) |
 
-## Database
+### 6. First deploy, then the API address
 
-The API reads Postgres (Neon or any Postgres 16+) from `DATABASE_URL`. While the secret is missing the deploy still works: `/health` answers and database routes (including sign-in) answer 503.
+Push to `master` (or run the Deploy workflow by hand). The first deploy creates the CloudFront distribution, which can take a few minutes. The run prints the API address in its log and its summary, `https://<id>.cloudfront.net`. Then:
 
-When `DATABASE_URL` is set, every deploy first runs `pnpm --filter @foodie/db products:import`, which applies the drizzle-kit migrations in `packages/db/drizzle` and upserts the curated USDA Products from `packages/db/seed/usda-products.json`. Both steps are idempotent. The deploy then passes `DATABASE_URL` and `BETTER_AUTH_SECRET` to Cloud Run as environment variables.
+```sh
+gh variable set BETTER_AUTH_URL --body "https://<id>.cloudfront.net"
+gh variable set EXPO_PUBLIC_API_URL --body "https://<id>.cloudfront.net"
+gh workflow run deploy.yml --ref master
+```
 
-The same command works locally against any database: `DATABASE_URL=... pnpm --filter @foodie/db products:import`. To refresh the seed from a newer USDA FoodData Central release, update the dataset URLs in `packages/db/src/cli/curate-usda.ts` and run `pnpm --filter @foodie/db usda:curate`.
+The redeploy passes `BETTER_AUTH_URL` to the API. `EXPO_PUBLIC_API_URL` is what the mobile builds (`docs/mobile-builds.md`) and the site (`deploy-site.yml`) use. The address stays as long as the distribution does; a custom domain is added to the same distribution later.
 
-Optional: `SENTRY_DSN_API`, `POSTHOG_KEY`, `POSTHOG_HOST` turn on error reporting and analytics in the deployed API (see `docs/observability.md`). `REVENUECAT_WEBHOOK_AUTH` turns on the RevenueCat webhook that keeps Pro in sync (see `docs/pro.md`). `APPLE_BUNDLE_ID`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `RESEND_API_KEY`, `EMAIL_FROM` turn on linking Apple, Google and email (see `docs/sign-in.md`). `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` turn on Recipe photos (see `docs/photos.md`).
+### 7. Free plan → Paid plan before 2027-06-03
+
+The AWS project starts on the Free plan (USD 100 credits), which ends on **2027-06-03**; when it ends, the API stops. Before launch, and before that date, upgrade the project to the Paid plan in AWS Settings → Billing, and consider a spend limit there.
+
+## Hand-tuned settings (GitHub variables)
+
+Settings that are tuned by hand live as GitHub Actions **variables** (Settings → Secrets and variables → Actions → Variables, or `gh variable set NAME`), and every deploy passes them to the Lambdas, so a deploy never resets them:
+
+| Variable | Meaning |
+| --- | --- |
+| `AI_MODELS` | OpenRouter model per AI task, e.g. `recipe-translation=openai/gpt-5-mini,ai-import=...` (`docs/ai.md`) |
+| `AI_QUOTAS` | fair-use Quotas per task, e.g. `recipe-translation=10/hour,recipe-translation=30/day` (`docs/ai.md`) |
+| `AI_MONTHLY_BUDGET_USD` | the AI Budget in dollars per month, e.g. `250` (`docs/ai.md`) |
+| `FREE_FEATURES` | Pro features opened to everyone, e.g. `recipe-translation` (`docs/pro.md`) |
+| `BETTER_AUTH_URL` | the API's public address (step 6) |
+| `EXPO_PUBLIC_API_URL` | the API address the app and the site are built with (step 6) |
+
+An empty or missing variable means the code default. To change a value: edit the variable, then re-run the Deploy workflow (`gh workflow run deploy.yml --ref master`). An invalid value (an unknown task or feature) stops the API from starting, so the smoke test fails the deploy.
+
+## Secrets in the CloudFormation template
+
+The deploy puts secrets into the Lambdas' environment variables at synth time, so they also appear in the CloudFormation template (kept in the CDK bootstrap S3 bucket) and in the Lambda and CloudFormation consoles. Anyone with read access to the AWS project can see them; nobody else can, and the public repository and workflow logs never hold them. This is accepted while the owner is the only team member: AWS Secrets Manager or SSM Parameter Store would hide them from the template but add cost and code to read them at start-up. Revisit before adding team members to the AWS project.
 
 ## Import worker
 
-AI Import jobs (pasted text and video links) run in a second, private Cloud Run service, `foodie-worker` (`apps/worker`, ADR 0052). The API puts each job into the Cloud Tasks queue `import-jobs`; Cloud Tasks POSTs it to the worker with an OIDC token signed as the `import-tasks` service account, and Cloud Run lets only that account in. Every push to `master` runs `.github/workflows/deploy-worker.yml`, which builds `apps/worker/Dockerfile` (with `yt-dlp` and `ffmpeg`) and deploys it; regular CI only builds the image and checks the tools and `/health`.
-
-Until the setup below is done, the worker deploy is skipped and AI Import answers 503. Both services stay on request-based CPU (always-free tier); Cloud Tasks' first million operations a month are free.
-
-One-time setup (owner), in the same shell as above:
-
-```sh
-PROJECT_ID=foodie-xxxxx
-REGION=us-central1               # the same region as GCP_REGION
-PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format 'value(projectNumber)')
-
-# 1. Cloud Tasks and the queue (3 tries per job, at most 4 jobs at a time)
-gcloud services enable cloudtasks.googleapis.com
-gcloud tasks queues create import-jobs --location "$REGION" \
-  --max-attempts 3 --min-backoff 10s --max-concurrent-dispatches 4
-
-# 2. The account Cloud Tasks signs its requests to the worker as
-gcloud iam service-accounts create import-tasks --display-name "Cloud Tasks to the import worker"
-TASKS_SA="import-tasks@$PROJECT_ID.iam.gserviceaccount.com"
-
-# 3. The API (running as the default compute service account) may create tasks signed as it
-API_SA="$PROJECT_NUMBER-compute@developer.gserviceaccount.com"
-gcloud projects add-iam-policy-binding "$PROJECT_ID" \
-  --member "serviceAccount:$API_SA" --role roles/cloudtasks.enqueuer
-gcloud iam service-accounts add-iam-policy-binding "$TASKS_SA" \
-  --member "serviceAccount:$API_SA" --role roles/iam.serviceAccountUser
-
-echo "GCP_TASKS_SERVICE_ACCOUNT=$TASKS_SA"
-```
-
-Then add the GitHub secret `GCP_TASKS_SERVICE_ACCOUNT` with the printed value. On the next push to `master`, the worker deploy creates `foodie-worker`, grants `import-tasks` the `roles/run.invoker` role on it, and the API deploy passes `IMPORT_TASKS_QUEUE`, `IMPORT_WORKER_URL` and `IMPORT_TASKS_SERVICE_ACCOUNT` to the API. The worker reads `DATABASE_URL`, `OPENROUTER_API_KEY` and `SENTRY_DSN_API` from the same secrets as the API. The worker also sends the AI Import push notifications through the Expo Push Service (ADR 0057); the optional secret `EXPO_ACCESS_TOKEN` is needed only with Expo's enhanced push security (docs/mobile-builds.md). The two deploys run side by side; the API uses the worker's deterministic URL (`https://foodie-worker-<project number>.<region>.run.app`) until the worker exists.
+AI Import jobs (pasted text and video links) go from the API into an SQS queue; the worker Lambda (`apps/worker`, built from `apps/worker/Dockerfile` with `yt-dlp` and `ffmpeg`) consumes it with a 5-minute timeout and a capped concurrency. A job that fails 3 times moves to a dead-letter queue. The API gets the queue's URL from the stack itself; nothing to set up. The worker reads `DATABASE_URL`, `OPENROUTER_API_KEY`, `SENTRY_DSN_API`, `POSTHOG_*` and `EXPO_ACCESS_TOKEN` from the same secrets as the API and sends the AI Import push notifications (ADR 0057).
 
 Locally (`NODE_ENV` not `production`) the API runs jobs in its own process instead; video jobs then fail as `video_unavailable`, because only the worker reads videos.
 
-Check the worker: `gcloud run services logs read foodie-worker --region "$REGION"`; failed deliveries show in the Cloud Tasks queue in the console.
+Logs: CloudWatch → Log groups → the worker function's log group (`/aws/lambda/...`, named after the function in the Lambda console).
+
+### Dead-letter queue (check by hand)
+
+Nothing alerts on it yet. Now and then, or when a User reports a stuck import:
+
+- Console: SQS (Region `eu-north-1`) → the queue whose name contains `DeadLetter` → "Messages available".
+- CLI (CloudShell):
+
+  ```sh
+  DLQ=$(aws cloudformation describe-stacks --stack-name FoodieStack --region eu-north-1 \
+    --query "Stacks[0].Outputs[?OutputKey=='DeadLetterQueueUrl'].OutputValue" --output text)
+  aws sqs get-queue-attributes --queue-url "$DLQ" --region eu-north-1 \
+    --attribute-names ApproximateNumberOfMessages
+  ```
+
+A message there is a job that failed 3 times; the worker's log and Sentry say why. SQS deletes messages after the queue's retention period.
+
+### Old worker images
+
+Each deploy that changes the worker pushes a new image into the CDK bootstrap ECR repository, and CDK never deletes old ones. Once, in CloudShell, add a lifecycle rule that keeps the 10 newest images (the running worker always uses the newest):
+
+```sh
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+aws ecr put-lifecycle-policy --region eu-north-1 \
+  --repository-name "cdk-hnb659fds-container-assets-$ACCOUNT-eu-north-1" \
+  --lifecycle-policy-text '{"rules":[{"rulePriority":1,"description":"Keep the 10 newest images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}'
+```
+
+If a later `cdk bootstrap` (an upgrade of the CDKToolkit stack) resets the repository's policy, run this again.
 
 ## Check a deploy
 
 ```sh
-curl "$(gcloud run services describe foodie-api --region us-central1 --format 'value(status.url)')/health"
+curl https://<id>.cloudfront.net/health
 # {"status":"ok","commit":"<git sha>"}
 ```
 
 The workflow does this check itself as its last step.
+
+## Leftovers from Google Cloud
+
+- After the first successful AWS deploy, delete the GitHub secrets `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `GCP_PROJECT_ID`, `GCP_REGION` and `GCP_TASKS_SERVICE_ACCOUNT` (`gh secret delete NAME`), and shut down the Google Cloud project.
+- The way back: the branch `archive/gcp` holds the Google Cloud setup (Cloud Run, Cloud Tasks, its workflows and docs) as it was. Going back means merging it, restoring those secrets and deploying.
