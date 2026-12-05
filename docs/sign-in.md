@@ -14,7 +14,7 @@ Each method is off until its configuration exists, and nothing breaks meanwhile:
 | `RESEND_API_KEY` | API | Resend API key (sending access) for the sign-in code emails. |
 | `EMAIL_FROM` | API | Sender, on a domain verified in Resend, e.g. `Foodie <hello@your-domain.com>`. |
 
-`deploy-api.yml` passes the API ones to Cloud Run on every deploy; `eas-build.yml` passes the Google client IDs into the build as `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Client IDs are not secret, but live here with everything else.
+`deploy.yml` passes the API ones to the API Lambda on every deploy (`docs/deploy.md`); `eas-build.yml` passes the Google client IDs into the build as `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Client IDs are not secret, but live here with everything else.
 
 ## One-time setup (owner)
 
@@ -27,7 +27,7 @@ No Services ID, key or client secret is needed: the app signs in natively and th
 
 ### Google
 
-In Google Cloud Console → APIs & Services (any project; the Cloud Run one is fine):
+In Google Cloud Console → APIs & Services (any Google Cloud project; create one just for sign-in if needed):
 
 1. **OAuth consent screen**: app name Foodie, user type External, scopes `email`, `profile`, `openid`; publish it.
 2. **Credentials → Create OAuth client ID**, three times:

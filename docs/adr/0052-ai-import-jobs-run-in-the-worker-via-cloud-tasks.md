@@ -1,5 +1,7 @@
 # AI Import jobs run in the import worker, delivered by Cloud Tasks
 
+> The hosting parts of this ADR are superseded by ADR 0067 (AWS Lambda, SQS and CloudFront instead of Cloud Run and Cloud Tasks).
+
 Supersedes the in-process queue of ADR 0045 and carries out ADR 0010.
 
 Every AI Import job, from pasted text or from a video link, runs in the import worker: `apps/worker`, a private Cloud Run service (`foodie-worker`) whose image holds `yt-dlp` and `ffmpeg`. Starting an import stores the job in `import_jobs` as before and hands its id to the `ImportQueue`; in production that is `cloudTasksQueue`, which creates a Cloud Task in the `import-jobs` queue. Cloud Tasks POSTs `/jobs/<id>` to the worker with an OIDC token signed as the `import-tasks` service account; Cloud Run checks it before the request reaches the worker (the service is deployed with `--no-allow-unauthenticated`, and only that account has `roles/run.invoker`). The API creates tasks as its Cloud Run service account, with an access token from the metadata server: no key, no secret.

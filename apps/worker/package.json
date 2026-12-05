@@ -7,20 +7,15 @@
     "dist"
   ],
   "scripts": {
-    "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@foodie/api": "workspace:^",
-    "@foodie/db": "workspace:^",
-    "@hono/node-server": "^2.1.11",
-    "hono": "^4.13.23"
+    "@foodie/db": "workspace:^"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "tsx": "^4.20.0"
+    "@types/node": "^24.0.0"
   }
 }

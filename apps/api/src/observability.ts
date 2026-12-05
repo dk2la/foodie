@@ -32,10 +32,17 @@ export function scrubEvent<E extends Sentry.Event>(event: E): E {
   return event;
 }
 
+/**
+ * Reports an error to Sentry and waits for it to be sent: Lambda freezes the instance once the
+ * handler returns.
+ */
+export async function captureError(err: unknown): Promise<void> {
+  Sentry.captureException(err);
+  await Sentry.flush(2000);
+}
+
 /** Hono error handler: reports the error to Sentry and answers 500 without details. */
 export const reportError: ErrorHandler = async (err, c) => {
-  Sentry.captureException(err);
-  // Cloud Run throttles the CPU once the response is sent, so send the report first.
-  await Sentry.flush(2000);
+  await captureError(err);
   return c.json({ error: "internal_error" }, 500);
 };

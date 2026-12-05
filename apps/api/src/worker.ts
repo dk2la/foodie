@@ -1,5 +1,5 @@
 // What the import worker (apps/worker) needs from the API package (`@foodie/api/worker`): it
-// runs the same import job runner, with yt-dlp reading video links (ADR 0052).
+// runs the same import job runner, with yt-dlp reading video links (ADR 0052, ADR 0067).
 
 export { createAiGateway, readAiConfig } from "./ai.js";
 export { importJobRunner } from "./ai-import/ai-import.js";
@@ -13,5 +13,5 @@ export {
   type VideoInfo,
   VideoTooLongError,
 } from "./ai-import/video.js";
-export { initSentry, reportError } from "./observability.js";
+export { captureError, initSentry } from "./observability.js";
 export { pushNotifier, readPushSender } from "./push.js";

@@ -39,3 +39,35 @@ describe("without a database", () => {
     expect(res.status).toBe(503);
   });
 });
+
+describe("origin secret", () => {
+  const guarded = createApp({ db: null, auth: null, originSecret: "cloudfront-only" });
+
+  it("answers 403 to a request without the origin header", async () => {
+    const res = await guarded.request("/health");
+    expect(res.status).toBe(403);
+  });
+
+  it("answers 403 to a request with a wrong origin header", async () => {
+    const res = await guarded.request("/health", { headers: { "x-origin-secret": "guess" } });
+    expect(res.status).toBe(403);
+  });
+
+  it("answers 403 on every route, not only /health", async () => {
+    const res = await guarded.request("/api/auth/sign-in/anonymous", { method: "POST" });
+    expect(res.status).toBe(403);
+  });
+
+  it("answers normally with the right origin header", async () => {
+    const res = await guarded.request("/health", {
+      headers: { "x-origin-secret": "cloudfront-only" },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: "ok" });
+  });
+
+  it("leaves requests untouched when no origin secret is configured", async () => {
+    const res = await app.request("/health");
+    expect(res.status).toBe(200);
+  });
+});

@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { type Db, schema } from "@foodie/db";
 import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
@@ -13,6 +12,7 @@ import {
   revenueCatSubscriberLookup,
   type SubscriberLookup,
 } from "./revenuecat.js";
+import { sameSecret } from "./secrets.js";
 
 const { entitlements, users } = schema;
 
@@ -147,11 +147,6 @@ async function storeEntitlement(
       // Webhooks can arrive out of order or be retried: never let an older state win.
       setWhere: sql`${entitlements.lastEventAt} <= excluded.last_event_at`,
     });
-}
-
-function sameSecret(a: string, b: string) {
-  const digest = (s: string) => createHash("sha256").update(s).digest();
-  return timingSafeEqual(digest(a), digest(b));
 }
 
 /**

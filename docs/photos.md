@@ -26,7 +26,7 @@ Recipe photos are uploaded to the API, resized with `sharp` and stored in a Clou
 | `R2_BUCKET` | `foodie-photos` |
 | `R2_PUBLIC_URL` | `https://photos.example.com` or `https://pub-xxxx.r2.dev` |
 
-The next deploy to `master` passes them to Cloud Run (`.github/workflows/deploy-api.yml`). Photos turn on only when all five are set.
+The next deploy to `master` passes them to the API Lambda (`.github/workflows/deploy.yml`, `docs/deploy.md`). Photos turn on only when all five are set.
 
 ## Check
 

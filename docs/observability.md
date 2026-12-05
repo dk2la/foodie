@@ -77,7 +77,7 @@ GROUP BY user_id ORDER BY cost_usd DESC;
 
 So tests, local development, CI and forks send nothing: there are no keys there.
 
-Release: the API reports the git commit (`GIT_COMMIT`, baked into the image). The app reports `com.foodie.app@<version>+<build number>`, which Sentry sets itself.
+Release: the API reports the git commit (`GIT_COMMIT`, set on the Lambdas by each deploy). The app reports `com.foodie.app@<version>+<build number>`, which Sentry sets itself.
 
 ## Code
 
@@ -92,15 +92,17 @@ Release: the API reports the git commit (`GIT_COMMIT`, baked into the image). Th
 
 | Secret | Used by | Value |
 | --- | --- | --- |
-| `SENTRY_DSN_API` | `deploy-api.yml` → Cloud Run `SENTRY_DSN` | DSN of `foodie-api` |
-| `POSTHOG_KEY` | `deploy-api.yml` → Cloud Run; EAS build → `EXPO_PUBLIC_POSTHOG_KEY` | `phc_...` |
-| `POSTHOG_HOST` | `deploy-api.yml` → Cloud Run; EAS build → `EXPO_PUBLIC_POSTHOG_HOST` | e.g. `https://eu.i.posthog.com` (optional, defaults to US) |
+| `SENTRY_DSN_API` | `deploy.yml` → API and worker Lambdas `SENTRY_DSN` | DSN of `foodie-api` |
+| `POSTHOG_KEY` | `deploy.yml` → API and worker Lambdas; EAS build → `EXPO_PUBLIC_POSTHOG_KEY` | `phc_...` |
+| `POSTHOG_HOST` | `deploy.yml` → API and worker Lambdas; EAS build → `EXPO_PUBLIC_POSTHOG_HOST` | e.g. `https://eu.i.posthog.com` (optional, defaults to US) |
 | `SENTRY_DSN_MOBILE` | EAS build → `EXPO_PUBLIC_SENTRY_DSN` | DSN of `foodie-mobile` |
 | `SENTRY_AUTH_TOKEN` | EAS build (source map upload) | organization auth token |
 | `SENTRY_ORG` | EAS build → `SENTRY_ORG` | organization slug |
 | `SENTRY_PROJECT_MOBILE` | EAS build → `SENTRY_PROJECT` | `foodie-mobile` |
 
 All of them are optional: without them deploys and builds still pass, with reporting off.
+
+Server logs (everything the API and the worker print) are in CloudWatch → Log groups in `eu-north-1`, one `/aws/lambda/...` group per function, with a bounded retention (`docs/deploy.md`). Lambda freezes an instance after the response, so the server waits for Sentry to send an error report and sends each PostHog event right away instead of batching them.
 
 ## EAS builds
 

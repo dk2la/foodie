@@ -19,11 +19,7 @@ The app version (`version` in `apps/mobile/app.config.ts`) is set by hand on rel
 
 ## API URL
 
-The app reads the API from `EXPO_PUBLIC_API_URL` (fallback `http://localhost:8080` for local dev). The value lives in the GitHub repository variable `EXPO_PUBLIC_API_URL`; before each build the workflow copies it into the EAS environment of the profile (`eas env:set`), and the build bakes it in. It is the Cloud Run URL of `foodie-api` (see `docs/deploy.md`):
-
-```sh
-gcloud run services describe foodie-api --region us-central1 --format 'value(status.url)'
-```
+The app reads the API from `EXPO_PUBLIC_API_URL` (fallback `http://localhost:8080` for local dev). The value lives in the GitHub repository variable `EXPO_PUBLIC_API_URL`; before each build the workflow copies it into the EAS environment of the profile (`eas env:set`), and the build bakes it in. It is the API address the Deploy workflow prints, `https://<id>.cloudfront.net` (`ApiUrl`, see `docs/deploy.md` step 6).
 
 ## One-time setup (owner)
 
@@ -36,7 +32,7 @@ gcloud run services describe foodie-api --region us-central1 --format 'value(sta
    ```
    The config is dynamic (`app.config.ts`), so `eas init` prints the project ID instead of writing it. Put it into `EAS_PROJECT_ID` in `apps/mobile/app.config.ts` (or give it to Claude). It is not a secret.
 3. **`EXPO_TOKEN` secret.** expo.dev → Account settings → Access tokens → create a token (a robot user token is best), then `gh secret set EXPO_TOKEN`.
-4. **`EXPO_PUBLIC_API_URL` variable.** `gh variable set EXPO_PUBLIC_API_URL --body https://foodie-api-xxxxx.a.run.app`
+4. **`EXPO_PUBLIC_API_URL` variable.** `gh variable set EXPO_PUBLIC_API_URL --body https://<id>.cloudfront.net` (`docs/deploy.md` step 6)
 5. **Apple credentials** (needs the Apple Developer Program, $99/year). CI builds run `--non-interactive`, so EAS must already hold the credentials. Either:
    - expo.dev → Account settings → Credentials → add an App Store Connect API key (Admin or App Manager role) so EAS can create certificates and profiles itself; or
    - run `npx eas-cli credentials -p ios` once in `apps/mobile` and let it create the distribution certificate and provisioning profiles.

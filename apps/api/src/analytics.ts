@@ -42,7 +42,7 @@ export function createAnalytics(
 
 function connectPostHog(key: string, host: string): Capture {
   const client = new PostHog(key, { host });
-  // Cloud Run throttles the CPU after the response, so send each event right away.
+  // Lambda freezes the instance after the response, so send each event right away.
   return (message) => client.captureImmediate(message);
 }
 
