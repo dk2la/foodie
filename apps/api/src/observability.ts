@@ -33,8 +33,8 @@ export function scrubEvent<E extends Sentry.Event>(event: E): E {
 }
 
 /**
- * Reports an error to Sentry and waits for it to be sent: Cloud Run throttles the CPU once the
- * response is sent, and Lambda freezes once the handler returns.
+ * Reports an error to Sentry and waits for it to be sent: Lambda freezes the instance once the
+ * handler returns.
  */
 export async function captureError(err: unknown): Promise<void> {
   Sentry.captureException(err);

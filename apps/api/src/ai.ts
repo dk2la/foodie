@@ -401,7 +401,7 @@ async function monthSpend(db: Pick<Db, "select">, at: Date): Promise<number> {
 }
 
 /**
- * The owner's alert when the AI Budget is spent: an error in the Cloud Run logs and in Sentry
+ * The owner's alert when the AI Budget is spent: an error in the Lambda logs (CloudWatch) and in Sentry
  * (which notifies by email). AI stays off until the next month or a higher budget.
  */
 function alertBudgetReached(spend: { month: string; spentUsd: number; budgetUsd: number }) {
