@@ -14,7 +14,7 @@ const SITE_HOST = new URL(SITE_URL).host;
 
 // EAS project ID from `eas init` (expo.dev). Not a secret. Empty until the owner creates
 // the project: EAS builds need it, local `expo start` does not. See docs/mobile-builds.md.
-const EAS_PROJECT_ID = "";
+const EAS_PROJECT_ID = "ba1fa1dd-143d-4178-a26d-edaf3da36b92";
 
 // Google OAuth client IDs (docs/sign-in.md). Without them the Google button is hidden.
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
