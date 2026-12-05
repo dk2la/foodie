@@ -99,7 +99,10 @@ export function wireAppDeps(env: Env, options: WiringOptions = {}): AppDeps {
   // Jobs run in this process only in dev; in production the worker sends the pushes (ADR 0057).
   const push = readPushSender(env);
 
-  return { db, auth, pro, ai, photos, importQueue, push };
+  // Set behind CloudFront, which sends it on every request; unset in local dev (ADR 0067).
+  const originSecret = env.ORIGIN_SECRET || null;
+
+  return { db, auth, pro, ai, photos, importQueue, push, originSecret };
 }
 
 /** The non-empty values among the given env vars. */

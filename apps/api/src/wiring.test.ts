@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ImportQueueFactory, inProcessQueue } from "./ai-import/import-queue.js";
+import { createApp } from "./app.js";
 import { chooseImportQueue, wireAppDeps } from "./wiring.js";
 
 const CLOUD_TASKS = {
@@ -63,5 +64,19 @@ describe("wireAppDeps", () => {
     expect(() => wireAppDeps({ DATABASE_URL: "postgres://localhost:1/none" })).toThrow(
       "BETTER_AUTH_SECRET must be set together with DATABASE_URL",
     );
+  });
+
+  it("guards the app with ORIGIN_SECRET when it is set", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const app = createApp(wireAppDeps({ ORIGIN_SECRET: "cloudfront-only" }));
+    expect((await app.request("/health")).status).toBe(403);
+    const res = await app.request("/health", { headers: { "x-origin-secret": "cloudfront-only" } });
+    expect(res.status).toBe(200);
+  });
+
+  it("leaves the app open without ORIGIN_SECRET", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const app = createApp(wireAppDeps({}));
+    expect((await app.request("/health")).status).toBe(200);
   });
 });

@@ -23,6 +23,7 @@ import { mealSlotRoutes } from "./meal-slots.js";
 import { notificationSettingsRoutes } from "./notification-settings.js";
 import { conversationsRoutes } from "./nutritionist/conversations.js";
 import { reportError } from "./observability.js";
+import { requireOriginSecret } from "./origin-secret.js";
 import { pantryStaplesRoutes } from "./pantry-staples.js";
 import type { PhotoStore } from "./photos.js";
 import { planTemplateRoutes } from "./plan-templates.js";
@@ -64,6 +65,11 @@ export interface AppDeps {
   fetchAudio?: AudioFetcher;
   /** Sends push notifications (Expo Push in production); null (the default): none go out. */
   push?: PushSender | null;
+  /**
+   * The secret CloudFront sends in `x-origin-secret`; when set, every request without it answers
+   * 403, so the Function URL is reachable only through CloudFront. Null or absent: no check.
+   */
+  originSecret?: string | null;
 }
 
 const PRO_DEFAULTS: ProConfig = {
@@ -83,6 +89,7 @@ export function createApp({
   fetchVideo = noVideoFetcher,
   fetchAudio = noAudioFetcher,
   push = null,
+  originSecret = null,
 }: AppDeps) {
   const authed = requireCaller(auth, db);
   const requirePro = proGuard(db, pro);
@@ -95,6 +102,7 @@ export function createApp({
   const queue = importQueue ? importQueue(runJob) : null;
 
   return new Hono()
+    .use(requireOriginSecret(originSecret))
     .get("/health", (c) =>
       c.json({ status: "ok" as const, commit: process.env.GIT_COMMIT ?? "unknown" }),
     )

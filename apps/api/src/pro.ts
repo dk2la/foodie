@@ -1,10 +1,10 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { type Db, schema } from "@foodie/db";
 import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { analytics } from "./analytics.js";
 import type { CallerEnv } from "./caller.js";
+import { sameSecret } from "./origin-secret.js";
 import {
   analyticsEventOf,
   entitlementUpdates,
@@ -147,11 +147,6 @@ async function storeEntitlement(
       // Webhooks can arrive out of order or be retried: never let an older state win.
       setWhere: sql`${entitlements.lastEventAt} <= excluded.last_event_at`,
     });
-}
-
-function sameSecret(a: string, b: string) {
-  const digest = (s: string) => createHash("sha256").update(s).digest();
-  return timingSafeEqual(digest(a), digest(b));
 }
 
 /**
