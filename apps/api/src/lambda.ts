@@ -9,4 +9,6 @@ import { wireAppDeps } from "./wiring.js";
 
 initSentry(process.env);
 
-export const handler = streamHandle(createApp(wireAppDeps(process.env, { dbMax: 1 })));
+export const handler: ReturnType<typeof streamHandle> = streamHandle(
+  createApp(wireAppDeps(process.env, { dbMax: 1 })),
+);
