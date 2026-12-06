@@ -48,12 +48,13 @@ export type Quota = { limit: number; period: QuotaPeriod };
 /**
  * Hidden fair-use Quotas per task, used unless `AI_QUOTAS` names others for the task.
  * A task may have several (e.g. per hour and per day); every one must hold.
+ * `docs/ai.md` lists them; keep it in step.
  */
 export const DEFAULT_QUOTAS: Readonly<Record<AiTask, readonly Quota[]>> = {
-  // Each message to the Nutritionist is one request.
+  // Each message to the Nutritionist is one request; about 200 a day (PRD).
   nutritionist: [
     { limit: 30, period: "hour" },
-    { limit: 150, period: "day" },
+    { limit: 200, period: "day" },
   ],
   "recipe-translation": [{ limit: 30, period: "day" }],
   "ai-import": [{ limit: 30, period: "day" }],

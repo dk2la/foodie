@@ -42,6 +42,13 @@ describe("readAiConfig", () => {
     expect(readAiConfig({ OPENROUTER_API_KEY: "k" })?.quotas).toEqual(DEFAULT_QUOTAS);
   });
 
+  it("gives the Nutritionist about 200 messages a day and 30 an hour (PRD)", () => {
+    expect(readAiConfig({ OPENROUTER_API_KEY: "k" })?.quotas.nutritionist).toEqual([
+      { limit: 30, period: "hour" },
+      { limit: 200, period: "day" },
+    ]);
+  });
+
   it("replaces a task's Quotas with those in AI_QUOTAS", () => {
     const config = readAiConfig({
       OPENROUTER_API_KEY: "k",

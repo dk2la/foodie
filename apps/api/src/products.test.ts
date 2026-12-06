@@ -8,10 +8,18 @@ import {
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
-const { app, db } = createTestApi();
+const { app, db, signInAsGuest } = createTestApi();
 
 describe.skipIf(!testDatabaseUrl)("GET /products/search (real Postgres)", () => {
+  let token: string;
+
+  /** Sends the request with the session, as the app does. */
+  function get(path: string) {
+    return app.request(path, { headers: { Authorization: `Bearer ${token}` } });
+  }
+
   beforeAll(async () => {
+    token = await signInAsGuest();
     const seed = await readProductSeed();
     const names = await readProductNames();
     // The import is repeatable: a second run must not duplicate Products or names.
@@ -23,11 +31,16 @@ describe.skipIf(!testDatabaseUrl)("GET /products/search (real Postgres)", () => 
 
   async function search(q: string, lang?: string) {
     const query = `q=${encodeURIComponent(q)}${lang ? `&lang=${lang}` : ""}`;
-    const res = await app.request(`/products/search?${query}`);
+    const res = await get(`/products/search?${query}`);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { products: ProductSearchResult[] };
     return body.products;
   }
+
+  it("answers 401 without a session", async () => {
+    const res = await app.request("/products/search?q=onion");
+    expect(res.status).toBe(401);
+  });
 
   it("finds a Product by its exact name, with nutrition per 100 g", async () => {
     const [first] = await search("Onions, raw");
@@ -75,7 +88,7 @@ describe.skipIf(!testDatabaseUrl)("GET /products/search (real Postgres)", () => 
 
   it("returns nothing for gibberish and rejects an empty query", async () => {
     expect(await search("xqzvwk")).toEqual([]);
-    const res = await app.request("/products/search?q=");
+    const res = await get("/products/search?q=");
     expect(res.status).toBe(400);
   });
 
@@ -119,13 +132,13 @@ describe.skipIf(!testDatabaseUrl)("GET /products/search (real Postgres)", () => 
     });
 
     it("rejects an unknown language", async () => {
-      const res = await app.request("/products/search?q=onion&lang=xx");
+      const res = await get("/products/search?q=onion&lang=xx");
       expect(res.status).toBe(400);
     });
   });
 
   it("honours the limit", async () => {
-    const res = await app.request("/products/search?q=cheese&limit=3");
+    const res = await get("/products/search?q=cheese&limit=3");
     const body = (await res.json()) as { products: unknown[] };
     expect(body.products).toHaveLength(3);
   });

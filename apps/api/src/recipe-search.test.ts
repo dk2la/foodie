@@ -136,5 +136,25 @@ describe.skipIf(!testDatabaseUrl)("Recipe search (real Postgres)", () => {
       expect(await mine(owner, "")).toHaveLength(3);
       expect(await mine(stranger, "onion")).toEqual(["Onion soup"]);
     });
+
+    it("lists title matches in the usual order, newest first, however close the match", async () => {
+      const owner = await api.signInAsGuest();
+      await create(owner, recipe("Lentil soup", { name: "Water" }));
+      // A typo in the title still matches it; the newer Recipe comes first.
+      await create(owner, recipe("Lentl stew", { name: "Salt" }));
+      await create(owner, recipe("Dal", { name: "Red lentils" }));
+
+      expect(await mine(owner, "lentil")).toEqual(["Lentl stew", "Lentil soup", "Dal"]);
+    });
+
+    it("matches an Ingredient's own name only when it has no Product", async () => {
+      const owner = await api.signInAsGuest();
+      await create(owner, recipe("Steak", { name: "Kvorbel onion", productId: onionId }));
+      await create(owner, recipe("Pancakes", { name: "Kvorbel milk" }));
+
+      // The Steak's Ingredient is its Product (onion), not its own name.
+      expect(await mine(owner, "kvorbel")).toEqual(["Pancakes"]);
+      expect(await mine(owner, "onion")).toEqual(["Steak"]);
+    });
   });
 });
