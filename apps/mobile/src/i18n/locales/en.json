@@ -499,6 +499,11 @@
     "new": "New",
     "newTitle": "New conversation",
     "empty": "No conversations yet. Ask the Nutritionist about nutrition, your goal or meals.",
+    "safetyNote": {
+      "calories": "This advice is below the safe limit: at least {{calories}} kcal a day without a doctor's supervision.",
+      "pace": "This pace is above the safe limit: at most {{percent}}% of body weight a week.",
+      "paceKg": "This pace is above the safe limit: at most {{percent}}% of body weight ({{kg}} kg) a week."
+    },
     "intro": "Ask about nutrition, your goal, recipes or meal ideas.",
     "offline": "The Nutritionist needs an internet connection.",
     "loadFailed": "Couldn't load conversations.",

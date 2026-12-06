@@ -56,6 +56,14 @@ const KCAL_PER_KG = 7700;
 /** Safe limit: the pace never exceeds 1% of body weight a week. */
 const MAX_WEEKLY_CHANGE_SHARE = 0.01;
 
+/** The safe limit of the pace, in percent of body weight a week. */
+export const SAFE_MAX_WEEKLY_CHANGE_PERCENT = MAX_WEEKLY_CHANGE_SHARE * 100;
+
+/** The most body weight, kg, that may be lost or gained in a week. */
+export function safeMaximumWeeklyChangeKg(weightKg: number): number {
+  return weightKg * MAX_WEEKLY_CHANGE_SHARE;
+}
+
 /** Safe limit: calories never go below these without medical supervision (NIH/NHLBI 1998). */
 const MIN_CALORIES: Record<Sex, number> = { female: 1200, male: 1500 };
 
@@ -151,7 +159,7 @@ export function dailyTargets(profile: DailyTargetsProfile): DailyTargetsResult {
   let weeklyChange = 0;
   if (goal !== "maintain") {
     const wanted = PACE_KG_PER_WEEK[goal][profile.pace ?? DEFAULT_PACE];
-    const max = weightKg * MAX_WEEKLY_CHANGE_SHARE;
+    const max = safeMaximumWeeklyChangeKg(weightKg);
     if (wanted > max) limitsApplied.push("max_pace");
     weeklyChange = Math.min(wanted, max) * (goal === "lose_weight" ? -1 : 1);
   }

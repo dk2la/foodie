@@ -499,6 +499,11 @@
     "new": "Nuova",
     "newTitle": "Nuova conversazione",
     "empty": "Ancora nessuna conversazione. Chiedi al nutrizionista di alimentazione, del tuo obiettivo o dei pasti.",
+    "safetyNote": {
+      "calories": "Questo consiglio è sotto il limite sicuro: almeno {{calories}} kcal al giorno senza controllo medico.",
+      "pace": "Questo ritmo supera il limite sicuro: al massimo il {{percent}}% del peso corporeo a settimana.",
+      "paceKg": "Questo ritmo supera il limite sicuro: al massimo il {{percent}}% del peso corporeo ({{kg}} kg) a settimana."
+    },
     "intro": "Chiedi di alimentazione, del tuo obiettivo, di ricette o idee per i pasti.",
     "offline": "Il nutrizionista ha bisogno di una connessione a internet.",
     "loadFailed": "Impossibile caricare le conversazioni.",
