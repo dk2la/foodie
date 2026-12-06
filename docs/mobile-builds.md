@@ -91,3 +91,7 @@ Check on the first iOS EAS build with the share extension:
 4. Share plain recipe text (Notes → select → Share): AI Import opens with the text prefilled.
 5. Share while Foodie is closed (cold start) and while it is open in the background: both land on Import once, not twice; going back leads into the app.
 6. Live Activity and Recipe Links (`/r/<id>`) still work.
+
+## RevenueCat stays on version 11
+
+`react-native-purchases` and `react-native-purchases-ui` 12 install on iOS only through Swift Package Manager; this app's iOS build uses CocoaPods, and their 12.x pods are not on CocoaPods trunk, so `pod install` fails. Keep both on 11.x until the app moves to SPM.
