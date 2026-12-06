@@ -1,5 +1,6 @@
 import { type Db, schema } from "@foodie/db";
 import { zValidator } from "@hono/zod-validator";
+import * as Sentry from "@sentry/node";
 import { and, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { cors } from "hono/cors";
@@ -72,7 +73,13 @@ export function accountDeletionRoutes(db: Db | null, auth: Auth | null, deps: Ac
           .from(users)
           .where(and(eq(users.email, email), eq(users.emailVerified, true)));
         if (user) {
-          await (auth as Auth).api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+          try {
+            await (auth as Auth).api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+          } catch (error) {
+            // Answering differently would tell the page this email has an account.
+            console.error("Sending an account deletion code failed", error);
+            Sentry.captureException(error);
+          }
         }
         return c.json({ sent: true as const }, 200);
       })
