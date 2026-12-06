@@ -246,6 +246,45 @@ describe.skipIf(!testDatabaseUrl)("Pro entitlement (real Postgres)", () => {
   });
 });
 
+describe.skipIf(!testDatabaseUrl)("Free features on GET /me (real Postgres)", () => {
+  async function freeFeatures(token: string) {
+    const me = await (await api.clientFor(token).me.$get()).json();
+    return me.user.freeFeatures;
+  }
+
+  it("lists no free features by default", async () => {
+    const { token } = await newGuest();
+
+    expect(await freeFeatures(token)).toEqual([]);
+  });
+
+  it("lists the features the server opened, and drops them once closed again", async () => {
+    const { token } = await newGuest();
+
+    api.freeFeatures.add("ai-import");
+    api.freeFeatures.add("nutritionist");
+    try {
+      expect((await freeFeatures(token)).sort()).toEqual(["ai-import", "nutritionist"]);
+    } finally {
+      api.freeFeatures.clear();
+    }
+
+    expect(await freeFeatures(token)).toEqual([]);
+  });
+
+  it("lists them for a User without Pro next to isPro", async () => {
+    const { token } = await newGuest();
+    api.freeFeatures.add("recipe-translation");
+    try {
+      const me = await (await api.clientFor(token).me.$get()).json();
+      expect(me.user.isPro).toBe(false);
+      expect(me.user.freeFeatures).toEqual(["recipe-translation"]);
+    } finally {
+      api.freeFeatures.clear();
+    }
+  });
+});
+
 describe("readProConfig", () => {
   it("makes every feature Pro only by default", () => {
     expect(readProConfig({})).toEqual({

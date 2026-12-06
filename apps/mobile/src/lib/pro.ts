@@ -10,10 +10,15 @@ import { apiUrl, session } from "./session";
 
 const ME = ["me"];
 
+type CachedMe = { user: { isPro: boolean; freeFeatures: string[]; trialImportsLeft: number } };
+
+function cachedMe(): CachedMe | undefined {
+  return queryClient.getQueryData<CachedMe>(ME);
+}
+
 /** Server's view from the cached `GET /me`, or the store's right after a purchase. */
 function isPro(): boolean {
-  const me = queryClient.getQueryData<{ user: { isPro: boolean } }>(ME);
-  return me?.user.isPro === true || getStoreSaysPro();
+  return cachedMe()?.user.isPro === true || getStoreSaysPro();
 }
 
 /** Asks the API to read Pro from RevenueCat now, then reloads the User. */
@@ -28,6 +33,9 @@ async function refreshPro(): Promise<void> {
 
 const gate = createProGate({
   isPro,
+  // Read on every call, so a feature the server closes again shows the paywall once `/me` reloads.
+  freeFeatures: () => cachedMe()?.user.freeFeatures ?? [],
+  trialImportsLeft: () => cachedMe()?.user.trialImportsLeft ?? null,
   presentPaywall: async (feature) => {
     track("paywall_shown", { feature });
     const outcome = await presentPaywall();
@@ -38,20 +46,17 @@ const gate = createProGate({
 });
 
 /**
- * Resolves true when the User may use the Pro `feature` (one of `FEATURES` in the API).
- * Without Pro it shows the paywall and resolves true only after a purchase or restore.
+ * Resolves true when the User may use the Pro `feature` (one of `FEATURES` in the API): Pro, or
+ * the server made it free. Otherwise it shows the paywall and resolves true only after a
+ * purchase or restore.
  */
 export const requirePro = gate.requirePro;
 
 /**
- * Resolves true when the User may start an AI Import: Pro, or a Trial Import left (ADR 0049).
- * Before `GET /me` has loaded it lets the API decide; its 403 opens the paywall anyway.
+ * Resolves true when the User may start an AI Import: Pro, a Trial Import left (ADR 0049), or
+ * AI Import made free. Before `GET /me` has loaded it lets the API decide.
  */
-export async function requireAiImport(): Promise<boolean> {
-  const me = queryClient.getQueryData<{ user: { trialImportsLeft: number } }>(ME);
-  if (me === undefined || me.user.trialImportsLeft > 0) return true;
-  return requirePro("ai-import");
-}
+export const requireAiImport = gate.requireAiImport;
 
 /** Shows the paywall even if the app thinks the User has Pro: the API said otherwise. */
 export const unlockPro = gate.unlock;

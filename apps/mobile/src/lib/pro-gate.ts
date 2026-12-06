@@ -10,11 +10,17 @@ const UNLOCKING: ReadonlySet<PaywallOutcome> = new Set(["purchased", "restored",
 
 export function createProGate({
   isPro,
+  freeFeatures,
+  trialImportsLeft,
   presentPaywall,
   refresh,
 }: {
   /** What the app knows about Pro right now (server or store). */
   isPro: () => boolean;
+  /** Features the server opened to everyone (`FREE_FEATURES`), as last read from `GET /me`. */
+  freeFeatures: () => readonly string[];
+  /** Trial Imports left; null before the User has loaded. */
+  trialImportsLeft: () => number | null;
   presentPaywall: (feature: string) => Promise<PaywallOutcome>;
   /** Makes the API and the cached User catch up with a purchase or restore. */
   refresh: () => Promise<void>;
@@ -35,12 +41,26 @@ export function createProGate({
     return open;
   }
 
-  /** Resolves true when the User may use the Pro `feature`, showing the paywall if needed. */
+  /**
+   * Resolves true when the User may use the Pro `feature`: Pro, or the server made it free.
+   * Otherwise shows the paywall.
+   */
   async function requirePro(feature: string): Promise<boolean> {
-    return isPro() || unlock(feature);
+    return isPro() || freeFeatures().includes(feature) || unlock(feature);
   }
 
-  return { requirePro, unlock };
+  /**
+   * Resolves true when the User may start an AI Import: a Trial Import left (ADR 0049), Pro, or
+   * AI Import made free. Before the User has loaded it lets the API decide; its 403 opens the
+   * paywall anyway.
+   */
+  async function requireAiImport(): Promise<boolean> {
+    const left = trialImportsLeft();
+    if (left === null || left > 0) return true;
+    return requirePro("ai-import");
+  }
+
+  return { requirePro, requireAiImport, unlock };
 }
 
 type Fetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
