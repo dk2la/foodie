@@ -38,6 +38,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: "com.dk2la.foodie",
     supportsTablet: true,
     usesAppleSignIn: true,
+    // Only the encryption built into iOS (HTTPS, CommonCrypto via expo-crypto), which is exempt
+    // from export documentation; TestFlight then skips the "Missing Compliance" question.
+    config: { usesNonExemptEncryption: false },
     associatedDomains: [`applinks:${SITE_HOST}`],
   },
   android: {
