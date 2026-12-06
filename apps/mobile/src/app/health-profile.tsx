@@ -17,6 +17,8 @@ import { Button } from "@/components/form-fields";
 import { HealthConsent } from "@/components/health-consent";
 import { useHealthOptions } from "@/components/health-options";
 import { formFromProfile, type HealthForm, inputFromForm } from "@/lib/health-form";
+import { deviceAnswers, forgetDeviceAnswers } from "@/lib/onboarding";
+import { prefillFromDevice } from "@/lib/onboarding-answers";
 import {
   hasCurrentConsent,
   useHealthProfile,
@@ -66,7 +68,11 @@ export default function HealthProfileScreen() {
 
 function HealthProfileForm({ profile }: { profile: HealthProfile }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState(() => formFromProfile(profile));
+  // Diet and allergies answered in onboarding without consent fill what the profile lacks
+  // (ADR 0070); once saved they live in the Health Profile and leave the device.
+  const [form, setForm] = useState(() =>
+    prefillFromDevice(formFromProfile(profile), deviceAnswers()),
+  );
   const [invalid, setInvalid] = useState<string[]>([]);
   const save = useSaveHealthProfile();
   const withdraw = useWithdrawConsent();
@@ -82,7 +88,7 @@ function HealthProfileForm({ profile }: { profile: HealthProfile }) {
   const onSave = () => {
     const result = inputFromForm(form);
     setInvalid(result.ok ? [] : result.invalid);
-    if (result.ok) save.mutate(result.input);
+    if (result.ok) save.mutate(result.input, { onSuccess: forgetDeviceAnswers });
   };
 
   const onWithdraw = () =>
