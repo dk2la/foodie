@@ -218,6 +218,13 @@
       "when": 1796213824054,
       "tag": "0030_shopping_list_language",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796520227618,
+      "tag": "0031_import_job_attempts",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,8 @@
+import {
+  IMPORT_JOB_ATTEMPTS,
+  IMPORT_RUN_TIMEOUT_SECONDS,
+  IMPORT_VISIBILITY_TIMEOUT_SECONDS,
+} from "@foodie/shared";
 import { App } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import * as ecr from "aws-cdk-lib/aws-ecr";
@@ -107,7 +112,7 @@ describe("FoodieStack", () => {
 
   it("runs the worker from an image with a 5-minute timeout and room for a download", () => {
     const worker = template.toJSON().Resources[workerId].Properties;
-    expect(worker.Timeout).toBe(300);
+    expect(worker.Timeout).toBe(IMPORT_RUN_TIMEOUT_SECONDS);
     expect(worker.EphemeralStorage.Size).toBeGreaterThanOrEqual(1024);
     expect(worker.Environment.Variables).toMatchObject({
       DATABASE_URL: "postgres://db",
@@ -120,10 +125,14 @@ describe("FoodieStack", () => {
   it("keeps a job invisible longer than the worker runs and dead-letters it after 3 receives", () => {
     const resources = template.toJSON().Resources;
     const queue = resources[queueId].Properties;
-    expect(queue.VisibilityTimeout).toBeGreaterThan(300);
+    // The API's retry window is built from these same values (ADR 0067 §3).
+    expect(IMPORT_RUN_TIMEOUT_SECONDS).toBe(300);
+    expect(IMPORT_JOB_ATTEMPTS).toBe(3);
+    expect(queue.VisibilityTimeout).toBe(IMPORT_VISIBILITY_TIMEOUT_SECONDS);
+    expect(queue.VisibilityTimeout).toBeGreaterThan(IMPORT_RUN_TIMEOUT_SECONDS);
     expect(queue.RedrivePolicy).toEqual({
       deadLetterTargetArn: { "Fn::GetAtt": [deadLetterQueueId, "Arn"] },
-      maxReceiveCount: 3,
+      maxReceiveCount: IMPORT_JOB_ATTEMPTS,
     });
     expect(queue.SqsManagedSseEnabled).toBe(true);
     const deadLetterQueue = resources[deadLetterQueueId].Properties;

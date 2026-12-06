@@ -4,7 +4,16 @@ import type {
   ImportJobKind,
   ImportJobStatus,
 } from "@foodie/shared";
-import { boolean, index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 import { households } from "./households.js";
 
@@ -55,6 +64,10 @@ export const importJobs = pgTable(
     /** The Import Draft of a ready job, until it is confirmed or discarded. */
     draftId: uuid().references(() => importDrafts.id, { onDelete: "set null" }),
     error: text().$type<ImportJobError>(),
+    /** Runs the worker started (ADR 0067 §3): SQS gives a job `IMPORT_JOB_ATTEMPTS` deliveries. */
+    attempts: integer().notNull().default(0),
+    /** When the latest run started; null until the worker claims the job. */
+    startedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp({ withTimezone: true }),
   },

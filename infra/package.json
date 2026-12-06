@@ -8,6 +8,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@foodie/shared": "workspace:^"
+  },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "aws-cdk": "^2.1149.0",

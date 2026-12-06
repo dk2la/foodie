@@ -265,6 +265,10 @@ importers:
         version: 24.19.4
 
   infra:
+    dependencies:
+      '@foodie/shared':
+        specifier: workspace:^
+        version: link:../packages/shared
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
