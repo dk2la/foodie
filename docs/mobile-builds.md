@@ -39,7 +39,13 @@ The app reads the API from `EXPO_PUBLIC_API_URL` (fallback `http://localhost:808
    For `development` / `preview` (ad hoc) builds, register test devices with `npx eas-cli device:create`.
 6. **Android credentials.** Run `npx eas-cli credentials -p android` once and let EAS generate the upload keystore (kept on EAS; download a backup). Store submission later needs a Google Play service account key, added on expo.dev (not in this repo).
 
-Nothing above goes into the repository except the project ID.
+Nothing above goes into the repository except the project ID and the App Store Connect app ID.
+
+## TestFlight
+
+Every push to `master` builds iOS with the `production` profile and submits it to TestFlight (`--auto-submit`). The submission uses `submit.production.ios.ascAppId` in `eas.json` (App Store Connect → the app → App Information → Apple ID; not a secret) and the App Store Connect API key stored on EAS. Testers are managed in App Store Connect → TestFlight.
+
+Android is not built on push until there is a test device; start it by hand from the Actions tab (EAS Build → platform `android` or `all`). Submission to Google Play is not set up.
 
 ## Bundle identifier
 
