@@ -13,7 +13,9 @@ export {
   dailyTargets,
   type RedFlag,
   redFlags,
+  SAFE_MAX_WEEKLY_CHANGE_PERCENT,
   type SafeLimit,
+  safeMaximumWeeklyChangeKg,
   safeMinimumCalories,
 } from "./daily-targets.js";
 export {
@@ -190,6 +192,7 @@ export {
   recipeFiltersQuerySchema,
   withHealthProfile,
 } from "./recipe-filters.js";
+export { replySafetyNote, type SafetyNote, type SafetyNoteLimit } from "./reply-safety.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
   buildShoppingList,

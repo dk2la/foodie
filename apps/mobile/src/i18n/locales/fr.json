@@ -499,6 +499,11 @@
     "new": "Nouvelle",
     "newTitle": "Nouvelle conversation",
     "empty": "Aucune conversation pour l'instant. Interrogez le nutritionniste sur l'alimentation, votre objectif ou vos repas.",
+    "safetyNote": {
+      "calories": "Ce conseil est sous la limite sûre : au moins {{calories}} kcal par jour sans suivi médical.",
+      "pace": "Ce rythme dépasse la limite sûre : au plus {{percent}} % du poids corporel par semaine.",
+      "paceKg": "Ce rythme dépasse la limite sûre : au plus {{percent}} % du poids corporel ({{kg}} kg) par semaine."
+    },
     "intro": "Posez vos questions sur l'alimentation, votre objectif, des recettes ou des idées de repas.",
     "offline": "Le nutritionniste a besoin d'une connexion Internet.",
     "loadFailed": "Impossible de charger les conversations.",

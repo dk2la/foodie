@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
 import { ProposalCard } from "@/components/proposal-card";
 import { aiErrorMessageKey } from "@/lib/ai-errors";
+import { safetyNoteTexts } from "@/lib/nutritionist-chat";
 import {
   OfflineError,
   useConversation,
@@ -157,6 +158,16 @@ export default function ConversationScreen() {
               {messages.map((m) => (
                 <Fragment key={m.id}>
                   {m.text ? <Bubble from={m.role} text={m.text} /> : null}
+                  {m.safetyNote
+                    ? safetyNoteTexts(m.safetyNote).map(({ key, values }) => (
+                        <Text
+                          key={key}
+                          className="self-start rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                        >
+                          {t(key, values)}
+                        </Text>
+                      ))
+                    : null}
                   {m.proposals.map((p) => (
                     <ProposalCard key={p.id} conversationId={id} proposal={p} decidable />
                   ))}
