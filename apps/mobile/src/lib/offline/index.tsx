@@ -8,14 +8,15 @@ import { createOfflineClient } from "./client";
 
 export { HttpError, registerOfflineMutation } from "./client";
 
-// The app's one QueryClient, persisted to MMKV. A new app version starts with an empty cache.
+// The app's one QueryClient, persisted to MMKV. A new app version starts with no cached
+// data but keeps the edits queued offline.
 export const { queryClient, persistOptions } = createOfflineClient(
   {
     getItem: (key) => storage.getString(key) ?? null,
     setItem: (key, value) => storage.set(key, value),
     removeItem: (key) => void storage.remove(key),
   },
-  { buster: Constants.expoConfig?.version ?? "" },
+  { appVersion: Constants.expoConfig?.version ?? "" },
 );
 
 // Queries and mutations pause while the device is offline and resume when it reconnects.
