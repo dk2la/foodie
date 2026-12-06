@@ -1,5 +1,6 @@
 import { schema } from "@foodie/db";
 import type { Quantity, StoreSection } from "@foodie/shared";
+import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { createTestApi, testDatabaseUrl } from "./test/harness.js";
 
@@ -610,6 +611,92 @@ describe.skipIf(!testDatabaseUrl)("Shopping List (real Postgres)", () => {
         ["Salt", undefined, true],
         ["Towels", undefined, false],
       ]);
+    });
+
+    /**
+     * Makes the database refuse every rebuild of the Household's Shopping List (a rebuild always
+     * updates its row), as a failing write would. Returns the undo.
+     */
+    async function failRebuilds(client: Client) {
+      const me = await client.me.$get();
+      if (me.status !== 200) throw new Error(`Loading me failed: ${me.status}`);
+      const householdId = (await me.json()).household.id;
+      const name = `fail_rebuild_${householdId.replaceAll("-", "_")}`;
+      await api.db.execute(
+        sql.raw(
+          `create function ${name}() returns trigger language plpgsql as $$ begin raise exception 'rebuild refused'; end $$`,
+        ),
+      );
+      await api.db.execute(
+        sql.raw(
+          `create trigger ${name} before update on shopping_lists for each row when (old.household_id = '${householdId}') execute function ${name}()`,
+        ),
+      );
+      return () => api.db.execute(sql.raw(`drop function ${name}() cascade`));
+    }
+
+    it("together with the Meal Plan change: a failed rebuild leaves the Planned Meal unchanged", async () => {
+      const client = await newHousehold();
+      await checkedList(client);
+      const soup = await createRecipe(client, 1, [{ name: "Pepper", quantity: null }]);
+      const meal = await plan(client, soup, "2026-12-03");
+      const before = await stored(client);
+      const mealPlan = async () => {
+        const res = await client["meal-plan"].$get({
+          query: { from: "2026-12-01", to: "2026-12-10" },
+        });
+        if (res.status !== 200) throw new Error(`Listing failed: ${res.status}`);
+        return res.json();
+      };
+      const { mealSlots, plannedMeals: plannedBefore } = await mealPlan();
+      const [slot] = mealSlots;
+      if (!slot) throw new Error("no Meal Slot");
+      const restore = await failRebuilds(client);
+      try {
+        const added = await client["meal-plan"]["planned-meals"].$post({
+          json: {
+            id: crypto.randomUUID(),
+            date: "2026-12-04",
+            mealSlotId: slot.id,
+            recipeId: soup,
+          },
+        });
+        const changed = await client["meal-plan"]["planned-meals"][":id"].$patch({
+          param: { id: meal },
+          json: { servings: 3, changedAt: new Date().toISOString() },
+        });
+        const removed = await client["meal-plan"]["planned-meals"][":id"].$delete({
+          param: { id: meal },
+        });
+
+        expect([added.status, changed.status, removed.status]).toEqual([500, 500, 500]);
+        expect((await mealPlan()).plannedMeals).toEqual(plannedBefore);
+        expect(await stored(client)).toEqual(before);
+      } finally {
+        await restore();
+      }
+    });
+
+    it("not after a change that a later edit already beat", async () => {
+      const client = await newHousehold();
+      await checkedList(client);
+      const soup = await createRecipe(client, 1, [{ name: "Pepper", quantity: null }]);
+      const meal = await plan(client, soup, "2026-12-03");
+      const madeAt = new Date();
+      await change(client, meal, { servings: 2 });
+      const restore = await failRebuilds(client);
+      try {
+        const stale = await client["meal-plan"]["planned-meals"][":id"].$patch({
+          param: { id: meal },
+          json: { servings: 5, changedAt: new Date(madeAt.getTime() - 60_000).toISOString() },
+        });
+
+        // Answered with the stored Planned Meal; no rebuild was tried, so none failed.
+        expect(stale.status).toBe(200);
+        expect(await stale.json()).toMatchObject({ id: meal, servings: 2 });
+      } finally {
+        await restore();
+      }
     });
   });
 });
