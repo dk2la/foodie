@@ -9,7 +9,9 @@ import {
   entitlementUpdates,
   parseWebhookEvent,
   type RevenueCatEvent,
+  revenueCatSubscriberDeleter,
   revenueCatSubscriberLookup,
+  type SubscriberDeleter,
   type SubscriberLookup,
 } from "./revenuecat.js";
 import { sameSecret } from "./secrets.js";
@@ -33,6 +35,8 @@ export type ProConfig = {
   freeFeatures: ReadonlySet<Feature>;
   /** From REVENUECAT_SECRET_API_KEY: asks RevenueCat directly. Null: `POST /me/pro/refresh` answers 503. */
   subscriberLookup: SubscriberLookup | null;
+  /** Deletes the User's RevenueCat subscriber with their account (ADR 0017). Null: not configured. */
+  deleteSubscriber: SubscriberDeleter | null;
 };
 
 /** Reads the Pro config from the environment; fails on an unknown feature name so a typo can't lock or open things. */
@@ -53,6 +57,9 @@ export function readProConfig(env: Record<string, string | undefined>): ProConfi
     freeFeatures: new Set(names as Feature[]),
     subscriberLookup: env.REVENUECAT_SECRET_API_KEY
       ? revenueCatSubscriberLookup(env.REVENUECAT_SECRET_API_KEY)
+      : null,
+    deleteSubscriber: env.REVENUECAT_SECRET_API_KEY
+      ? revenueCatSubscriberDeleter(env.REVENUECAT_SECRET_API_KEY)
       : null,
   };
 }

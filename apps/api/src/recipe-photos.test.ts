@@ -122,6 +122,23 @@ describe.skipIf(!testDatabaseUrl)("Recipe photos (real Postgres, in-memory store
     expect(storedFor(id)).toEqual([]);
   });
 
+  it("switching from a Guest to an existing User removes the Guest's photo files", async () => {
+    const identity = {
+      provider: "apple",
+      idToken: { token: api.fakeIdToken({ sub: `photos-${Date.now()}`, email: "a@example.com" }) },
+    };
+    await api.authPost("/link-social", { token: await api.signInAsGuest(), body: identity });
+    const guest = await api.signInAsGuest();
+    const { id } = await createRecipe(guest);
+    await uploadPhoto(guest, id, await testJpeg(800, 600));
+    expect(storedFor(id)).toHaveLength(2);
+
+    const signIn = await api.authPost("/sign-in/social", { token: guest, body: identity });
+
+    expect(signIn.status).toBe(200);
+    expect(storedFor(id)).toEqual([]);
+  });
+
   it("rejects a file that is not an image and stores nothing", async () => {
     const token = await api.signInAsGuest();
     const { id } = await createRecipe(token);

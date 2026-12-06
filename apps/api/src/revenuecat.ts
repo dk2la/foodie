@@ -139,6 +139,28 @@ type SubscriberEntitlement = {
   grace_period_expires_date?: string | null;
 };
 
+/** Deletes a User's subscriber record in RevenueCat (ADR 0017); throws when it couldn't. */
+export type SubscriberDeleter = (appUserId: string) => Promise<void>;
+
+/**
+ * A deleter over the RevenueCat REST API (`DELETE /v1/subscribers/{id}`) with the secret API
+ * key. A subscriber RevenueCat doesn't know counts as deleted.
+ */
+export function revenueCatSubscriberDeleter(
+  secretKey: string,
+  fetch: Fetch = globalThis.fetch,
+): SubscriberDeleter {
+  return async (appUserId) => {
+    const res = await fetch(
+      `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`,
+      { method: "DELETE", headers: { Authorization: `Bearer ${secretKey}` } },
+    );
+    if (!res.ok && res.status !== 404) {
+      throw new Error(`RevenueCat subscriber deletion failed with HTTP ${res.status}`);
+    }
+  };
+}
+
 /** A lookup over the RevenueCat REST API (`GET /v1/subscribers/{id}`) with the secret API key. */
 export function revenueCatSubscriberLookup(
   secretKey: string,

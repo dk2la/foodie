@@ -14,6 +14,7 @@ function featureApp(freeFeatures: Feature[] = []) {
     webhookAuth: null,
     freeFeatures: new Set(freeFeatures),
     subscriberLookup: null,
+    deleteSubscriber: null,
   });
   return new Hono().post(
     "/ai-import",
@@ -291,13 +292,14 @@ describe("readProConfig", () => {
       webhookAuth: null,
       freeFeatures: new Set(),
       subscriberLookup: null,
+      deleteSubscriber: null,
     });
   });
 
-  it("turns on the RevenueCat lookup with the secret API key", () => {
-    expect(readProConfig({ REVENUECAT_SECRET_API_KEY: "sk_x" }).subscriberLookup).toBeTypeOf(
-      "function",
-    );
+  it("turns on the RevenueCat lookup and deletion with the secret API key", () => {
+    const config = readProConfig({ REVENUECAT_SECRET_API_KEY: "sk_x" });
+    expect(config.subscriberLookup).toBeTypeOf("function");
+    expect(config.deleteSubscriber).toBeTypeOf("function");
   });
 
   it("reads the webhook secret and free features", () => {

@@ -76,6 +76,7 @@ const PRO_DEFAULTS: ProConfig = {
   webhookAuth: null,
   freeFeatures: new Set(),
   subscriberLookup: null,
+  deleteSubscriber: null,
 };
 
 export function createApp({
@@ -139,7 +140,7 @@ export function createApp({
     .delete("/me", authed, async (c) => {
       // Account deletion: the User, their Household and all their data. The app confirms first.
       // `authed` answers 503 without a database, so `db` is set here.
-      if (db) await deleteAccount(db, c.var.caller.userId, photos);
+      if (db) await deleteAccount(db, c.var.caller.userId, photos, pro.deleteSubscriber);
       return c.json({ deleted: true as const }, 200);
     })
     .post("/me/pro/refresh", authed, async (c) => {
