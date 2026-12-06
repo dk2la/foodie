@@ -19,6 +19,8 @@ const SHARED_TABLES = [
   "ai_spend_days",
   // Used Trial Imports under a hash of a sign-in, with no User in it (ADR 0068).
   "used_trial_imports",
+  // Hit counters under a hash of an email or IP address, pruned after a day (ADR 0069).
+  "rate_limits",
 ];
 
 type ForeignKey = { child: string; parent: string; column: string; cascade: boolean };

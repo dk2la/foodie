@@ -124,3 +124,20 @@ footer {
   font-size: 0.9rem;
   color: var(--muted);
 }
+
+.delete-account label {
+  display: block;
+  margin: 1rem 0 0.25rem;
+  font-weight: 600;
+}
+
+.delete-account input {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+}
