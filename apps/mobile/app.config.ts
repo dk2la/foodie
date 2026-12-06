@@ -30,7 +30,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: "Foodie",
   slug: "foodie",
   scheme: "foodie",
-  version: "0.1.1",
+  version: "0.1.2",
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
