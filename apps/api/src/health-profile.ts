@@ -6,6 +6,7 @@ import {
   type DietType,
   dailyTargets,
   type Goal,
+  HEALTH_CONSENT_VERSION,
   type HealthProfileInput,
   healthConsentInput,
   healthProfileInput,
@@ -60,6 +61,7 @@ export function healthProfileRoutes(db: Db | null, authed: MiddlewareHandler<Cal
       const { userId } = c.var.caller;
       const result = await saveHealthProfile(conn, userId, c.req.valid("json"));
       if (result === "no_consent") return c.json({ error: "consent_required" as const }, 403);
+      if (result === "consent_outdated") return c.json({ error: "consent_outdated" as const }, 403);
       if (result === "unknown_product") return c.json({ error: "unknown_product" as const }, 400);
       return c.json({ healthProfile: await loadHealthProfile(conn, userId) }, 200);
     })
@@ -98,7 +100,7 @@ async function saveHealthProfile(
   db: Db,
   userId: string,
   input: HealthProfileInput,
-): Promise<"saved" | "no_consent" | "unknown_product"> {
+): Promise<"saved" | "no_consent" | "consent_outdated" | "unknown_product"> {
   const { dislikedProductIds, ...fields } = input;
   const productIds = [...new Set(dislikedProductIds)];
   if (productIds.length) {
@@ -110,12 +112,24 @@ async function saveHealthProfile(
   }
 
   return db.transaction(async (tx) => {
+    // Health fields are stored only under consent to the current text (ADR 0018).
     const [updated] = await tx
       .update(healthProfiles)
       .set({ ...fields, updatedAt: new Date() })
-      .where(eq(healthProfiles.userId, userId))
+      .where(
+        and(
+          eq(healthProfiles.userId, userId),
+          eq(healthProfiles.consentVersion, HEALTH_CONSENT_VERSION),
+        ),
+      )
       .returning({ userId: healthProfiles.userId });
-    if (!updated) return "no_consent";
+    if (!updated) {
+      const [consent] = await tx
+        .select({ userId: healthProfiles.userId })
+        .from(healthProfiles)
+        .where(eq(healthProfiles.userId, userId));
+      return consent ? "consent_outdated" : "no_consent";
+    }
 
     await tx.delete(dislikedProducts).where(eq(dislikedProducts.userId, userId));
     if (productIds.length) {

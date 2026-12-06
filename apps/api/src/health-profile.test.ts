@@ -63,6 +63,15 @@ describe.skipIf(!testDatabaseUrl)("Health Profile (real Postgres)", () => {
         hp.consent.$put({ json: { version: version as typeof HEALTH_CONSENT_VERSION } }),
       withdraw: () => hp.consent.$delete(),
       update: (json: HealthProfileInput) => hp.$put({ json }),
+      /** Stores the consent as given to an older consent text, as after a new text ships. */
+      outdateConsent: async () => {
+        const me = await client.me.$get();
+        if (me.status !== 200) throw new Error(`me failed: ${me.status}`);
+        await api.db
+          .update(schema.healthProfiles)
+          .set({ consentVersion: "2025-01-01" })
+          .where(eq(schema.healthProfiles.userId, (await me.json()).user.id));
+      },
     };
   }
 
@@ -178,6 +187,31 @@ describe.skipIf(!testDatabaseUrl)("Health Profile (real Postgres)", () => {
     await user.consent();
 
     expect((await user.get())?.weightKg).toBe(64.5);
+  });
+
+  it("refuses health fields under an outdated consent version, keeping what was stored", async () => {
+    const user = await newUser();
+    await user.consent();
+    await user.update(filled());
+    await user.outdateConsent();
+
+    const res = await user.update({ ...filled(), weightKg: 70 });
+
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "consent_outdated" });
+    expect((await user.get())?.weightKg).toBe(64.5);
+  });
+
+  it("saves health fields again after consenting to the current version", async () => {
+    const user = await newUser();
+    await user.consent();
+    await user.outdateConsent();
+
+    await user.consent();
+    const res = await user.update({ ...filled(), weightKg: 70 });
+
+    expect(res.status).toBe(200);
+    expect((await user.get())?.weightKg).toBe(70);
   });
 
   it("rejects values out of range and unknown Products", async () => {

@@ -90,3 +90,13 @@ export function mergeAnswers(stored: HealthForm, answers: HealthForm): HealthFor
   const given = Object.entries(answers).filter(([, value]) => answered(value));
   return { ...stored, ...Object.fromEntries(given) };
 }
+
+/**
+ * True when the API refused a save because the stored consent is outdated or gone (ADR 0018):
+ * the app then shows the consent again instead of a save error.
+ */
+export function asksForConsentAgain(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const { status, code } = error as { status?: unknown; code?: unknown };
+  return status === 403 && (code === "consent_outdated" || code === "consent_required");
+}
