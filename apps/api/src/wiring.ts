@@ -38,6 +38,9 @@ export function wireAppDeps(env: Env, options: WiringOptions = {}): AppDeps {
   if (!databaseUrl) console.warn("DATABASE_URL is not set: database routes will answer 503");
 
   const db = databaseUrl ? createDb(databaseUrl, { max: options.dbMax }) : null;
+  const photos = readPhotoStore(env);
+  if (db && !photos) console.warn("R2_* is not set: recipe photo uploads will answer 503");
+
   let auth: Auth | null = null;
   if (db) {
     const secret = env.BETTER_AUTH_SECRET;
@@ -49,6 +52,7 @@ export function wireAppDeps(env: Env, options: WiringOptions = {}): AppDeps {
       appleClientIds: listEnv(env.APPLE_BUNDLE_ID),
       googleClientIds: listEnv(env.GOOGLE_WEB_CLIENT_ID, env.GOOGLE_IOS_CLIENT_ID),
       sendEmailCode: emailCodeSender(env),
+      photos,
     });
   }
 
@@ -59,9 +63,6 @@ export function wireAppDeps(env: Env, options: WiringOptions = {}): AppDeps {
 
   const ai = readAiConfig(env);
   if (db && !ai) console.warn("OPENROUTER_API_KEY is not set: AI features will answer 503");
-
-  const photos = readPhotoStore(env);
-  if (db && !photos) console.warn("R2_* is not set: recipe photo uploads will answer 503");
 
   const importQueue = chooseImportQueue(env);
   if (!importQueue && db && ai)

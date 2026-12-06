@@ -34,6 +34,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
   afterAll(() => db.close());
 
   const sentCodes = new Map<string, string>();
+  const photos = memoryPhotoStore();
   const auth = createAuth({
     db,
     secret: "test-secret-not-used-anywhere-else-0123456789",
@@ -45,6 +46,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     sendEmailCode: async (email, code) => {
       sentCodes.set(email, code);
     },
+    photos: withPhotos ? photos : null,
   });
   /** What the fake RevenueCat REST API knows: User id → when `pro` ends (null: never). */
   const revenueCatSubscribers = new Map<string, Date | null>();
@@ -58,7 +60,6 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
         ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
         : null,
   };
-  const photos = memoryPhotoStore();
   /** Pages Site Import can "fetch": URL → saved HTML. Any other URL fails as unreachable. */
   const pages = new Map<string, string>();
   const fetchPage: PageFetcher = async (url) => {
