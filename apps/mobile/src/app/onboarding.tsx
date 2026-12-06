@@ -17,7 +17,8 @@ import {
   mergeAnswers,
 } from "@/lib/health-form";
 import { track } from "@/lib/observability";
-import { finishOnboarding } from "@/lib/onboarding";
+import { finishOnboarding, forgetDeviceAnswers, keepAnswersOnDevice } from "@/lib/onboarding";
+import { answersKeptOnDevice } from "@/lib/onboarding-answers";
 import {
   hasCurrentConsent,
   useHealthProfile,
@@ -26,6 +27,7 @@ import {
 
 // First launch: four skippable steps. The answers are Health Profile fields, so they are
 // saved only on the last step and only with consent to process health data (ADR 0018).
+// Without saving, the diet and allergies stay on the device only (ADR 0070); the rest is dropped.
 // No paywall here: the paywall waits for the first use of a Pro feature.
 
 const STEPS = ["language", "goal", "diet", "measurements"] as const;
@@ -58,7 +60,9 @@ export default function OnboardingScreen() {
     setAnswers((a) => ({ ...a, ...pick(EMPTY_FORM, STEP_FIELDS[step]) }));
     next();
   };
-  const done = () => {
+  const done = (saved: boolean) => {
+    if (saved) forgetDeviceAnswers();
+    else keepAnswersOnDevice(answersKeptOnDevice(answers));
     finishOnboarding();
     track("onboarding_completed", {});
     router.replace("/");
@@ -134,7 +138,7 @@ function Measurements({
 }: {
   answers: HealthForm;
   set: <K extends keyof HealthForm>(key: K) => (value: HealthForm[K]) => void;
-  onDone: () => void;
+  onDone: (saved: boolean) => void;
 }) {
   const { t } = useTranslation();
   const profile = useHealthProfile();
@@ -157,7 +161,7 @@ function Measurements({
           <Button
             variant="secondary"
             title={t("onboarding.continueWithoutSaving")}
-            onPress={onDone}
+            onPress={() => onDone(false)}
           />
         </View>
       ) : hasCurrentConsent(profile.data) && profile.data ? (
@@ -170,7 +174,7 @@ function Measurements({
           <HealthConsent
             outdated={profile.data !== null}
             declineLabel={t("onboarding.notNow")}
-            onDecline={onDone}
+            onDecline={() => onDone(false)}
           />
         </View>
       )}
@@ -187,7 +191,7 @@ function MeasurementsForm({
   profile: HealthProfile;
   answers: HealthForm;
   set: <K extends keyof HealthForm>(key: K) => (value: HealthForm[K]) => void;
-  onDone: () => void;
+  onDone: (saved: boolean) => void;
 }) {
   const { t } = useTranslation();
   const options = useHealthOptions();
@@ -198,7 +202,7 @@ function MeasurementsForm({
   const saveAnswers = (given: HealthForm) => {
     const result = inputFromForm(mergeAnswers(formFromProfile(profile), given));
     setInvalid(result.ok ? [] : result.invalid);
-    if (result.ok) save.mutate(result.input, { onSuccess: onDone });
+    if (result.ok) save.mutate(result.input, { onSuccess: () => onDone(true) });
   };
 
   return (
@@ -244,7 +248,7 @@ function MeasurementsForm({
           <Button
             variant="secondary"
             title={t("onboarding.continueWithoutSaving")}
-            onPress={onDone}
+            onPress={() => onDone(false)}
           />
         )}
       </View>

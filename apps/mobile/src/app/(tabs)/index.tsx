@@ -1,7 +1,6 @@
 import {
   activeFilterCount,
   healthProfileFilters,
-  NO_RECIPE_FILTERS,
   type RecipeFilters,
   type RecipeSummary,
   withHealthProfile,
@@ -23,6 +22,8 @@ import {
 } from "@/components/recipe-filters";
 import { SearchField } from "@/components/search-field";
 import { useCatalog, useCatalogFacets } from "@/lib/catalog";
+import { deviceAnswers } from "@/lib/onboarding";
+import { catalogFiltersFromAnswers } from "@/lib/onboarding-answers";
 import { minutesOf } from "@/lib/recipe-card";
 import { useDebounced } from "@/lib/use-debounced";
 import { useHealthProfile } from "@/lib/use-health-profile";
@@ -37,7 +38,11 @@ export default function CatalogScreen() {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const query = useDebounced(search, SEARCH_DEBOUNCE_MS);
-  const [filters, setFilters] = useState<RecipeFilters>(NO_RECIPE_FILTERS);
+  // Diet and allergy answers kept on the device without health consent start as manual
+  // filters the User can change (ADR 0070).
+  const [filters, setFilters] = useState<RecipeFilters>(() =>
+    catalogFiltersFromAnswers(deviceAnswers()),
+  );
   const [filtersOpen, setFiltersOpen] = useState(false);
   // The Health Profile's diet and allergies apply by default (ADR 0048). It comes from the
   // persisted query cache, so it applies offline too, and a saved change applies at once.
