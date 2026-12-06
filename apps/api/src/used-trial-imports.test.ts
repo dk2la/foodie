@@ -38,7 +38,8 @@ async function deleteAccount(token: string) {
 
 async function linkEmail(token: string, email: string) {
   await api.authPost("/email-otp/request-email-change", { token, body: { newEmail: email } });
-  const otp = api.lastEmailCode(email);
+  // The code goes to the email as stored, lowercased.
+  const otp = api.lastEmailCode(email.toLowerCase());
   const res = await api.authPost("/email-otp/change-email", {
     token,
     body: { newEmail: email, otp },
