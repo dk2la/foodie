@@ -2,6 +2,7 @@ import type { Db } from "@foodie/db";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { deleteAccount } from "./account.js";
+import { accountDeletionRoutes } from "./account-deletion.js";
 import { type AiConfig, createAiGateway } from "./ai.js";
 import { importJobRunner } from "./ai-import/ai-import.js";
 import type { ImportQueueFactory } from "./ai-import/import-queue.js";
@@ -198,6 +199,14 @@ export function createApp({
     .route("/catalog", catalogRoutes(db, authed, photos))
     .route("/favorites", favoritesRoutes(db, authed, photos))
     .route("/links/catalog", catalogLinkRoutes(db))
+    .route(
+      "/account-deletion",
+      accountDeletionRoutes(db, auth, {
+        photos,
+        deleteSubscriber: pro.deleteSubscriber,
+        trialImportSecret,
+      }),
+    )
     .route("/health-profile", healthProfileRoutes(db, authed))
     .route("/meal-plan", mealPlanRoutes(db, authed))
     .route("/meal-slots", mealSlotRoutes(db, authed))
