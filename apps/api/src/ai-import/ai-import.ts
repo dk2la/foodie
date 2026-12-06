@@ -242,7 +242,8 @@ type RunOutcome = { status: "ready"; draftId: string; title: string } | { status
  * run first claims the job (ADR 0067 §3): one update counts the attempt and notes its start,
  * only while the job is `processing`, has attempts left and is inside the retry window. A job
  * that is finished, failed by the app or lost is not run, so no AI money goes to a result
- * nobody sees. Throws only when the database fails, so the queue retries. The User gets a push
+ * nobody sees. Throws when the database fails, or the model failed with attempts left, so the
+ * queue delivers the job again. The User gets a push
  * once their job is ready or failed.
  */
 export function importJobRunner(
@@ -276,7 +277,14 @@ export function importJobRunner(
           eq(importJobs.id, jobId),
           eq(importJobs.status, "processing"),
           lt(importJobs.attempts, IMPORT_JOB_ATTEMPTS),
-          gt(importJobs.createdAt, new Date(now.getTime() - IMPORT_RETRY_WINDOW_SECONDS * 1000)),
+          // Only while a whole run still ends inside the retry window: a run the app would
+          // already show as failed must not spend AI money.
+          gt(
+            importJobs.createdAt,
+            new Date(
+              now.getTime() - (IMPORT_RETRY_WINDOW_SECONDS - IMPORT_RUN_TIMEOUT_SECONDS) * 1000,
+            ),
+          ),
         ),
       )
       .returning();
@@ -336,9 +344,10 @@ export function importJobRunner(
       text = job.input ?? "";
     }
 
+    if (!ai || text === "")
+      return fail(db, jobId, aiFailure(jobId, new AiFailedError("AI Import cannot run")));
     let answer: AiImportAnswer;
     try {
-      if (!ai || text === "") throw new AiFailedError("AI Import cannot run");
       answer = await ai.generateObject({
         userId: job.userId,
         task: audio ? "ai-import-audio" : "ai-import",
@@ -348,6 +357,9 @@ export function importJobRunner(
         audio,
       });
     } catch (error) {
+      // A passing model error: throwing makes SQS deliver the job again while attempts are left
+      // (ADR 0067 §3); the last attempt fails it.
+      if (error instanceof AiFailedError && job.attempts < IMPORT_JOB_ATTEMPTS) throw error;
       return fail(db, jobId, aiFailure(jobId, error));
     }
     if (!answer.recipe) return fail(db, jobId, "no_recipe");

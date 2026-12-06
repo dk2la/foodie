@@ -48,6 +48,7 @@ export function createMockAi() {
   let answer: MockAnswer = (prompt) => prefixStrings(JSON.parse(prompt));
   let reply: MockReply = defaultReply;
   let failing = false;
+  let failingCalls = 0;
   let failingMidway = false;
   let clock: Date | null = null;
   const calls: { modelId: string; system: string; prompt: string; files: string[] }[] = [];
@@ -66,7 +67,10 @@ export function createMockAi() {
         doGenerate: async (options) => {
           const { system, prompt, files } = promptOf(options);
           calls.push({ modelId, system, prompt, files });
-          if (failing) throw new Error("mock model is down");
+          if (failing || failingCalls > 0) {
+            failingCalls = Math.max(0, failingCalls - 1);
+            throw new Error("mock model is down");
+          }
           const value = answer(prompt);
           return {
             content: [
@@ -152,10 +156,15 @@ export function createMockAi() {
     fail() {
       failing = true;
     },
+    /** Makes the next `calls` non-streamed model calls throw, as a passing hiccup does. */
+    failNext(calls: number) {
+      failingCalls = calls;
+    },
     reset() {
       answer = (prompt) => prefixStrings(JSON.parse(prompt));
       reply = defaultReply;
       failing = false;
+      failingCalls = 0;
       failingMidway = false;
       clock = null;
       calls.length = 0;

@@ -42,6 +42,24 @@ describe("worker SQS handler", () => {
     expect(captureError).toHaveBeenCalledWith(new Error("database is down"));
   });
 
+  it("runs a job again on the next delivery after its run crashed (ADR 0067 §3)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    let runs = 0;
+    const handle = createSqsHandler({
+      run: async () => {
+        runs += 1;
+        if (runs === 1) throw new Error("the model hiccuped");
+      },
+    });
+
+    const first = await handle(sqsEvent({ messageId: "m1", body: JOB_ID }));
+    const again = await handle(sqsEvent({ messageId: "m1", body: JOB_ID }));
+
+    expect(first).toEqual({ batchItemFailures: [{ itemIdentifier: "m1" }] });
+    expect(again).toEqual({ batchItemFailures: [] });
+    expect(runs).toBe(2);
+  });
+
   it("drops a message that names no job without running or reporting anything", async () => {
     const ran: string[] = [];
     const handle = createSqsHandler({ run: async (id) => void ran.push(id) });

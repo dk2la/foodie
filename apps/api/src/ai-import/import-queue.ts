@@ -1,3 +1,4 @@
+import { IMPORT_JOB_ATTEMPTS } from "@foodie/shared";
 import * as Sentry from "@sentry/node";
 
 // The queue that starts import jobs (ADR 0010, ADR 0067). Routes only enqueue a job id; how and
@@ -5,7 +6,11 @@ import * as Sentry from "@sentry/node";
 // Lambda (apps/worker, see sqs-queue.ts), in dev and tests it runs in this process. Another
 // queue (pg-boss on a self-hosted server, say) can replace SQS without changing the import logic.
 
-/** Runs one import job to its end; never throws for a failed import (it marks the job failed). */
+/**
+ * Runs one import job to its end; a failed import marks the job failed instead of throwing. It
+ * throws to have the job delivered again: the database failed, or the model did with attempts
+ * left (ADR 0067 §3).
+ */
 export type ImportJobRunner = (jobId: string) => Promise<void>;
 
 export type ImportQueue = {
@@ -33,7 +38,8 @@ export const inProcessQueue: ImportQueueFactory = (run) => ({
 
 /**
  * The test queue: keeps enqueued job ids until the test runs them with `runAll`, so a test can
- * see a job `processing` first.
+ * see a job `processing` first. Like SQS, a run that throws is delivered again, up to
+ * `IMPORT_JOB_ATTEMPTS` deliveries; then the job is dropped (SQS's dead-letter queue).
  */
 export function createMemoryQueue() {
   const pending: string[] = [];
@@ -52,9 +58,17 @@ export function createMemoryQueue() {
     /** Runs every queued job, in order, until none is left. */
     async runAll() {
       if (!runner) throw new Error("The memory queue is not connected to an app");
+      const deliveries = new Map<string, number>();
       while (pending.length > 0) {
         const jobId = pending.shift();
-        if (jobId) await runner(jobId);
+        if (!jobId) continue;
+        const delivery = (deliveries.get(jobId) ?? 0) + 1;
+        deliveries.set(jobId, delivery);
+        try {
+          await runner(jobId);
+        } catch {
+          if (delivery < IMPORT_JOB_ATTEMPTS) pending.push(jobId);
+        }
       }
     },
   };
