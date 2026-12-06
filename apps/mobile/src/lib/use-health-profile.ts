@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
+import { asksForConsentAgain } from "./health-form";
 
 // Health data stays between the app and the API: never log it, track it or attach it to errors.
 
@@ -41,18 +42,23 @@ function useHealthMutation<T>(
   request: (arg: T) => Promise<JsonResponse>,
   what: string,
   afterSuccess?: () => unknown,
+  afterError?: (error: Error) => unknown,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (arg: T) => {
       const res = await request(arg);
-      if (!res.ok) throw new HealthProfileError(what, res.status);
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+        throw new HealthProfileError(what, res.status, body?.error);
+      }
       return ((await res.json()) as { healthProfile: HealthProfile | null }).healthProfile;
     },
     onSuccess: (profile) => {
       queryClient.setQueryData(KEY, profile);
       void afterSuccess?.();
     },
+    onError: (error) => void afterError?.(error),
   });
 }
 
@@ -60,6 +66,8 @@ export class HealthProfileError extends Error {
   constructor(
     what: string,
     readonly status: number,
+    /** The API's error code, such as `consent_outdated`. */
+    readonly code?: unknown,
   ) {
     super(`${what} failed with HTTP ${status}`);
   }
@@ -85,10 +93,17 @@ export function useWithdrawConsent() {
   );
 }
 
+/**
+ * Saves the Health Profile. When the API refuses because the consent is outdated or gone
+ * (ADR 0018), the Health Profile is reloaded, so the screen shows the consent again.
+ */
 export function useSaveHealthProfile() {
+  const queryClient = useQueryClient();
   return useHealthMutation(
     (json: HealthProfileInput) => api["health-profile"].$put({ json }),
     "Saving the Health Profile",
+    undefined,
+    (error) => asksForConsentAgain(error) && queryClient.invalidateQueries({ queryKey: KEY }),
   );
 }
 
