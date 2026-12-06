@@ -1,5 +1,5 @@
 {
-  "id": "2bcd901c-3a2e-4399-8362-d4e9121a0885",
+  "id": "31188678-81c0-4dda-b6d3-f9caab5ea597",
   "prevId": "fbd8cbd5-0518-4b71-badd-412d9d04e116",
   "version": "7",
   "dialect": "postgresql",
@@ -580,12 +580,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "safety_note": {
-          "name": "safety_note",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
         },
         "created_at": {
           "name": "created_at",
@@ -1404,6 +1398,19 @@
         "error": {
           "name": "error",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },

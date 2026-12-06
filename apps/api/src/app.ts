@@ -121,8 +121,16 @@ export function createApp({
         : [false, null, 0];
       return c.json(
         {
-          // trialImportsLeft: AI Imports left without Pro (shown to free users).
-          user: { id: userId, isGuest, isPro, language, trialImportsLeft: trialImports },
+          user: {
+            id: userId,
+            isGuest,
+            isPro,
+            // FREE_FEATURES: open to everyone right now; the app's Pro gate lets them through.
+            freeFeatures: [...pro.freeFeatures],
+            language,
+            // AI Imports left without Pro (shown to free users).
+            trialImportsLeft: trialImports,
+          },
           household: { id: householdId },
         },
         200,
@@ -160,7 +168,7 @@ export function createApp({
     .route("/push-tokens", pushTokenRoutes(db, authed))
     .route("/notification-settings", notificationSettingsRoutes(db, authed))
     .route("/webhooks", revenueCatWebhook(db, pro))
-    .route("/products", productsRoutes(db))
+    .route("/products", productsRoutes(db, authed))
     .route(
       "/recipes",
       recipesRoutes(

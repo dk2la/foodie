@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { createProGate, type PaywallOutcome, paywallOnProRequired } from "./pro-gate";
 
-function gate({ isPro = false, outcome = "cancelled" as PaywallOutcome } = {}) {
+function gate({
+  isPro = false,
+  outcome = "cancelled" as PaywallOutcome,
+  freeFeatures = [] as string[],
+  trialImportsLeft = 0 as number | null,
+} = {}) {
   const shown: string[] = [];
   let refreshes = 0;
   const proGate = createProGate({
     isPro: () => isPro,
+    freeFeatures: () => freeFeatures,
+    trialImportsLeft: () => trialImportsLeft,
     presentPaywall: async (feature) => {
       shown.push(feature);
       return outcome;
@@ -66,6 +73,8 @@ describe("requirePro", () => {
   it("still opens the paywall when refreshing Pro fails", async () => {
     const proGate = createProGate({
       isPro: () => false,
+      freeFeatures: () => [],
+      trialImportsLeft: () => 0,
       presentPaywall: async () => "purchased",
       refresh: async () => {
         throw new Error("offline");
@@ -73,6 +82,101 @@ describe("requirePro", () => {
     });
 
     expect(await proGate.requirePro("ai-import")).toBe(true);
+  });
+});
+
+describe("free features", () => {
+  it("opens a feature the server made free without a paywall", async () => {
+    const g = gate({ freeFeatures: ["nutritionist"] });
+
+    expect(await g.requirePro("nutritionist")).toBe(true);
+    expect(g.shown).toEqual([]);
+  });
+
+  it("keeps other features behind the paywall", async () => {
+    const g = gate({ freeFeatures: ["nutritionist"] });
+
+    expect(await g.requirePro("recipe-translation")).toBe(false);
+    expect(g.shown).toEqual(["recipe-translation"]);
+  });
+
+  it("shows the paywall again once the server closes the feature, without a release", async () => {
+    let freeFeatures = ["nutritionist"];
+    const shown: string[] = [];
+    const proGate = createProGate({
+      isPro: () => false,
+      freeFeatures: () => freeFeatures,
+      trialImportsLeft: () => 0,
+      presentPaywall: async (feature) => {
+        shown.push(feature);
+        return "cancelled";
+      },
+      refresh: async () => {},
+    });
+    expect(await proGate.requirePro("nutritionist")).toBe(true);
+
+    freeFeatures = [];
+
+    expect(await proGate.requirePro("nutritionist")).toBe(false);
+    expect(shown).toEqual(["nutritionist"]);
+  });
+});
+
+describe("requireAiImport", () => {
+  it("opens with Trial Imports left", async () => {
+    const g = gate({ trialImportsLeft: 2 });
+
+    expect(await g.requireAiImport()).toBe(true);
+    expect(g.shown).toEqual([]);
+  });
+
+  it("lets the API decide before the User has loaded", async () => {
+    const g = gate({ trialImportsLeft: null });
+
+    expect(await g.requireAiImport()).toBe(true);
+    expect(g.shown).toEqual([]);
+  });
+
+  it("shows the paywall with 0 Trial Imports left and no Pro", async () => {
+    const g = gate({ trialImportsLeft: 0 });
+
+    expect(await g.requireAiImport()).toBe(false);
+    expect(g.shown).toEqual(["ai-import"]);
+  });
+
+  it("opens for Pro with 0 Trial Imports left", async () => {
+    const g = gate({ isPro: true, trialImportsLeft: 0 });
+
+    expect(await g.requireAiImport()).toBe(true);
+    expect(g.shown).toEqual([]);
+  });
+
+  it("opens with 0 Trial Imports left when the server made AI Import free", async () => {
+    const g = gate({ trialImportsLeft: 0, freeFeatures: ["ai-import"] });
+
+    expect(await g.requireAiImport()).toBe(true);
+    expect(g.shown).toEqual([]);
+  });
+
+  it("shows the paywall with 0 Trial Imports left once AI Import is closed again", async () => {
+    let freeFeatures = ["ai-import"];
+    const shown: string[] = [];
+    const proGate = createProGate({
+      isPro: () => false,
+      freeFeatures: () => freeFeatures,
+      trialImportsLeft: () => 0,
+      presentPaywall: async (feature) => {
+        shown.push(feature);
+        return "cancelled";
+      },
+      refresh: async () => {},
+    });
+    expect(await proGate.requireAiImport()).toBe(true);
+
+    freeFeatures = [];
+
+    expect(await proGate.requireAiImport()).toBe(false);
+    expect(shown).toEqual(["ai-import"]);
   });
 });
 

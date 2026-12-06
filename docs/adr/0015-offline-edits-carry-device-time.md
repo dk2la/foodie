@@ -8,4 +8,8 @@ On the device, `apps/mobile/src/lib/offline` owns the mechanics: the TanStack Qu
 
 - Each synced value needs a `..._changed_at` column (or one per row for lists like Shopping List checkmarks).
 - A value nobody chose yet (e.g. the language the app picked from the system settings) is sent dated at the epoch, so any real choice wins over it.
-- The cache is discarded when the app version changes, so a stale cache shape never reaches new code.
+- Cached queries are discarded when the app version changes, so a stale cache shape never reaches new code. Queued mutations are kept (see the note below).
+
+## Note: offline edits across an app update
+
+The PRD promises edits sync "when the connection returns", and an app update can land before that. So a version change drops only the cached queries; paused mutations (Shopping Item checkmarks, Meal Plan edits and the other offline-capable edits) are restored and sent. Their variables are request payloads, so the server routes keep accepting the previous app version's payloads: a change to an offline mutation's route stays backward compatible for at least one release (add optional fields, don't remove or rename them). Replaying an edit is safe because `changedAt` last-write-wins ignores an edit older than the stored one, and adding a Planned Meal or a manual Shopping Item uses a client-made id, so a replay finds it already there.

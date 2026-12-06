@@ -11,7 +11,7 @@ import {
 } from "../ai-import/video.js";
 import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
-import type { ProConfig } from "../pro.js";
+import type { Feature, ProConfig } from "../pro.js";
 import type { PushMessage, PushSender } from "../push.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
 import { PageFetchError, type PageFetcher } from "../site-import/fetch-page.js";
@@ -48,9 +48,11 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
   });
   /** What the fake RevenueCat REST API knows: User id → when `pro` ends (null: never). */
   const revenueCatSubscribers = new Map<string, Date | null>();
+  /** FREE_FEATURES as the server sees it; tests add and remove features to open and close them. */
+  const freeFeatures = new Set<Feature>();
   const pro: ProConfig = {
     webhookAuth: TEST_WEBHOOK_AUTH,
-    freeFeatures: new Set(),
+    freeFeatures,
     subscriberLookup: async (userId) =>
       revenueCatSubscribers.has(userId)
         ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
@@ -181,6 +183,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     userExists,
     householdExists,
     revenueCatSubscribers,
+    freeFeatures,
     /** The in-memory photo store (unused by the app when `withPhotos` is false). */
     photos,
     pages,

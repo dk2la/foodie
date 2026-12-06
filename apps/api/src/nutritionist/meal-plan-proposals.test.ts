@@ -7,6 +7,7 @@ import {
   type Proposal,
   readNutritionistEvents,
 } from "@foodie/shared";
+import { eq, sql } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTestApi, testDatabaseUrl } from "../test/harness.js";
 import type { ProposedRecipe } from "./tools.js";
@@ -392,6 +393,47 @@ describe.skipIf(!testDatabaseUrl)(
       expect(await (await decide(token, id, proposal, "confirm")).json()).toEqual({
         error: "outdated",
       });
+      expect(await recipeOf(client, lunchMeal)).toBe(small);
+    });
+
+    it("checks the Health Profile inside the confirming transaction: a Red Flag added just before blocks it", async () => {
+      const { token, client, small, medium, lunchMeal } = await plannedDay({});
+      const userId = (await (await client.me.$get()).json()).user.id;
+      const id = randomUUID();
+      const proposal = await proposeReplacement(token, id, {
+        plannedMealId: lunchMeal,
+        recipeId: medium,
+        newRecipe: null,
+      });
+
+      let confirming: Promise<Response> | undefined;
+      await api.db.transaction(async (tx) => {
+        // The Red Flag is saved while the confirm has started but not yet reached the Proposal:
+        // the Proposal's row is held until the Red Flag commits.
+        await tx
+          .select({ id: schema.proposals.id })
+          .from(schema.proposals)
+          .where(eq(schema.proposals.id, proposal.id))
+          .for("update");
+        await tx
+          .update(schema.healthProfiles)
+          .set({ redFlags: ["pregnancy"] })
+          .where(eq(schema.healthProfiles.userId, userId));
+        confirming = Promise.resolve(decide(token, id, proposal, "confirm"));
+        for (let tries = 0; ; tries++) {
+          const [waiting] = await tx.execute<{ n: number }>(
+            sql`select count(*)::int as n from pg_stat_activity where pg_backend_pid() = any(pg_blocking_pids(pid))`,
+          );
+          if (waiting?.n) break;
+          if (tries > 400) throw new Error("The confirm never waited for the Proposal");
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+      });
+      if (!confirming) throw new Error("not confirmed");
+      const res = await confirming;
+
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: "outdated" });
       expect(await recipeOf(client, lunchMeal)).toBe(small);
     });
 

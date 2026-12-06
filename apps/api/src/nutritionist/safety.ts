@@ -53,7 +53,7 @@ export function safetyOf(health: HealthFacts | null): Safety {
   };
 }
 
-export async function loadSafety(db: Db, userId: string): Promise<Safety> {
+export async function loadSafety(db: Pick<Db, "select">, userId: string): Promise<Safety> {
   return safetyOf(await loadHealthProfile(db, userId));
 }
 

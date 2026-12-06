@@ -19,7 +19,10 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 };
 
 /** The User's UI language, or null if the app has never saved one. */
-export async function getLanguage(db: Db, userId: string): Promise<Language | null> {
+export async function getLanguage(
+  db: Pick<Db, "select">,
+  userId: string,
+): Promise<Language | null> {
   const [row] = await db
     .select({ language: users.language })
     .from(users)
