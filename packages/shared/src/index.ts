@@ -55,6 +55,13 @@ export {
   type VideoPlatform,
   videoPlatformOf,
 } from "./import-draft.js";
+export {
+  IMPORT_BACKLOG_MARGIN_SECONDS,
+  IMPORT_JOB_ATTEMPTS,
+  IMPORT_RETRY_WINDOW_SECONDS,
+  IMPORT_RUN_TIMEOUT_SECONDS,
+  IMPORT_VISIBILITY_TIMEOUT_SECONDS,
+} from "./import-retries.js";
 export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-line.js";
 export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
