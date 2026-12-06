@@ -134,6 +134,7 @@ The optional secrets stay as they were; each integration is off while its secret
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | Recipe photos, `docs/photos.md` |
 | `OPENROUTER_API_KEY` | AI features, `docs/ai.md` |
 | `EXPO_ACCESS_TOKEN` | push with Expo's enhanced push security (ADR 0057) |
+| `TRIAL_IMPORT_HMAC_SECRET` | used Trial Imports kept across account deletion (ADR 0068); any long random string, e.g. `openssl rand -hex 32`, never changed afterwards |
 
 ### 6. First deploy, then the API address
 

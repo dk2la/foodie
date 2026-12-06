@@ -50,6 +50,8 @@ export interface AppDeps {
   pro?: ProConfig;
   /** Where Recipe photos are stored; null or absent turns photo uploads off (503). */
   photos?: PhotoStore | null;
+  /** TRIAL_IMPORT_HMAC_SECRET: used Trial Imports outlive account deletion (ADR 0068); null: off. */
+  trialImportSecret?: string | null;
   /** Models per AI task; null (the default) without OPENROUTER_API_KEY: AI routes answer 503. */
   ai?: AiConfig | null;
   /** Fetches pages for Site Import; tests serve saved HTML instead of the network. */
@@ -85,6 +87,7 @@ export function createApp({
   pro = PRO_DEFAULTS,
   ai = null,
   photos = null,
+  trialImportSecret = null,
   fetchPage = createPageFetcher(),
   importQueue = null,
   fetchVideo = noVideoFetcher,
@@ -140,7 +143,12 @@ export function createApp({
     .delete("/me", authed, async (c) => {
       // Account deletion: the User, their Household and all their data. The app confirms first.
       // `authed` answers 503 without a database, so `db` is set here.
-      if (db) await deleteAccount(db, c.var.caller.userId, photos, pro.deleteSubscriber);
+      if (db)
+        await deleteAccount(db, c.var.caller.userId, {
+          photos,
+          deleteSubscriber: pro.deleteSubscriber,
+          trialImportSecret,
+        });
       return c.json({ deleted: true as const }, 200);
     })
     .post("/me/pro/refresh", authed, async (c) => {
