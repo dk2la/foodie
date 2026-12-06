@@ -160,7 +160,7 @@ export function createApp({
     .route("/push-tokens", pushTokenRoutes(db, authed))
     .route("/notification-settings", notificationSettingsRoutes(db, authed))
     .route("/webhooks", revenueCatWebhook(db, pro))
-    .route("/products", productsRoutes(db))
+    .route("/products", productsRoutes(db, authed))
     .route(
       "/recipes",
       recipesRoutes(
