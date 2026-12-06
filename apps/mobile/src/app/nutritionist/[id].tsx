@@ -18,7 +18,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/form-fields";
 import { ProposalCard } from "@/components/proposal-card";
 import { aiErrorMessageKey } from "@/lib/ai-errors";
-import { safetyNoteTexts } from "@/lib/nutritionist-chat";
 import {
   OfflineError,
   useConversation,
@@ -27,6 +26,7 @@ import {
   useNutritionistChat,
   useRenameConversation,
 } from "@/lib/nutritionist";
+import { safetyNoteTexts } from "@/lib/nutritionist-chat";
 import { hasCurrentConsent, useHealthProfile } from "@/lib/use-health-profile";
 
 /** One Conversation with the Nutritionist: its messages, the reply streaming in, rename and delete. */
