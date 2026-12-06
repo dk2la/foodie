@@ -77,7 +77,7 @@ GROUP BY user_id ORDER BY cost_usd DESC;
 
 So tests, local development, CI and forks send nothing: there are no keys there.
 
-Release: the API reports the git commit (`GIT_COMMIT`, set on the Lambdas by each deploy). The app reports `com.foodie.app@<version>+<build number>`, which Sentry sets itself.
+Release: the API reports the git commit (`GIT_COMMIT`, set on the Lambdas by each deploy). The app reports `com.dk2la.foodie@<version>+<build number>`, which Sentry sets itself.
 
 ## Code
 

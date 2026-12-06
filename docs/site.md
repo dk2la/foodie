@@ -35,7 +35,7 @@ An unset variable leaves its file out (the build warns); a malformed one fails t
 
 "Share link" on a Catalog Recipe's card shares `<site>/r/<id>`. With the app installed, iOS (universal links) and Android (App Links) open it in the app: `apps/mobile/app.config.ts` claims `applinks:<site host>` and an `https://<site host>/r/` intent filter with `autoVerify`, and `app/r/[id].tsx` shows the card. Without the app, the link shows `r.html`: the title (from the API) and store links.
 
-The bundle id and package (`com.foodie.app`) are placeholders until the final name (#78). They are in two places: `apps/mobile/app.config.ts` and `APP` in `src/config.ts` (a test fails if they differ). Changing them later means new association files and a new app build.
+The bundle id and package (`com.dk2la.foodie`) are placeholders until the final name (#78). They are in two places: `apps/mobile/app.config.ts` and `APP` in `src/config.ts` (a test fails if they differ). Changing them later means new association files and a new app build.
 
 ## Deploy
 

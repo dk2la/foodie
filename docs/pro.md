@@ -41,7 +41,7 @@ Pro is the RevenueCat entitlement `pro` (ADR 0008). The app buys through Revenue
 
 Prices are set in the stores and shown through RevenueCat. Yearly is about 40% cheaper than 12 months; only yearly has the 7-day trial.
 
-App Store Connect (app `com.foodie.app`), Subscriptions:
+App Store Connect (app `com.dk2la.foodie`), Subscriptions:
 
 - Subscription group `Foodie Pro`.
 - `foodie_pro_monthly`: auto-renewable, 1 month.
@@ -49,7 +49,7 @@ App Store Connect (app `com.foodie.app`), Subscriptions:
 - In App Information, set "App Store Server Notifications" (production and sandbox) to the URL RevenueCat shows under the app's settings, so cancellations and refunds arrive quickly.
 - Create an In-App Purchase key (Users and Access → Integrations → In-App Purchase) for RevenueCat.
 
-Google Play Console (app `com.foodie.app`), Monetize → Subscriptions:
+Google Play Console (app `com.dk2la.foodie`), Monetize → Subscriptions:
 
 - Subscription `foodie_pro` with two base plans: `monthly` (auto-renewing, 1 month) and `yearly` (auto-renewing, 1 year).
 - On `yearly`, an offer `yearly-trial`: free trial, 7 days, eligibility "New customer acquisition".
@@ -57,7 +57,7 @@ Google Play Console (app `com.foodie.app`), Monetize → Subscriptions:
 
 ### 2. RevenueCat project
 
-1. Create the project `Foodie` and add the App Store app and the Play Store app (bundle id / package `com.foodie.app`) with the keys from step 1.
+1. Create the project `Foodie` and add the App Store app and the Play Store app (bundle id / package `com.dk2la.foodie`) with the keys from step 1.
 2. Products: import `foodie_pro_monthly`, `foodie_pro_yearly` (App Store) and `foodie_pro:monthly`, `foodie_pro:yearly` (Play Store).
 3. Entitlements: create **`pro`** (identifier exactly `pro`) and attach all four products.
 4. Offerings: create `default` (mark it Current) with packages **Monthly** (`$rc_monthly`: both monthly products) and **Annual** (`$rc_annual`: both yearly products).

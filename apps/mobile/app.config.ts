@@ -14,7 +14,7 @@ const SITE_HOST = new URL(SITE_URL).host;
 
 // EAS project ID from `eas init` (expo.dev). Not a secret. Empty until the owner creates
 // the project: EAS builds need it, local `expo start` does not. See docs/mobile-builds.md.
-const EAS_PROJECT_ID = "";
+const EAS_PROJECT_ID = "ba1fa1dd-143d-4178-a26d-edaf3da36b92";
 
 // Google OAuth client IDs (docs/sign-in.md). Without them the Google button is hidden.
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
@@ -30,18 +30,21 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: "Foodie",
   slug: "foodie",
   scheme: "foodie",
-  version: "0.1.1",
+  version: "0.1.2",
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
   ios: {
-    bundleIdentifier: "com.foodie.app",
+    bundleIdentifier: "com.dk2la.foodie",
     supportsTablet: true,
     usesAppleSignIn: true,
+    // Only the encryption built into iOS (HTTPS, CommonCrypto via expo-crypto), which is exempt
+    // from export documentation; TestFlight then skips the "Missing Compliance" question.
+    config: { usesNonExemptEncryption: false },
     associatedDomains: [`applinks:${SITE_HOST}`],
   },
   android: {
-    package: "com.foodie.app",
+    package: "com.dk2la.foodie",
     // Firebase config for push (FCM, ADR 0057): a file EAS env var the build workflow sets from
     // the GOOGLE_SERVICES_JSON secret. Absent locally: no Android push token.
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
@@ -74,8 +77,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-widgets",
       {
-        bundleIdentifier: "com.foodie.app.ExpoWidgetsTarget",
-        groupIdentifier: "group.com.foodie.app",
+        bundleIdentifier: "com.dk2la.foodie.ExpoWidgetsTarget",
+        groupIdentifier: "group.com.dk2la.foodie",
         enableAndroid: false,
         widgets: [],
       },
@@ -93,8 +96,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           NSExtensionActivationSupportsText: true,
         },
         iosShareExtensionName: "Foodie Share",
-        iosShareExtensionBundleIdentifier: "com.foodie.app.ShareExtension",
-        iosAppGroupIdentifier: "group.com.foodie.app",
+        iosShareExtensionBundleIdentifier: "com.dk2la.foodie.ShareExtension",
+        iosAppGroupIdentifier: "group.com.dk2la.foodie",
       },
     ],
     [
