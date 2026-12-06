@@ -4,6 +4,7 @@ import {
   entitlementUpdates,
   parseWebhookEvent,
   type RevenueCatEvent,
+  revenueCatSubscriberDeleter,
   revenueCatSubscriberLookup,
 } from "./revenuecat.js";
 
@@ -136,6 +137,47 @@ describe("parseWebhookEvent", () => {
       expect(parseWebhookEvent(body)).toBeNull();
     },
   );
+});
+
+describe("revenueCatSubscriberDeleter", () => {
+  function deleterAnswering(status: number) {
+    const calls: { url: string; method: string | undefined; auth: string | null }[] = [];
+    const deleteSubscriber = revenueCatSubscriberDeleter("sk_test", async (input, init) => {
+      calls.push({
+        url: String(input),
+        method: init?.method,
+        auth: new Headers(init?.headers).get("Authorization"),
+      });
+      return new Response("{}", { status });
+    });
+    return { deleteSubscriber, calls };
+  }
+
+  it("deletes the subscriber through the REST API with the secret key", async () => {
+    const { deleteSubscriber, calls } = deleterAnswering(200);
+
+    await deleteSubscriber("user/1");
+
+    expect(calls).toEqual([
+      {
+        url: "https://api.revenuecat.com/v1/subscribers/user%2F1",
+        method: "DELETE",
+        auth: "Bearer sk_test",
+      },
+    ]);
+  });
+
+  it("treats a subscriber RevenueCat doesn't know as deleted", async () => {
+    const { deleteSubscriber } = deleterAnswering(404);
+
+    await expect(deleteSubscriber("user-1")).resolves.toBeUndefined();
+  });
+
+  it("throws when RevenueCat answers with an error", async () => {
+    const { deleteSubscriber } = deleterAnswering(503);
+
+    await expect(deleteSubscriber("user-1")).rejects.toThrow(/503/);
+  });
 });
 
 describe("revenueCatSubscriberLookup", () => {

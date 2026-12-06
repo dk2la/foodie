@@ -52,6 +52,8 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
   const revenueCatSubscribers = new Map<string, Date | null>();
   /** FREE_FEATURES as the server sees it; tests add and remove features to open and close them. */
   const freeFeatures = new Set<Feature>();
+  /** The fake RevenueCat's deletions; `failWith` makes the next ones throw, as when it is down. */
+  const revenueCat = { deleted: [] as string[], failWith: null as Error | null };
   const pro: ProConfig = {
     webhookAuth: TEST_WEBHOOK_AUTH,
     freeFeatures,
@@ -59,6 +61,11 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
       revenueCatSubscribers.has(userId)
         ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
         : null,
+    deleteSubscriber: async (userId) => {
+      if (revenueCat.failWith) throw revenueCat.failWith;
+      revenueCatSubscribers.delete(userId);
+      revenueCat.deleted.push(userId);
+    },
   };
   /** Pages Site Import can "fetch": URL → saved HTML. Any other URL fails as unreachable. */
   const pages = new Map<string, string>();
@@ -184,6 +191,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     userExists,
     householdExists,
     revenueCatSubscribers,
+    revenueCat,
     freeFeatures,
     /** The in-memory photo store (unused by the app when `withPhotos` is false). */
     photos,

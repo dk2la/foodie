@@ -2,6 +2,7 @@ import { type Db, schema } from "@foodie/db";
 import { eq } from "drizzle-orm";
 import { deleteOwnHouseholds } from "./households.js";
 import type { PhotoStore } from "./photos.js";
+import type { SubscriberDeleter } from "./revenuecat.js";
 
 const { users } = schema;
 
@@ -11,14 +12,16 @@ const { users } = schema;
  * `households` (directly or through another owned table) with ON DELETE CASCADE, so Postgres
  * removes the rest, sessions included. `account.test.ts` fails when a table breaks that rule.
  *
- * Data outside Postgres is deleted first: if that fails the account stays and deletion can be
- * retried.
+ * Data outside Postgres is deleted first, the RevenueCat subscriber and the Recipe photos: if
+ * that fails the account stays and deletion can be retried. PostHog events stay (ADR 0058).
  */
 export async function deleteAccount(
   db: Db,
   userId: string,
   photos: PhotoStore | null,
+  deleteSubscriber: SubscriberDeleter | null,
 ): Promise<void> {
+  await deleteSubscriber?.(userId);
   await deleteOwnHouseholds(db, userId, photos, async (tx) => {
     await tx.delete(users).where(eq(users.id, userId));
   });

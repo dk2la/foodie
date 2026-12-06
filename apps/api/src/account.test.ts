@@ -71,6 +71,33 @@ describe.skipIf(!testDatabaseUrl)("Account deletion (real Postgres)", () => {
     expect(await me(other)).toEqual(before);
   });
 
+  it("deletes the User's RevenueCat subscriber", async () => {
+    const token = await api.signInAsGuest();
+    const { user } = await me(token);
+    api.revenueCatSubscribers.set(user.id, null);
+
+    expect((await api.clientFor(token).me.$delete()).status).toBe(200);
+
+    expect(api.revenueCatSubscribers.has(user.id)).toBe(false);
+    expect(api.revenueCat.deleted).toContain(user.id);
+  });
+
+  it("keeps the account when RevenueCat can't be reached, so deletion can be retried", async () => {
+    const token = await api.signInAsGuest();
+    const before = await me(token);
+    api.revenueCat.failWith = new Error("RevenueCat is down");
+    try {
+      expect((await api.clientFor(token).me.$delete()).status).toBe(500);
+      expect(await me(token)).toEqual(before);
+    } finally {
+      api.revenueCat.failWith = null;
+    }
+
+    expect((await api.clientFor(token).me.$delete()).status).toBe(200);
+    expect(await api.userExists(before.user.id)).toBe(false);
+    expect(api.revenueCat.deleted).toContain(before.user.id);
+  });
+
   it("requires a session", async () => {
     expect((await api.client.me.$delete()).status).toBe(401);
   });
