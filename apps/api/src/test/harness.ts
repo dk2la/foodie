@@ -28,6 +28,9 @@ export const testDatabaseUrl = inject("databaseUrl");
  * The API in-process over the test Postgres, with its typed client.
  * Call once per test file at module level, inside `describe.skipIf(!testDatabaseUrl)`.
  */
+/** The HMAC secret for used Trial Imports in tests (ADR 0068). */
+const TEST_TRIAL_IMPORT_SECRET = "test-trial-import-secret";
+
 export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = {}) {
   // Skipped suites are still collected; the connection is lazy, so a placeholder URL is never used.
   const db = createDb(testDatabaseUrl ?? "postgres://skipped@localhost/skipped", { max: 2 });
@@ -47,6 +50,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
       sentCodes.set(email, code);
     },
     photos: withPhotos ? photos : null,
+    trialImportSecret: TEST_TRIAL_IMPORT_SECRET,
   });
   /** What the fake RevenueCat REST API knows: User id → when `pro` ends (null: never). */
   const revenueCatSubscribers = new Map<string, Date | null>();
@@ -104,6 +108,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     ai: ai.config,
     fetchPage,
     photos: withPhotos ? photos : null,
+    trialImportSecret: TEST_TRIAL_IMPORT_SECRET,
     importQueue: importQueue.factory,
     fetchVideo: async (url) => {
       const video = videos.get(url);

@@ -41,6 +41,11 @@ export function wireAppDeps(env: Env, options: WiringOptions = {}): AppDeps {
   const photos = readPhotoStore(env);
   if (db && !photos) console.warn("R2_* is not set: recipe photo uploads will answer 503");
 
+  const trialImportSecret = env.TRIAL_IMPORT_HMAC_SECRET || null;
+  if (db && !trialImportSecret) {
+    console.warn("TRIAL_IMPORT_HMAC_SECRET is not set: account deletion resets Trial Imports");
+  }
+
   let auth: Auth | null = null;
   if (db) {
     const secret = env.BETTER_AUTH_SECRET;
@@ -53,6 +58,7 @@ export function wireAppDeps(env: Env, options: WiringOptions = {}): AppDeps {
       googleClientIds: listEnv(env.GOOGLE_WEB_CLIENT_ID, env.GOOGLE_IOS_CLIENT_ID),
       sendEmailCode: emailCodeSender(env),
       photos,
+      trialImportSecret,
     });
   }
 
@@ -74,7 +80,7 @@ export function wireAppDeps(env: Env, options: WiringOptions = {}): AppDeps {
   // Set behind CloudFront, which sends it on every request; unset in local dev (ADR 0067).
   const originSecret = env.ORIGIN_SECRET || null;
 
-  return { db, auth, pro, ai, photos, importQueue, push, originSecret };
+  return { db, auth, pro, ai, photos, importQueue, push, originSecret, trialImportSecret };
 }
 
 /** The non-empty values among the given env vars. */

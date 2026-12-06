@@ -20,6 +20,8 @@ export const API_ENV_NAMES = [
   "EMAIL_FROM",
   "REVENUECAT_WEBHOOK_AUTH",
   "REVENUECAT_SECRET_API_KEY",
+  // HMAC key for used Trial Imports across account deletion (ADR 0068).
+  "TRIAL_IMPORT_HMAC_SECRET",
   "R2_ACCOUNT_ID",
   "R2_ACCESS_KEY_ID",
   "R2_SECRET_ACCESS_KEY",

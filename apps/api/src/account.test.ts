@@ -17,6 +17,8 @@ const SHARED_TABLES = [
   "recipe_translations",
   // AI spending per day and task, with no User in it, so the AI Budget survives deletion (ADR 0029).
   "ai_spend_days",
+  // Used Trial Imports under a hash of a sign-in, with no User in it (ADR 0068).
+  "used_trial_imports",
 ];
 
 type ForeignKey = { child: string; parent: string; column: string; cascade: boolean };

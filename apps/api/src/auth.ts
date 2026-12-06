@@ -7,6 +7,7 @@ import { and, eq, exists, or } from "drizzle-orm";
 import type { SendEmailCode } from "./email.js";
 import { deleteOwnHouseholds, ensureHousehold } from "./households.js";
 import type { PhotoStore } from "./photos.js";
+import { applyUsedTrialImports } from "./used-trial-imports.js";
 
 const DAY_SECONDS = 24 * 60 * 60;
 
@@ -24,6 +25,8 @@ export type AuthConfig = {
   sendEmailCode: SendEmailCode;
   /** Where Recipe photos are stored, so a discarded Guest's photos go with it (ADR 0030). */
   photos?: PhotoStore | null | undefined;
+  /** TRIAL_IMPORT_HMAC_SECRET: linking a sign-in applies its remembered Trial Imports (ADR 0068). */
+  trialImportSecret?: string | null | undefined;
   /** Tests only: replaces the providers' ID token signature check. */
   verifyIdToken?: ((token: string) => Promise<boolean>) | undefined;
 };
@@ -39,7 +42,12 @@ export type AuthConfig = {
  * switch to that User (`/sign-in/social`, `/sign-in/email-otp`), which discards the Guest.
  */
 export function createAuth(config: AuthConfig) {
-  const { db, secret, baseURL, sendEmailCode, photos = null } = config;
+  const { db, secret, baseURL, sendEmailCode, photos = null, trialImportSecret = null } = config;
+  /** A sign-in was linked: end the Guest, and apply the Trial Imports used under it before. */
+  const linked = async (userId: string) => {
+    await endGuestIfLinked(db, userId);
+    if (trialImportSecret) await applyUsedTrialImports(db, userId, trialImportSecret);
+  };
 
   // Bound after the instance exists: the email conflict check calls its own endpoints.
   const signInCode = {
@@ -128,14 +136,14 @@ export function createAuth(config: AuthConfig) {
         },
         update: {
           after: async (user) => {
-            await endGuestIfLinked(db, user.id);
+            await linked(user.id);
           },
         },
       },
       account: {
         create: {
           after: async (account) => {
-            await endGuestIfLinked(db, account.userId);
+            await linked(account.userId);
           },
         },
       },
