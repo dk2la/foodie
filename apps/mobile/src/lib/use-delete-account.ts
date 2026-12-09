@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import { api } from "./api";
 import { clearNotificationSettings } from "./notification-settings";
 import { forgetUser } from "./observability";
+import { forgetDeviceAnswers } from "./onboarding";
 import { session } from "./session";
 import { endLiveActivities } from "./timer-live-activity-follower";
 import { hideOngoingTimers } from "./timer-ongoing-notifier";
@@ -33,12 +34,14 @@ export function useDeleteAccount() {
 
 /**
  * Drops what the deleted User left on the device outside the query cache: Step Timers with their
- * Live Activity and ongoing notifications, scheduled reminders, and notification settings.
+ * Live Activity and ongoing notifications, scheduled reminders, notification settings, and
+ * onboarding answers kept without health consent.
  */
 async function forgetDeviceState() {
   timerStore.getState().clear();
   hideOngoingTimers();
   clearNotificationSettings();
+  forgetDeviceAnswers();
   await Promise.allSettled([
     endLiveActivities(),
     Notifications.cancelAllScheduledNotificationsAsync(),

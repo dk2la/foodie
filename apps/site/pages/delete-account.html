@@ -8,8 +8,29 @@
 
 <h2>If you no longer have the app</h2>
 <p>
-  Send us a deletion request from the email address of the account you linked (Sign in with Apple,
-  Google or email):
+  If you linked an email to your account, delete it here: enter that email, then the code we send
+  to it. Everything is deleted at once, the same as in the app.
+</p>
+<form id="delete-account" class="delete-account" data-api-url="{{apiUrl}}" hidden>
+  <div id="delete-step-email">
+    <label for="delete-email">Email of the account</label>
+    <input id="delete-email" type="email" autocomplete="email" required />
+    <button class="button" type="submit">Send the code</button>
+  </div>
+  <div id="delete-step-code" hidden>
+    <label for="delete-code">Code from the email</label>
+    <input id="delete-code" inputmode="numeric" autocomplete="one-time-code" required />
+    <button class="button" type="submit">Delete my account</button>
+  </div>
+  <p id="delete-status" role="status" aria-live="polite"></p>
+</form>
+<script src="/delete-account.js" defer></script>
+
+<h3>Signed in only with Apple or Google</h3>
+<p>
+  A code can only go to an email you linked yourself. If you used only Sign in with Apple or
+  Google, install the app again, sign in the same way and delete the account there, or send us a
+  deletion request from the email address of that Apple or Google account:
 </p>
 <p>
   <a
@@ -22,11 +43,8 @@
   Or write to <a href="mailto:{{contactEmail}}">{{contactEmail}}</a> with the subject "Account
   deletion request", saying which sign-in method you used. If you used Sign in with Apple with a
   hidden email, include the <code>privaterelay.appleid.com</code> address Apple created for you (in
-  iPhone Settings → your name → Sign in with Apple).
-</p>
-<p>
-  We check that the request comes from the account's owner, delete the account within 30 days and
-  confirm by email.
+  iPhone Settings → your name → Sign in with Apple). We check that the request comes from the
+  account's owner, delete the account within 30 days and confirm by email.
 </p>
 <p>
   If you only used the app as a Guest and never linked a sign-in method, your data is tied to a random
@@ -43,9 +61,9 @@
   <li>Settings and subscription status</li>
 </ul>
 <p>
-  Data is removed from our database immediately and from backups within [N] days. Crash reports and
-  analytics events, which carry only a random id, expire under those services' retention (at most [N]
-  days). Records we must keep by law, such as for tax, are kept only as long as required; payments are
+  Data is removed from our database immediately and from backups within 1 day. Crash reports and
+  analytics events, which carry only a random id, expire under those
+  services' retention settings. Records we must keep by law, such as for tax, are kept only as long as required; payments are
   handled by Apple or Google, not by us.
 </p>
 

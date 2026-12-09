@@ -9,6 +9,8 @@ import {
   nutritionistEventLine,
   nutritionistMessageInput,
   type Proposal,
+  replySafetyNote,
+  type SafetyNote,
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import * as Sentry from "@sentry/node";
@@ -209,6 +211,13 @@ export function conversationsRoutes(
             if (!replyText.trim() && !proposed.length) {
               throw new AiFailedError("The Nutritionist replied nothing");
             }
+            // The finished text is held to the safe limits by code (ADR 0006): it isn't held
+            // back while it streams, so a breach gets a note after it, saved with the reply.
+            const safetyNote = replySafetyNote(replyText, {
+              sex: context.health?.sex ?? null,
+              weightKg: context.health?.weightKg ?? null,
+            });
+            if (safetyNote) await send({ type: "safety_note", note: safetyNote });
             // A reply the app stopped is saved as far as it got: that is what the User saw.
             const message = await saveMessage(conn, {
               userId,
@@ -216,6 +225,7 @@ export function conversationsRoutes(
               role: "assistant",
               text: replyText,
               proposals: proposed,
+              safetyNote,
             });
             await send({ type: "done", message });
           } catch (error) {
@@ -361,12 +371,14 @@ async function saveMessage(
     role,
     text,
     proposals: proposed = [],
+    safetyNote = null,
   }: {
     userId: string;
     conversationId: string;
     role: "user" | "assistant";
     text: string;
     proposals?: Proposal[];
+    safetyNote?: SafetyNote | null;
   },
 ): Promise<ConversationMessage> {
   const at = new Date();
@@ -389,7 +401,7 @@ async function saveMessage(
     if (!owned) throw new Error("The Conversation belongs to another User");
     const [message] = await tx
       .insert(conversationMessages)
-      .values({ conversationId, role, text, createdAt: at })
+      .values({ conversationId, role, text, safetyNote, createdAt: at })
       .returning();
     if (!message) throw new Error("The message was not saved");
     if (proposed.length) {
@@ -428,6 +440,7 @@ function messageOf(
     role: row.role,
     text: row.text,
     proposals: proposed,
+    safetyNote: row.safetyNote ?? null,
     createdAt: row.createdAt.toISOString(),
   };
 }

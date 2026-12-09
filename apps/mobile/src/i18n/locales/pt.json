@@ -499,6 +499,11 @@
     "new": "Nova",
     "newTitle": "Nova conversa",
     "empty": "Ainda não há conversas. Pergunte ao nutricionista sobre alimentação, seu objetivo ou refeições.",
+    "safetyNote": {
+      "calories": "Este conselho está abaixo do limite seguro: pelo menos {{calories}} kcal por dia sem acompanhamento médico.",
+      "pace": "Este ritmo está acima do limite seguro: no máximo {{percent}}% do peso corporal por semana.",
+      "paceKg": "Este ritmo está acima do limite seguro: no máximo {{percent}}% do peso corporal ({{kg}} kg) por semana."
+    },
     "intro": "Pergunte sobre alimentação, seu objetivo, receitas ou ideias de refeições.",
     "offline": "O nutricionista precisa de conexão com a internet.",
     "loadFailed": "Não foi possível carregar as conversas.",

@@ -499,6 +499,11 @@
     "new": "Neu",
     "newTitle": "Neues Gespräch",
     "empty": "Noch keine Gespräche. Frag den Ernährungsberater zu Ernährung, deinem Ziel oder Mahlzeiten.",
+    "safetyNote": {
+      "calories": "Dieser Rat liegt unter der sicheren Grenze: mindestens {{calories}} kcal am Tag ohne ärztliche Aufsicht.",
+      "pace": "Dieses Tempo liegt über der sicheren Grenze: höchstens {{percent}} % des Körpergewichts pro Woche.",
+      "paceKg": "Dieses Tempo liegt über der sicheren Grenze: höchstens {{percent}} % des Körpergewichts ({{kg}} kg) pro Woche."
+    },
     "intro": "Frag zu Ernährung, deinem Ziel, Rezepten oder Ideen für Mahlzeiten.",
     "offline": "Der Ernährungsberater braucht eine Internetverbindung.",
     "loadFailed": "Gespräche konnten nicht geladen werden.",

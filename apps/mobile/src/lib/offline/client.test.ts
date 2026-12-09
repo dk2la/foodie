@@ -29,8 +29,12 @@ function memoryStorage(): KeyValueStorage {
 }
 
 /** What the app does on launch: a fresh client restored from storage. */
-async function launch(storage: KeyValueStorage, register: (client: QueryClient) => void) {
-  const { queryClient, persistOptions } = createOfflineClient(storage);
+async function launch(
+  storage: KeyValueStorage,
+  register: (client: QueryClient) => void,
+  { appVersion = "1.0.0" } = {},
+) {
+  const { queryClient, persistOptions } = createOfflineClient(storage, { appVersion });
   register(queryClient);
   await persistQueryClientRestore({ queryClient, ...persistOptions });
   queryClient.mount();
@@ -162,6 +166,59 @@ describe("offline client", () => {
 
     expect(sent).toHaveBeenCalledWith("buy dill", expect.anything());
     await vi.waitFor(() => expect(second.queryClient.isMutating()).toBe(0));
+  });
+});
+
+describe("offline client across an app update", () => {
+  it("keeps a mutation queued offline and replays it after the update", async () => {
+    const storage = memoryStorage();
+    onlineManager.setOnline(false);
+    const first = await launch(
+      storage,
+      (client) => registerOfflineMutation(client, SAVE_NOTE, { mutationFn: async () => "never" }),
+      { appVersion: "1.0.0" },
+    );
+    void new MutationObserver<string, Error, string>(first.queryClient, {
+      mutationKey: SAVE_NOTE,
+    }).mutate("buy dill");
+    await vi.waitFor(() => expect(first.queryClient.isMutating()).toBe(1));
+    await first.save();
+
+    const sent = vi.fn(async (note: string) => `saved ${note}`);
+    const second = await launch(
+      storage,
+      (client) => registerOfflineMutation(client, SAVE_NOTE, { mutationFn: sent }),
+      { appVersion: "1.0.1" },
+    );
+    onlineManager.setOnline(true);
+    await second.queryClient.resumePausedMutations();
+
+    expect(sent).toHaveBeenCalledWith("buy dill", expect.anything());
+    await vi.waitFor(() => expect(second.queryClient.isMutating()).toBe(0));
+  });
+
+  it("drops the cached data of the old version", async () => {
+    const storage = memoryStorage();
+    const first = await launch(storage, () => {}, { appVersion: "1.0.0" });
+    await first.queryClient.fetchQuery({ queryKey: ["recipe", 1], queryFn: () => "Borscht" });
+    await first.save();
+
+    const second = await launch(storage, () => {}, { appVersion: "1.0.1" });
+
+    expect(second.queryClient.getQueryData(["recipe", 1])).toBeUndefined();
+  });
+
+  it("keeps the cached data while the version stays the same", async () => {
+    const storage = memoryStorage();
+    const first = await launch(storage, () => {}, { appVersion: "1.0.1" });
+    await first.queryClient.fetchQuery({ queryKey: ["recipe", 1], queryFn: () => "Borscht" });
+    await first.save();
+    const second = await launch(storage, () => {}, { appVersion: "1.0.1" });
+    await second.save();
+
+    const third = await launch(storage, () => {}, { appVersion: "1.0.1" });
+
+    expect(third.queryClient.getQueryData(["recipe", 1])).toBe("Borscht");
   });
 });
 

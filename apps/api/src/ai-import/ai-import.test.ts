@@ -5,13 +5,18 @@ import {
   readProductSeed,
   schema,
 } from "@foodie/db";
-import { type AiImportAnswer, importDraftToRecipeInput } from "@foodie/shared";
+import {
+  type AiImportAnswer,
+  IMPORT_JOB_ATTEMPTS,
+  IMPORT_RETRY_WINDOW_SECONDS,
+  IMPORT_RUN_TIMEOUT_SECONDS,
+  importDraftToRecipeInput,
+} from "@foodie/shared";
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_MODELS, DEFAULT_QUOTAS } from "../ai.js";
 import { createTestApi, testDatabaseUrl } from "../test/harness.js";
 import { COST_PER_CALL } from "../test/mock-ai.js";
-import { IMPORT_JOB_TIMEOUT_MS } from "./ai-import.js";
 import { TRIAL_IMPORTS } from "./trial-imports.js";
 import { MAX_VIDEO_AUDIO_SECONDS } from "./video.js";
 
@@ -91,6 +96,20 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     expect(res.status).toBe(202);
     if (res.status !== 202) throw new Error("unreachable");
     return res.json();
+  }
+
+  function secondsAgo(seconds: number) {
+    return new Date(Date.now() - seconds * 1000);
+  }
+
+  /** Moves a job back in time, or marks runs as started, as SQS deliveries would have. */
+  function setJob(
+    id: string,
+    values: Partial<
+      Pick<typeof schema.importJobs.$inferInsert, "createdAt" | "startedAt" | "attempts">
+    >,
+  ) {
+    return api.db.update(schema.importJobs).set(values).where(eq(schema.importJobs.id, id));
   }
 
   async function job(client: Client, id: string) {
@@ -273,20 +292,56 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
       expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
     });
 
-    it("gives the Trial Import back once a lost job shows as failed", async () => {
+    it("gives the Trial Import back once a job older than the retry window shows as failed", async () => {
       const { client, userId } = await guest({ pro: false });
       const created = await started(client);
-      await api.db
-        .update(schema.importJobs)
-        .set({ createdAt: new Date(Date.now() - IMPORT_JOB_TIMEOUT_MS - 1000) })
-        .where(eq(schema.importJobs.id, created.id));
+      await setJob(created.id, { createdAt: secondsAgo(IMPORT_RETRY_WINDOW_SECONDS + 1) });
 
       expect(await job(client, created.id)).toMatchObject({ status: "failed", error: "failed" });
       expect(await job(client, created.id)).toMatchObject({ status: "failed" });
       expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
-      // The queued run finds the job failed and leaves it alone.
+      // The queued run finds the job failed: it is neither claimed nor run.
       await api.importQueue.runAll();
-      expect(await jobsOf(userId)).toMatchObject([{ status: "failed", draftId: null }]);
+      expect(await jobsOf(userId)).toMatchObject([
+        { status: "failed", draftId: null, attempts: 0, startedAt: null },
+      ]);
+      expect(api.ai.calls).toEqual([]);
+    });
+
+    it("gives the Trial Import back once every attempt is used and the last ran out of time", async () => {
+      const { client } = await guest({ pro: false });
+      const created = await started(client);
+
+      // The last attempt may still be running.
+      await setJob(created.id, {
+        attempts: IMPORT_JOB_ATTEMPTS,
+        startedAt: secondsAgo(IMPORT_RUN_TIMEOUT_SECONDS - 30),
+      });
+      expect(await job(client, created.id)).toMatchObject({ status: "processing" });
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS - 1);
+
+      await setJob(created.id, { startedAt: secondsAgo(IMPORT_RUN_TIMEOUT_SECONDS + 1) });
+      const list = (await (await client.imports.ai.jobs.$get()).json()).jobs;
+      expect(list).toMatchObject([{ id: created.id, status: "failed", error: "failed" }]);
+      expect(await job(client, created.id)).toMatchObject({ status: "failed" });
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS);
+    });
+
+    it("keeps a job with attempts left processing after a run ran out of time", async () => {
+      const { client } = await guest({ pro: false });
+      const created = await started(client);
+      await setJob(created.id, {
+        attempts: IMPORT_JOB_ATTEMPTS - 1,
+        startedAt: secondsAgo(IMPORT_RUN_TIMEOUT_SECONDS + 60),
+        createdAt: secondsAgo(2 * IMPORT_RUN_TIMEOUT_SECONDS),
+      });
+
+      expect(await job(client, created.id)).toMatchObject({ status: "processing" });
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS - 1);
+      // SQS delivers it again, and that run succeeds.
+      await api.importQueue.runAll();
+      expect(await job(client, created.id)).toMatchObject({ status: "ready" });
+      expect(await trialsLeft(client)).toBe(TRIAL_IMPORTS - 1);
     });
 
     it("never takes more than the Trial Imports left when starts race", async () => {
@@ -681,13 +736,10 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
     expect((await list(client)).map((j) => j.id)).not.toContain(failed.id);
   });
 
-  it("fails a job whose run comes too late instead of running it", async () => {
+  it("fails a job whose run comes after the retry window instead of running it", async () => {
     const { client } = await guest({ pro: true });
     const created = await started(client);
-    await api.db
-      .update(schema.importJobs)
-      .set({ createdAt: new Date(Date.now() - 10 * 60_000) })
-      .where(eq(schema.importJobs.id, created.id));
+    await setJob(created.id, { createdAt: secondsAgo(IMPORT_RETRY_WINDOW_SECONDS + 1) });
 
     await api.importQueue.runAll();
 
@@ -695,7 +747,76 @@ describe.skipIf(!testDatabaseUrl)("AI Import from pasted text (real Postgres, mo
       .select()
       .from(schema.importJobs)
       .where(eq(schema.importJobs.id, created.id));
-    expect(row).toMatchObject({ status: "failed", error: "failed", input: null });
+    expect(row).toMatchObject({ status: "failed", error: "failed", input: null, attempts: 0 });
     expect(api.ai.calls).toEqual([]);
+  });
+
+  it("records each run's attempt and start", async () => {
+    const { client } = await guest({ pro: true });
+    const created = await started(client);
+    const before = Date.now();
+
+    await api.importQueue.runAll();
+
+    const [row] = await api.db
+      .select()
+      .from(schema.importJobs)
+      .where(eq(schema.importJobs.id, created.id));
+    expect(row).toMatchObject({ status: "ready", attempts: 1 });
+    expect(row?.startedAt?.getTime()).toBeGreaterThanOrEqual(before - 1000);
+  });
+
+  it("keeps a job waiting in a backlog processing, then runs it while a run still fits the window", async () => {
+    const { client } = await guest({ pro: true });
+    const created = await started(client);
+    // Waited behind other jobs longer than one run may take, with room for one more run.
+    await setJob(created.id, {
+      createdAt: secondsAgo(IMPORT_RETRY_WINDOW_SECONDS - IMPORT_RUN_TIMEOUT_SECONDS - 60),
+    });
+
+    expect(await job(client, created.id)).toMatchObject({ status: "processing" });
+    await api.importQueue.runAll();
+    expect(await job(client, created.id)).toMatchObject({ status: "ready" });
+  });
+
+  it("doesn't start a run that could end after the app shows the job as failed", async () => {
+    const { client } = await guest({ pro: true });
+    const created = await started(client);
+    await setJob(created.id, { createdAt: secondsAgo(IMPORT_RETRY_WINDOW_SECONDS - 60) });
+
+    await api.importQueue.runAll();
+
+    expect(api.ai.calls).toEqual([]);
+    const [row] = await api.db
+      .select()
+      .from(schema.importJobs)
+      .where(eq(schema.importJobs.id, created.id));
+    expect(row).toMatchObject({ status: "processing", attempts: 0 });
+  });
+
+  it("tries a job again after a passing model error, and it can still succeed", async () => {
+    const { client } = await guest({ pro: true });
+    api.ai.failNext(1);
+    const created = await started(client);
+
+    await api.importQueue.runAll();
+
+    expect(await job(client, created.id)).toMatchObject({ status: "ready" });
+    const [row] = await api.db
+      .select()
+      .from(schema.importJobs)
+      .where(eq(schema.importJobs.id, created.id));
+    expect(row?.attempts).toBe(2);
+  });
+
+  it("fails a job for good once the model failed on every attempt", async () => {
+    const { client } = await guest({ pro: true });
+    api.ai.fail();
+    const created = await started(client);
+
+    await api.importQueue.runAll();
+
+    expect(await job(client, created.id)).toMatchObject({ status: "failed", error: "failed" });
+    expect(api.ai.calls).toHaveLength(IMPORT_JOB_ATTEMPTS);
   });
 });

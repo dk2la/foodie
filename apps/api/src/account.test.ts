@@ -17,6 +17,10 @@ const SHARED_TABLES = [
   "recipe_translations",
   // AI spending per day and task, with no User in it, so the AI Budget survives deletion (ADR 0029).
   "ai_spend_days",
+  // Used Trial Imports under a hash of a sign-in, with no User in it (ADR 0068).
+  "used_trial_imports",
+  // Hit counters under a hash of an email or IP address, pruned after a day (ADR 0069).
+  "rate_limits",
 ];
 
 type ForeignKey = { child: string; parent: string; column: string; cascade: boolean };
@@ -69,6 +73,33 @@ describe.skipIf(!testDatabaseUrl)("Account deletion (real Postgres)", () => {
     await api.clientFor(await api.signInAsGuest()).me.$delete();
 
     expect(await me(other)).toEqual(before);
+  });
+
+  it("deletes the User's RevenueCat subscriber", async () => {
+    const token = await api.signInAsGuest();
+    const { user } = await me(token);
+    api.revenueCatSubscribers.set(user.id, null);
+
+    expect((await api.clientFor(token).me.$delete()).status).toBe(200);
+
+    expect(api.revenueCatSubscribers.has(user.id)).toBe(false);
+    expect(api.revenueCat.deleted).toContain(user.id);
+  });
+
+  it("keeps the account when RevenueCat can't be reached, so deletion can be retried", async () => {
+    const token = await api.signInAsGuest();
+    const before = await me(token);
+    api.revenueCat.failWith = new Error("RevenueCat is down");
+    try {
+      expect((await api.clientFor(token).me.$delete()).status).toBe(500);
+      expect(await me(token)).toEqual(before);
+    } finally {
+      api.revenueCat.failWith = null;
+    }
+
+    expect((await api.clientFor(token).me.$delete()).status).toBe(200);
+    expect(await api.userExists(before.user.id)).toBe(false);
+    expect(api.revenueCat.deleted).toContain(before.user.id);
   });
 
   it("requires a session", async () => {

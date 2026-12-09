@@ -1,7 +1,16 @@
-import { type NutritionistEvent, nutritionistEventLine, type Proposal } from "@foodie/shared";
+import {
+  type NutritionistEvent,
+  nutritionistEventLine,
+  type Proposal,
+  type SafetyNote,
+} from "@foodie/shared";
 import { describe, expect, it } from "vitest";
 import { AiRefusedError } from "./ai-errors";
-import { NutritionistReplyError, sendNutritionistMessage } from "./nutritionist-chat";
+import {
+  NutritionistReplyError,
+  safetyNoteTexts,
+  sendNutritionistMessage,
+} from "./nutritionist-chat";
 
 const API = "https://api.example.com";
 const ID = "8a4b1c0e-0000-4000-8000-000000000001";
@@ -10,6 +19,7 @@ const message = {
   role: "assistant" as const,
   text: "Eat more beans.",
   proposals: [],
+  safetyNote: null,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
@@ -31,6 +41,7 @@ function send(res: Response) {
   const requests: { url: string; init?: RequestInit }[] = [];
   const deltas: string[] = [];
   const proposals: Proposal[] = [];
+  const notes: SafetyNote[] = [];
   const result = sendNutritionistMessage({
     fetch: async (input, init) => {
       requests.push({ url: String(input), init });
@@ -42,8 +53,9 @@ function send(res: Response) {
     today: "2026-12-02",
     onDelta: (soFar) => deltas.push(soFar),
     onProposal: (proposal) => proposals.push(proposal),
+    onSafetyNote: (note) => notes.push(note),
   });
-  return { result, requests, deltas, proposals };
+  return { result, requests, deltas, proposals, notes };
 }
 
 describe("sendNutritionistMessage", () => {
@@ -103,6 +115,20 @@ describe("sendNutritionistMessage", () => {
     expect(proposals).toEqual([proposal]);
   });
 
+  it("reports a safety note on the finished text before the saved reply", async () => {
+    const note: SafetyNote = { limits: [{ limit: "min_calories", calories: 1200 }] };
+    const { result, notes } = send(
+      streamed([
+        { type: "delta", text: "Eat 900 kcal a day." },
+        { type: "safety_note", note },
+        { type: "done", message: { ...message, safetyNote: note } },
+      ]),
+    );
+
+    expect((await result).safetyNote).toEqual(note);
+    expect(notes).toEqual([note]);
+  });
+
   it("fails when the reply breaks off", async () => {
     const { result, deltas } = send(streamed([{ type: "delta", text: "Eat " }, { type: "error" }]));
 
@@ -126,5 +152,27 @@ describe("sendNutritionistMessage", () => {
 
     const other = send(new Response("{}", { status: 500 }));
     await expect(other.result).rejects.toBeInstanceOf(NutritionistReplyError);
+  });
+});
+
+describe("safetyNoteTexts", () => {
+  it("names each broken safe limit with the limit itself", () => {
+    expect(
+      safetyNoteTexts({
+        limits: [
+          { limit: "min_calories", calories: 1200 },
+          { limit: "max_pace", percentPerWeek: 1, kgPerWeek: 0.7 },
+        ],
+      }),
+    ).toEqual([
+      { key: "nutritionist.safetyNote.calories", values: { calories: 1200 } },
+      { key: "nutritionist.safetyNote.paceKg", values: { percent: 1, kg: 0.7 } },
+    ]);
+  });
+
+  it("gives the pace in percent alone when the weight is unknown", () => {
+    expect(
+      safetyNoteTexts({ limits: [{ limit: "max_pace", percentPerWeek: 1, kgPerWeek: null }] }),
+    ).toEqual([{ key: "nutritionist.safetyNote.pace", values: { percent: 1 } }]);
   });
 });

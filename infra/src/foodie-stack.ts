@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import * as path from "node:path";
+import {
+  IMPORT_JOB_ATTEMPTS,
+  IMPORT_RUN_TIMEOUT_SECONDS,
+  IMPORT_VISIBILITY_TIMEOUT_SECONDS,
+} from "@foodie/shared";
 import { CfnOutput, Duration, RemovalPolicy, Size, Stack } from "aws-cdk-lib";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
@@ -48,16 +53,17 @@ export class FoodieStack extends Stack {
 
     // AI Import jobs (#169). A message is one job id; the visibility timeout is above the
     // worker's 5-minute timeout, and a job that fails 3 deliveries goes to the dead-letter queue.
+    // The API's retry window comes from the same constants (ADR 0067 §3).
     const deadLetterQueue = new sqs.Queue(this, "ImportDeadLetterQueue", {
       retentionPeriod: Duration.days(14),
       encryption: sqs.QueueEncryption.SQS_MANAGED,
       enforceSSL: true,
     });
     const importQueue = new sqs.Queue(this, "ImportQueue", {
-      visibilityTimeout: Duration.minutes(6),
+      visibilityTimeout: Duration.seconds(IMPORT_VISIBILITY_TIMEOUT_SECONDS),
       encryption: sqs.QueueEncryption.SQS_MANAGED,
       enforceSSL: true,
-      deadLetterQueue: { queue: deadLetterQueue, maxReceiveCount: 3 },
+      deadLetterQueue: { queue: deadLetterQueue, maxReceiveCount: IMPORT_JOB_ATTEMPTS },
     });
 
     // The API (#164): one request per instance, so one database connection (dbMax 1).
@@ -128,7 +134,7 @@ export class FoodieStack extends Stack {
         }),
       architecture: lambda.Architecture.X86_64,
       memorySize: 2048,
-      timeout: Duration.minutes(5),
+      timeout: Duration.seconds(IMPORT_RUN_TIMEOUT_SECONDS),
       // A 50 MB download plus its conversion, in /tmp.
       ephemeralStorageSize: Size.mebibytes(1024),
       logGroup: monthLogGroup(this, "WorkerLogs"),

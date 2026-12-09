@@ -2,6 +2,7 @@ import type { Db } from "@foodie/db";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { deleteAccount } from "./account.js";
+import { accountDeletionRoutes } from "./account-deletion.js";
 import { type AiConfig, createAiGateway } from "./ai.js";
 import { importJobRunner } from "./ai-import/ai-import.js";
 import type { ImportQueueFactory } from "./ai-import/import-queue.js";
@@ -50,6 +51,8 @@ export interface AppDeps {
   pro?: ProConfig;
   /** Where Recipe photos are stored; null or absent turns photo uploads off (503). */
   photos?: PhotoStore | null;
+  /** TRIAL_IMPORT_HMAC_SECRET: used Trial Imports outlive account deletion (ADR 0068); null: off. */
+  trialImportSecret?: string | null;
   /** Models per AI task; null (the default) without OPENROUTER_API_KEY: AI routes answer 503. */
   ai?: AiConfig | null;
   /** Fetches pages for Site Import; tests serve saved HTML instead of the network. */
@@ -76,6 +79,7 @@ const PRO_DEFAULTS: ProConfig = {
   webhookAuth: null,
   freeFeatures: new Set(),
   subscriberLookup: null,
+  deleteSubscriber: null,
 };
 
 export function createApp({
@@ -84,6 +88,7 @@ export function createApp({
   pro = PRO_DEFAULTS,
   ai = null,
   photos = null,
+  trialImportSecret = null,
   fetchPage = createPageFetcher(),
   importQueue = null,
   fetchVideo = noVideoFetcher,
@@ -121,8 +126,16 @@ export function createApp({
         : [false, null, 0];
       return c.json(
         {
-          // trialImportsLeft: AI Imports left without Pro (shown to free users).
-          user: { id: userId, isGuest, isPro, language, trialImportsLeft: trialImports },
+          user: {
+            id: userId,
+            isGuest,
+            isPro,
+            // FREE_FEATURES: open to everyone right now; the app's Pro gate lets them through.
+            freeFeatures: [...pro.freeFeatures],
+            language,
+            // AI Imports left without Pro (shown to free users).
+            trialImportsLeft: trialImports,
+          },
           household: { id: householdId },
         },
         200,
@@ -131,7 +144,12 @@ export function createApp({
     .delete("/me", authed, async (c) => {
       // Account deletion: the User, their Household and all their data. The app confirms first.
       // `authed` answers 503 without a database, so `db` is set here.
-      if (db) await deleteAccount(db, c.var.caller.userId, photos);
+      if (db)
+        await deleteAccount(db, c.var.caller.userId, {
+          photos,
+          deleteSubscriber: pro.deleteSubscriber,
+          trialImportSecret,
+        });
       return c.json({ deleted: true as const }, 200);
     })
     .post("/me/pro/refresh", authed, async (c) => {
@@ -160,7 +178,7 @@ export function createApp({
     .route("/push-tokens", pushTokenRoutes(db, authed))
     .route("/notification-settings", notificationSettingsRoutes(db, authed))
     .route("/webhooks", revenueCatWebhook(db, pro))
-    .route("/products", productsRoutes(db))
+    .route("/products", productsRoutes(db, authed))
     .route(
       "/recipes",
       recipesRoutes(
@@ -181,6 +199,14 @@ export function createApp({
     .route("/catalog", catalogRoutes(db, authed, photos))
     .route("/favorites", favoritesRoutes(db, authed, photos))
     .route("/links/catalog", catalogLinkRoutes(db))
+    .route(
+      "/account-deletion",
+      accountDeletionRoutes(db, auth, {
+        photos,
+        deleteSubscriber: pro.deleteSubscriber,
+        trialImportSecret,
+      }),
+    )
     .route("/health-profile", healthProfileRoutes(db, authed))
     .route("/meal-plan", mealPlanRoutes(db, authed))
     .route("/meal-slots", mealSlotRoutes(db, authed))

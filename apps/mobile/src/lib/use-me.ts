@@ -23,11 +23,13 @@ export function useIsPro(): boolean {
   return serverSaysPro || storeSaysPro;
 }
 
-/** AI Imports left without Pro; null for Pro or before the User has loaded. */
+/** AI Imports left without Pro; null for Pro, while AI Import is free, or before the User has loaded. */
 export function useTrialImportsLeft(): number | null {
   const me = useMe().data;
   const isPro = useIsPro();
-  return me && !isPro ? me.user.trialImportsLeft : null;
+  return me && !isPro && !me.user.freeFeatures.includes("ai-import")
+    ? me.user.trialImportsLeft
+    : null;
 }
 
 /**

@@ -186,13 +186,23 @@ type AddResult =
 
 /**
  * Adds a Planned Meal at the end of its Meal Slot on its date. Adding the same `id` again
- * (an offline add replayed) returns the stored one unchanged.
+ * (an offline add replayed) returns the stored one unchanged. The add and the Shopping List
+ * rebuild succeed or fail together (ADR 0065).
  */
-export async function addPlannedMeal(
+export function addPlannedMeal(
   db: Db,
   householdId: string,
   input: ValidPlannedMealInput,
   language: Language = "en",
+): Promise<AddResult> {
+  return db.transaction((tx) => addPlannedMealIn(tx, householdId, input, language));
+}
+
+async function addPlannedMealIn(
+  db: Tx,
+  householdId: string,
+  input: ValidPlannedMealInput,
+  language: Language,
 ): Promise<AddResult> {
   const existing = await findPlannedMeal(db, householdId, input.id, language);
   if (existing) return existing;
@@ -251,14 +261,25 @@ type ChangeResult =
  * Applies an edit made on the device at `changedAt`, unless the Planned Meal already has a later
  * one (last-write-wins per row, ADR 0015, ADR 0044); either way it answers with the stored Planned
  * Meal. A move to another date or Meal Slot puts it at the end there. A `changedAt` in the future
- * (wrong device clock) counts as now.
+ * (wrong device clock) counts as now. The change and the Shopping List rebuild succeed or fail
+ * together (ADR 0065); an edit a later one beat changes nothing, so it doesn't rebuild.
  */
-export async function changePlannedMeal(
+export function changePlannedMeal(
   db: Db,
   householdId: string,
   id: string,
   change: ValidPlannedMealChange,
   language: Language = "en",
+): Promise<ChangeResult> {
+  return db.transaction((tx) => changePlannedMealIn(tx, householdId, id, change, language));
+}
+
+async function changePlannedMealIn(
+  db: Tx,
+  householdId: string,
+  id: string,
+  change: ValidPlannedMealChange,
+  language: Language,
 ): Promise<ChangeResult> {
   const [current] = await db
     .select({ date: plannedMeals.date, mealSlotId: plannedMeals.mealSlotId })
@@ -292,7 +313,7 @@ export async function changePlannedMeal(
   }
 
   const at = new Date(Math.min(new Date(change.changedAt).getTime(), Date.now()));
-  await db
+  const changed = await db
     .update(plannedMeals)
     .set({
       servings: change.servings,
@@ -308,8 +329,10 @@ export async function changePlannedMeal(
         eq(plannedMeals.householdId, householdId),
         or(isNull(plannedMeals.changedAt), lt(plannedMeals.changedAt, at)),
       ),
-    );
-  await rebuildShoppingListIfAffected(db, householdId, [current.date, date]);
+    )
+    .returning({ id: plannedMeals.id });
+  // A later edit won: nothing changed, so the Shopping List needs no rebuild.
+  if (changed.length) await rebuildShoppingListIfAffected(db, householdId, [current.date, date]);
 
   const [plannedMeal] = await selectPlannedMeals(db, eq(plannedMeals.id, id), language);
   // Removed meanwhile.
@@ -317,22 +340,27 @@ export async function changePlannedMeal(
   return { status: "changed", plannedMeal };
 }
 
-/** Removes the Household's Planned Meal; nothing happens if there is none with this id. */
-export async function removePlannedMeal(db: Db, householdId: string, id: string): Promise<void> {
-  const removed = await db
-    .delete(plannedMeals)
-    .where(and(eq(plannedMeals.id, id), eq(plannedMeals.householdId, householdId)))
-    .returning({ date: plannedMeals.date });
-  await rebuildShoppingListIfAffected(
-    db,
-    householdId,
-    removed.map((meal) => meal.date),
-  );
+/**
+ * Removes the Household's Planned Meal; nothing happens if there is none with this id. The remove
+ * and the Shopping List rebuild succeed or fail together (ADR 0065).
+ */
+export function removePlannedMeal(db: Db, householdId: string, id: string): Promise<void> {
+  return db.transaction(async (tx) => {
+    const removed = await tx
+      .delete(plannedMeals)
+      .where(and(eq(plannedMeals.id, id), eq(plannedMeals.householdId, householdId)))
+      .returning({ date: plannedMeals.date });
+    await rebuildShoppingListIfAffected(
+      tx,
+      householdId,
+      removed.map((meal) => meal.date),
+    );
+  });
 }
 
 /** The Planned Meal with this id: the Household's ("exists"), another's ("id taken"), or null. */
 async function findPlannedMeal(
-  db: Db,
+  db: Tx,
   householdId: string,
   id: string,
   language: Language,

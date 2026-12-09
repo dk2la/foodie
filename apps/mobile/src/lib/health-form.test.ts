@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  asksForConsentAgain,
   EMPTY_FORM,
   formFromProfile,
   inputFromForm,
@@ -100,5 +101,18 @@ describe("mergeAnswers", () => {
       ...stored,
       weightKg: "70",
     });
+  });
+});
+
+describe("asksForConsentAgain", () => {
+  it.each([
+    [{ status: 403, code: "consent_outdated" }, true],
+    [{ status: 403, code: "consent_required" }, true],
+    [{ status: 400, code: "invalid_input" }, false],
+    [{ status: 500 }, false],
+    [new Error("network"), false],
+    [null, false],
+  ])("%j -> %s", (error, expected) => {
+    expect(asksForConsentAgain(error)).toBe(expected);
   });
 });

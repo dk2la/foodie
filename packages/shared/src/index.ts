@@ -13,7 +13,9 @@ export {
   dailyTargets,
   type RedFlag,
   redFlags,
+  SAFE_MAX_WEEKLY_CHANGE_PERCENT,
   type SafeLimit,
+  safeMaximumWeeklyChangeKg,
   safeMinimumCalories,
 } from "./daily-targets.js";
 export {
@@ -55,6 +57,13 @@ export {
   type VideoPlatform,
   videoPlatformOf,
 } from "./import-draft.js";
+export {
+  IMPORT_BACKLOG_MARGIN_SECONDS,
+  IMPORT_JOB_ATTEMPTS,
+  IMPORT_RETRY_WINDOW_SECONDS,
+  IMPORT_RUN_TIMEOUT_SECONDS,
+  IMPORT_VISIBILITY_TIMEOUT_SECONDS,
+} from "./import-retries.js";
 export { type ParsedIngredientLine, parseIngredientLine } from "./ingredient-line.js";
 export { isLanguage, LANGUAGES, type Language } from "./languages.js";
 export {
@@ -190,6 +199,7 @@ export {
   recipeFiltersQuerySchema,
   withHealthProfile,
 } from "./recipe-filters.js";
+export { replySafetyNote, type SafetyNote, type SafetyNoteLimit } from "./reply-safety.js";
 export { scaleIngredients, scaleQuantity } from "./servings.js";
 export {
   buildShoppingList,

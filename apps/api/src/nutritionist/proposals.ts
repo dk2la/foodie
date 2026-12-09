@@ -173,18 +173,14 @@ type Target = { userId: string; householdId: string; conversationId: string; pro
 
 /**
  * Confirms a pending Proposal of the User's Conversation and applies it for their Household, in
- * one transaction: it is applied once, even when confirmed twice at the same time.
+ * one transaction: it is applied once, even when confirmed twice at the same time. It is held to
+ * the Health Profile as it is then, read in the transaction once the Proposal is claimed (ADR 0064).
  */
 export async function confirmProposal(
   db: Db,
   target: Target,
   mode: MealPlanApplyMode = "add",
 ): Promise<DecideResult> {
-  const scope = {
-    householdId: target.householdId,
-    safety: await loadSafety(db, target.userId),
-    mode,
-  };
   try {
     return await db.transaction(async (tx) => {
       const [row] = await tx
@@ -193,6 +189,11 @@ export async function confirmProposal(
         .where(pendingOf(tx, target))
         .returning();
       if (!row) return undecidable(tx, target);
+      const scope = {
+        householdId: target.householdId,
+        safety: await loadSafety(tx, target.userId),
+        mode,
+      };
       const applied = await applyProposal(tx, scope, proposalOf(row));
       await tx
         .update(proposals)

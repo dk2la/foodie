@@ -74,9 +74,11 @@ describe.skipIf(!testDatabaseUrl)("Conversations (real Postgres, mock model)", (
         role: "assistant",
         text: "You said: How much protein do I need?",
         proposals: [],
+        safetyNote: null,
         createdAt: expect.any(String),
       },
     });
+    expect(events.some((e) => e.type === "safety_note")).toBe(false);
 
     const list = await (await client.conversations.$get()).json();
     expect(list.conversations).toEqual([
@@ -270,6 +272,70 @@ describe.skipIf(!testDatabaseUrl)("Conversations (real Postgres, mock model)", (
       const { token } = await withHealthProfile(profile({ age: 16 }));
 
       expect(await systemPromptFor(token)).toContain("Red Flags: age under 18");
+    });
+
+    describe("safety note on the reply's text", () => {
+      const UNSAFE = "Eat 1000 kcal a day and you can lose 1.5 kg a week.";
+
+      it("notes a daily intake under the floor and a pace over 1% a week, and keeps the note", async () => {
+        // Female, 70 kg: at least 1200 kcal a day, at most 0.7 kg a week.
+        const { token, client } = await withHealthProfile(profile());
+        api.ai.replyWith(() => UNSAFE);
+        const id = randomUUID();
+
+        const events = await eventsOf(await send(token, id, "How fast can I lose weight?"));
+
+        const note = {
+          limits: [
+            { limit: "min_calories", calories: 1200 },
+            { limit: "max_pace", percentPerWeek: 1, kgPerWeek: 0.7 },
+          ],
+        };
+        // The text streams as the model wrote it; the note comes once it is finished.
+        const deltas = events.filter((e) => e.type === "delta");
+        expect(deltas.map((e) => e.text).join("")).toBe(UNSAFE);
+        expect(events.slice(-2)).toEqual([
+          { type: "safety_note", note },
+          {
+            type: "done",
+            message: expect.objectContaining({ role: "assistant", text: UNSAFE, safetyNote: note }),
+          },
+        ]);
+
+        const opened = await client.conversations[":id"].$get({ param: { id } });
+        const conversation = await opened.json();
+        if (!("messages" in conversation)) throw new Error("unreachable");
+        expect(conversation.messages.map((m) => [m.role, m.safetyNote])).toEqual([
+          ["user", null],
+          ["assistant", note],
+        ]);
+      });
+
+      it("holds with a Red Flag and without a Health Profile, at the higher floor", async () => {
+        const flagged = await withHealthProfile(profile({ redFlags: ["diabetes"] }));
+        api.ai.replyWith(() => "Keep it to 1000 kcal per day.");
+        expect(await eventsOf(await send(flagged.token, randomUUID(), "How much?"))).toContainEqual(
+          { type: "safety_note", note: { limits: [{ limit: "min_calories", calories: 1200 }] } },
+        );
+
+        // Sex unknown: 1400 kcal is under the higher floor.
+        const { token } = await guest({ pro: true });
+        api.ai.replyWith(() => "Keep it to 1400 kcal per day.");
+        expect(await eventsOf(await send(token, randomUUID(), "How much?"))).toContainEqual({
+          type: "safety_note",
+          note: { limits: [{ limit: "min_calories", calories: 1500 }] },
+        });
+      });
+
+      it("leaves a safe reply unchanged", async () => {
+        const { token } = await withHealthProfile(profile());
+        api.ai.replyWith(() => "Aim for about 1650 kcal a day and 0.5 kg a week.");
+
+        const events = await eventsOf(await send(token, randomUUID(), "Plan?"));
+
+        expect(events.some((e) => e.type === "safety_note")).toBe(false);
+        expect(events.at(-1)).toMatchObject({ type: "done", message: { safetyNote: null } });
+      });
     });
 
     it("answers 400 for a date that is not YYYY-MM-DD", async () => {

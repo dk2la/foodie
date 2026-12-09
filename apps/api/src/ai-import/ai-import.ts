@@ -2,6 +2,9 @@ import { type Db, schema } from "@foodie/db";
 import {
   type AiImportAnswer,
   aiImportAnswerSchema,
+  IMPORT_JOB_ATTEMPTS,
+  IMPORT_RETRY_WINDOW_SECONDS,
+  IMPORT_RUN_TIMEOUT_SECONDS,
   type ImportDraftContent,
   type ImportJob,
   type ImportJobError,
@@ -12,7 +15,7 @@ import {
 } from "@foodie/shared";
 import { zValidator } from "@hono/zod-validator";
 import * as Sentry from "@sentry/node";
-import { and, desc, eq, gt, isNotNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, lt, ne, or, sql } from "drizzle-orm";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { AiBudgetError, AiFailedError, type AiGateway, AiQuotaError } from "../ai.js";
@@ -48,9 +51,6 @@ const { importDrafts, importJobs } = schema;
 
 /** The longest text accepted, in characters: a long recipe post with room to spare. */
 export const MAX_IMPORT_TEXT = 20_000;
-
-/** A job still `processing` after this long is shown as failed: its run was lost. */
-export const IMPORT_JOB_TIMEOUT_MS = 5 * 60_000;
 
 /** How long finished jobs stay in the list of imports (ready ones only while their draft waits). */
 export const IMPORT_JOB_LIST_DAYS = 7;
@@ -195,9 +195,18 @@ export function aiImportRoutes(db: Db | null, { requireAccess, ai, queue }: AiIm
 
 type JobRow = typeof importJobs.$inferSelect;
 
-function isLost(row: JobRow) {
+/**
+ * Whether a `processing` job will never finish (ADR 0067 §3): its last attempt started longer
+ * ago than a run may take, or it was created before the whole retry window. A lost job shows as
+ * failed and is never run.
+ */
+function isLost(row: JobRow, now = Date.now()) {
+  if (row.status !== "processing") return false;
+  if (now - row.createdAt.getTime() > IMPORT_RETRY_WINDOW_SECONDS * 1000) return true;
   return (
-    row.status === "processing" && Date.now() - row.createdAt.getTime() > IMPORT_JOB_TIMEOUT_MS
+    row.attempts >= IMPORT_JOB_ATTEMPTS &&
+    row.startedAt !== null &&
+    now - row.startedAt.getTime() > IMPORT_RUN_TIMEOUT_SECONDS * 1000
   );
 }
 
@@ -229,22 +238,24 @@ export type ImportJobRunnerDeps = {
 type RunOutcome = { status: "ready"; draftId: string; title: string } | { status: "failed" } | null;
 
 /**
- * Runs import jobs: what the queue calls (in the worker, or in-process in dev and tests). A
- * job that is not `processing` is left alone, so a repeated delivery does nothing. Throws only
- * when the database fails, so the queue retries. The User gets a push once their job is ready
- * or failed.
+ * Runs import jobs: what the queue calls (in the worker, or in-process in dev and tests). Each
+ * run first claims the job (ADR 0067 §3): one update counts the attempt and notes its start,
+ * only while the job is `processing`, has attempts left and is inside the retry window. A job
+ * that is finished, failed by the app or lost is not run, so no AI money goes to a result
+ * nobody sees. Throws when the database fails, or the model failed with attempts left, so the
+ * queue delivers the job again. The User gets a push
+ * once their job is ready or failed.
  */
 export function importJobRunner(
   db: Db,
   { ai, fetchVideo, fetchAudio, notify = noNotify }: ImportJobRunnerDeps,
 ): ImportJobRunner {
   return async (jobId) => {
-    const [job] = await db
-      .select()
-      .from(importJobs)
-      .where(and(eq(importJobs.id, jobId), eq(importJobs.status, "processing")));
+    const claimed = await claim(jobId);
+    // Not claimed: a job the app shows as failed is failed for good (its Trial Import back).
+    const job = claimed ?? (await lostJob(jobId));
     if (!job) return;
-    const outcome = await runJob(job);
+    const outcome = claimed ? await runJob(claimed) : await fail(db, job.id, "failed");
     if (!outcome) return;
     const language = job.language as Language;
     await notify(
@@ -255,10 +266,39 @@ export function importJobRunner(
     );
   };
 
+  /** Starts an attempt at the job: the job, or null when it must not run. */
+  async function claim(jobId: string): Promise<JobRow | null> {
+    const now = new Date();
+    const [job] = await db
+      .update(importJobs)
+      .set({ attempts: sql`${importJobs.attempts} + 1`, startedAt: now })
+      .where(
+        and(
+          eq(importJobs.id, jobId),
+          eq(importJobs.status, "processing"),
+          lt(importJobs.attempts, IMPORT_JOB_ATTEMPTS),
+          // Only while a whole run still ends inside the retry window: a run the app would
+          // already show as failed must not spend AI money.
+          gt(
+            importJobs.createdAt,
+            new Date(
+              now.getTime() - (IMPORT_RETRY_WINDOW_SECONDS - IMPORT_RUN_TIMEOUT_SECONDS) * 1000,
+            ),
+          ),
+        ),
+      )
+      .returning();
+    return job ?? null;
+  }
+
+  /** The job, when it is `processing` but lost (the app shows it as failed); else null. */
+  async function lostJob(jobId: string): Promise<JobRow | null> {
+    const [job] = await db.select().from(importJobs).where(eq(importJobs.id, jobId));
+    return job && isLost(job) ? job : null;
+  }
+
   async function runJob(job: JobRow): Promise<RunOutcome> {
     const jobId = job.id;
-    // The app already shows it as failed; a late run must not surprise the User.
-    if (isLost(job)) return fail(db, jobId, "failed");
     const language = job.language as Language;
 
     let text: string;
@@ -304,9 +344,10 @@ export function importJobRunner(
       text = job.input ?? "";
     }
 
+    if (!ai || text === "")
+      return fail(db, jobId, aiFailure(jobId, new AiFailedError("AI Import cannot run")));
     let answer: AiImportAnswer;
     try {
-      if (!ai || text === "") throw new AiFailedError("AI Import cannot run");
       answer = await ai.generateObject({
         userId: job.userId,
         task: audio ? "ai-import-audio" : "ai-import",
@@ -316,6 +357,9 @@ export function importJobRunner(
         audio,
       });
     } catch (error) {
+      // A passing model error: throwing makes SQS deliver the job again while attempts are left
+      // (ADR 0067 §3); the last attempt fails it.
+      if (error instanceof AiFailedError && job.attempts < IMPORT_JOB_ATTEMPTS) throw error;
       return fail(db, jobId, aiFailure(jobId, error));
     }
     if (!answer.recipe) return fail(db, jobId, "no_recipe");

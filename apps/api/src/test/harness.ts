@@ -11,7 +11,7 @@ import {
 } from "../ai-import/video.js";
 import { createApp } from "../app.js";
 import { createAuth } from "../auth.js";
-import type { ProConfig } from "../pro.js";
+import type { Feature, ProConfig } from "../pro.js";
 import type { PushMessage, PushSender } from "../push.js";
 import type { RevenueCatEvent } from "../revenuecat.js";
 import { PageFetchError, type PageFetcher } from "../site-import/fetch-page.js";
@@ -28,12 +28,16 @@ export const testDatabaseUrl = inject("databaseUrl");
  * The API in-process over the test Postgres, with its typed client.
  * Call once per test file at module level, inside `describe.skipIf(!testDatabaseUrl)`.
  */
+/** The HMAC secret for used Trial Imports in tests (ADR 0068). */
+const TEST_TRIAL_IMPORT_SECRET = "test-trial-import-secret";
+
 export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = {}) {
   // Skipped suites are still collected; the connection is lazy, so a placeholder URL is never used.
   const db = createDb(testDatabaseUrl ?? "postgres://skipped@localhost/skipped", { max: 2 });
   afterAll(() => db.close());
 
   const sentCodes = new Map<string, string>();
+  const photos = memoryPhotoStore();
   const auth = createAuth({
     db,
     secret: "test-secret-not-used-anywhere-else-0123456789",
@@ -45,18 +49,28 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     sendEmailCode: async (email, code) => {
       sentCodes.set(email, code);
     },
+    photos: withPhotos ? photos : null,
+    trialImportSecret: TEST_TRIAL_IMPORT_SECRET,
   });
   /** What the fake RevenueCat REST API knows: User id → when `pro` ends (null: never). */
   const revenueCatSubscribers = new Map<string, Date | null>();
+  /** FREE_FEATURES as the server sees it; tests add and remove features to open and close them. */
+  const freeFeatures = new Set<Feature>();
+  /** The fake RevenueCat's deletions; `failWith` makes the next ones throw, as when it is down. */
+  const revenueCat = { deleted: [] as string[], failWith: null as Error | null };
   const pro: ProConfig = {
     webhookAuth: TEST_WEBHOOK_AUTH,
-    freeFeatures: new Set(),
+    freeFeatures,
     subscriberLookup: async (userId) =>
       revenueCatSubscribers.has(userId)
         ? { expiresAt: revenueCatSubscribers.get(userId) ?? null }
         : null,
+    deleteSubscriber: async (userId) => {
+      if (revenueCat.failWith) throw revenueCat.failWith;
+      revenueCatSubscribers.delete(userId);
+      revenueCat.deleted.push(userId);
+    },
   };
-  const photos = memoryPhotoStore();
   /** Pages Site Import can "fetch": URL → saved HTML. Any other URL fails as unreachable. */
   const pages = new Map<string, string>();
   const fetchPage: PageFetcher = async (url) => {
@@ -94,6 +108,7 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     ai: ai.config,
     fetchPage,
     photos: withPhotos ? photos : null,
+    trialImportSecret: TEST_TRIAL_IMPORT_SECRET,
     importQueue: importQueue.factory,
     fetchVideo: async (url) => {
       const video = videos.get(url);
@@ -181,6 +196,8 @@ export function createTestApi({ withPhotos = true }: { withPhotos?: boolean } = 
     userExists,
     householdExists,
     revenueCatSubscribers,
+    revenueCat,
+    freeFeatures,
     /** The in-memory photo store (unused by the app when `withPhotos` is false). */
     photos,
     pages,

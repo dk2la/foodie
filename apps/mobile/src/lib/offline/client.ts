@@ -21,9 +21,10 @@ export const OFFLINE_DATA_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * A QueryClient whose cache and paused mutations persist to `storage`.
- * `buster` (e.g. the app version) discards a cache saved by a different build.
+ * A cache saved by a different `appVersion` loses its queries, so a stale cache shape never reaches
+ * new code, but keeps its queued mutations: edits made offline are sent after an app update too.
  */
-export function createOfflineClient(storage: KeyValueStorage, { buster = "" } = {}) {
+export function createOfflineClient(storage: KeyValueStorage, { appVersion = "" } = {}) {
   const queryClient = new QueryClient({
     // Queries kept in memory as long as they are kept on disk, or the restore would drop them.
     defaultOptions: { queries: { gcTime: OFFLINE_DATA_MAX_AGE } },
@@ -33,14 +34,30 @@ export function createOfflineClient(storage: KeyValueStorage, { buster = "" } = 
       storage,
       key: "query-cache",
       serialize: (client) => JSON.stringify(asQueued(client)),
+      deserialize: (saved) => forVersion(JSON.parse(saved) as PersistedClient, appVersion),
     }),
     maxAge: OFFLINE_DATA_MAX_AGE,
-    buster,
+    // The saved `buster` is the version that saved the cache; `forVersion` handles a mismatch, so
+    // the persister's own check (which would discard the mutations too) always passes.
+    buster: appVersion,
     // Not only mutations paused while offline: also one waiting for its next retry, so an edit
     // isn't lost when the app is closed meanwhile.
     dehydrateOptions: { shouldDehydrateMutation: (m) => m.state.status === "pending" },
   };
   return { queryClient, persistOptions };
+}
+
+/**
+ * A cache saved by another app version, without its queries. Its mutations stay: their variables
+ * are request payloads the server keeps accepting from the previous version (ADR 0015).
+ */
+function forVersion(client: PersistedClient, appVersion: string): PersistedClient {
+  if (client.buster === appVersion) return client;
+  return {
+    ...client,
+    buster: appVersion,
+    clientState: { ...client.clientState, queries: [] },
+  };
 }
 
 /**

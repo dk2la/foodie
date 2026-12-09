@@ -1,12 +1,14 @@
 import { type Db, searchProducts } from "@foodie/db";
 import { isLanguage, LANGUAGES } from "@foodie/shared";
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
+import type { CallerEnv } from "./caller.js";
 
 const MAX_LIMIT = 50;
 const MAX_QUERY_LENGTH = 100;
 
-export function productsRoutes(db: Db | null) {
-  return new Hono().get("/search", async (c) => {
+/** Product search; needs a session, so the Catalog link stays the only public read (ADR 0033). */
+export function productsRoutes(db: Db | null, authed: MiddlewareHandler<CallerEnv>) {
+  return new Hono<CallerEnv>().get("/search", authed, async (c) => {
     if (!db) return c.json({ error: "database is not configured" }, 503);
     const q = (c.req.query("q") ?? "").trim();
     if (!q || q.length > MAX_QUERY_LENGTH) {

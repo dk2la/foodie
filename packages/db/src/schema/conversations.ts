@@ -1,4 +1,4 @@
-import { PROPOSAL_KINDS, PROPOSAL_STATUSES, type Proposal } from "@foodie/shared";
+import { PROPOSAL_KINDS, PROPOSAL_STATUSES, type Proposal, type SafetyNote } from "@foodie/shared";
 import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
 
@@ -31,6 +31,8 @@ export const conversationMessages = pgTable(
       .references(() => conversations.id, { onDelete: "cascade" }),
     role: text({ enum: ["user", "assistant"] }).notNull(),
     text: text().notNull(),
+    /** The Nutritionist's text broke a safe limit: checked by code once the reply is done. */
+    safetyNote: jsonb().$type<SafetyNote>(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
