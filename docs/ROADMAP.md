@@ -106,3 +106,7 @@ The order is set so that each stage produces a working app I can use myself. Req
 - Shared Household: inviting a Member, shared Meal Plan and Shopping List.
 - Voice control in Cooking Mode.
 - Pocket-style marketing landing page.
+- AI Import cache by canonical link, so a link imported once is not sent to the model again (#211).
+- Rate limit on all API routes before launch (#212).
+- Shared infrastructure template in its own repository (CDK, deploy workflows, app skeleton) for the owner's other mobile apps.
+- Local run guide: Postgres in Docker, the API on `localhost`, a development build from EAS on the phone.
